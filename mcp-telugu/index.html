@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MCP తెలుగులో — Model Context Protocol Course</title>
+<meta name="description" content="Model Context Protocol (MCP) తెలుగులో: సమస్య, architecture, JSON-RPC, STDIO, Streamable HTTP, tools/resources/prompts/elicitation, FastMCP తో server build — interactive diagrams, simulator, quizzes.">
+<meta name="theme-color" content="#0a7560">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Noto+Sans+Telugu:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f3f6f5;--panel:#fff;--ink:#13201d;--muted:#55655f;--line:#d6e0dc;
+  --accent:#0a7560;--accent-ink:#fff;--accent-soft:#dff1ea;
+  --llm:#5a3db3;--llm-soft:#efe9fb;--code:#a15c00;--code-soft:#fbefe1;--human:#1b5ca6;--human-soft:#e5effb;
+  --warn:#a3322a;--warn-soft:#fbe9e7;--ok:#1f7a3a;--ok-soft:#e5f4e8;--pre:#eef2f0;
+  --term:#0f1a17;--term-ink:#d9ebe4;--term-dim:#7f978f;
+  --display:"Bricolage Grotesque","Noto Sans Telugu",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Noto Sans Telugu",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --side:300px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1312;--panel:#121c1a;--ink:#e2ebe8;--muted:#93a7a1;--line:#24342f;
+  --accent:#3cc6a2;--accent-ink:#06231b;--accent-soft:#12302a;
+  --llm:#b9a2ff;--llm-soft:#221b38;--code:#f0a95a;--code-soft:#2e2215;--human:#7fb5f2;--human-soft:#14243a;
+  --warn:#f0877d;--warn-soft:#331b19;--ok:#6fd08a;--ok-soft:#16291b;--pre:#182421;--term:#070c0b;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1312;--panel:#121c1a;--ink:#e2ebe8;--muted:#93a7a1;--line:#24342f;
+  --accent:#3cc6a2;--accent-ink:#06231b;--accent-soft:#12302a;
+  --llm:#b9a2ff;--llm-soft:#221b38;--code:#f0a95a;--code-soft:#2e2215;--human:#7fb5f2;--human-soft:#14243a;
+  --warn:#f0877d;--warn-soft:#331b19;--ok:#6fd08a;--ok-soft:#16291b;--pre:#182421;--term:#070c0b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.75}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font-family:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.brand span{color:var(--accent)}
+.prog{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.bar{width:110px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:6px 11px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--accent-soft)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:560px){.bar{display:none}.hide-sm{display:none}}
+.wrap{display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+.side{position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;border-right:1px solid var(--line);background:var(--panel);padding:12px 0 60px}
+.side h4{margin:16px 16px 4px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.side a{display:flex;gap:8px;align-items:flex-start;padding:6px 14px 6px 18px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45;border-left:3px solid transparent}
+.side a:hover{background:var(--accent-soft)}
+.side a.on{background:var(--accent-soft);border-left-color:var(--accent);font-weight:700}
+.side a .ck{flex:none;width:18px;color:var(--muted);font-size:13px;padding-top:2px}
+.side a.done .ck{color:var(--ok)}
+.scrim{display:none}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;height:100%;width:min(320px,86vw);z-index:40;transform:translateX(-102%);transition:transform .2s;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .side.open{transform:none;box-shadow:4px 0 30px rgba(0,0,0,.25)}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}
+}
+main{padding:28px max(18px,env(safe-area-inset-right,0px)) 120px max(18px,env(safe-area-inset-left,0px));min-width:0}
+.lesson{max-width:820px;margin:0 auto}
+.kicker{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4.6vw,42px);line-height:1.2;letter-spacing:-.015em;margin:6px 0 14px}
+h2{font-family:var(--display);font-size:24px;line-height:1.3;margin:34px 0 10px}
+h3{font-size:19px;margin:24px 0 6px}
+p{margin:10px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--pre);padding:1px 5px;border-radius:5px}
+pre{position:relative;background:var(--term);color:var(--term-ink);border-radius:12px;padding:16px 16px;overflow-x:auto;font:14px/1.6 var(--mono);margin:14px 0}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+pre .cm{color:var(--term-dim)}pre .kw{color:#7fd8be}pre .st{color:#f6c177}pre .fn{color:#9ccfff}
+.copy{position:absolute;top:8px;right:8px;font:600 12px var(--mono);background:rgba(255,255,255,.08);color:var(--term-ink);border:1px solid rgba(255,255,255,.18);border-radius:7px;padding:3px 8px;cursor:pointer}
+.box{border-radius:12px;padding:14px 16px;margin:16px 0;border:1px solid var(--line);background:var(--panel)}
+.box b.t{display:block;font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.box.eli{background:var(--llm-soft);border-color:transparent}.box.eli b.t{color:var(--llm)}
+.box.de{background:var(--accent-soft);border-color:transparent}.box.de b.t{color:var(--accent)}
+.box.int{background:var(--code-soft);border-color:transparent}.box.int b.t{color:var(--code)}
+.box.warn{background:var(--warn-soft);border-color:transparent}.box.warn b.t{color:var(--warn)}
+.box.note{background:var(--human-soft);border-color:transparent}.box.note b.t{color:var(--human)}
+.vid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:6px 0 18px}
+.vid a{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-radius:999px;padding:3px 10px}
+.p-llm{background:var(--llm-soft);color:var(--llm)}.p-code{background:var(--code-soft);color:var(--code)}.p-human{background:var(--human-soft);color:var(--human)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--pre)}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:40px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+.done-btn.is{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h4{margin:0 0 4px;font-size:17px}
+.card p{margin:0;font-size:15px;color:var(--muted)}
+a.card{text-decoration:none;color:inherit;display:block}
+a.card:hover{border-color:var(--accent)}
+/* widgets */
+.w{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0}
+.w .wt{font:700 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cap{background:var(--pre);border-radius:10px;padding:10px 12px;margin-top:10px;min-height:52px}
+svg text{font-family:var(--body)}
+.nd rect{fill:var(--panel);stroke:var(--line);stroke-width:2;transition:all .25s}
+.nd.hot rect{stroke:var(--accent);stroke-width:3;fill:var(--accent-soft)}
+.nd text{fill:var(--ink);font-size:14px;font-weight:700}
+.nd .sub{font-size:11px;font-weight:400;fill:var(--muted)}
+.edge{stroke:var(--line);stroke-width:2.5;fill:none;transition:all .25s}
+.edge.hot{stroke:var(--accent);stroke-width:4;stroke-dasharray:8 6;animation:dash .7s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.dots{display:flex;gap:6px;margin-top:8px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
+/* trip simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}}
+.chat{background:var(--pre);border-radius:12px;padding:10px;height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:8px 11px;border-radius:12px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--human);color:#fff;border-bottom-right-radius:3px}
+.msg.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg.tool{align-self:flex-start;background:var(--code-soft);color:var(--code);font:600 13px var(--mono);border-radius:8px}
+.panel3 .blk{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.panel3 .blk h5{margin:0 0 4px;font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.blk.l{background:var(--llm-soft)}.blk.l h5{color:var(--llm)}
+.blk.c{background:var(--code-soft)}.blk.c h5{color:var(--code)}
+.blk pre{margin:6px 0 0;padding:8px 10px;font-size:12.5px;border-radius:8px}
+.ledger{font-size:13.5px}
+.ledger td,.ledger th{padding:4px 7px}
+.prompts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.prompts button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 11px;cursor:pointer;font-size:15px;color:var(--ink)}
+.prompts button:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.prompts button:disabled{opacity:.4;cursor:not-allowed}
+.prompts button.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:80;padding:16px}
+.modal .mb{background:var(--panel);border-radius:14px;padding:18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.modal h5{margin:0 0 6px;font-size:17px}
+/* json explorer */
+.jx{font:14px/1.7 var(--mono);background:var(--term);color:var(--term-ink);border-radius:12px;padding:14px;white-space:pre;overflow-x:auto}
+.jx .k{cursor:pointer;border-bottom:1px dashed #7fd8be;color:#7fd8be}
+.jx .k.on{background:#7fd8be;color:#06231b;border-radius:3px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* transport */
+.lane{position:relative;height:96px;border-radius:12px;background:var(--pre);margin:10px 0;overflow:hidden}
+.lane .end{position:absolute;top:18px;width:108px;height:60px;border-radius:10px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;line-height:1.25}
+.lane .l{left:10px}.lane .r{right:10px}
+.lane .mid{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:600 12px var(--mono);color:var(--muted)}
+.pkt{position:absolute;top:40px;left:120px;padding:2px 7px;border-radius:6px;font:600 11px var(--mono);color:#fff;white-space:nowrap}
+.pkt.req{background:var(--human)}.pkt.res{background:var(--ok)}.pkt.ev{background:var(--llm)}
+/* timeline */
+.tl{display:flex;gap:0;overflow-x:auto;padding:8px 0}
+.tl button{flex:1 0 120px;border:none;background:none;cursor:pointer;color:var(--ink);text-align:center;padding:0 4px;position:relative}
+.tl button::before{content:"";display:block;height:4px;background:var(--line);margin:9px 0 0}
+.tl button i{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:var(--panel);border:3px solid var(--line)}
+.tl button.on i{background:var(--accent);border-color:var(--accent)}
+.tl button span{display:block;margin-top:14px;font:600 13px var(--mono)}
+/* match game */
+.mg{display:grid;gap:10px}
+.mg .it{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex-wrap:wrap}
+.mg select{font:600 15px var(--body);padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.mg .it.ok{border-color:var(--ok);background:var(--ok-soft)}.mg .it.bad{border-color:var(--warn);background:var(--warn-soft)}
+/* files */
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.files button{border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;text-align:left;cursor:pointer;color:var(--ink)}
+.files button b{display:block;font-family:var(--mono);font-size:15px}
+.files button small{color:var(--muted);font-size:13px}
+.files button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--panel)}
+.q .qt{font-weight:700;margin-bottom:8px}
+.q label{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.q label:hover{background:var(--pre)}
+.q label.right{background:var(--ok-soft);border-color:var(--ok)}
+.q label.wrong{background:var(--warn-soft);border-color:var(--warn)}
+.q .ex{margin-top:8px;font-size:15px;padding:8px 10px;border-radius:8px;background:var(--pre)}
+.score{font-weight:700;margin-top:8px}
+/* flashcards */
+.fc{perspective:1000px;height:230px;margin:12px 0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line);overflow:auto}
+.fc .front{background:var(--panel);font-size:19px;font-weight:700;text-align:center}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg);font-size:16px}
+.fc small{display:block;font:600 12px var(--mono);color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.home-link{position:fixed;z-index:55;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#0a7560;color:#fff;font:700 13px system-ui,sans-serif;text-decoration:none;padding:9px 13px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.phone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:12px 0}
+.phone div{border-radius:12px;padding:12px 8px;font-size:15px}
+.phone .em{font-size:34px;line-height:1.2;display:block}
+.cl-demo .srv{display:inline-block;border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin:4px;font-size:14px}
+.cl-demo .srv.hl{border-color:var(--accent);background:var(--accent-soft)}
+.cl-demo .srv.bad{border-color:var(--warn);background:var(--warn-soft)}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="btn" id="menu" aria-label="Lessons menu">☰ <span class="hide-sm">పాఠాలు</span></button>
+  <div class="brand">MCP <span>తెలుగులో</span></div>
+  <div class="prog"><span id="pct">0%</span><div class="bar"><i id="barI"></i></div></div>
+  <button class="btn" id="theme" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Lessons"></nav>
+  <main><article class="lesson" id="view"></article></main>
+</div>
+<a class="home-link" href="../" aria-label="All courses">&#8962; All courses</a>
+
+<!-- ======================= LESSONS ======================= -->
+
+<template data-id="home" data-part="ప్రారంభం" data-title="ఈ course ఎలా వాడాలి">
+<div class="kicker">MCP Full Course · తెలుగు</div>
+<h1>Model Context Protocol (MCP) — మొదటి నుంచి server build చేసే వరకు</h1>
+<p>ఈ course <b>Balaji Chippada</b> గారి <a href="https://www.youtube.com/playlist?list=PLIISdMibo3Ns" target="_blank" rel="noopener">"MCP Full Course 2026"</a> playlist లోని 5 videos ఆధారంగా తయారు చేశాం. ప్రతి video లో చెప్పిన విషయాన్ని చిన్న చిన్న పాఠాలుగా విడగొట్టి, బొమ్మలు, animations, ఒక live Trip Splitter simulator, quizzes తో మళ్ళీ తెలుగులో వివరించాం.</p>
+<div class="box de"><b class="t">ఒక్క లైన్‌లో MCP</b>MCP అనేది ఒక <b>standard భాష (protocol)</b> — దీని ద్వారా ఏ AI app (Claude, VS Code, Kiro, ChatGPT…) అయినా, మనం రాసిన <b>plain code</b> (tools, data, prompts) ని ఒకే విధంగా వాడుకోగలదు.</div>
+<h2>Course లో ఏముంది</h2>
+<div class="grid2">
+  <a class="card" href="#p1-problem"><h4>Part 1 · MCP అంటే ఏమిటి?</h4><p>నిజమైన సమస్య, Trip Splitter demo, "LLM నిర్ణయిస్తుంది, code అమలు చేస్తుంది"</p></a>
+  <a class="card" href="#p2-host"><h4>Part 2 · Architecture</h4><p>Host, Client, Server, SIM card ఉదాహరణ, local vs remote</p></a>
+  <a class="card" href="#p3-protocol"><h4>Part 3 · MCP ఎలా మాట్లాడుతుంది</h4><p>Protocol, RPC, JSON-RPC 2.0, STDIO, Streamable HTTP, spec మార్పులు</p></a>
+  <a class="card" href="#p4-tools"><h4>Part 4 · Server ఏమి ఇస్తుంది</h4><p>Tools, Resources, Prompts, Elicitation — ఎవరు ఎంచుకుంటారు?</p></a>
+  <a class="card" href="#p5-stack"><h4>Part 5 · FastMCP తో Build</h4><p>uv, first tool, raw JSON-RPC, Inspector, Trip Splitter, Kiro/VS Code connect</p></a>
+  <a class="card" href="#p6-cards"><h4>Interview Prep</h4><p>Flashcards, final quiz, cheat sheet</p></a>
+</div>
+<h2>ఈ మూడు గుర్తులు గుర్తుంచుకోండి</h2>
+<p>Balaji గారు ప్రతి diagram లో వాడిన గుర్తులనే మనం కూడా వాడుతున్నాం. Interview లో అతి ముఖ్యమైన తేడా ఇదే:</p>
+<div class="legend"><span class="pill p-llm">🧠 LLM — భాష అర్థం చేసుకుని నిర్ణయిస్తుంది</span><span class="pill p-code">⚙️ Plain code — లెక్కలు, save, delete</span><span class="pill p-human">🙋 Human — confirm చేస్తారు</span></div>
+<h2>Videos</h2>
+<table><tr><th>Part</th><th>Video</th><th>నిడివి</th></tr>
+<tr><td>1</td><td><a href="https://www.youtube.com/watch?v=tSg7RtJvuIo" target="_blank" rel="noopener">What is MCP? Explained with a Real Project</a></td><td>19:01</td></tr>
+<tr><td>2</td><td><a href="https://www.youtube.com/watch?v=KrM1uNIdfGU" target="_blank" rel="noopener">MCP Architecture: Host vs Client vs Server</a></td><td>23:10</td></tr>
+<tr><td>3</td><td><a href="https://www.youtube.com/watch?v=uQO5MLv7BkI" target="_blank" rel="noopener">How MCP Works: JSON-RPC, STDIO &amp; HTTP</a></td><td>20:25</td></tr>
+<tr><td>4</td><td><a href="https://www.youtube.com/watch?v=R28nZJIjNqo" target="_blank" rel="noopener">MCP Tools vs Resources vs Prompts</a></td><td>8:40</td></tr>
+<tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr></table>
+<div class="box note"><b class="t">ఎలా చదవాలి</b>ఒక్కో పాఠం చదివి, widget తో ఆడి, చివర "పూర్తయింది" నొక్కండి. Progress మీ browser లోనే save అవుతుంది. ప్రతి పాఠంలో ఉన్న ▶ link నొక్కితే video లో అదే చోటుకి వెళ్తుంది. Deployment, authentication parts ఇంకా రాబోతున్నాయి — వచ్చాక ఇక్కడ కలుపుతాం.</div>
+</template>
+
+<!-- ============ PART 1 ============ -->
+<template data-id="p1-problem" data-part="Part 1 · MCP అంటే ఏమిటి?" data-title="సమస్య: చేతితో ఖర్చులు split చేయడం" data-vid="tSg7RtJvuIo" data-t="40">
+<div class="kicker">Part 1 · పాఠం 1</div>
+<h1>సమస్య: Splitwise లో ప్రతి ఖర్చు చేతితో ఎక్కించడం</h1>
+<div class="box eli"><b class="t">సింపుల్ గా చెప్పాలంటే</b>Theory తో కాకుండా ఒక నిజమైన రోజువారీ సమస్యతో మొదలుపెడదాం. సమస్య అర్థమైతే, MCP ఎందుకు పుట్టిందో వెంటనే అర్థమవుతుంది.</div>
+<p>Balaji గారు ఇండియా, నెదర్లాండ్స్ మధ్య తిరుగుతూ స్నేహితులతో trips వెళ్తుంటారు. ఖర్చులు కొన్ని <b>రూపాయల్లో (INR)</b>, కొన్ని <b>యూరోల్లో (EUR)</b> ఉంటాయి. Splitwise లో ఒక్క ఖర్చు ఎక్కించాలంటే:</p>
+<ol>
+<li>App open చేసి సరైన trip / group ఎంచుకోవాలి</li>
+<li>"Friday dinner" — ఏ Friday? Calendar తీసి date వెతకాలి</li>
+<li>Amount వేయాలి — వేరే currency అయితే మనమే convert చేయాలి</li>
+<li>ఎవరు pay చేశారు, సమానంగానా లేక shares/percentage లోనా — మళ్ళీ లెక్కలు</li>
+<li>చివర ఎవరు ఎవరికి ఎంత ఇవ్వాలో screenshot తీసి group లో పంపాలి</li>
+</ol>
+<p>Free version లో రోజుకి కొన్ని entries మాత్రమే. అందుకే చాలామంది update చేయడమే మర్చిపోతారు. పైగా ఒకే ఖర్చు రెండుసార్లు ఎక్కిస్తే (duplicate) app కి తెలియదు.</p>
+<div class="w"><div class="wt">Clicks లెక్కపెట్టండి</div>
+<p style="margin-top:0">ఒక ఖర్చు ఎక్కించడానికి ఎన్ని పనులు? ఒక్కో step నొక్కండి.</p>
+<div class="row" id="clickSteps"></div>
+<div class="cap" id="clickCap">మొదలుపెట్టండి 👆</div></div>
+<div class="box de"><b class="t">Data engineer కి అనువాదం</b>ఇది manual data entry pipeline లాంటిది — validation లేదు, dedupe లేదు, FX conversion manual. మనం Glue job తో automate చేసినట్టే, ఇక్కడ AI agent + మన code తో automate చేయాలి.</div>
+<h2>ఆలోచన</h2>
+<p>"నేను మామూలుగా మాట్లాడితే, ఒక AI agent ఈ పనులన్నీ చేయగలదా?" — ఇదే ప్రశ్న. LLM కి భాష తెలుసు ("నిన్నటి Friday", "Aravind cab కి 4900 కట్టాడు"), కానీ మన trip data, లెక్కలు దానికి తెలియవు. ఆ రెండింటినీ కలిపే వంతెనే <b>MCP</b>.</p>
+</template>
+
+<template data-id="p1-idea" data-part="Part 1 · MCP అంటే ఏమిటి?" data-title="Trip Splitter MCP — పరిష్కారం" data-vid="tSg7RtJvuIo" data-t="246">
+<div class="kicker">Part 1 · పాఠం 2</div>
+<h1>పరిష్కారం: Trip Splitter MCP server</h1>
+<p>Balaji గారు <b>Trip Splitter</b> అనే ఒక custom MCP server తయారు చేశారు. అది ఒక <b>remote MCP server</b> — internet లో deploy అయి ఉంటుంది, కాబట్టి LLM ఉన్న ఏ app లోనైనా connect చేయొచ్చు: Claude Desktop, Claude web, phone లోని Claude app, Kiro, VS Code…</p>
+<table><tr><th>చేతితో (Splitwise)</th><th>Trip Splitter MCP తో</th></tr>
+<tr><td>ప్రతి ఖర్చు form లో ఎక్కించాలి</td><td>"Mayuri shopping కి 479 euros కట్టింది" అని చెప్తే చాలు</td></tr>
+<tr><td>Currency conversion మనమే</td><td>Code ఆ రోజు exchange rate తో convert చేస్తుంది</td></tr>
+<tr><td>Duplicates పట్టుకోదు</td><td>Code duplicate check చేస్తుంది</td></tr>
+<tr><td>Settle-up కి screenshot</td><td>WhatsApp message రెడీగా వస్తుంది</td></tr>
+<tr><td>ఒక్క app లోనే</td><td>LLM ఉన్న ఏ app లోనైనా, phone లో కూడా</td></tr></table>
+<p>Server లో 8 tools ఉన్నాయి: <code>create_trip</code>, <code>list_trips</code>, <code>add_member</code>, <code>add_expense</code>, <code>list_expenses</code>, <code>get_balances</code>, <code>settle_up</code>, <code>delete_expense</code>. వీటితో పాటు resources (trip ledger, members), prompts (settle-up message, trip summary) కూడా ఉన్నాయి.</p>
+<div class="box int"><b class="t">Interview point</b>MCP server లో ఉండేది <b>plain Python code</b> మాత్రమే. దాని లోపల LLM లేదు. "MCP = AI agent" అని చెప్తే interview లో మార్కులు పోతాయి.</div>
+</template>
+
+<template data-id="p1-demo" data-part="Part 1 · MCP అంటే ఏమిటి?" data-title="Live demo — Trip Splitter simulator" data-vid="tSg7RtJvuIo" data-t="394">
+<div class="kicker">Part 1 · పాఠం 3 · Interactive</div>
+<h1>Demo: మీరే Claude తో మాట్లాడండి</h1>
+<p>Video లో Balaji గారు Claude లో చూపించిన demo ని ఇక్కడ simulator గా పెట్టాం. క్రింద prompts ని వరుసగా నొక్కండి. ప్రతి సారి గమనించండి: <span class="pill p-llm">🧠 LLM ఏ tool ఎంచుకుంది, ఏ arguments ఇచ్చింది</span> మరియు <span class="pill p-code">⚙️ మన code ఏమి చేసింది</span>.</p>
+<div class="w" data-widget="tripsim"></div>
+<div class="box note"><b class="t">గమనించాల్సినవి</b>
+<ul style="margin:4px 0 0">
+<li>Trip create చేసేటప్పుడు currency చెప్పలేదు — "Rotterdam" చూసి LLM <code>EUR</code> ఊహించింది (భాష పని = LLM).</li>
+<li>"Friday" అంటే ఏ date — LLM అడిగి స్పష్టం చేసుకుంది.</li>
+<li>Duplicate పట్టుకుంది, INR→EUR convert చేసింది, balances లెక్కించింది — ఇవన్నీ <b>code</b> చేసింది, LLM కాదు.</li>
+<li>Delete ముందు pop-up — దీన్ని <b>elicitation</b> అంటారు (Part 4 లో).</li>
+</ul></div>
+</template>
+
+<template data-id="p1-why" data-part="Part 1 · MCP అంటే ఏమిటి?" data-title="ప్రతి app MCP connectors ఎందుకు ఇస్తోంది" data-vid="tSg7RtJvuIo" data-t="821">
+<div class="kicker">Part 1 · పాఠం 4</div>
+<h1>ప్రతి app MCP connectors ఎందుకు ఇస్తోంది?</h1>
+<p>Claude లో Connectors చూస్తే Gmail, Google Calendar, Google Drive, Slack, Atlassian, Figma… అన్నీ ఉంటాయి. ఈ companies అన్నీ ఎందుకు MCP servers తయారు చేస్తున్నాయి?</p>
+<div class="box eli"><b class="t">సింపుల్ గా</b>తమ app తో <b>AI agents నేరుగా మాట్లాడాలని</b>. Agent ఒక్క app కే పరిమితం కాకూడదు — ఒక chat window నుంచే mail చదవడం, calendar లో event పెట్టడం, మన Trip Splitter లో ఖర్చు ఎక్కించడం జరగాలి.</div>
+<p>Video లో Balaji గారు Claude లోనే "నా latest inbox email చదువు" అని అడిగారు — Gmail open చేయకుండానే Claude Gmail MCP ద్వారా చదివి చెప్పింది.</p>
+<div class="w"><div class="wt">ఒక Host — ఎన్నో Servers</div>
+<svg viewBox="0 0 640 230" width="100%" role="img" aria-label="One host connected to many MCP servers">
+<g class="nd hot"><rect x="230" y="85" width="180" height="60" rx="12"/><text x="320" y="112" text-anchor="middle">Claude (Host)</text><text class="sub" x="320" y="131" text-anchor="middle">LLM ఉన్న app</text></g>
+<g id="hubs"></g>
+</svg>
+<div class="row" id="hubBtns"></div>
+<div class="cap" id="hubCap">ఒక server నొక్కండి.</div></div>
+<p>అదే MCP server ని ఒక్కసారి తయారు చేస్తే, Claude Desktop, Claude web, phone, Kiro, VS Code — ఎక్కడైనా వాడొచ్చు. <b>ఒకసారి build, అన్ని చోట్లా వాడకం</b> — ఇదే standard యొక్క బలం.</p>
+<div class="box de"><b class="t">Data engineer కి</b>JDBC/ODBC driver గుర్తుందా? ఒక standard driver ఉంటే ఏ BI tool అయినా ఏ database కైనా connect అవుతుంది. MCP అనేది AI apps కి, tools/data కి మధ్య అలాంటి standard.</div>
+</template>
+
+<template data-id="p1-llm-code" data-part="Part 1 · MCP అంటే ఏమిటి?" data-title="LLM నిర్ణయిస్తుంది, code అమలు చేస్తుంది" data-vid="tSg7RtJvuIo" data-t="969">
+<div class="kicker">Part 1 · పాఠం 5 · అతి ముఖ్యం</div>
+<h1>LLM నిర్ణయిస్తుంది, plain code అమలు చేస్తుంది</h1>
+<p>Video లో Balaji గారు పదే పదే చెప్పిన distinction ఇది. ఇది అర్థమైతే MCP మొత్తం అర్థమైనట్టే.</p>
+<table><tr><th><span class="pill p-llm">🧠 LLM చేసే పనులు</span></th><th><span class="pill p-code">⚙️ MCP server (plain code) చేసే పనులు</span></th></tr>
+<tr><td>మీ వాక్యాన్ని అర్థం చేసుకోవడం</td><td>Trip / expense ని database లో save చేయడం</td></tr>
+<tr><td>ఏ tool వాడాలో ఎంచుకోవడం</td><td>Delete చేయడం</td></tr>
+<tr><td>ఆ tool కి ఏ arguments ఇవ్వాలో నిర్ణయించడం</td><td>డబ్బును split చేయడం</td></tr>
+<tr><td>స్పష్టం కాకపోతే మిమ్మల్ని అడగడం ("ఏ Friday?")</td><td>Exchange rate తెచ్చి convert చేయడం</td></tr>
+<tr><td>చివరి reply రాయడం</td><td>Duplicate check, balances లెక్కించడం</td></tr></table>
+<div class="box int"><b class="t">Interview లో ఇలా చెప్పండి</b>"MCP is not an AI agent. The LLM handles the language — it decides which tool to call and with what arguments. The MCP server is plain code that does everything that has to be <i>correct</i>: saving, splitting, currency conversion, duplicate checks. MCP standardises how the LLM talks to that code."</div>
+<p>ఎందుకు ఇలా విడగొట్టాలి? LLM కి లెక్కలు ఇస్తే కొన్నిసార్లు తప్పు చేస్తుంది. డబ్బు లెక్కలు 100% సరిగ్గా ఉండాలి — అవి code లోనే ఉండాలి.</p>
+<div data-widget="quiz" data-q="p1"></div>
+</template>
+
+<!-- ============ PART 2 ============ -->
+<template data-id="p2-host" data-part="Part 2 · Architecture" data-title="Host: LLM ఉన్న app" data-vid="KrM1uNIdfGU" data-t="281">
+<div class="kicker">Part 2 · పాఠం 1</div>
+<h1>Host అంటే ఏమిటి?</h1>
+<div class="box eli"><b class="t">సింపుల్ గా</b><b>Host</b> = లోపల LLM వాడే ఏ application అయినా. VS Code (Claude Code / Copilot తో), Claude Desktop, ChatGPT / Codex, Kiro (Amazon IDE), Meta AI…</div>
+<p>కానీ ఒక చిక్కు ఉంది: Host లో LLM <b>"ఉంది"</b> అంటే, model మీ laptop లో run అవుతుందని కాదు. Model ఆ company servers లో (Anthropic, OpenAI…) ఉంటుంది. Host దానితో internet ద్వారా మాట్లాడుతుంది. మీరే models host చేస్తే తప్ప, 95% సార్లు ఇదే పరిస్థితి.</p>
+<div class="w"><div class="wt">LLM ఎక్కడ ఉంది?</div>
+<svg viewBox="0 0 640 200" width="100%">
+<g class="nd"><rect x="20" y="60" width="250" height="110" rx="14"/><text x="145" y="88" text-anchor="middle">💻 మీ laptop</text></g>
+<g class="nd hot"><rect x="50" y="102" width="190" height="52" rx="10"/><text x="145" y="124" text-anchor="middle">Host (Claude Desktop)</text><text class="sub" x="145" y="142" text-anchor="middle">plain code app</text></g>
+<g class="nd"><rect x="400" y="60" width="220" height="110" rx="14"/><text x="510" y="88" text-anchor="middle">☁️ Anthropic servers</text></g>
+<g class="nd"><rect x="430" y="102" width="160" height="52" rx="10" style="fill:var(--llm-soft)"/><text x="510" y="132" text-anchor="middle">🧠 Claude model</text></g>
+<path class="edge hot" d="M240 128 L430 128"/>
+<text x="335" y="118" text-anchor="middle" style="font-size:12px;fill:var(--muted)">internet / API</text>
+</svg></div>
+<p>కాబట్టి Host కూడా plain code తో కట్టిన app నే. అది LLM తో <i>మాట్లాడుతుంది</i>, అంతే.</p>
+</template>
+
+<template data-id="p2-server" data-part="Part 2 · Architecture" data-title="MCP Server: మనం రాసే code" data-vid="KrM1uNIdfGU" data-t="457">
+<div class="kicker">Part 2 · పాఠం 2</div>
+<h1>MCP Server — మనం build చేసి deploy చేసేది</h1>
+<p>రెండో box <b>MCP server</b>. ఇదే మనం రాసేది. Trip Splitter ఒక MCP server. Gmail connector వెనుక Google వాళ్ళ MCP server ఉంది.</p>
+<div class="box de"><b class="t">గుర్తుంచుకోండి</b>Host = plain code. MCP server = plain code. <b>రెండింటిలోనూ LLM లేదు.</b> Host మాత్రమే బయట ఉన్న LLM తో మాట్లాడుతుంది.</div>
+<p>Server లో మూడు రకాల విషయాలు ఉంటాయి — <b>tools, resources, prompts</b> (Part 4 లో వివరంగా). దాన్ని తయారు చేసి, laptop లో (local) నడపొచ్చు లేదా cloud లో (remote) deploy చేయొచ్చు.</p>
+</template>
+
+<template data-id="p2-flow" data-part="Part 2 · Architecture" data-title="Tool-calling flow — step by step" data-vid="KrM1uNIdfGU" data-t="506">
+<div class="kicker">Part 2 · పాఠం 3 · Animated</div>
+<h1>ఒక prompt నుంచి tool execution వరకు</h1>
+<p>"నేను 4 మందికి డబ్బు కట్టాను, add చెయ్యి" అని type చేస్తే లోపల ఏం జరుగుతుంది? "తర్వాత" నొక్కుతూ ఒక్కో step చూడండి.</p>
+<div class="w" data-widget="flow"></div>
+<div class="box int"><b class="t">Interview point</b>Model ఎప్పుడూ MCP server తో <b>నేరుగా</b> మాట్లాడదు. Model → Host → (Host లోని) MCP Client → MCP Server. Model ఇచ్చేది కేవలం "ఈ tool ని ఈ arguments తో పిలువు" అనే text/JSON మాత్రమే.</div>
+</template>
+
+<template data-id="p2-client" data-part="Part 2 · Architecture" data-title="MCP Client — SIM card ఉదాహరణ" data-vid="KrM1uNIdfGU" data-t="563">
+<div class="kicker">Part 2 · పాఠం 4</div>
+<h1>MCP Client: phone లోని SIM card</h1>
+<p>Host నేరుగా server కి connect అవ్వదు. Host లోపల <b>MCP client</b> అనే భాగం ఉంటుంది — అదే server తో మాట్లాడుతుంది. Client, server రెండూ ఒకే భాష (MCP protocol) మాట్లాడతాయి.</p>
+<div class="phone">
+<div style="background:var(--human-soft)"><span class="em">📱</span><b>Smartphone</b><br>= Host</div>
+<div style="background:var(--code-soft)"><span class="em">💳</span><b>SIM card</b><br>= MCP Client</div>
+<div style="background:var(--accent-soft)"><span class="em">📡</span><b>Tower</b><br>= MCP Server</div>
+</div>
+<p>Tower తో మాట్లాడేది SIM మాత్రమే. Phone చేసే పని SIM ని support చేయడం. SIM, tower ఒకే network భాష మాట్లాడతాయి కాబట్టి call కలుస్తుంది. అదే విధంగా client, server ఒకే MCP భాష మాట్లాడతాయి.</p>
+<div class="box eli"><b class="t">Client మనం build చేయాలా?</b><b>అవసరం లేదు.</b> Claude Desktop, VS Code, Kiro లాంటి ప్రతి host లో client ముందే ఉంటుంది. మనం చేయాల్సింది server build చేయడం, దాన్ని host config లో పెట్టడం మాత్రమే.</div>
+</template>
+
+<template data-id="p2-multi" data-part="Part 2 · Architecture" data-title="ఒక server కి ఒక client — ఎందుకు?" data-vid="KrM1uNIdfGU" data-t="707">
+<div class="kicker">Part 2 · పాఠం 5 · Interactive</div>
+<h1>ఎన్ని servers ఉంటే అన్ని clients</h1>
+<p>Single-SIM phone తో Airtel, Jio రెండింటికీ ఒకేసారి connect అవ్వలేం. Dual-SIM కావాలి. అలాగే host కి Trip Splitter, Jira రెండు servers connect చేస్తే, host <b>రెండు clients</b> start చేస్తుంది. Client ↔ Server ఎప్పుడూ <b>1:1</b>.</p>
+<p>Claude లో Gmail కి ఒక client, Calendar కి ఒకటి, Drive కి ఒకటి, Sheets కి ఒకటి — ప్రతి server కి దాని సొంత client.</p>
+<div class="w" data-widget="clients"></div>
+<p>Viewer అడిగిన ప్రశ్నకు Balaji గారి సమాధానం: Jira server లో <code>search</code> tool, Wikipedia server లో కూడా <code>search</code> tool ఉన్నాయనుకోండి. ఒకే client రెండింటికీ ఉంటే "Bahubali producer ఎవరు?" అన్నప్పుడు LLM ఏ search వాడాలో confuse అవుతుంది. వేర్వేరు clients ఉంటే "client1 → Jira search", "client2 → Wikipedia search" అని స్పష్టంగా తెలుస్తుంది. ఇది general ప్రశ్న కాబట్టి Wikipedia ఎంచుకుంటుంది.</p>
+<div class="box de"><b class="t">1:1 వల్ల లాభాలు</b><b>Separation</b> (ఒక server మరొకదాని data చూడదు), <b>Privacy/Security</b>, <b>Scale చేయడం సులభం</b> (కొత్త server = కొత్త client, మిగతావి ముట్టుకోవాల్సిన పని లేదు).</div>
+</template>
+
+<template data-id="p2-local" data-part="Part 2 · Architecture" data-title="Local vs Remote servers + config" data-vid="KrM1uNIdfGU" data-t="1075">
+<div class="kicker">Part 2 · పాఠం 6</div>
+<h1>Local server vs Remote server</h1>
+<table><tr><th></th><th>Local MCP server</th><th>Remote MCP server</th></tr>
+<tr><td>ఎక్కడ run అవుతుంది</td><td>మీ laptop లోనే (client, server రెండూ)</td><td>Cloud / internet లో deploy</td></tr>
+<tr><td>ఎవరు వాడగలరు</td><td>మీరు మాత్రమే</td><td>ఎవరైనా (sign-in తో)</td></tr>
+<tr><td>Host లో ఎలా add చేయాలి</td><td>Config file లో <b>command + args</b></td><td>Server <b>URL</b> (custom connector)</td></tr>
+<tr><td>ఎప్పుడు</td><td>Build, test చేసేటప్పుడు</td><td>Deploy చేశాక, అందరి కోసం</td></tr></table>
+<p>మొదట local గా build చేసి test చేస్తాం, తర్వాత deploy చేస్తే అందరూ వాడగలరు.</p>
+<h2>Host కి server add చేయడం</h2>
+<p>Claude లో: <b>Settings → Connectors → "Add custom connector"</b> లో పేరు, deploy చేసిన server URL ఇస్తారు — ఇది remote కి మాత్రమే. Local server కోసం <b>Settings → Developer → Edit Config</b> తెరిచి JSON file లో ఈ ~5 lines కలపాలి:</p>
+<pre><code>{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"trip-splitter"</span>: {
+      <span class="st">"command"</span>: <span class="st">"/Users/you/.local/bin/uv"</span>,
+      <span class="st">"args"</span>: [<span class="st">"--directory"</span>, <span class="st">"/Users/you/Desktop/trip-splitter"</span>, <span class="st">"run"</span>, <span class="st">"trip-splitter"</span>]
+    }
+  }
+}</code></pre>
+<p>అంతే! Host ఈ command తో server process ని start చేసి, దానితో STDIO లో మాట్లాడుతుంది (Part 3). ప్రతి app కి config file చోటు వేరుగా ఉంటుంది — Part 5 లో Kiro, VS Code రెండూ చూస్తాం.</p>
+<div data-widget="quiz" data-q="p2"></div>
+</template>
+
+<!-- ============ PART 3 ============ -->
+<template data-id="p3-protocol" data-part="Part 3 · MCP ఎలా మాట్లాడుతుంది" data-title="7 ideas · Protocol అంటే ఏమిటి" data-vid="uQO5MLv7BkI" data-t="158">
+<div class="kicker">Part 3 · పాఠం 1</div>
+<h1>Client, Server ఎలా మాట్లాడుకుంటాయి? — 7 ideas</h1>
+<p>Balaji గారు interviews లో అడిగే strong technical topics ఇవి. MCP సులభంగా కనిపిస్తుంది కానీ లోపల చాలా ఉంది:</p>
+<div class="grid2">
+<div class="card"><h4>1. Protocol</h4><p>మాట్లాడుకోవడానికి నియమాలు</p></div>
+<div class="card"><h4>2. RPC</h4><p>ఒక program ఇంకో program ని పని చేయమనడం</p></div>
+<div class="card"><h4>3. JSON-RPC</h4><p>మాట్లాడే భాష</p></div>
+<div class="card"><h4>4. Transport</h4><p>రెండింటి మధ్య రోడ్డు / వంతెన</p></div>
+<div class="card"><h4>5. STDIO</h4><p>ఒకే machine లో (local)</p></div>
+<div class="card"><h4>6. HTTP / Streamable HTTP</h4><p>Internet లో (remote)</p></div>
+<div class="card"><h4>7. Spec versions</h4><p>పాత MCP vs కొత్త MCP</p></div>
+</div>
+<h2>1. Protocol</h2>
+<p>Balaji, Asha phone లో మాట్లాడుకుంటున్నారు: "Boat ride కి నువ్వు pay చేశావా?" Communication పని చేయాలంటే:</p>
+<ul><li><b>ఒకే భాష</b> — ఒకరు తెలుగు, ఇంకొకరు హిందీ మాత్రమే మాట్లాడితే అర్థం కాదు</li>
+<li><b>Turns తీసుకోవాలి</b> — ఒకరు మాట్లాడుతుంటే ఇంకొకరు వినాలి, ఇద్దరూ ఒకేసారి మాట్లాడితే పనికాదు</li>
+<li><b>ప్రతి message కి అర్థం తెలియాలి</b> — ఎలా అడగాలి, ఎలా జవాబు ఇవ్వాలి</li></ul>
+<p>ఈ అంగీకరించిన నియమాలే <b>protocol</b>. Kiro, Copilot, Claude — అందరూ ఇదే MCP protocol పాటిస్తారు కాబట్టి ఒకే server అన్నిటితో పని చేస్తుంది.</p>
+</template>
+
+<template data-id="p3-rpc" data-part="Part 3 · MCP ఎలా మాట్లాడుతుంది" data-title="RPC & JSON-RPC 2.0" data-vid="uQO5MLv7BkI" data-t="258">
+<div class="kicker">Part 3 · పాఠం 2 · Interactive</div>
+<h1>RPC, JSON, JSON-RPC 2.0</h1>
+<h2>2. RPC — Remote Procedure Call</h2>
+<p>Client మీ laptop లో ఉంది, server internet లో ఉంది. Client server కి "<code>add_expense</code> tool ని run చెయ్యి" అని <b>దూరం నుంచి ఆదేశం</b> ఇస్తుంది. Server అక్కడ execute చేసి output తిరిగి పంపుతుంది. ఇదే <b>Remote Procedure Call</b>.</p>
+<h2>3. JSON → JSON-RPC</h2>
+<p>Message ఏ format లో వెళ్తుంది? <b>JSON</b> — Python, C, C++ ఏ భాష అయినా అర్థం చేసుకునే data format. కానీ కేవలం JSON data లో "server ఈ data తో ఏం చేయాలి?" అనేది ఉండదు. అందుకే JSON కి కొన్ని fields కలిపి <b>JSON-RPC 2.0</b> తయారు చేశారు.</p>
+<p>క్రింద ఒక్కో message రకం ఎంచుకుని, <span style="color:var(--accent)">underline ఉన్న fields</span> నొక్కండి:</p>
+<div class="w" data-widget="jsonrpc"></div>
+<div class="box warn"><b class="t">చిన్న సవరణ</b>Video లో ఒకచోట "2.2" అని వినిపిస్తుంది — సరైనది <code>"jsonrpc": "2.0"</code>. అలాగే "server బతికే ఉందా?" అని అడిగే <code>ping</code> నిజానికి ఒక request (దానికి empty response వస్తుంది). Notification కి ఉదాహరణలు: <code>notifications/initialized</code>, <code>notifications/progress</code>, <code>notifications/cancelled</code> — వీటికి <code>id</code> ఉండదు, జవాబు రాదు.</div>
+<div class="box int"><b class="t">Interview point</b>మూడు రకాలు: <b>request</b> (id ఉంటుంది) → <b>result</b> లేదా <b>error</b> (అదే id తో). <b>Notification</b> కి id ఉండదు, జవాబు ఆశించం. <code>id</code> వల్లే ఏ జవాబు ఏ ప్రశ్నదో client కి తెలుస్తుంది.</div>
+</template>
+
+<template data-id="p3-transport" data-part="Part 3 · MCP ఎలా మాట్లాడుతుంది" data-title="Transport: STDIO vs Streamable HTTP" data-vid="uQO5MLv7BkI" data-t="550">
+<div class="kicker">Part 3 · పాఠం 3 · Animated</div>
+<h1>Transport — messages ప్రయాణించే రోడ్డు</h1>
+<p>JSON-RPC అనేది <i>భాష</i>. ఆ భాషలోని messages ఏ <i>రోడ్డు</i> మీద వెళ్తాయి? ఆ రోడ్డే <b>transport</b>. MCP రెండు standard transports పెట్టింది:</p>
+<h2>5. STDIO — ఒకే machine లో</h2>
+<p>Laptop లో host app ఒక process గా, MCP server ఇంకో process గా run అవుతాయి. Host server process ని <b>తనే start</b> చేస్తుంది. Client request ని server యొక్క <code>stdin</code> లో రాస్తుంది → server execute చేసి output ని <code>stdout</code> లో రాస్తుంది → client అక్కడి నుంచి చదువుతుంది.</p>
+<p>లాభాలు: చాలా వేగం, internet అక్కర్లేదు, ports లేవు, sign-in లేదు. నష్టం: మీ machine లో మాత్రమే, వేరేవాళ్ళు వాడలేరు.</p>
+<h2>6. HTTP, SSE, Streamable HTTP — internet లో</h2>
+<p>Server deploy చేస్తే మనకు ఒక <b>URL</b> వస్తుంది. అదే JSON-RPC message ని <b>HTTP POST</b> లో body గా పంపుతాం (headers లో auth కూడా) — API call లాగే. Status codes కూడా వస్తాయి.</p>
+<p>Claude లో "Bahubali plot చెప్పు" అంటే జవాబు line by line వస్తుంది — <b>streaming</b>. అలాగే ఒక tool చాలాసేపు పడితే server progress updates ని stream చేయొచ్చు: ఒక request పంపితే server చాలా events వరుసగా పంపుతుంది. దీనికి వాడే technique <b>SSE (Server-Sent Events)</b>. HTTP + streaming కలిపి <b>Streamable HTTP</b>.</p>
+<div class="w" data-widget="transport"></div>
+<div class="box note"><b class="t">Custom transport?</b>Courier కి బదులు "custom route" కూడా సాధ్యమే, కానీ MCP standard చేసింది ఈ రెండింటినే — local కి STDIO, remote కి Streamable HTTP.</div>
+</template>
+
+<template data-id="p3-compare" data-part="Part 3 · MCP ఎలా మాట్లాడుతుంది" data-title="Local vs Remote — quick comparison" data-vid="uQO5MLv7BkI" data-t="1011">
+<div class="kicker">Part 3 · పాఠం 4</div>
+<h1>Local vs Remote — ఒక్క table లో</h1>
+<table><tr><th></th><th>Local (STDIO)</th><th>Remote (Streamable HTTP)</th></tr>
+<tr><td>Server ఎవరు start చేస్తారు</td><td>Host app తనే process start చేస్తుంది</td><td>ముందే deploy అయి run అవుతూ ఉంటుంది</td></tr>
+<tr><td>ఎక్కడ</td><td>మీ laptop లో</td><td>Network / cloud లో</td></tr>
+<tr><td>Config లో ఏమి ఇవ్వాలి</td><td><code>command</code> + <code>args</code></td><td>URL</td></tr>
+<tr><td>Message ఎలా వెళ్తుంది</td><td>stdin / stdout</td><td>HTTP POST (+ SSE streaming)</td></tr>
+<tr><td>ఎవరు వాడగలరు</td><td>మీరు మాత్రమే</td><td>ఏ app అయినా, ఎవరైనా</td></tr>
+<tr><td>Sign-in</td><td>అవసరం లేదు</td><td><b>తప్పనిసరి</b></td></tr>
+<tr><td>Logs</td><td>మీ machine లో</td><td>మీరు ఎక్కడ పెడితే అక్కడ</td></tr></table>
+<div class="box de"><b class="t">Data engineer కి</b>STDIO = ఒకే EC2 లో రెండు processes pipe ద్వారా మాట్లాడుకోవడం. Streamable HTTP = API Gateway వెనుక ఉన్న service ని call చేయడం. Remote అంటే వెంటనే auth, scaling, logging గురించి ఆలోచించాలి — మనకు అలవాటైన విషయాలే.</div>
+</template>
+
+<template data-id="p3-versions" data-part="Part 3 · MCP ఎలా మాట్లాడుతుంది" data-title="పాత MCP vs కొత్త MCP" data-vid="uQO5MLv7BkI" data-t="1073">
+<div class="kicker">Part 3 · పాఠం 5 · Timeline</div>
+<h1>7. MCP ఎలా మారుతూ వచ్చింది</h1>
+<p>Anthropic MCP ని release చేశాక ఒక్క సంవత్సరంలోనే చాలా మార్పులు వచ్చాయి. ప్రతి version కి ఒక date పేరు ఉంటుంది (ఉదా. <code>2025-06-18</code>). Client, server <code>initialize</code> సమయంలో ఈ <code>protocolVersion</code> ని match చేసుకుంటాయి — match కాకపోతే communication జరగదు.</p>
+<div class="w" data-widget="timeline"></div>
+<div class="box int"><b class="t">Stateless ఎందుకు?</b>Connection (session) గుర్తుంచుకునే server ని పది copies గా scale చేస్తే, load balancer ప్రతి request ని అదే copy కి పంపాలి — కష్టం. Stateless అయితే ఏ copy అయినా ఏ request నైనా handle చేయగలదు, API లాగా. "అయితే ఏ జవాబు ఏ ప్రశ్నదో ఎలా తెలుస్తుంది?" అంటే — JSON-RPC <code>id</code>, మరియు అవసరమైన context ని request తోనే పంపడం.</div>
+<p><b>Part 3 recap:</b> Protocol (నియమాలు) → RPC (దూరం నుంచి పని) → JSON-RPC 2.0 (భాష: jsonrpc, id, method, params / result / error) → Transport (రోడ్డు) → STDIO (local) / Streamable HTTP (remote) → spec versions.</p>
+<div data-widget="quiz" data-q="p3"></div>
+</template>
+
+<!-- ============ PART 4 ============ -->
+<template data-id="p4-tools" data-part="Part 4 · Server ఏమి ఇస్తుంది" data-title="Tools — LLM ఎంచుకుంటుంది" data-vid="R28nZJIjNqo" data-t="57">
+<div class="kicker">Part 4 · పాఠం 1</div>
+<h1>Tools — LLM నిర్ణయిస్తుంది</h1>
+<p>MCP server client కి నాలుగు రకాల విషయాలు ఇవ్వగలదు: <b>Tools, Resources, Prompts, Forms (Elicitation)</b>. మొదటిది tools.</p>
+<div class="box eli"><b class="t">సింపుల్ గా</b>Tool = server లో ఉన్న ఒక function. ఉదా: <code>create_trip</code>, <code>add_expense</code>, <code>settle_up</code>. Developer వాటిని server లో రాస్తారు. Client "నీ దగ్గర ఏ tools ఉన్నాయి?" అని అడుగుతుంది (<code>tools/list</code>). User prompt చూసి <b>ఏ tool వాడాలో LLM నిర్ణయిస్తుంది</b> — మనం కాదు.</div>
+<p>Video లో Claude లో "Loading tools…" అని కనిపించి, తర్వాత <code>create_trip</code> వాడింది. మరో prompt కి మళ్ళీ tools load అయి వేరే tool వాడింది.</p>
+<h3>Trip Splitter లోని 8 tools</h3>
+<div class="row" style="gap:6px">
+<code>create_trip</code><code>list_trips</code><code>add_member</code><code>add_expense</code><code>list_expenses</code><code>get_balances</code><code>settle_up</code><code>delete_expense</code></div>
+<div class="box warn"><b class="t">సమస్య</b>ప్రతి prompt కీ tools అన్నీ LLM context లోకి వెళ్తాయి. 10 servers, ఒక్కోదాంట్లో 10 tools అంటే 100 tool descriptions context ని నింపేస్తాయి. ఇక్కడే resources ఉపయోగపడతాయి.</div>
+</template>
+
+<template data-id="p4-resources" data-part="Part 4 · Server ఏమి ఇస్తుంది" data-title="Resources — అదనపు context" data-vid="R28nZJIjNqo" data-t="182">
+<div class="kicker">Part 4 · పాఠం 2</div>
+<h1>Resources — model కి అదనపు context</h1>
+<p>Tools మాత్రమే ఉంటే ప్రతిదీ model ద్వారా వెళ్ళాలి — AI చేతికి నేరుగా data ఇవ్వలేం. <b>Resource</b> అంటే server ఇచ్చే <b>చదవడానికి మాత్రమే ఉండే data</b>, ఒక URI తో: ఉదా. <code>trip://goa/ledger</code>, <code>trip://goa/members</code>.</p>
+<p>ఇది model కి extra context ఇస్తుంది — model tools మీద ఆధారపడాల్సిన అవసరం తగ్గుతుంది. Resource ని <b>మీరు</b> prompt ఇచ్చేటప్పుడు attach చేయొచ్చు (Kiro లో "Add context → MCP"), లేదా host/LLM ఎంచుకోవచ్చు.</p>
+<table><tr><th></th><th>Tool</th><th>Resource</th></tr>
+<tr><td>ఏమిటి</td><td>చర్య (action) — ఏదైనా చేస్తుంది</td><td>Data — చదవడానికి</td></tr>
+<tr><td>ఉదాహరణ</td><td><code>add_expense(...)</code></td><td>Trip ledger</td></tr>
+<tr><td>ఎవరు ఎంచుకుంటారు</td><td>LLM</td><td>మీరు లేదా LLM</td></tr>
+<tr><td>FastMCP decorator</td><td><code>@mcp.tool</code></td><td><code>@mcp.resource("uri")</code></td></tr></table>
+<div class="box de"><b class="t">Data engineer కి</b>Tool = <code>INSERT/DELETE</code> చేసే stored procedure. Resource = read-only view. View ని query లో join చేసినట్టే resource ని prompt కి attach చేస్తాం.</div>
+</template>
+
+<template data-id="p4-prompts" data-part="Part 4 · Server ఏమి ఇస్తుంది" data-title="Prompts — ready-made templates" data-vid="R28nZJIjNqo" data-t="250">
+<div class="kicker">Part 4 · పాఠం 3</div>
+<h1>Prompts — developer రాసిన templates</h1>
+<p>Settle-up message అడిగిన ప్రతిసారి మనం prompt ఎలా రాస్తామో దాన్ని బట్టి output మారుతుంది. ఇది వద్దు. MCP ఎలా వాడాలో బాగా తెలిసిన వ్యక్తి — <b>server developer</b> — ఒక మంచి prompt ని server లోనే రాసి పెడతారు:</p>
+<pre><code><span class="cm"># server.py లో ఒక prompt (సరళీకరించిన sketch)</span>
+<span class="kw">@mcp.prompt</span>
+<span class="kw">def</span> <span class="fn">settle_up_message</span>(trip_id: str) -> str:
+    <span class="st">"""Draft a friendly WhatsApp settle-up message for a trip."""</span>
+    <span class="kw">return</span> (<span class="st">f"Write a short friendly WhatsApp message to the {trip_id} trip group "</span>
+            <span class="st">"to settle up. Use exactly the payments from the settle_up tool."</span>)</code></pre>
+<p>Claude లో connector menu లో "settle up message", "trip summary" అనే రెండు prompts కనిపిస్తాయి. ఒకటి ఎంచుకుని <code>trip_id</code> ఇస్తే చాలు — మిగతా prompt తనంతట అదే వెళ్తుంది.</p>
+<div class="box int"><b class="t">ముఖ్యమైన తేడా</b>Prompts ని LLM <b>తనంతట తాను ఎంచుకోదు</b>. User chat window లో (slash command / menu లో) ఎంచుకోవాలి.</div>
+</template>
+
+<template data-id="p4-elicit" data-part="Part 4 · Server ఏమి ఇస్తుంది" data-title="Elicitation (Forms) — server user ని అడుగుతుంది" data-vid="R28nZJIjNqo" data-t="347">
+<div class="kicker">Part 4 · పాఠం 4</div>
+<h1>Elicitation — server తిరిగి user ని అడుగుతుంది</h1>
+<p>ఇప్పటివరకు ఎప్పుడూ client server ని అడుగుతూ వచ్చింది. Elicitation లో మొదటిసారి <b>server user ని</b> (client ద్వారా) అడుగుతుంది. ఉదా: ఖర్చు delete చేసే ముందు "నిజంగా delete చేయాలా?" అనే pop-up.</p>
+<div class="w"><div class="wt">ప్రయత్నించండి</div>
+<p style="margin-top:0">"Cabs ఖర్చు delete చెయ్యి" అని అడిగారు. Server elicitation పంపింది:</p>
+<button class="btn pri" id="elDemo">Delete expense: Cabs (€47.98)</button>
+<div class="cap" id="elCap">—</div></div>
+<p>Form లో ఏ fields అడగాలి (yes/no, ఒక number, ఒక choice…) అనేది developer నిర్ణయిస్తారు. Destructive actions (delete, payment) కి ఇది తప్పనిసరిగా వాడాలి. Answer మూడు రకాలు: <b>accept</b> (data తో), <b>decline</b>, <b>cancel</b>.</p>
+<div class="box int"><b class="t">Interview point</b>Elicitation లో నిర్ణయం ఎప్పుడూ <b>human</b> దే — LLM yes/no చెప్పలేదు. Prompt injection వల్ల LLM తప్పుదారి పట్టినా, delete ముందు మనిషి confirm చేయాలి.</div>
+</template>
+
+<template data-id="p4-who" data-part="Part 4 · Server ఏమి ఇస్తుంది" data-title="ఎవరు ఏది ఎంచుకుంటారు? (interview answer)" data-vid="R28nZJIjNqo" data-t="401">
+<div class="kicker">Part 4 · పాఠం 5 · Game</div>
+<h1>ఎవరు ఏది ఎంచుకుంటారు?</h1>
+<p>Interview ప్రశ్న: "MCP server ఏమేమి offer చేస్తుంది, ఒక్కోదాన్ని ఎవరు ఎంచుకుంటారు?" క్రింద match చేసి check చేయండి.</p>
+<div class="w" data-widget="match"></div>
+<table><tr><th>Feature</th><th>ఎవరు ఎంచుకుంటారు</th><th>ఉదాహరణ</th></tr>
+<tr><td>Tools</td><td>🧠 ఎప్పుడూ LLM</td><td>add_expense</td></tr>
+<tr><td>Resources</td><td>🙋 మీరు లేదా 🧠 LLM / app</td><td>trip ledger</td></tr>
+<tr><td>Prompts</td><td>🙋 ఎప్పుడూ user</td><td>settle-up message</td></tr>
+<tr><td>Forms / Elicitation</td><td>🙋 user yes/no చెప్పాలి</td><td>delete confirm</td></tr></table>
+<h3>ఏ apps ఏమి support చేస్తాయి?</h3>
+<p>ఇది కొత్త topic కాబట్టి అన్ని hosts అన్ని features support చేయవు. Balaji గారు VS Code, Claude, Kiro లో test చేశారు — వారి test లో <b>Kiro అన్నీ support చేసింది</b>. అయినా server build చేసేటప్పుడు నాలుగూ build చేయాలి; host support తర్వాత వస్తుంది.</p>
+<div class="box note"><b class="t">Bonus (spec లో ఇంకా ఉన్నవి)</b>Client వైపు నుంచి server కి ఇచ్చే features కూడా ఉన్నాయి: <b>sampling</b> (server, host యొక్క LLM ని వాడుకోవడం), <b>roots</b> (ఏ folders వాడొచ్చో host చెప్పడం). Video లో వీటి గురించి లేదు, కానీ senior interviews లో అడగొచ్చు.</div>
+<div data-widget="quiz" data-q="p4"></div>
+</template>
+
+<!-- ============ PART 5 ============ -->
+<template data-id="p5-stack" data-part="Part 5 · FastMCP తో Build" data-title="Tech stack & machine setup" data-vid="armUKCS14DY" data-t="24">
+<div class="kicker">Part 5 · పాఠం 1</div>
+<h1>Tech stack, machine setup</h1>
+<table><tr><th>Tool</th><th>ఎందుకు</th></tr>
+<tr><td><b>Python 3.13</b></td><td>Video లో test చేసిన version</td></tr>
+<tr><td><b>uv</b></td><td><code>pip</code> లాంటి package manager, కానీ చాలా వేగం; project, venv, lock file అన్నీ తనే చూసుకుంటుంది</td></tr>
+<tr><td><b>FastMCP</b></td><td>Protocol (JSON-RPC, transports) అంతా ఇదే handle చేస్తుంది — మనం logic మాత్రమే రాస్తాం. Video లో version <code>4.1.8</code></td></tr>
+<tr><td><b>MCP Inspector</b></td><td>LLM లేకుండానే server ని browser లో test చేసే client (Node.js / npx కావాలి)</td></tr>
+<tr><td><b>VS Code / Kiro</b></td><td>ఏ IDE అయినా సరే</td></tr></table>
+<h2>Install (macOS)</h2>
+<pre><code><span class="cm"># 1. uv</span>
+curl -LsSf https://astral.sh/uv/install.sh | sh
+<span class="cm"># 2. git (Xcode command line tools)</span>
+xcode-select --install
+<span class="cm"># 3. nvm + Node LTS (Inspector కోసం npx)</span>
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
+nvm install --lts</code></pre>
+<p>Windows లో uv కోసం: <code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code>, Node కోసం nodejs.org installer.</p>
+<div class="box de"><b class="t">Data engineer కి</b>uv గురించి మన Python Engineering guide లో వివరంగా ఉంది — <a href="../python-engineering/">అక్కడ చూడండి</a>.</div>
+</template>
+
+<template data-id="p5-init" data-part="Part 5 · FastMCP తో Build" data-title="uv init, FastMCP add, git" data-vid="armUKCS14DY" data-t="455">
+<div class="kicker">Part 5 · పాఠం 2</div>
+<h1>Project తయారు చేయడం</h1>
+<pre><code>mkdir trip-splitter &amp;&amp; cd trip-splitter
+
+<span class="cm"># git setup</span>
+git init -b main
+git config user.name  <span class="st">"your-name"</span>
+git config user.email <span class="st">"you@example.com"</span>
+
+<span class="cm"># Python package (src layout) సృష్టించు</span>
+uv init --package --python 3.13 --name trip-splitter
+
+<span class="cm"># FastMCP add చెయ్యి (video లో pin చేసిన version)</span>
+uv add fastmcp==4.1.8
+uv run fastmcp version</code></pre>
+<p><code>uv init --package</code> తర్వాత ఇలా వస్తుంది:</p>
+<pre><code>trip-splitter/
+├── pyproject.toml        <span class="cm"># పేరు, version, description, dependencies</span>
+├── .python-version
+├── README.md
+└── src/
+    └── trip_splitter/
+        └── __init__.py   <span class="cm"># "Hello from trip-splitter!" అనే main()</span></code></pre>
+<p><code>pyproject.toml</code> చాలా ముఖ్యమైన file — package పేరు, version, dependencies అన్నీ ఇక్కడే. <code>uv add</code> చేస్తే uv తనే dependencies ఇక్కడ రాస్తుంది. <code>.gitignore</code> లో <code>.venv/</code>, <code>data/</code>, <code>.env</code> లాంటివి పెట్టండి — personal data git కి వెళ్ళకూడదు.</p>
+<div class="box note"><b class="t">Version గమనిక</b>FastMCP వేగంగా మారుతుంది. Video లోని version (4.1.8) pin చేస్తే code అలాగే పని చేస్తుంది. Latest వాడితే <a href="https://gofastmcp.com" target="_blank" rel="noopener">gofastmcp.com</a> docs చూడండి.</div>
+</template>
+
+<template data-id="p5-first" data-part="Part 5 · FastMCP తో Build" data-title="మొదటి MCP server — 10 lines" data-vid="armUKCS14DY" data-t="852">
+<div class="kicker">Part 5 · పాఠం 3</div>
+<h1>మొదటి MCP server — hello tool</h1>
+<p><code>src/trip_splitter/server.py</code> అనే file తయారు చేయండి:</p>
+<pre><code><span class="kw">from</span> fastmcp <span class="kw">import</span> FastMCP
+
+mcp = FastMCP(<span class="st">"trip-splitter"</span>)
+
+<span class="kw">@mcp.tool</span>
+<span class="kw">def</span> <span class="fn">hello</span>(name: str) -> str:
+    <span class="st">"""Say hello to a person by name and confirm the server is running."""</span>
+    <span class="kw">return</span> <span class="st">f"Hello {name}! Trip Splitter server is running."</span>
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    mcp.run()          <span class="cm"># default transport = STDIO</span>
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    main()</code></pre>
+<div class="w"><div class="wt">ఒక్కో భాగం ఏమి చేస్తుంది</div>
+<div class="tabs" id="annTabs"></div><div class="cap" id="annCap"></div></div>
+<p>తర్వాత <code>pyproject.toml</code> లో script entry ని server.py కి మార్చండి:</p>
+<pre><code>[project.scripts]
+trip-splitter = <span class="st">"trip_splitter.server:main"</span></code></pre>
+<div class="box eli"><b class="t">అంతే!</b>"Agents చాలా కష్టం" అని భయపెడతారు — కానీ server అంటే plain Python function + ఒక decorator. Python వస్తే మీ సొంత server రాయొచ్చు.</div>
+</template>
+
+<template data-id="p5-run" data-part="Part 5 · FastMCP తో Build" data-title="STDIO లో run + raw JSON-RPC" data-vid="armUKCS14DY" data-t="1006">
+<div class="kicker">Part 5 · పాఠం 4</div>
+<h1>Server run చేసి, raw JSON-RPC తో మాట్లాడడం</h1>
+<pre><code>uv run trip-splitter
+<span class="cm"># → FastMCP banner ... Starting MCP server 'trip-splitter' with transport 'stdio'</span></code></pre>
+<p>Laptop లో run అవుతోంది కాబట్టి transport automatic గా <b>STDIO</b>. ఇప్పుడు Part 3 లో నేర్చుకున్న JSON-RPC message ని మనమే stdin లోకి పంపి చూద్దాం:</p>
+<pre><code>echo <span class="st">'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"terminal","version":"0.1"}}}'</span> \
+  | uv run trip-splitter</code></pre>
+<p>Server stdout లో ఇలాంటి జవాబు ఇస్తుంది (కుదించాం):</p>
+<pre><code>{<span class="st">"jsonrpc"</span>:<span class="st">"2.0"</span>,<span class="st">"id"</span>:1,<span class="st">"result"</span>:{
+  <span class="st">"protocolVersion"</span>:<span class="st">"2025-06-18"</span>,
+  <span class="st">"capabilities"</span>:{<span class="st">"tools"</span>:{...},<span class="st">"resources"</span>:{...},<span class="st">"prompts"</span>:{...}},
+  <span class="st">"serverInfo"</span>:{<span class="st">"name"</span>:<span class="st">"trip-splitter"</span>,<span class="st">"version"</span>:<span class="st">"4.1.8"</span>}}}</code></pre>
+<p>గమనించండి: మనం <code>id: 1</code> పంపాం, జవాబులో కూడా <code>id: 1</code>. Part 3 లోని theory అంతా ఇక్కడ కళ్ళముందు కనిపిస్తుంది.</p>
+<p><code>serverInfo.version</code> లో FastMCP version వచ్చింది. మన సొంత version కావాలంటే <code>FastMCP("trip-splitter", version="0.1.0")</code> అని ఇస్తే జవాబులో అదే వస్తుంది.</p>
+</template>
+
+<template data-id="p5-inspector" data-part="Part 5 · FastMCP తో Build" data-title="MCP Inspector" data-vid="armUKCS14DY" data-t="1300">
+<div class="kicker">Part 5 · పాఠం 5</div>
+<h1>MCP Inspector — LLM లేకుండా test</h1>
+<p>Terminal లో JSON చదవడం కష్టం. <b>MCP Inspector</b> అంటే పైన web page ఉన్న ఒక MCP client. Backend లో ఏం జరుగుతుందో కళ్ళారా చూడొచ్చు.</p>
+<pre><code>npx @modelcontextprotocol/inspector \
+  uv --directory /Users/you/Desktop/trip-splitter run trip-splitter</code></pre>
+<p>Browser లో URL open అవుతుంది → <b>Connect</b> నొక్కండి. పైన tabs: <b>Tools, Prompts, Resources, Logs, Protocol, Console</b>.</p>
+<ol><li>Tools → <code>hello</code> → input "Balaji" → <b>Run tool</b></li>
+<li>Output: <code>Hello Balaji! Trip Splitter server is running.</code> — మన code లోని string అదే</li></ol>
+<div class="box de"><b class="t">Inspector లో మీరే LLM</b>Inspector లో tool ఎంచుకునేది, arguments నింపేది మీరే — అంటే మీరు LLM పాత్ర పోషిస్తున్నారు. అన్నీ సరిగ్గా పని చేశాక మాత్రమే agent కి అప్పగించండి. Unit test తర్వాత integration test లాగా.</div>
+<p>Milestone పూర్తయ్యాక commit: <code>git add . &amp;&amp; git commit -m "milestone 1: hello tool"</code></p>
+</template>
+
+<template data-id="p5-files" data-part="Part 5 · FastMCP తో Build" data-title="Trip Splitter code structure" data-vid="armUKCS14DY" data-t="1544">
+<div class="kicker">Part 5 · పాఠం 6 · Interactive</div>
+<h1>పూర్తి Trip Splitter — 4 files</h1>
+<p>Balaji గారు logic మొత్తం line by line రాయలేదు — "ఈ రోజుల్లో code AI రాస్తుంది, మీరు <b>ఏం జరుగుతుందో అర్థం చేసుకోవాలి</b>" అన్నారు. Files ఇలా విభజించారు. ఒక్కో file నొక్కండి:</p>
+<div class="w" data-widget="files"></div>
+<div class="box warn"><b class="t">Copy-paste తర్వాత error</b>Inspector "Failed to connect — module not found: psycopg" అంది. కొత్త files వాడే packages install చేయలేదు కాబట్టి. పరిష్కారం:
+<pre><code>uv add httpx "psycopg[binary]" starlette</code></pre>
+Error message ని AI కి ఇచ్చి command అడగడం కూడా సరైన పద్ధతే — "AI ని ఇలా వాడాలి" అని video లో చెప్పారు.</div>
+</template>
+
+<template data-id="p5-server" data-part="Part 5 · FastMCP తో Build" data-title="server.py — tools, resources, prompts" data-vid="armUKCS14DY" data-t="1823">
+<div class="kicker">Part 5 · పాఠం 7</div>
+<h1>server.py — అన్నిటినీ MCP గా బయటపెట్టడం</h1>
+<p>Logic అంతా domain / fx / storage లో ఉంది. <code>server.py</code> చేసే పని: ఆ functions ని decorators తో <b>tool, resource, prompt</b> గా register చేయడం. ప్రతి function ని బయటపెట్టక్కర్లేదు — LLM కి కావలసినవి మాత్రమే. క్రింద <b>సరళీకరించిన sketch</b> (నిజమైన code లాగే structure):</p>
+<pre><code><span class="kw">from</span> fastmcp <span class="kw">import</span> FastMCP, Context
+<span class="kw">from</span> trip_splitter <span class="kw">import</span> domain, fx, storage
+
+mcp = FastMCP(<span class="st">"trip-splitter"</span>,
+              instructions=<span class="st">"Split trip expenses between friends. Money maths is done by tools."</span>)
+
+<span class="cm"># ---------- TOOLS (LLM ఎంచుకుంటుంది) ----------</span>
+<span class="kw">@mcp.tool</span>
+<span class="kw">def</span> <span class="fn">create_trip</span>(name: str, members: list[str], base_currency: str = <span class="st">"INR"</span>) -> dict:
+    <span class="st">"""Create a trip with its members. base_currency is an ISO code like EUR or INR."""</span>
+    <span class="kw">return</span> storage.create_trip(name, members, base_currency)
+
+<span class="kw">@mcp.tool</span>
+<span class="kw">def</span> <span class="fn">add_expense</span>(trip_id: str, description: str, amount: float, paid_by: str,
+                currency: str | None = None, split_between: list[str] | None = None) -> dict:
+    <span class="st">"""Add an expense. Converts currency and checks for duplicates before saving."""</span>
+    trip = storage.get_trip(trip_id)
+    amt = fx.convert(amount, currency <span class="kw">or</span> trip.base_currency, trip.base_currency)
+    <span class="kw">if</span> domain.is_duplicate(trip, description, amt, paid_by):
+        <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"duplicate"</span>, <span class="st">"message"</span>: <span class="st">"Same expense already exists"</span>}
+    <span class="kw">return</span> storage.save_expense(trip_id, domain.split_equally(amt, split_between <span class="kw">or</span> trip.members), ...)
+
+<span class="kw">@mcp.tool</span>
+<span class="kw">async def</span> <span class="fn">delete_expense</span>(trip_id: str, expense_id: str, ctx: Context) -> str:
+    <span class="st">"""Delete an expense after the user confirms."""</span>
+    answer = <span class="kw">await</span> ctx.elicit(<span class="st">f"Delete expense {expense_id}?"</span>, response_type=None)  <span class="cm"># 🙋 pop-up</span>
+    <span class="kw">if</span> answer.action != <span class="st">"accept"</span>:
+        <span class="kw">return</span> <span class="st">"Cancelled. Nothing deleted."</span>
+    storage.delete_expense(trip_id, expense_id)
+    <span class="kw">return</span> <span class="st">"Deleted."</span>
+<span class="cm"># ... list_trips, add_member, list_expenses, get_balances, settle_up</span>
+
+<span class="cm"># ---------- RESOURCES (read-only data) ----------</span>
+<span class="kw">@mcp.resource</span>(<span class="st">"trip://{trip_id}/ledger"</span>)
+<span class="kw">def</span> <span class="fn">trip_ledger</span>(trip_id: str) -> str:
+    <span class="kw">return</span> storage.ledger_as_text(trip_id)
+
+<span class="kw">@mcp.resource</span>(<span class="st">"trip://{trip_id}/members"</span>)
+<span class="kw">def</span> <span class="fn">trip_members</span>(trip_id: str) -> list[str]:
+    <span class="kw">return</span> storage.get_trip(trip_id).members
+
+<span class="cm"># ---------- PROMPTS (user ఎంచుకుంటారు) ----------</span>
+<span class="kw">@mcp.prompt</span>
+<span class="kw">def</span> <span class="fn">settle_up_message</span>(trip_id: str) -> str:
+    <span class="kw">return</span> <span class="st">f"Write a short friendly WhatsApp message to settle up trip {trip_id}. Use exactly the settle_up payments."</span>
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    mcp.run()</code></pre>
+<div class="box int"><b class="t">Docstrings, type hints ఎందుకు ముఖ్యం</b>FastMCP function పేరు, type hints, docstring నుంచే tool description + JSON schema తయారు చేస్తుంది. LLM చదివేది అదే. Docstring అస్పష్టంగా ఉంటే LLM తప్పు tool ఎంచుకుంటుంది లేదా తప్పు arguments ఇస్తుంది.</div>
+<p>Elicitation API version ని బట్టి కొంచెం మారుతుంది — మీరు వాడే FastMCP version docs లో <code>ctx.elicit</code> చూడండి.</p>
+</template>
+
+<template data-id="p5-test" data-part="Part 5 · FastMCP తో Build" data-title="Inspector లో test + SQLite లో data" data-vid="armUKCS14DY" data-t="1982">
+<div class="kicker">Part 5 · పాఠం 8</div>
+<h1>ప్రతి tool test చేసి, data చూడడం</h1>
+<ol>
+<li>Inspector మళ్ళీ start చేసి Connect → ఇప్పుడు Tools లో 8 tools, Prompts లో 2, Resources లో 2 కనిపిస్తాయి.</li>
+<li><code>create_trip</code>: name = Goa, members = [Balaji, Gautam, Aravind], base_currency = INR → Run.</li>
+<li>VS Code లో <code>data/</code> folder, ఒక SQLite database కనిపిస్తాయి. "SQLite Viewer" extension install చేసి file open చేస్తే <code>trips</code> table లో Goa / INR, <code>members</code> table లో ముగ్గురు.</li>
+<li><code>add_expense</code>: trip_id (copy చేసి), description = Food, amount = 5000, paid_by = Balaji → balances లెక్క తేలి DB లోకి వెళ్తుంది.</li>
+<li>Resources → <code>trip ledger</code> → trip ఎప్పుడు create అయిందో కనిపిస్తుంది. Prompts → <code>settle up message</code> → trip_id → పూర్తి prompt text.</li>
+</ol>
+<div class="box de"><b class="t">Data engineer కి</b>Local లో SQLite, remote లో Postgres — <code>storage.py</code> లో ఈ swap చేసే abstraction ఉంది. Dev లో DuckDB/SQLite, prod లో Redshift/RDS వాడినట్టే.</div>
+</template>
+
+<template data-id="p5-connect" data-part="Part 5 · FastMCP తో Build" data-title="Kiro, VS Code, Claude కి connect" data-vid="armUKCS14DY" data-t="2370">
+<div class="kicker">Part 5 · పాఠం 9 · Tabs</div>
+<h1>మన local server ని agents కి connect చేయడం</h1>
+<p>Inspector లో మనమే LLM. ఇప్పుడు నిజమైన agent కి అప్పగిద్దాం. ప్రతి app కి <code>mcp.json</code> లాంటి config file ఉంటుంది, చోటు మాత్రం వేరు. ముందు రెండు paths కావాలి:</p>
+<pre><code>which uv     <span class="cm"># → /Users/you/.local/bin/uv   (command)</span>
+pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--directory)</span></code></pre>
+<div class="w" data-widget="cfg"></div>
+<p>Save చేశాక Kiro లోని MCP servers panel లో "connected" + tools list కనిపిస్తుంది. కనిపించకపోతే app restart చేయండి. VS Code లో Start నొక్కితే "8 tools, 2 prompts…" అని చూపిస్తుంది — <b>ఒకే local server రెండు hosts కి ఒకేసారి connect</b> అయింది.</p>
+</template>
+
+<template data-id="p5-agent" data-part="Part 5 · FastMCP తో Build" data-title="Agent test & తర్వాత ఏమిటి" data-vid="armUKCS14DY" data-t="2642">
+<div class="kicker">Part 5 · పాఠం 10</div>
+<h1>Agent తో test, తర్వాత deployment</h1>
+<p>Kiro chat లో (permissions "supervised" లో):</p>
+<ol>
+<li>"Ahmedabad అనే trip create చెయ్యి, members Aravind, Balaji, Mayuri" → Kiro <code>create_trip</code> వాడడానికి అనుమతి అడుగుతుంది → Allow once. (Spellings తప్పుగా type చేసినా LLM సరిచేసుకుంది.)</li>
+<li>"ఆ trip లో 10,000 రూపాయల food expense, Aravind pay చేశాడు, సమానంగా split" → <code>add_expense</code></li>
+<li>VS Code లో Claude: "నా trips అన్నీ list చెయ్యి" → <code>list_trips</code> → Goa, Ahmedabad (అదే local DB!)</li>
+<li>"చివరి expense delete చెయ్యి" → <b>elicitation pop-up</b> → Delete → Submit</li>
+<li>Kiro → Add context → MCP → <code>trip summary</code> / <code>settle up message</code> prompts, slash commands లో <code>trip ledger</code> resource</li>
+</ol>
+<div class="box eli"><b class="t">పెద్ద చిత్రం</b>"Logic ని code లో build చెయ్యి, communication ని AI కి వదిలెయ్యి." MCP ఒక standard భాష కాబట్టి ఏ agent అయినా మాట్లాడగలదు — ఒకే knowledge ని ఎన్నో apps లో share చేయొచ్చు. YouTube shorts upload, thumbnails, channel management… మీ రోజువారీ సమస్యకు మీరే custom MCP రాయొచ్చు.</div>
+<h2>తర్వాత ఏమిటి</h2>
+<p>Series లో రాబోయేవి: <b>Remote deployment</b> (Streamable HTTP, Postgres) మరియు <b>Authentication</b>. అవి వచ్చాక ఈ course లో కలుపుతాం.</p>
+<div data-widget="quiz" data-q="p5"></div>
+</template>
+
+<!-- ============ INTERVIEW ============ -->
+<template data-id="p6-cards" data-part="Interview Prep" data-title="Flashcards — 20 interview ప్రశ్నలు">
+<div class="kicker">Interview Prep</div>
+<h1>Flashcards</h1>
+<p>Card నొక్కితే తిరుగుతుంది. జవాబు గట్టిగా చెప్పి తర్వాత flip చేయండి. Interview English లో జరుగుతుంది కాబట్టి ప్రతి జవాబు చివర ఒక English line ఇచ్చాం.</p>
+<div class="w" data-widget="flash"></div>
+</template>
+
+<template data-id="p6-final" data-part="Interview Prep" data-title="Final quiz + cheat sheet">
+<div class="kicker">Interview Prep</div>
+<h1>Final quiz</h1>
+<div data-widget="quiz" data-q="final"></div>
+<h2>Cheat sheet</h2>
+<table>
+<tr><th>Term</th><th>ఒక్క లైన్‌లో</th></tr>
+<tr><td>MCP</td><td>AI apps tools/data/prompts ని వాడడానికి standard protocol</td></tr>
+<tr><td>Host</td><td>LLM వాడే app (Claude Desktop, VS Code, Kiro)</td></tr>
+<tr><td>Client</td><td>Host లోపల, ఒక server తో 1:1 మాట్లాడే భాగం (SIM card)</td></tr>
+<tr><td>Server</td><td>మనం రాసే plain code — tools, resources, prompts</td></tr>
+<tr><td>JSON-RPC 2.0</td><td>Message format: jsonrpc, id, method, params → result / error; notification కి id లేదు</td></tr>
+<tr><td>STDIO</td><td>Local transport — host server process ని start చేసి stdin/stdout లో మాట్లాడుతుంది</td></tr>
+<tr><td>Streamable HTTP</td><td>Remote transport — HTTP POST + అవసరమైతే SSE stream</td></tr>
+<tr><td>Tool</td><td>Action; LLM ఎంచుకుంటుంది</td></tr>
+<tr><td>Resource</td><td>Read-only context; user లేదా LLM/app</td></tr>
+<tr><td>Prompt</td><td>Developer template; user ఎంచుకుంటారు</td></tr>
+<tr><td>Elicitation</td><td>Server user ని అడగడం (confirm forms)</td></tr>
+<tr><td>FastMCP</td><td>Python framework — <code>@mcp.tool</code>, <code>@mcp.resource</code>, <code>@mcp.prompt</code>, <code>mcp.run()</code></td></tr>
+<tr><td>Inspector</td><td>Browser UI ఉన్న test client — <code>npx @modelcontextprotocol/inspector</code></td></tr>
+<tr><td>mcp.json</td><td>Host config: local కి command+args, remote కి URL</td></tr>
+</table>
+<p style="color:var(--muted);font-size:14px">Credit: content Balaji Chippada గారి "MCP Full Course 2026" videos ఆధారంగా, మన మాటల్లో తెలుగులో తిరిగి రాశాం. Spec వివరాలు (JSON-RPC, versions) modelcontextprotocol.io తో సరిచూశాం.</p>
+</template>
+
+<script>
+(function(){
+"use strict";
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+           set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+var KEY='mcp-te-v1';
+var state=store.get(KEY,{done:{},quiz:{}});
+function save(){store.set(KEY,state);}
+
+/* theme */
+var root=document.documentElement,th=store.get('mcp-te-theme',null);
+if(th)root.setAttribute('data-theme',th);
+document.getElementById('theme').onclick=function(){
+  var dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+  var n=dark?'light':'dark';root.setAttribute('data-theme',n);store.set('mcp-te-theme',n);};
+
+/* lessons */
+var tpls=[].slice.call(document.querySelectorAll('template[data-id]'));
+var L=tpls.map(function(t){return{id:t.dataset.id,part:t.dataset.part,title:t.dataset.title,vid:t.dataset.vid,t:t.dataset.t,tpl:t};});
+var side=document.getElementById('side'),view=document.getElementById('view');
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function buildSide(){
+  var h='',part='';
+  L.forEach(function(l){
+    if(l.part!==part){part=l.part;h+='<h4>'+esc(part)+'</h4>';}
+    h+='<a href="#'+l.id+'" data-id="'+l.id+'" class="'+(state.done[l.id]?'done':'')+'"><span class="ck">'+(state.done[l.id]?'✓':'○')+'</span><span>'+esc(l.title)+'</span></a>';
+  });
+  side.innerHTML=h;
+  var n=L.filter(function(l){return state.done[l.id];}).length,p=Math.round(n/L.length*100);
+  document.getElementById('pct').textContent=p+'%';document.getElementById('barI').style.width=p+'%';
+}
+function fmtT(s){s=+s;return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+function show(id){
+  var i=L.findIndex(function(l){return l.id===id;});if(i<0)i=0;var l=L[i];
+  view.innerHTML='';
+  if(l.vid){var v=document.createElement('div');v.className='vid';
+    v.innerHTML='▶ Video: <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+l.vid+'&t='+l.t+'s">'+esc(l.part.split('·')[0])+'— '+fmtT(l.t)+' నుంచి చూడండి</a>';
+    view.appendChild(v);}
+  view.appendChild(l.tpl.content.cloneNode(true));
+  var nav=document.createElement('div');nav.className='navbtns';
+  var prev=L[i-1],next=L[i+1];
+  nav.innerHTML=(prev?'<a class="btn" href="#'+prev.id+'">← '+esc(prev.title)+'</a>':'<span></span>')+
+    '<button class="btn done-btn'+(state.done[l.id]?' is':'')+'" id="doneB">'+(state.done[l.id]?'✓ పూర్తయింది':'పూర్తయింది అని గుర్తించు')+'</button>'+
+    (next?'<a class="btn pri" href="#'+next.id+'">'+esc(next.title)+' →</a>':'<span></span>');
+  view.appendChild(nav);
+  document.getElementById('doneB').onclick=function(){state.done[l.id]=!state.done[l.id];save();buildSide();show(l.id);};
+  [].forEach.call(side.querySelectorAll('a'),function(a){a.classList.toggle('on',a.dataset.id===l.id);});
+  initWidgets(view);addCopy(view);
+  document.title=l.title+' · MCP తెలుగులో';
+  window.scrollTo(0,0);closeMenu();
+}
+function route(){show((location.hash||'#home').slice(1));}
+window.addEventListener('hashchange',route);
+var menu=document.getElementById('menu'),scrim=document.getElementById('scrim');
+function closeMenu(){side.classList.remove('open');scrim.classList.remove('open');}
+menu.onclick=function(){if(innerWidth>900){side.style.display=side.style.display==='none'?'':'none';document.querySelector('.wrap').style.gridTemplateColumns=side.style.display==='none'?'minmax(0,1fr)':'';}else{side.classList.add('open');scrim.classList.add('open');}};
+scrim.onclick=closeMenu;
+
+function addCopy(el){[].forEach.call(el.querySelectorAll('pre'),function(p){
+  if(p.closest('.blk'))return;
+  var b=document.createElement('button');b.className='copy';b.textContent='Copy';
+  b.onclick=function(){var t=p.querySelector('code')?p.querySelector('code').innerText:p.innerText;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied ✓';},function(){b.textContent='Select & copy';});
+    setTimeout(function(){b.textContent='Copy';},1500);};
+  p.appendChild(b);});}
+
+/* ================= WIDGETS ================= */
+function initWidgets(el){
+  [].forEach.call(el.querySelectorAll('[data-widget]'),function(w){var f=W[w.dataset.widget];if(f)f(w);});
+  if(el.querySelector('#clickSteps'))clickSteps();
+  if(el.querySelector('#hubs'))hubs();
+  if(el.querySelector('#elDemo'))elDemo();
+  if(el.querySelector('#annTabs'))ann();
+}
+var W={};
+
+/* Part1: click counter */
+function clickSteps(){
+  var s=['📱 App open','🧳 Trip ఎంచుకో','📝 Description','📅 Calendar లో date','💶 Amount','💱 Currency మనమే convert','👤 Paid by','➗ Split shares లెక్క','✅ Save','📸 Screenshot → WhatsApp'];
+  var box=document.getElementById('clickSteps'),cap=document.getElementById('clickCap'),n=0;
+  s.forEach(function(t){var b=document.createElement('button');b.className='btn';b.textContent=t;
+    b.onclick=function(){if(b.disabled)return;b.disabled=true;n++;
+      cap.innerHTML=n<s.length?'<b>'+n+'</b> పనులు అయ్యాయి… ఇంకా '+(s.length-n)+' ఉన్నాయి 😓':'<b>'+n+' పనులు</b> — ఒక్క ఖర్చుకి! Trip లో 30 ఖర్చులు ఉంటే 300 పనులు. MCP తో: <b>ఒక్క వాక్యం</b> చాలు.';};
+    box.appendChild(b);});
+}
+/* Part1: hubs */
+function hubs(){
+  var S=[['Gmail','📧','"నా latest email చదువు" — Gmail open చేయకుండానే Claude చదువుతుంది.'],['Calendar','📅','"శుక్రవారం 6 కి meeting పెట్టు" — Calendar MCP event create చేస్తుంది.'],['Drive','📁','Drive files వెతికి చదువుతుంది.'],['Slack','💬','Channel messages చదివి reply drafts.'],['Figma','🎨','Design files నుంచి details.'],['Trip Splitter','🧳','మనం రాసిన custom server — ఖర్చులు, balances, settle-up.']];
+  var g=document.getElementById('hubs'),btns=document.getElementById('hubBtns'),cap=document.getElementById('hubCap');
+  var pos=[[20,20],[20,95],[20,170],[470,20],[470,95],[470,170]],h='';
+  S.forEach(function(s,i){var x=pos[i][0],y=pos[i][1];
+    var hx=i<3?230:410,hy=115;
+    h+='<path class="edge" id="he'+i+'" d="M'+(i<3?x+150:x)+' '+(y+20)+' L'+hx+' '+hy+'"/>';
+    h+='<g class="nd" id="hn'+i+'"><rect x="'+x+'" y="'+y+'" width="150" height="40" rx="9"/><text x="'+(x+75)+'" y="'+(y+25)+'" text-anchor="middle">'+s[1]+' '+s[0]+'</text></g>';
+    var b=document.createElement('button');b.className='btn';b.textContent=s[1]+' '+s[0];
+    b.onclick=function(){for(var j=0;j<S.length;j++){document.getElementById('he'+j).classList.toggle('hot',j===i);document.getElementById('hn'+j).classList.toggle('hot',j===i);}cap.textContent=s[2];};
+    btns.appendChild(b);});
+  g.innerHTML=h;
+}
+/* elicitation demo */
+function elDemo(){var cap=document.getElementById('elCap');
+  document.getElementById('elDemo').onclick=function(){modal('🗑️ Delete expense?','Cabs — €47.98 (Aravind paid). దీన్ని తిరిగి తేలేము.',[['accept','Delete'],['decline','వద్దు'],['cancel','Cancel']],function(a){
+    cap.innerHTML=a==='accept'?'✅ <b>accept</b> → server delete చేసింది. Human ఒప్పుకున్నాకే.':a==='decline'?'↩️ <b>decline</b> → server ఏమీ delete చేయలేదు.':'✖️ <b>cancel</b> → user form మూసేశారు; ఏమీ జరగలేదు.';});};}
+function modal(title,body,acts,cb){
+  var m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="mb" role="dialog" aria-modal="true"><div style="font:600 12px var(--mono);color:var(--muted);margin-bottom:4px">FORM FROM MCP SERVER · trip-splitter</div><h5>'+title+'</h5><p style="margin:4px 0 14px;font-size:15px">'+body+'</p><div class="row"></div></div>';
+  var r=m.querySelector('.row');
+  acts.forEach(function(a,i){var b=document.createElement('button');b.className='btn'+(i===0?' pri':'');b.textContent=a[1];b.onclick=function(){m.remove();cb(a[0]);};r.appendChild(b);});
+  document.body.appendChild(m);r.querySelector('button').focus();
+}
+
+/* ---------- Trip simulator ---------- */
+W.tripsim=function(w){
+  var RATE=102.13; // demo: 1 EUR = 102.13 INR
+  var S;
+  function reset(){S={trip:null,exp:[],step:0,lastId:0};}
+  reset();
+  w.innerHTML='<div class="wt">Trip Splitter simulator · Claude లాంటి host</div>'+
+    '<div class="sim"><div><div class="chat" id="chat" aria-live="polite"></div><div class="prompts" id="pr"></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn" id="rs">↺ మళ్ళీ మొదలు</button></div></div>'+
+    '<div class="panel3"><div class="blk l"><h5>🧠 LLM నిర్ణయం</h5><div id="llm">Prompt పంపండి…</div></div>'+
+    '<div class="blk c"><h5>⚙️ MCP server (plain code)</h5><div id="code">—</div></div>'+
+    '<div class="blk" style="background:var(--pre)"><h5>📒 Database (SQLite)</h5><div id="db">ఖాళీ</div></div></div></div>';
+  var chat=w.querySelector('#chat'),pr=w.querySelector('#pr'),llm=w.querySelector('#llm'),code=w.querySelector('#code'),db=w.querySelector('#db');
+  var P=[
+   {u:'Rotterdam అనే trip create చెయ్యి. Members: Balaji, Gautam, Mayuri, Bhargav, Aravind',run:function(){
+      S.trip={id:'trip_rtm',name:'Rotterdam',cur:'EUR',members:['Balaji','Gautam','Mayuri','Bhargav','Aravind']};
+      return{why:'Currency చెప్పలేదు. Rotterdam నెదర్లాండ్స్ లో ఉంది కాబట్టి <b>EUR</b> అని LLM ఊహించింది.',tool:'create_trip',args:{name:'Rotterdam',members:S.trip.members,base_currency:'EUR'},
+        code:'trips table లో row insert, 5 members save.',reply:'✅ Rotterdam trip create అయింది (EUR). 5 members add చేశాను.'};}},
+   {u:'Friday party కి 146 euros, Balaji pay చేశాడు, అందరికీ split చెయ్యి',ask:'ఏ Friday? గత Friday (నిన్న) నా?',ans:'అవును, నిన్నటి Friday',run:function(){
+      return addExp('Friday party',146,'EUR','Balaji','నిన్నటి Friday','"Friday" స్పష్టం కాలేదు కాబట్టి LLM ముందు <b>అడిగి</b> తర్వాత date వేసింది.');}},
+   {u:'Mayuri shopping కి 479 euros కట్టింది, అందరికీ split, ఈ రోజే',run:function(){
+      return addExp('Shopping',479,'EUR','Mayuri','ఈ రోజు','Prompt లో చిన్న తప్పులున్నా LLM అర్థం చేసుకుంది. Permissions auto కాబట్టి అడగకుండానే tool call.');}},
+   {u:'Mayuri shopping కి 479 euros కట్టింది, అందరికీ split, ఈ రోజే  (మళ్ళీ అదే!)',run:function(){
+      return{why:'అదే <code>add_expense</code> call చేసింది.',tool:'add_expense',args:{trip_id:S.trip.id,description:'Shopping',amount:479,currency:'EUR',paid_by:'Mayuri'},
+        code:'<b>Duplicate check</b>: ఇదే description + amount + payer ఇప్పటికే ఉంది → <code>{"status":"duplicate"}</code> తిరిగి పంపింది. ఏమీ save చేయలేదు.',
+        reply:'⚠️ ఈ Shopping €479 (Mayuri) ఇప్పటికే ఉంది. నిజంగా రెండోది add చేయాలా?'};}},
+   {u:'Aravind cabs కి 4900 రూపాయలు కట్టాడు, అందరికీ split',run:function(){
+      var r=addExp('Cabs',4900,'INR','Aravind','ఈ రోజు','Amount రూపాయల్లో ఉందని LLM గుర్తించి <code>currency: "INR"</code> పంపింది.');
+      r.code='<b>fx.py</b>: Frankfurter API నుంచి ఈ రోజు rate (demo: 1 EUR = ₹'+RATE+') → ₹4900 = <b>€'+(4900/RATE).toFixed(2)+'</b>. తర్వాత split, save.';return r;}},
+   {u:'Rotterdam trip లోని expenses అన్నీ list చెయ్యి',run:function(){
+      return{why:'"list" అనగానే <code>list_expenses</code> సరైనదని LLM ఎంచుకుంది.',tool:'list_expenses',args:{trip_id:S.trip.id},code:'expenses table నుంచి SELECT.',
+        reply:S.exp.map(function(e,i){return (i+1)+'. '+e.d+' — €'+e.a.toFixed(2)+' ('+e.p+')';}).join('\n')||'ఖర్చులు లేవు.'};}},
+   {u:'Aravind కట్టిన cabs expense delete చెయ్యి',run:function(done){
+      var e=S.exp.filter(function(x){return x.d==='Cabs';})[0];
+      if(!e){done({why:'Cabs expense లేదు.',tool:'list_expenses',args:{trip_id:S.trip.id},code:'—',reply:'Cabs అనే expense కనిపించలేదు.'});return;}
+      modal('🗑️ Delete expense?','Cabs — €'+e.a.toFixed(2)+' (Aravind). Server confirm అడుగుతోంది.',[['accept','Yes, delete'],['decline','వద్దు']],function(a){
+        if(a==='accept')S.exp=S.exp.filter(function(x){return x!==e;});
+        done({why:'<code>delete_expense</code> ఎంచుకుంది. కానీ yes/no చెప్పేది LLM కాదు — <b>మీరు</b>.',tool:'delete_expense',args:{trip_id:S.trip.id,expense_id:e.id},
+          code:'<b>Elicitation</b>: server form పంపింది → user: <b>'+a+'</b> → '+(a==='accept'?'row DELETE చేసింది.':'ఏమీ చేయలేదు.'),
+          reply:a==='accept'?'🗑️ Cabs expense delete అయింది.':'సరే, delete చేయలేదు.'});});},async:true},
+   {u:'Settle-up prompt వాడి WhatsApp message ఇవ్వు',run:function(){
+      var t=settle();
+      var msg='Hi Rotterdam gang! 🇳🇱\nSettle up:\n'+(t.length?t.map(function(x){return '• '+x[0]+' → '+x[1]+': €'+x[2].toFixed(2);}).join('\n'):'• అందరూ settled ✅')+'\nThanks all! 🙌';
+      return{why:'User <b>prompt</b> (settle_up_message) ఎంచుకున్నారు. తర్వాత LLM <code>settle_up</code> tool పిలిచి, ఆ numbers తో message రాసింది.',tool:'settle_up',args:{trip_id:S.trip.id},
+        code:'Balances: ప్రతి ఒక్కరికి (కట్టింది − వాటా). తర్వాత అతి తక్కువ transfers లెక్క (greedy). '+balHtml(),reply:msg};}}
+  ];
+  function addExp(d,amt,cur,p,when,why){
+    var eur=cur==='INR'?amt/RATE:amt;S.lastId++;
+    var e={id:'exp_'+S.lastId,d:d,a:eur,p:p,orig:cur==='INR'?'₹'+amt:'€'+amt};S.exp.push(e);
+    var each=eur/S.trip.members.length;
+    return{why:why,tool:'add_expense',args:{trip_id:S.trip.id,description:d,amount:amt,currency:cur,paid_by:p,date:when,split_between:'all'},
+      code:'Duplicate లేదు ✓ → €'+eur.toFixed(2)+' ని 5 మందికి సమానంగా: ఒక్కొక్కరు <b>€'+each.toFixed(2)+'</b>. expenses table లో save.',
+      reply:'✅ '+d+' €'+eur.toFixed(2)+' add చేశాను ('+p+' paid, 5 మందికి split).'};}
+  function nets(){var n={};S.trip.members.forEach(function(m){n[m]=0;});
+    S.exp.forEach(function(e){var each=e.a/S.trip.members.length;n[e.p]+=e.a;S.trip.members.forEach(function(m){n[m]-=each;});});return n;}
+  function balHtml(){var n=nets();return '<br>'+Object.keys(n).map(function(k){return k+': '+(n[k]>=0?'+':'')+n[k].toFixed(2);}).join(' · ');}
+  function settle(){var n=nets(),cr=[],dr=[],out=[];
+    Object.keys(n).forEach(function(k){if(n[k]>0.005)cr.push([k,n[k]]);else if(n[k]<-0.005)dr.push([k,-n[k]]);});
+    cr.sort(function(a,b){return b[1]-a[1];});dr.sort(function(a,b){return b[1]-a[1];});
+    var i=0,j=0;while(i<dr.length&&j<cr.length){var x=Math.min(dr[i][1],cr[j][1]);out.push([dr[i][0],cr[j][0],x]);dr[i][1]-=x;cr[j][1]-=x;if(dr[i][1]<0.005)i++;if(cr[j][1]<0.005)j++;}
+    return out;}
+  function add(cls,t){var m=document.createElement('div');m.className='msg '+cls;m.textContent=t;chat.appendChild(m);chat.scrollTop=chat.scrollHeight;}
+  function renderDb(){
+    if(!S.trip){db.textContent='ఖాళీ';return;}
+    db.innerHTML='<div style="font-size:13px"><b>trips</b>: '+S.trip.name+' ('+S.trip.cur+') · '+S.trip.members.length+' members</div>'+
+      (S.exp.length?'<table class="ledger"><tr><th>id</th><th>expense</th><th>paid</th><th>EUR</th></tr>'+S.exp.map(function(e){return '<tr><td>'+e.id+'</td><td>'+e.d+(e.orig.charAt(0)==='₹'?' ('+e.orig+')':'')+'</td><td>'+e.p+'</td><td>'+e.a.toFixed(2)+'</td></tr>';}).join('')+'</table>':'<div style="font-size:13px">expenses: 0</div>');}
+  function show(r){
+    llm.innerHTML=r.why+'<pre><code>'+esc(r.tool)+'('+esc(JSON.stringify(r.args,null,1))+')</code></pre>';
+    code.innerHTML=r.code;add('tool','⚙️ '+r.tool+' ✓');add('a',r.reply);renderDb();}
+  function renderPrompts(){
+    pr.innerHTML='<div style="font:600 12px var(--mono);color:var(--muted)">తర్వాతి prompt నొక్కండి ('+Math.min(S.step+1,P.length)+'/'+P.length+')</div>';
+    P.forEach(function(p,i){var b=document.createElement('button');b.textContent='💬 '+p.u;b.disabled=i!==S.step;if(i===S.step)b.className='next';
+      b.onclick=function(){go(i);};pr.appendChild(b);});
+    if(S.step>=P.length){var d=document.createElement('div');d.className='cap';d.innerHTML='🎉 Demo పూర్తయింది! గమనించండి: LLM భాష చూసుకుంది, డబ్బు లెక్కలన్నీ code చేసింది.';pr.appendChild(d);}
+  }
+  function go(i){var p=P[i];add('u',p.u);pr.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+    function fin(r){show(r);S.step=i+1;renderPrompts();}
+    setTimeout(function(){
+      if(p.ask){add('a','🤔 '+p.ask);llm.innerHTML='Tool call ముందు ambiguity: LLM user ని స్పష్టత అడుగుతోంది.';
+        setTimeout(function(){add('u',p.ans);setTimeout(function(){fin(p.run());},500);},700);return;}
+      if(p.async){p.run(fin);return;}
+      fin(p.run());},450);}
+  w.querySelector('#rs').onclick=function(){reset();chat.innerHTML='';llm.textContent='Prompt పంపండి…';code.textContent='—';renderDb();renderPrompts();};
+  add('a','👋 Trip Splitter connector on లో ఉంది. ఏం చేయాలి?');renderPrompts();
+};
+
+/* ---------- Part2 flow ---------- */
+W.flow=function(w){
+  var N={u:[20,30,'🙋 User','prompt type చేస్తారు'],h:[230,30,'Host','Claude Desktop'],c:[230,150,'MCP Client','host లోపల'],m:[460,30,'🧠 LLM','Anthropic servers'],s:[460,150,'⚙️ MCP Server','Trip Splitter']};
+  var E={uh:'M170 60 L230 60',hm:'M380 52 L460 52',mh:'M460 72 L380 72',hc:'M305 90 L305 150',cs:'M380 180 L460 180',sc:'M460 196 L380 196',ch:'M285 150 L285 90',hu:'M230 76 L170 76'};
+  var steps=[
+   ['uh','u','User: "Goa trip లో 2000 dinner, నేను pay చేశా, 4 మందికి split" అని type చేశారు.'],
+   ['hc','c','Host తన MCP client ద్వారా server ని "నీ దగ్గర ఏ tools ఉన్నాయి?" అని అడిగి list తెచ్చుకుంది (tools/list).'],
+   ['hm','m','Host: user message + tools list రెండూ LLM కి పంపింది.'],
+   ['mh','h','LLM నిర్ణయించింది: add_expense, arguments {amount:2000, paid_by:"me", split:4…}. ఇది కేవలం text/JSON — LLM ఏమీ execute చేయదు.'],
+   ['cs','s','Host ఆ tool call ని client కి ఇచ్చింది → client JSON-RPC "tools/call" request ని server కి పంపింది.'],
+   ['sc','c','Server (plain code) లెక్కించి, DB లో save చేసి, result తిరిగి పంపింది.'],
+   ['hm','m','Host ఆ result ని మళ్ళీ LLM కి ఇచ్చింది.'],
+   ['hu','u','LLM friendly reply రాసింది → Host user కి చూపించింది: "✅ Dinner add చేశాను, ఒక్కొక్కరు ₹500".']];
+  var h='<div class="wt">Tool-calling flow</div><svg viewBox="0 0 640 240" width="100%">';
+  Object.keys(E).forEach(function(k){h+='<path class="edge" data-e="'+k+'" d="'+E[k]+'" marker-end="url(#ar)"/>';});
+  h+='<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--muted)"/></marker></defs>';
+  Object.keys(N).forEach(function(k){var n=N[k];h+='<g class="nd" data-n="'+k+'"><rect x="'+n[0]+'" y="'+n[1]+'" width="'+(k==='u'?150:150)+'" height="60" rx="12"/><text x="'+(n[0]+75)+'" y="'+(n[1]+27)+'" text-anchor="middle">'+n[2]+'</text><text class="sub" x="'+(n[0]+75)+'" y="'+(n[1]+46)+'" text-anchor="middle">'+n[3]+'</text></g>';});
+  h+='</svg><div class="row"><button class="btn" id="fp">← ముందు</button><button class="btn pri" id="fn">తర్వాత →</button><button class="btn" id="fa">▶ Auto play</button></div><div class="dots" id="fd"></div><div class="cap" id="fc">"తర్వాత" నొక్కండి.</div>';
+  w.innerHTML=h;var i=-1,timer=null;
+  var fd=w.querySelector('#fd');steps.forEach(function(){fd.appendChild(document.createElement('i'));});
+  function r(){[].forEach.call(w.querySelectorAll('.edge'),function(e){e.classList.toggle('hot',i>=0&&e.dataset.e===steps[i][0]);});
+    [].forEach.call(w.querySelectorAll('.nd'),function(n){n.classList.toggle('hot',i>=0&&n.dataset.n===steps[i][1]);});
+    [].forEach.call(fd.children,function(d,j){d.classList.toggle('on',j<=i);});
+    w.querySelector('#fc').innerHTML=i<0?'"తర్వాత" నొక్కండి.':'<b>Step '+(i+1)+'/'+steps.length+':</b> '+steps[i][2];}
+  w.querySelector('#fn').onclick=function(){if(i<steps.length-1){i++;r();}};
+  w.querySelector('#fp').onclick=function(){if(i>-1){i--;r();}};
+  w.querySelector('#fa').onclick=function(){if(timer){clearInterval(timer);timer=null;this.textContent='▶ Auto play';return;}var b=this;b.textContent='⏸ Pause';i=-1;
+    timer=setInterval(function(){if(!document.body.contains(w)){clearInterval(timer);return;}i++;r();if(i>=steps.length-1){clearInterval(timer);timer=null;b.textContent='▶ Auto play';}},2600);};
+};
+
+/* ---------- Part2 clients ---------- */
+W.clients=function(w){
+  w.innerHTML='<div class="wt">Jira vs Wikipedia — ఇద్దరికీ "search" tool</div>'+
+  '<div class="tabs"><button aria-pressed="true" data-m="1">ఒకే client (తప్పు)</button><button aria-pressed="false" data-m="2">ఒక server కి ఒక client (సరైనది)</button></div>'+
+  '<p style="margin:4px 0">User: <b>"Bahubali producer ఎవరో search చెయ్యి"</b></p><div class="cl-demo" id="cd"></div><div class="cap" id="cc"></div>';
+  function r(m){
+    [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.m==m));});
+    var cd=w.querySelector('#cd'),cc=w.querySelector('#cc');
+    if(m==1){cd.innerHTML='<div>Host → <span class="srv bad">client</span> → <span class="srv bad">search</span> <span class="srv bad">search</span> <span class="srv">create_ticket</span> <span class="srv">get_page</span></div>';
+      cc.innerHTML='😵 LLM కి రెండు <code>search</code> tools కనిపిస్తున్నాయి — ఏది Jira దో, ఏది Wikipedia దో తెలియదు. తప్పు tool పిలిచే ప్రమాదం. ఒక server data మరొక server కి కూడా కనిపిస్తుంది.';}
+    else{cd.innerHTML='<div>Host → <span class="srv">client 1</span> → <span class="srv">Jira: search, create_ticket</span></div><div>Host → <span class="srv hl">client 2</span> → <span class="srv hl">Wikipedia: search, get_page</span></div>';
+      cc.innerHTML='✅ ఇప్పుడు "Wikipedia యొక్క search" అని స్పష్టం. ఇది general knowledge ప్రశ్న కాబట్టి LLM client 2 ఎంచుకుంది. Separation + privacy + scale సులభం.';}}
+  [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.onclick=function(){r(b.dataset.m);};});r(1);
+};
+
+/* ---------- Part3 JSON-RPC ---------- */
+W.jsonrpc=function(w){
+  var M={
+   req:{lab:'Request',txt:'{\n  @jsonrpc@: "2.0",\n  @id@: 7,\n  @method@: "tools/call",\n  @params@: {\n    "name": "add_expense",\n    "arguments": { "trip_id": "goa", "amount": 2000, "paid_by": "Balaji" }\n  }\n}'},
+   res:{lab:'Response (result)',txt:'{\n  @jsonrpc@: "2.0",\n  @id@: 7,\n  @result@: {\n    "content": [{ "type": "text", "text": "Added ₹2000, ₹500 each" }]\n  }\n}'},
+   err:{lab:'Error',txt:'{\n  @jsonrpc@: "2.0",\n  @id@: 7,\n  @error@: {\n    @code@: -32602,\n    "message": "Invalid params: amount must be > 0"\n  }\n}'},
+   ntf:{lab:'Notification',txt:'{\n  @jsonrpc@: "2.0",\n  @method@: "notifications/initialized"\n}'},
+   init:{lab:'Initialize (handshake)',txt:'{\n  @jsonrpc@: "2.0",\n  @id@: 1,\n  @method@: "initialize",\n  @params@: {\n    @protocolVersion@: "2025-06-18",\n    "capabilities": {},\n    "clientInfo": { "name": "claude-desktop", "version": "1.0" }\n  }\n}'}};
+  var T={jsonrpc:'ఎప్పుడూ "2.0". "నేను JSON-RPC 2.0 భాషలో మాట్లాడుతున్నా" అని చెప్తుంది.',
+   id:'Request కి ఒక నంబర్/string. జవాబు <b>అదే id</b> తో వస్తుంది — ఏ జవాబు ఏ ప్రశ్నదో కలిపే లింక్. Notification కి id ఉండదు.',
+   method:'ఏ పని చేయాలి: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>resources/read</code>, <code>prompts/get</code>…',
+   params:'ఆ పనికి కావలసిన వివరాలు — ఉదా. ఏ tool, ఏ arguments (arguments ని LLM నిర్ణయించింది).',
+   result:'పని విజయవంతమైతే వచ్చే output. Tool result లో <code>content</code> list ఉంటుంది.',
+   error:'తప్పు జరిగితే <code>result</code> కి బదులు <code>error</code> వస్తుంది — code + message.',
+   code:'Standard error codes: <code>-32700</code> parse error, <code>-32600</code> invalid request, <code>-32601</code> method not found, <code>-32602</code> invalid params, <code>-32603</code> internal error.',
+   protocolVersion:'Client, server ఒకే protocol version మీద agree అవ్వాలి — లేకపోతే communication జరగదు. Handshake లో ఇదే మొదటి పని.'};
+  var h='<div class="wt">JSON-RPC 2.0 explorer</div><div class="tabs">';
+  Object.keys(M).forEach(function(k,i){h+='<button data-k="'+k+'" aria-pressed="'+(i===0)+'">'+M[k].lab+'</button>';});
+  h+='</div><div class="jx" id="jx"></div><div class="cap" id="jc">ఒక field నొక్కండి.</div>';w.innerHTML=h;
+  function r(k){[].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});
+    w.querySelector('#jx').innerHTML=esc(M[k].txt).replace(/@(\w+)@/g,function(_,f){return '<span class="k" tabindex="0" data-f="'+f+'">"'+f+'"</span>';});
+    w.querySelector('#jc').textContent=k==='ntf'?'Notification: id లేదు → జవాబు రాదు. Field నొక్కండి.':'ఒక field నొక్కండి.';
+    [].forEach.call(w.querySelectorAll('.k'),function(s){s.onclick=s.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter')return;
+      [].forEach.call(w.querySelectorAll('.k'),function(x){x.classList.toggle('on',x===s);});w.querySelector('#jc').innerHTML='<b>'+s.dataset.f+'</b> — '+T[s.dataset.f];};});}
+  [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.onclick=function(){r(b.dataset.k);};});r('req');
+};
+
+/* ---------- Part3 transport ---------- */
+W.transport=function(w){
+  w.innerHTML='<div class="wt">Transport animation</div>'+
+   '<div style="font-weight:700">STDIO (local)</div><div class="lane" id="l1"><div class="end l">💻 Client<br><small>host process</small></div><div class="mid">ఒకే laptop · stdin → / ← stdout</div><div class="end r">⚙️ Server<br><small>child process</small></div></div>'+
+   '<div style="font-weight:700">Streamable HTTP (remote)</div><div class="lane" id="l2"><div class="end l">💻 Client<br><small>మీ laptop</small></div><div class="mid">🌐 internet · POST https://…/mcp</div><div class="end r">☁️ Server<br><small>cloud</small></div></div>'+
+   '<div class="row"><button class="btn pri" id="t1">STDIO లో పంపు</button><button class="btn pri" id="t2">HTTP POST పంపు</button><button class="btn" id="t3">HTTP + SSE stream</button></div><div class="cap" id="tc">ఒక button నొక్కండి.</div>';
+  function pkt(lane,cls,label,back,delay,dur){
+    var l=w.querySelector(lane),p=document.createElement('div');p.className='pkt '+cls;p.textContent=label;l.appendChild(p);
+    var W2=l.clientWidth-240-p.offsetWidth;var from=back?120+W2:120,to=back?120:120+W2;
+    p.style.left=from+'px';p.style.opacity=0;
+    var a=p.animate?p.animate([{left:from+'px',opacity:1},{left:to+'px',opacity:1}],{duration:dur||1100,delay:delay||0,fill:'forwards',easing:'ease-in-out'}):null;
+    if(!a){p.style.left=to+'px';p.style.opacity=1;}
+    setTimeout(function(){p.remove();},(delay||0)+(dur||1100)+400);}
+  var tc=w.querySelector('#tc');
+  w.querySelector('#t1').onclick=function(){pkt('#l1','req','stdin: tools/call',false,0,900);pkt('#l1','res','stdout: result',true,1000,900);
+    tc.innerHTML='Host server process ని తనే start చేసింది. Request ని server <b>stdin</b> లో రాసింది → server <b>stdout</b> లో జవాబు రాసింది. Internet, port, login ఏమీ లేదు — అందుకే వేగం.';};
+  w.querySelector('#t2').onclick=function(){pkt('#l2','req','POST + auth header',false,0,1300);pkt('#l2','res','200 OK · result',true,1450,1300);
+    tc.innerHTML='అదే JSON-RPC message ఇప్పుడు <b>HTTP POST</b> body లో, headers లో token తో. Server authenticate చేసి status code + result పంపింది — API call లాగే.';};
+  w.querySelector('#t3').onclick=function(){pkt('#l2','req','POST tools/call',false,0,1200);
+    ['progress 25%','progress 60%','progress 90%','result ✓'].forEach(function(t,i){pkt('#l2',i<3?'ev':'res',t,true,1300+i*600,1100);});
+    tc.innerHTML='ఒక్క request → server అనేక events వరుసగా <b>stream</b> చేసింది (SSE). Claude జవాబు line by line వచ్చినట్టే. ఇదే <b>Streamable HTTP</b>.';};
+};
+
+/* ---------- Part3 timeline ---------- */
+W.timeline=function(w){
+  var V=[['2024-11','మొదటి release','Anthropic MCP open-source చేసింది. Transports: <b>STDIO</b> మరియు <b>HTTP + SSE</b> (రెండు endpoints).'],
+   ['2025-03','Streamable HTTP','HTTP+SSE బదులు <b>Streamable HTTP</b> — ఒకే endpoint, అవసరమైతే SSE stream. OAuth-based authorization కూడా వచ్చింది.'],
+   ['2025-06','Elicitation','మొదటిసారి <b>server user ని అడగగలదు</b> (elicitation) — client→server మాత్రమే కాదు. Structured tool output కూడా.'],
+   ['2025-11','Forms మెరుగుదల','Balaji గారు "forms" అని పిలిచే విషయం — elicitation మెరుగుదలలు (ఉదా. URL mode), మరియు long-running <b>tasks</b>.'],
+   ['2026','Stateless MCP','Video ప్రకారం (Aug 2026) MCP <b>stateless</b> అవుతోంది — request/response మధ్య శాశ్వత connection లేదు, API లాగా. కారణం: <b>load balancing</b>. తాజా వివరాలకు modelcontextprotocol.io చూడండి.']];
+  var h='<div class="wt">Spec timeline</div><div class="tl">';
+  V.forEach(function(v,i){h+='<button data-i="'+i+'"><i></i><span>'+v[0]+'</span><small>'+v[1]+'</small></button>';});
+  h+='</div><div class="cap" id="tlc"></div>';w.innerHTML=h;
+  function r(i){[].forEach.call(w.querySelectorAll('.tl button'),function(b){b.classList.toggle('on',+b.dataset.i<=i);});
+    w.querySelector('#tlc').innerHTML='<b>'+V[i][0]+' · '+V[i][1]+'</b><br>'+V[i][2];}
+  [].forEach.call(w.querySelectorAll('.tl button'),function(b){b.onclick=function(){r(+b.dataset.i);};});r(0);
+};
+
+/* ---------- Part4 match ---------- */
+W.match=function(w){
+  var I=[['Tools','llm','🔧 add_expense లాంటి functions'],['Resources','both','📄 trip ledger లాంటి read-only data'],['Prompts','user','📝 settle-up message template'],['Forms / Elicitation','yesno','❓ "Delete చేయాలా?" pop-up']];
+  var O=[['','— ఎంచుకోండి —'],['llm','🧠 ఎప్పుడూ LLM'],['both','🙋 user లేదా 🧠 LLM'],['user','🙋 ఎప్పుడూ user (chat లో)'],['yesno','🙋 user yes/no చెప్పాలి']];
+  var h='<div class="wt">Match the picker</div><div class="mg">';
+  I.forEach(function(it,i){h+='<div class="it" data-i="'+i+'"><div><b>'+it[0]+'</b><br><small>'+it[2]+'</small></div><select aria-label="'+it[0]+'">'+O.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join('')+'</select></div>';});
+  h+='</div><div class="row" style="margin-top:10px"><button class="btn pri" id="mc">Check</button></div><div class="cap" id="mr"></div>';w.innerHTML=h;
+  w.querySelector('#mc').onclick=function(){var ok=0;[].forEach.call(w.querySelectorAll('.it'),function(d){var i=+d.dataset.i,v=d.querySelector('select').value,g=v===I[i][1];
+    d.classList.toggle('ok',g);d.classList.toggle('bad',!g);if(g)ok++;});
+    w.querySelector('#mr').innerHTML=ok===4?'🎉 4/4! Interview answer: "Tools are picked by the LLM, resources by you or the LLM, prompts by the user, and forms need the user\'s yes or no."':ok+'/4 సరైనవి. ఎరుపు వాటిని మళ్ళీ ప్రయత్నించండి.';};
+};
+
+/* ---------- Part5 annotate ---------- */
+function ann(){
+  var A=[['from fastmcp import FastMCP','FastMCP library — protocol (JSON-RPC, STDIO/HTTP, handshake) మొత్తం ఇదే చూసుకుంటుంది.'],
+   ['mcp = FastMCP("trip-splitter")','Server object. ఈ పేరే clients కి serverInfo.name గా కనిపిస్తుంది.'],
+   ['@mcp.tool','ఈ decorator పెడితే ఏ plain Python function అయినా MCP <b>tool</b> గా register అవుతుంది.'],
+   ['name: str -> str','<b>Type hints</b> — వీటి నుంచి FastMCP JSON schema తయారు చేస్తుంది. LLM ఏ type arguments పంపాలో దీని వల్లే తెలుస్తుంది.'],
+   ['"""docstring"""','<b>చాలా ముఖ్యం</b> — LLM చదివే tool description ఇదే. ఈ వివరణ చూసే ఏ tool ఎప్పుడు వాడాలో LLM నిర్ణయిస్తుంది.'],
+   ['mcp.run()','Server start. Default transport STDIO. Remote కి <code>mcp.run(transport="http")</code>.']];
+  var t=document.getElementById('annTabs'),c=document.getElementById('annCap');
+  A.forEach(function(a,i){var b=document.createElement('button');b.innerHTML='<code style="background:none">'+esc(a[0])+'</code>';b.setAttribute('aria-pressed',String(i===0));
+    b.onclick=function(){[].forEach.call(t.children,function(x){x.setAttribute('aria-pressed',String(x===b));});c.innerHTML=a[1];};t.appendChild(b);});
+  c.innerHTML=A[0][1];
+}
+
+/* ---------- Part5 files ---------- */
+W.files=function(w){
+  var F=[['domain.py','Business logic','<b>Trip Splitter యొక్క మెదడు.</b> Trip, Expense, Member classes (OOP), categories, data validation, సమానంగా split, exact amounts తో split, ఎవరు ఎంత కట్టారు / ఎవరి వాటా ఎంత, balances. MCP గురించి ఏమీ తెలియదు — pure Python.','def split_equally(amount, members):\n    share = round(amount / len(members), 2)\n    return {m: share for m in members}'],
+   ['fx.py','Currency conversion','<b>Frankfurter</b> అనే free exchange-rate API (API key అక్కర్లేదు) నుంచి ఆ రోజు rate తెచ్చి convert. Timeout, error handling ఇక్కడే. <code>httpx</code> package కావాలి.','import httpx\ndef rate(src, dst):\n    r = httpx.get("https://api.frankfurter.dev/v1/latest",\n                  params={"base": src, "symbols": dst}, timeout=10)\n    return r.json()["rates"][dst]'],
+   ['storage.py','Database','Data ఎన్నో apps మధ్య share అవుతుంది కాబట్టి ఎక్కడో save కావాలి. <b>Local లో SQLite</b> (data/ folder), <b>remote deploy లో Postgres</b> (<code>psycopg</code>). రెండింటికీ ఒకే interface.','def save_expense(trip_id, expense): ...\ndef get_trip(trip_id): ...\n# SQLite locally, Postgres when DATABASE_URL is set'],
+   ['server.py','MCP layer','<b>ఒక్కటే MCP file.</b> పై files లోని functions ని <code>@mcp.tool</code> (8), <code>@mcp.resource</code> (2), <code>@mcp.prompt</code> (2) గా బయటపెడుతుంది. "MCP ఒక thin layer" అన్నది ఇందుకే.','@mcp.tool\ndef add_expense(...): ...\n@mcp.resource("trip://{trip_id}/ledger")\ndef trip_ledger(trip_id): ...\n@mcp.prompt\ndef settle_up_message(trip_id): ...']];
+  var h='<div class="wt">src/trip_splitter/</div><div class="files">';
+  F.forEach(function(f,i){h+='<button data-i="'+i+'" aria-pressed="'+(i===0)+'"><b>'+f[0]+'</b><small>'+f[1]+'</small></button>';});
+  h+='</div><div class="cap" id="fdc"></div>';w.innerHTML=h;
+  function r(i){[].forEach.call(w.querySelectorAll('.files button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.i===i));});
+    w.querySelector('#fdc').innerHTML=F[i][2]+'<pre><code>'+esc(F[i][3])+'</code></pre>';}
+  [].forEach.call(w.querySelectorAll('.files button'),function(b){b.onclick=function(){r(+b.dataset.i);};});r(0);
+};
+
+/* ---------- Part5 config tabs ---------- */
+W.cfg=function(w){
+  var C=[['Kiro','.kiro/settings/mcp.json (project లో)','{\n  "mcpServers": {\n    "trip-splitter": {\n      "command": "/Users/you/.local/bin/uv",\n      "args": ["--directory", "/Users/you/Desktop/trip-splitter", "run", "trip-splitter"]\n    }\n  }\n}','Project folder లో <code>.kiro</code> → <code>settings</code> → <code>mcp.json</code> తయారు చేయండి.'],
+   ['VS Code','.vscode/mcp.json','{\n  "servers": {\n    "trip-splitter": {\n      "type": "stdio",\n      "command": "/Users/you/.local/bin/uv",\n      "args": ["--directory", "/Users/you/Desktop/trip-splitter", "run", "trip-splitter"]\n    }\n  }\n}','VS Code లో top-level key <code>"servers"</code> (Claude/Kiro లో <code>"mcpServers"</code>). File లో పైన "Start" నొక్కితే tools count కనిపిస్తుంది.'],
+   ['Claude Desktop','Settings → Developer → Edit Config (claude_desktop_config.json)','{\n  "mcpServers": {\n    "trip-splitter": {\n      "command": "/Users/you/.local/bin/uv",\n      "args": ["--directory", "/Users/you/Desktop/trip-splitter", "run", "trip-splitter"]\n    }\n  }\n}','Save చేసి Claude Desktop restart చేయండి. ఇది video లో homework గా ఇచ్చారు.'],
+   ['Remote (deploy తర్వాత)','Claude → Settings → Connectors → Add custom connector','Name: Trip Splitter\nURL:  https://your-server.example.com/mcp','Remote server కి command/args అక్కర్లేదు — URL మాత్రమే. Auth తప్పనిసరి (రాబోయే part).']];
+  var h='<div class="wt">Config by host</div><div class="tabs">';
+  C.forEach(function(c,i){h+='<button data-i="'+i+'" aria-pressed="'+(i===0)+'">'+c[0]+'</button>';});
+  h+='</div><div id="cfb"></div>';w.innerHTML=h;
+  function r(i){[].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.i===i));});
+    var b=w.querySelector('#cfb');b.innerHTML='<div style="font:600 13px var(--mono);color:var(--muted)">📄 '+C[i][1]+'</div><pre><code>'+esc(C[i][2])+'</code></pre><p style="margin:0">'+C[i][3]+'</p>';addCopy(b);}
+  [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.onclick=function(){r(+b.dataset.i);};});r(0);
+};
+
+/* ---------- Quiz ---------- */
+var Q={
+ p1:[['MCP server లోపల ఏముంటుంది?',['ఒక చిన్న LLM','Plain code (Python) — tools, resources, prompts','ఒక AI agent','Claude యొక్క copy'],1,'MCP server లో LLM లేదు. అది plain code. LLM host వైపు, company servers లో ఉంటుంది.'],
+  ['Trip Splitter demo లో ₹4900 ని €47.98 గా convert చేసింది ఎవరు?',['Claude LLM','MCP server code (fx.py)','User','Splitwise'],1,'Exchange rate తెచ్చి convert చేసింది code. డబ్బు లెక్కలు ఎప్పుడూ code లోనే.'],
+  ['"ఏ Friday?" అని అడిగి స్పష్టం చేసుకుంది ఎవరు?',['MCP server','LLM','Database','Inspector'],1,'భాషలో ambiguity అర్థం చేసుకోవడం LLM పని.'],
+  ['Companies (Gmail, Slack, Figma) MCP servers ఎందుకు తయారు చేస్తున్నాయి?',['AI agents తమ app తో నేరుగా మాట్లాడగలగాలని','Ads చూపించడానికి','App ని replace చేయడానికి','Database backup కోసం'],0,'ఒక chat window నుంచే agent ఎన్నో apps వాడగలగాలి — అదే connectors ఉద్దేశం.']],
+ p2:[['Host అంటే?',['MCP server','LLM ని వాడే application (Claude Desktop, VS Code, Kiro)','ఒక database','JSON file'],1,'LLM ఉన్న (వాడే) ఏ app అయినా host.'],
+  ['LLM నేరుగా ఎవరితో మాట్లాడుతుంది?',['MCP server','MCP client','Host','Database'],2,'Model → Host. Host లోని client server తో మాట్లాడుతుంది. Model server తో ఎప్పుడూ నేరుగా మాట్లాడదు.'],
+  ['SIM card ఉదాహరణలో SIM అంటే?',['Host','MCP Client','MCP Server','LLM'],1,'Phone = host, SIM = client, Tower = server.'],
+  ['Host కి 3 servers connect చేస్తే ఎన్ని clients?',['1','2','3','0'],2,'Client ↔ Server ఎప్పుడూ 1:1.'],
+  ['Local server ని host లో ఎలా add చేస్తాం?',['URL ఇచ్చి','Config లో command + args ఇచ్చి','Email పంపి','Client build చేసి'],1,'Local: command + args. Remote: URL.']],
+ p3:[['JSON-RPC లో request, response ని కలిపేది?',['method','id','params','jsonrpc'],1,'అదే id తో జవాబు వస్తుంది.'],
+  ['Notification ప్రత్యేకత?',['id ఉండదు, జవాబు రాదు','ఎప్పుడూ error','HTTP లో మాత్రమే','Server మాత్రమే పంపుతుంది'],0,'Notification కి id లేదు; జవాబు ఆశించం.'],
+  ['Local MCP server ఏ transport వాడుతుంది?',['Streamable HTTP','STDIO','FTP','WebSocket'],1,'Host server process ని start చేసి stdin/stdout లో మాట్లాడుతుంది.'],
+  ['Server ఒక్క request కి అనేక progress events పంపడం ఏ technique?',['SSE (Server-Sent Events)','SMTP','gRPC','cron'],0,'SSE streaming — Streamable HTTP లో భాగం.'],
+  ['MCP stateless అవ్వడానికి ముఖ్య కారణం?',['Load balancing / scaling సులభం','Security తగ్గించడానికి','STDIO తీసేయడానికి','LLM వేగం కోసం'],0,'Session లేకపోతే ఏ server copy అయినా ఏ request నైనా handle చేయగలదు.']],
+ p4:[['Tools ని ఎవరు ఎంచుకుంటారు?',['User','LLM','Developer runtime లో','Server'],1,'Tools — ఎప్పుడూ LLM.'],
+  ['Prompts ని ఎవరు ఎంచుకుంటారు?',['LLM తనంతట తానే','User (chat menu / slash command)','Server','Inspector'],1,'Prompts — user ఎంచుకుంటారు, LLM కాదు.'],
+  ['చాలా tools వల్ల context నిండిపోవడం తగ్గించడానికి ఏది?',['Resources','ఇంకా ఎక్కువ tools','Notifications','Bigger GPU'],0,'Resources extra context ని నేరుగా ఇస్తాయి.'],
+  ['Delete ముందు confirmation pop-up ఏ feature?',['Sampling','Elicitation','Roots','Resource'],1,'Elicitation — server user ని అడుగుతుంది.']],
+ p5:[['FastMCP లో function ని tool చేయడానికి?',['@mcp.tool decorator','mcp.json','class Tool','uv add tool'],0,'@mcp.tool పెడితే చాలు.'],
+  ['LLM ఏ tool ఎప్పుడు వాడాలో ముఖ్యంగా దేని నుంచి తెలుసుకుంటుంది?',['File పేరు','Docstring + type hints','Git commit','Port number'],1,'FastMCP వీటి నుంచి description + schema తయారు చేస్తుంది.'],
+  ['LLM లేకుండా server test చేసే tool?',['MCP Inspector','Postman మాత్రమే','Kiro','SQLite Viewer'],0,'npx @modelcontextprotocol/inspector — మీరే LLM పాత్ర.'],
+  ['Trip Splitter లో currency conversion ఏ file లో?',['domain.py','fx.py','storage.py','server.py'],1,'fx.py — Frankfurter API.'],
+  ['VS Code mcp.json లో top-level key?',['"mcpServers"','"servers"','"tools"','"hosts"'],1,'VS Code "servers" వాడుతుంది; Claude Desktop, Kiro "mcpServers".']]
+};
+Q.final=[].concat(Q.p1.slice(0,2),Q.p2.slice(1,4),Q.p3.slice(0,3),Q.p4.slice(0,2),Q.p5.slice(0,2));
+W.quiz=function(w){
+  var key=w.dataset.q,qs=Q[key];if(!qs)return;
+  var h='<h2>'+(key==='final'?'':'Quiz')+'</h2>';
+  qs.forEach(function(q,i){h+='<div class="q" data-i="'+i+'"><div class="qt">'+(i+1)+'. '+q[0]+'</div>'+q[1].map(function(o,j){return '<label><input type="radio" name="'+key+i+'" value="'+j+'"> <span>'+o+'</span></label>';}).join('')+'<div class="ex" hidden></div></div>';});
+  h+='<div class="score" id="sc_'+key+'"></div>';w.innerHTML=h;
+  var ans={};
+  function upd(){var n=Object.keys(ans).length,c=Object.keys(ans).filter(function(k){return ans[k];}).length;
+    w.querySelector('#sc_'+key).textContent=n?('Score: '+c+'/'+qs.length+(n===qs.length?(c===qs.length?' 🎉 Perfect!':' — తప్పులు చూసి మళ్ళీ చదవండి'):'')):'';
+    if(n===qs.length){state.quiz[key]=c;save();}}
+  [].forEach.call(w.querySelectorAll('.q'),function(d){var i=+d.dataset.i,q=qs[i];
+    [].forEach.call(d.querySelectorAll('input'),function(inp){inp.onchange=function(){
+      var j=+inp.value;[].forEach.call(d.querySelectorAll('label'),function(l,k){l.classList.toggle('right',k===q[2]);l.classList.toggle('wrong',k===j&&j!==q[2]);});
+      d.querySelectorAll('input').forEach(function(x){x.disabled=true;});
+      var ex=d.querySelector('.ex');ex.hidden=false;ex.innerHTML=(j===q[2]?'✅ సరైనది! ':'❌ ')+q[3];ans[i]=j===q[2];upd();};});});
+};
+
+/* ---------- Flashcards ---------- */
+var FC=[['MCP అంటే ఏమిటి?','AI apps (hosts) బయట ఉన్న tools, data, prompts ని ఒకే standard విధంగా వాడడానికి ఒక open protocol. "USB-C for AI apps" లాంటిది.','EN: "MCP is an open protocol that standardises how AI applications connect to external tools, data and prompts."'],
+ ['MCP ఒక AI agent నా?','కాదు. MCP server plain code. LLM భాష చూసుకుంటుంది (ఏ tool, ఏ args); code సరిగ్గా ఉండాల్సిన పనులన్నీ చేస్తుంది.','EN: "No. The LLM decides; the MCP server is plain code that executes."'],
+ ['Host, Client, Server తేడా?','Host = LLM వాడే app. Client = host లోపల, ఒక server తో 1:1 connection. Server = tools/resources/prompts ఇచ్చే మన code.','EN: "Host runs the model interaction, each client holds one connection to one server, servers expose capabilities."'],
+ ['ఒక client కి ఒకే server ఎందుకు?','Isolation, security, tool-name clashes (రెండు "search" tools) నుంచి రక్షణ, scale సులభం.','EN: "One client per server keeps connections isolated and unambiguous."'],
+ ['LLM ఎక్కడ run అవుతుంది?','సాధారణంగా provider servers (Anthropic/OpenAI) లో. Host దానికి API ద్వారా పిలుస్తుంది. Self-host చేస్తే తప్ప.','EN: "On the provider\'s servers; the host calls it over an API."'],
+ ['JSON-RPC 2.0 message లో ఏ fields?','jsonrpc:"2.0", id, method, params → result లేదా error (code, message). Notification కి id లేదు.','EN: "Requests have an id, responses echo it with result or error, notifications have no id."'],
+ ['STDIO vs Streamable HTTP?','STDIO: local, host server ని child process గా start చేసి stdin/stdout. Streamable HTTP: remote, HTTP POST + optional SSE stream, auth కావాలి.','EN: "STDIO for local subprocess servers, Streamable HTTP for remote servers."'],
+ ['SSE అంటే?','Server-Sent Events — ఒక HTTP response లో server అనేక events వరుసగా పంపడం (progress, partial results).','EN: "A way for the server to stream multiple events over one HTTP response."'],
+ ['HTTP+SSE ని ఏది replace చేసింది, ఎప్పుడు?','Streamable HTTP, 2025-03-26 spec లో. ఒకే endpoint.','EN: "Streamable HTTP replaced HTTP+SSE in the March 2025 spec."'],
+ ['Elicitation అంటే?','Server, client ద్వారా user నుంచి input/confirmation అడగడం (ఉదా. delete confirm). June 2025 spec లో వచ్చింది. Answer: accept / decline / cancel.','EN: "Server-initiated requests for user input, e.g. confirming a destructive action."'],
+ ['Tools vs Resources vs Prompts — ఎవరు ఎంచుకుంటారు?','Tools → LLM. Resources → user లేదా LLM/app. Prompts → user. Forms → user yes/no.','EN: "Tools are model-controlled, resources application/user-controlled, prompts user-controlled."'],
+ ['Resource ఎందుకు, tool ఉండగా?','Read-only context ని నేరుగా attach చేయడానికి; ప్రతిదీ tool call గా చేయాల్సిన పని లేదు, context బరువు తగ్గుతుంది.','EN: "Resources give read-only context without a tool round-trip."'],
+ ['Protocol version handshake?','initialize request లో client protocolVersion పంపుతుంది; server తను support చేసే version తో జవాబు ఇస్తుంది. Match కాకపోతే disconnect.','EN: "Version is negotiated in initialize."'],
+ ['FastMCP లో tool description ఎక్కడి నుంచి?','Function పేరు, type hints (→ JSON schema), docstring (→ description).','EN: "From the function signature and docstring."'],
+ ['MCP Inspector ఎందుకు?','Browser UI ఉన్న test client — LLM లేకుండా tools/resources/prompts run చేసి, protocol messages, logs చూడొచ్చు.','EN: "To test a server manually before connecting an agent."'],
+ ['Local server ని Claude Desktop కి ఎలా?','claude_desktop_config.json లో mcpServers → name → command (uv path) + args (--directory, path, run, name). Restart.','EN: "Add a command and args entry under mcpServers."'],
+ ['Destructive tools ని ఎలా safe చేయాలి?','Elicitation తో human confirmation, host permissions (manual approve), clear docstrings, server లో validation.','EN: "Require user confirmation and validate on the server."'],
+ ['Stateless MCP ఎందుకు?','Session లేకపోతే ఏ replica అయినా request handle చేయగలదు → load balancing, horizontal scaling సులభం.','EN: "Statelessness lets any replica serve any request behind a load balancer."'],
+ ['Data engineer గా MCP ఎక్కడ వాడొచ్చు?','Glue/Athena queries, pipeline status, data-quality checks, catalog search ని tools గా బయటపెట్టి agent కి ఇవ్వడం; logic code లోనే.','EN: "Expose pipeline operations and metadata as MCP tools, keep logic in code."'],
+ ['Remote server కి ఏమి అదనంగా కావాలి?','Deployment (URL), authentication (OAuth), Postgres లాంటి shared storage, logging, scaling.','EN: "Hosting, auth, shared storage and observability."']];
+W.flash=function(w){
+  var i=0;w.innerHTML='<div class="wt">Card <span id="fcn"></span></div><div class="fc" id="fc"><div class="in"><div class="face front"></div><div class="face back"></div></div></div>'+
+   '<div class="row"><button class="btn" id="fpv">← ముందు</button><button class="btn pri" id="ffl">Flip</button><button class="btn" id="fnx">తర్వాత →</button><button class="btn" id="fsh">🔀 Shuffle</button></div>';
+  var fc=w.querySelector('#fc');
+  function r(){fc.classList.remove('flip');var c=FC[i];
+    fc.querySelector('.front').innerHTML='<small>ప్రశ్న</small>'+c[0];
+    fc.querySelector('.back').innerHTML='<small>జవాబు</small>'+c[1]+'<p style="margin:10px 0 0;font-size:14px;color:var(--muted)">'+esc(c[2])+'</p>';
+    w.querySelector('#fcn').textContent=(i+1)+'/'+FC.length;}
+  fc.onclick=w.querySelector('#ffl').onclick=function(){fc.classList.toggle('flip');};
+  w.querySelector('#fnx').onclick=function(){i=(i+1)%FC.length;r();};
+  w.querySelector('#fpv').onclick=function(){i=(i-1+FC.length)%FC.length;r();};
+  w.querySelector('#fsh').onclick=function(){for(var k=FC.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=FC[k];FC[k]=FC[j];FC[j]=t;}i=0;r();};
+  r();
+};
+
+buildSide();route();
+})();
+</script>
+</body>
+</html>
