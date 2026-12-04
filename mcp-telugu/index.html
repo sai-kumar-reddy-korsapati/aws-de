@@ -222,15 +222,17 @@ svg text{font-family:var(--body)}
 <template data-id="home" data-part="ప్రారంభం" data-title="ఈ course ఎలా వాడాలి">
 <div class="kicker">MCP Full Course · తెలుగు</div>
 <h1>Model Context Protocol (MCP) — మొదటి నుంచి server build చేసే వరకు</h1>
-<p>ఈ course <b>Balaji Chippada</b> గారి <a href="https://www.youtube.com/playlist?list=PLIISdMibo3Ns" target="_blank" rel="noopener">"MCP Full Course 2026"</a> playlist లోని 5 videos ఆధారంగా తయారు చేశాం. ప్రతి video లో చెప్పిన విషయాన్ని చిన్న చిన్న పాఠాలుగా విడగొట్టి, బొమ్మలు, animations, ఒక live Trip Splitter simulator, quizzes తో మళ్ళీ తెలుగులో వివరించాం.</p>
+<p>ఈ course <b>Balaji Chippada</b> గారి <a href="https://www.youtube.com/playlist?list=PLIISdMibo3Ns" target="_blank" rel="noopener">"MCP Full Course 2026"</a> playlist లోని 5 videos, దానికి ముందు చూడాల్సిన <a href="https://www.youtube.com/watch?v=doK5RNQeE9c" target="_blank" rel="noopener">"MCP vs API"</a> video ఆధారంగా తయారు చేశాం. ప్రతి video లో చెప్పిన విషయాన్ని చిన్న చిన్న పాఠాలుగా విడగొట్టి, బొమ్మలు, animations, ఒక live Trip Splitter simulator, quizzes తో మళ్ళీ తెలుగులో వివరించాం.</p>
 <div class="box de"><b class="t">ఒక్క లైన్‌లో MCP</b>MCP అనేది ఒక <b>standard భాష (protocol)</b> — దీని ద్వారా ఏ AI app (Claude, VS Code, Kiro, ChatGPT…) అయినా, మనం రాసిన <b>plain code</b> (tools, data, prompts) ని ఒకే విధంగా వాడుకోగలదు.</div>
 <h2>Course లో ఏముంది</h2>
 <div class="grid2">
+  <a class="card" href="#p0-api"><h4>Part 0 · MCP vs API (ముందు చూడండి)</h4><p>Traditional APIs, function calling, integrations గుణకారం, MCP ఎప్పుడు వద్దు</p></a>
   <a class="card" href="#p1-problem"><h4>Part 1 · MCP అంటే ఏమిటి?</h4><p>నిజమైన సమస్య, Trip Splitter demo, "LLM నిర్ణయిస్తుంది, code అమలు చేస్తుంది"</p></a>
   <a class="card" href="#p2-host"><h4>Part 2 · Architecture</h4><p>Host, Client, Server, SIM card ఉదాహరణ, local vs remote</p></a>
   <a class="card" href="#p3-protocol"><h4>Part 3 · MCP ఎలా మాట్లాడుతుంది</h4><p>Protocol, RPC, JSON-RPC 2.0, STDIO, Streamable HTTP, spec మార్పులు</p></a>
   <a class="card" href="#p4-tools"><h4>Part 4 · Server ఏమి ఇస్తుంది</h4><p>Tools, Resources, Prompts, Elicitation — ఎవరు ఎంచుకుంటారు?</p></a>
   <a class="card" href="#p5-stack"><h4>Part 5 · FastMCP తో Build</h4><p>uv, first tool, raw JSON-RPC, Inspector, Trip Splitter, Kiro/VS Code connect</p></a>
+  <a class="card" href="#p7-live"><h4>పూర్తి Live session</h4><p>2h40m uncut live: chapter map, viewers అడిగిన Q&amp;A</p></a>
   <a class="card" href="#p6-cards"><h4>Interview Prep</h4><p>Flashcards, final quiz, cheat sheet</p></a>
 </div>
 <h2>ఈ మూడు గుర్తులు గుర్తుంచుకోండి</h2>
@@ -238,12 +240,170 @@ svg text{font-family:var(--body)}
 <div class="legend"><span class="pill p-llm">🧠 LLM — భాష అర్థం చేసుకుని నిర్ణయిస్తుంది</span><span class="pill p-code">⚙️ Plain code — లెక్కలు, save, delete</span><span class="pill p-human">🙋 Human — confirm చేస్తారు</span></div>
 <h2>Videos</h2>
 <table><tr><th>Part</th><th>Video</th><th>నిడివి</th></tr>
+<tr><td>0</td><td><a href="https://www.youtube.com/watch?v=doK5RNQeE9c" target="_blank" rel="noopener">MCP vs API Explained Visually — When Do You Actually Need MCP?</a></td><td>21:40</td></tr>
 <tr><td>1</td><td><a href="https://www.youtube.com/watch?v=tSg7RtJvuIo" target="_blank" rel="noopener">What is MCP? Explained with a Real Project</a></td><td>19:01</td></tr>
 <tr><td>2</td><td><a href="https://www.youtube.com/watch?v=KrM1uNIdfGU" target="_blank" rel="noopener">MCP Architecture: Host vs Client vs Server</a></td><td>23:10</td></tr>
 <tr><td>3</td><td><a href="https://www.youtube.com/watch?v=uQO5MLv7BkI" target="_blank" rel="noopener">How MCP Works: JSON-RPC, STDIO &amp; HTTP</a></td><td>20:25</td></tr>
 <tr><td>4</td><td><a href="https://www.youtube.com/watch?v=R28nZJIjNqo" target="_blank" rel="noopener">MCP Tools vs Resources vs Prompts</a></td><td>8:40</td></tr>
-<tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr></table>
+<tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr>
+<tr><td>Live</td><td><a href="https://www.youtube.com/watch?v=_THgor4Lu4o" target="_blank" rel="noopener">Build MCP From Scratch LIVE (uncut)</a></td><td>2:39:42</td></tr></table>
 <div class="box note"><b class="t">ఎలా చదవాలి</b>ఒక్కో పాఠం చదివి, widget తో ఆడి, చివర "పూర్తయింది" నొక్కండి. Progress మీ browser లోనే save అవుతుంది. ప్రతి పాఠంలో ఉన్న ▶ link నొక్కితే video లో అదే చోటుకి వెళ్తుంది. Deployment, authentication parts ఇంకా రాబోతున్నాయి — వచ్చాక ఇక్కడ కలుపుతాం.</div>
+</template>
+
+<!-- ============ PART 0 (Telugu) ============ -->
+<template data-id="p0-api" data-part="Part 0 · MCP vs API (ముందు చూడండి)" data-title="API అంటే ఏమిటి, ఎక్కడ ఇబ్బంది" data-vid="doK5RNQeE9c" data-t="91">
+<div class="kicker">Part 0 · పాఠం 1</div>
+<h1>Traditional API ఎలా పని చేస్తుంది — సమస్య ఎక్కడ?</h1>
+<div class="box eli"><b class="t">ఎందుకు ఈ part?</b>"API documentation ఉంది కదా, మళ్ళీ MCP ఎందుకు?" — ఇదే అందరికీ ఉన్న confusion. Balaji గారు Part 1 కంటే <b>ముందు</b> చూడమని చెప్పిన video ఇది. API నుంచి మొదలుపెట్టి, LLM కలిపి, తర్వాత MCP కి వెళ్తాం.</div>
+<h2>API — రెండు programs మాట్లాడుకునే మార్గం</h2>
+<p><b>API (Application Programming Interface)</b> ఒక program ని ఇంకో program తో మాట్లాడనిస్తుంది. ఉదా: Slack messages చదవాలంటే Slack ఒక <b>endpoint</b> ఇస్తుంది — <code>api.slack.com/messages</code>. మన program దానికి request పంపుతుంది → Slack process చేసి response ఇస్తుంది.</p>
+<p>కానీ ఈ "traditional route" లో <b>integration code మొత్తం మనమే</b> రాయాలి:</p>
+<ul>
+<li>API documentation చదివి request ఎలా పంపాలో రాయాలి</li>
+<li>ఒక company కి ఎన్నో endpoints — <code>messages</code>, నిన్నటి messages కి <code>history</code>…</li>
+<li><b>Authentication, errors, back-off, retries</b> — అన్నీ developer handle చేయాలి</li>
+</ul>
+<h2>సమస్య: 10 services తో మాట్లాడాలంటే?</h2>
+<p>మన program కి Slack, Gmail, Jira, Notion, Drive, database… 10 services కావాలి. ప్రతి service కి సొంత endpoints, సొంత auth. అంటే <b>10 integrations</b> — ప్రతిదానికీ auth, API calls, error handling, retries.</p>
+<p>పైగా program కి <b>తెలివి లేదు</b>: "email పంపాలి" అంటే Gmail లో <code>send</code> endpoint వాడాలా <code>read</code> వాడాలా అనేది కూడా developer నే code లో నిర్ణయించాలి.</p>
+<div class="box de"><b class="t">Data engineer కి</b>Glue job నుంచి Salesforce, Jira, Slack, S3, Snowflake… ప్రతిదానికీ వేరే SDK, వేరే auth, వేరే retry logic — మనకు రోజూ తెలిసిన బాధే ఇది.</div>
+</template>
+
+<template data-id="p0-fn" data-part="Part 0 · MCP vs API (ముందు చూడండి)" data-title="LLM layer & function calling — API call ఎవరు చేస్తారు?" data-vid="doK5RNQeE9c" data-t="309">
+<div class="kicker">Part 0 · పాఠం 2 · Animated</div>
+<h1>LLM కలిపితే — API call ఎవరు చేస్తారు?</h1>
+<p>ఇప్పుడు మన program కి ఒక <b>intelligence layer (LLM)</b> కలుపుదాం. Task చూసి ఏ API call చేయాలో LLM నిర్ణయిస్తుంది. Program ఏమేమి చేయగలదో (send email, read Drive docs, create Jira ticket, create Notion page…) ఆ <b>function list</b> LLM కి తెలుసు.</p>
+<div class="box warn"><b class="t">అతి పెద్ద confusion</b>"LLM నేరుగా Gmail కి API call చేస్తుంది" — <b>తప్పు!</b> LLM ఎప్పుడూ API call చేయదు. అది కేవలం "ఈ function ని ఈ details తో పిలువు" అని <b>information</b> ఇస్తుంది. <b>మన application</b> ఆ API call చేస్తుంది. దీన్నే <b>function calling</b> అంటారు.</div>
+<p>క్రింద "తర్వాత" నొక్కుతూ చూడండి:</p>
+<div class="w" data-widget="chain" data-k="fn"></div>
+<p><b>Model ఏం చేయాలో చెప్తుంది, మన application అమలు చేస్తుంది.</b> Part 1 లో నేర్చుకునే "LLM decides, code executes" కి మూలం ఇదే.</p>
+<h2>కానీ ఇంకా సమస్య ఉంది</h2>
+<p>LLM వచ్చినా, ఆ 10 integrations (auth, error handling…) మనమే రాయాలి. ఇంకో program B కూడా అవే 10 services వాడితే — మళ్ళీ 10. Program C — మళ్ళీ 10. <b>అదే code copy-paste</b>, programs × services గా పెరుగుతూ పోతుంది.</p>
+</template>
+
+<template data-id="p0-mcp" data-part="Part 0 · MCP vs API (ముందు చూడండి)" data-title="MCP scaling సమస్యను ఎలా తీరుస్తుంది" data-vid="doK5RNQeE9c" data-t="651">
+<div class="kicker">Part 0 · పాఠం 3 · Interactive</div>
+<h1>MCP: integrations ని గుణకారం నుంచి కూడికకు</h1>
+<p>MCP లో program కి, services కి మధ్య ఉన్న direct API connections తీసేస్తాం:</p>
+<ul>
+<li>మన program లో <b>ఒక్కసారి MCP client</b> install చేస్తాం.</li>
+<li>ప్రతి service కి ఒక <b>MCP server</b> ఉంటుంది — దాన్ని ఆ <b>service provider నే build చేస్తారు</b>. Slack MCP server ని Slack developers తయారు చేస్తారు — వాళ్ళ APIs వాళ్ళకంటే బాగా ఎవరికి తెలుసు?</li>
+<li>మన custom app కి మన సొంత MCP server కూడా రాయొచ్చు (Part 5).</li>
+</ul>
+<p>Slider లు కదిపి integrations లెక్క చూడండి:</p>
+<div class="w" data-widget="ints"></div>
+<h2>ఒక పూర్తి round trip — Jira refund ticket</h2>
+<p>Customer: "Order 406 కి refund కావాలి". ఇది Jira MCP ద్వారా ఎలా వెళ్తుందో step by step:</p>
+<div class="w" data-widget="chain" data-k="refund"></div>
+<div class="box int"><b class="t">Interview point</b>MCP <b>APIs ని replace చేయదు</b>. MCP server లోపల మళ్ళీ అదే API call జరుగుతుంది. MCP చేసేది — agents APIs ని వాడే <b>friction తగ్గించడం</b>.</div>
+</template>
+
+<template data-id="p0-when" data-part="Part 0 · MCP vs API (ముందు చూడండి)" data-title="MCP ఎప్పుడు వద్దు? Pros, cons, verdict" data-vid="doK5RNQeE9c" data-t="1013">
+<div class="kicker">Part 0 · పాఠం 4</div>
+<h1>MCP నిజంగా అవసరమా?</h1>
+<p>"API docs నే AI agent కి ఇస్తే, అది function call నిర్ణయించి, మనం execute చేస్తే చాలు కదా?" — <b>అవును, పని చేస్తుంది.</b> కానీ:</p>
+<ul>
+<li>ఎన్నో API docs LLM కి పంపితే <b>context bloat</b> అవుతుంది — LLM కి context నే రాజు.</li>
+<li>ఎక్కువ context = ఎక్కువ <b>tokens = ఎక్కువ ఖర్చు</b>.</li>
+</ul>
+<table><tr><th>✅ MCP వాడండి</th><th>❌ MCP వద్దు, నేరుగా API చాలు</th></tr>
+<tr><td>ఎన్నో integrations / tools ఉన్నప్పుడు</td><td>ఒక్క application తోనే మాట్లాడాలి</td></tr>
+<tr><td>Agent కి <b>dynamic tool discovery</b> కావాలి</td><td>Calls ముందే fixed, dynamic నిర్ణయం అక్కర్లేదు</td></tr>
+<tr><td>ఎన్నో services, auth/security server కి వదిలెయ్యాలి</td><td>చిన్న script / prototype</td></tr></table>
+<h2>Pros</h2>
+<ul>
+<li><b>Standard protocol</b> — OpenAI, Claude, Gemini, DeepSeek… అందరూ support చేస్తారు. కొత్తగా ఏమీ కనిపెట్టక్కర్లేదు, plug and play.</li>
+<li><b>Prompt bloat తక్కువ</b> — ప్రతి API doc ని context లో పెట్టక్కర్లేదు.</li>
+<li><b>Agents కోసమే తయారైంది</b> — "APIs మనుషుల కోసం, MCP లు AI agents కోసం".</li>
+<li><b>Reuse</b> — ఒకసారి server తయారైతే ఎన్నో apps లో వాడొచ్చు. Ecosystem పెరుగుతోంది.</li>
+</ul>
+<h2>Cons</h2>
+<ul>
+<li>Gmail/Slack లాంటి company అయితే server build చేసి <b>maintain</b> చేయాలి.</li>
+<li>Production లో <b>ఇంకో moving part</b>.</li>
+<li>ఒక్క simple API call కి <b>overkill</b>.</li>
+<li>ఇంకా <b>evolving</b> — ఉదా. stateless MCP update (Part 3 timeline చూడండి).</li>
+</ul>
+<div class="box de"><b class="t">Final verdict</b>MCP APIs ని replace చేయదు. <b>Agents ద్వారా APIs ని scale లో వాడడాన్ని మెరుగుపరుస్తుంది.</b><br><i>"MCP doesn't replace APIs — it makes using APIs through agents at scale cleaner."</i></div>
+<div data-widget="quiz" data-q="p0"></div>
+</template>
+
+<!-- ============ PART 0 (English) ============ -->
+<template data-id="p0-api" data-lang="en" data-part="Part 0 · MCP vs API (watch first)" data-title="What an API is, and where it hurts">
+<div class="kicker">Part 0 · Lesson 1</div>
+<h1>How traditional APIs work — and where's the problem?</h1>
+<div class="box eli"><b class="t">Why this part?</b>"API documentation already exists, so why MCP?" — that's everyone's confusion. Balaji recommends watching this video <b>before</b> Part 1. We start from APIs, add an LLM, then arrive at MCP.</div>
+<h2>An API — how two programs talk</h2>
+<p>An <b>API (Application Programming Interface)</b> lets one program talk to another. E.g. to read Slack messages, Slack exposes an <b>endpoint</b> — <code>api.slack.com/messages</code>. Our program sends a request → Slack processes it and returns a response.</p>
+<p>But on this "traditional route" <b>we write all the integration code</b>:</p>
+<ul>
+<li>Read the API documentation and code how to send the request</li>
+<li>Each company has many endpoints — <code>messages</code>, <code>history</code> for yesterday's messages…</li>
+<li><b>Authentication, errors, back-off, retries</b> — the developer handles all of it</li>
+</ul>
+<h2>The problem: what if we talk to 10 services?</h2>
+<p>Our program needs Slack, Gmail, Jira, Notion, Drive, a database… 10 services, each with its own endpoints and auth. That's <b>10 integrations</b> — each with auth, API calls, error handling and retries.</p>
+<p>And the program has <b>no intelligence</b>: for "send an email", the developer must decide in code whether to use Gmail's <code>send</code> or <code>read</code> endpoint.</p>
+<div class="box de"><b class="t">Data engineer translation</b>From a Glue job to Salesforce, Jira, Slack, S3, Snowflake… a different SDK, auth and retry logic for each — the pain we know every day.</div>
+</template>
+
+<template data-id="p0-fn" data-lang="en" data-part="Part 0 · MCP vs API (watch first)" data-title="LLM layer & function calling — who makes the API call?">
+<div class="kicker">Part 0 · Lesson 2 · Animated</div>
+<h1>Add an LLM — who makes the API call?</h1>
+<p>Now we add an <b>intelligence layer (LLM)</b> to our program. Looking at the task, the LLM decides which API call to make. It knows the program's <b>function list</b> — send email, read Drive docs, create a Jira ticket, create a Notion page…</p>
+<div class="box warn"><b class="t">The biggest confusion</b>"The LLM calls the Gmail API directly" — <b>wrong!</b> The LLM never makes an API call. It only provides <b>information</b>: "call this function with these details". <b>Our application</b> makes the API call. This is <b>function calling</b>.</div>
+<p>Press "Next" to walk through it:</p>
+<div class="w" data-widget="chain" data-k="fn"></div>
+<p><b>The model says what to do; our application executes it.</b> This is the root of "the LLM decides, code executes" from Part 1.</p>
+<h2>But there's still a problem</h2>
+<p>Even with an LLM, we still write those 10 integrations (auth, error handling…). If program B uses the same 10 services — 10 more. Program C — 10 more. <b>The same code copy-pasted</b>, growing as programs × services.</p>
+</template>
+
+<template data-id="p0-mcp" data-lang="en" data-part="Part 0 · MCP vs API (watch first)" data-title="How MCP solves the scaling problem">
+<div class="kicker">Part 0 · Lesson 3 · Interactive</div>
+<h1>MCP: from multiplying integrations to adding them</h1>
+<p>With MCP we remove the direct API connections between programs and services:</p>
+<ul>
+<li>We install an <b>MCP client once</b> in our program.</li>
+<li>Each service has an <b>MCP server</b> — <b>built by the service provider</b>. Slack's MCP server is built by Slack's developers — who knows their APIs better?</li>
+<li>For our own custom app we can write our own MCP server too (Part 5).</li>
+</ul>
+<p>Move the sliders to count integrations:</p>
+<div class="w" data-widget="ints"></div>
+<h2>A full round trip — a Jira refund ticket</h2>
+<p>Customer: "I want a refund for order 406". Here's how it flows through the Jira MCP, step by step:</p>
+<div class="w" data-widget="chain" data-k="refund"></div>
+<div class="box int"><b class="t">Interview point</b>MCP <b>does not replace APIs</b>. Inside the MCP server the same API call still happens. What MCP does is <b>reduce the friction</b> of agents using APIs.</div>
+</template>
+
+<template data-id="p0-when" data-lang="en" data-part="Part 0 · MCP vs API (watch first)" data-title="When not to use MCP? Pros, cons, verdict">
+<div class="kicker">Part 0 · Lesson 4</div>
+<h1>Do you really need MCP?</h1>
+<p>"Why not just give the API docs to the AI agent, let it decide the function call, and execute it ourselves?" — <b>yes, that works.</b> But:</p>
+<ul>
+<li>Sending many API docs to the LLM <b>bloats the context</b> — and context is king for LLMs.</li>
+<li>More context = more <b>tokens = more cost</b>.</li>
+</ul>
+<table><tr><th>✅ Use MCP</th><th>❌ Skip MCP, a plain API is enough</th></tr>
+<tr><td>Many integrations / tools</td><td>You talk to only one application</td></tr>
+<tr><td>The agent needs <b>dynamic tool discovery</b></td><td>Calls are fixed, no dynamic decision needed</td></tr>
+<tr><td>Many services; leave auth/security to the server</td><td>A small script / prototype</td></tr></table>
+<h2>Pros</h2>
+<ul>
+<li><b>Standard protocol</b> — OpenAI, Claude, Gemini, DeepSeek… all support it. Nothing to reinvent; plug and play.</li>
+<li><b>Less prompt bloat</b> — no need to put every API doc in context.</li>
+<li><b>Built for agents</b> — "APIs are built for humans, MCPs are built for AI agents".</li>
+<li><b>Reuse</b> — build a server once, use it in many apps. The ecosystem is growing.</li>
+</ul>
+<h2>Cons</h2>
+<ul>
+<li>If you're a company like Gmail or Slack, you must build and <b>maintain</b> the server.</li>
+<li><b>Another moving part</b> in production.</li>
+<li><b>Overkill</b> for a single simple API call.</li>
+<li>Still <b>evolving</b> — e.g. the stateless MCP update (see the Part 3 timeline).</li>
+</ul>
+<div class="box de"><b class="t">Final verdict</b>MCP doesn't replace APIs. <b>It makes using APIs through agents at scale cleaner.</b></div>
+<div data-widget="quiz" data-q="p0"></div>
 </template>
 
 <!-- ============ PART 1 ============ -->
@@ -762,8 +922,73 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <div data-widget="quiz" data-q="p5"></div>
 </template>
 
+<!-- ============ LIVE SESSION ============ -->
+<template data-id="p7-live" data-part="Live session (uncut)" data-title="పూర్తి Live — chapter map & live Q&amp;A" data-vid="_THgor4Lu4o" data-t="625">
+<div class="kicker">Live session · 2:39:42</div>
+<h1>Build MCP From Scratch LIVE — పూర్తి session</h1>
+<p>Part 1–5 videos అన్నీ ఈ ఒక్క <b>తెలుగు live session</b> నుంచి కట్ చేసినవే. Live లో అదనంగా ఉన్నవి: మొదటి agenda, breaks లో viewers అడిగిన ప్రశ్నలు, చివర Q&amp;A. ఒకేసారి పూర్తిగా చూడాలనుకుంటే క్రింది map వాడండి.</p>
+<h2>Chapter map — ఏ part live లో ఎక్కడ</h2>
+<table><tr><th>Live లో (సుమారు)</th><th>ఏమిటి</th><th>ఈ course లో</th></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=0s">0:00</a></td><td>Pre-show: setup, chat, agenda</td><td>—</td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=625s">10:25</a></td><td>Chapter 1–3: MCP అంటే ఏమిటి, Splitwise సమస్య, Trip Splitter demo</td><td><a href="#p1-problem">Part 1</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=1910s">31:50</a></td><td>Chapter 4: Architecture — host, client, server</td><td><a href="#p2-host">Part 2</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=3305s">55:05</a></td><td>Chapter 5: How MCP talks — JSON-RPC, STDIO, HTTP</td><td><a href="#p3-protocol">Part 3</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=4650s">1:17:30</a></td><td>Break + live Q&amp;A</td><td>క్రింద</td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=4950s">1:22:30</a></td><td>Chapter 6: Server ఏమి ఇస్తుంది</td><td><a href="#p4-tools">Part 4</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=5560s">1:32:40</a></td><td>Chapter 7: Setup &amp; build (FastMCP, Inspector, Kiro, VS Code)</td><td><a href="#p5-stack">Part 5</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=9240s">2:34:00</a></td><td>Closing Q&amp;A</td><td>క్రింద</td></tr></table>
+<p>Session plan (agenda): theory → FastMCP తో build → Inspector తో test → apps లో integrate → remote deploy → authentication &amp; security. చివరి రెండూ ఈ live లో జరగలేదు — తర్వాతి live లో వస్తాయని చెప్పారు.</p>
+<h2>Live Q&amp;A — viewers అడిగిన ప్రశ్నలు</h2>
+<div class="box note"><b class="t">Prerequisites కావాలా?</b>లేవు. MCP ని మొదటి నుంచి చెప్తారు. Channel లోని Python videos చూసి ఉంటే చాలు. మొదటి 1–2 గంటలు (theory) కి ఏ prerequisite లేదు.</div>
+<div class="box note"><b class="t">LLM కి ఇప్పటికే search tool ఉంటే, 1:1 client ఎందుకు?</b>Jira, Wikipedia రెండింటికీ <code>search</code> tool ఉంటే ఒకే client తో LLM confuse అవుతుంది. ఒక్కో server కి ఒక client ఉంటే ఏ search ఎవరిదో స్పష్టం. → <a href="#p2-multi">Part 2 · పాఠం 5</a></div>
+<div class="box note"><b class="t">API keys ఇవ్వని tool కి MCP build చేయొచ్చా?</b>సాధారణంగా కుదరదు — MCP server లోపల ఆ app యొక్క API నే call చేస్తాం, కాబట్టి ఏదో ఒక access (API key / token) కావాలి. → <a href="#p0-mcp">Part 0: MCP APIs ని replace చేయదు</a></div>
+<div class="box note"><b class="t">Custom MCP అంటే tool calling లాంటిదేనా?</b>అవును, అదే concept. తేడా: tools ఒక standard protocol ద్వారా బయటపెడతాం కాబట్టి ఏ host అయినా వాడగలదు. Balaji గారు real-world సమస్యలకు ఎన్నో MCPs (Trip Splitter లాంటివి) తయారు చేశారు.</div>
+<div class="box note"><b class="t">VS Code లో Claude పాత trips ఎందుకు చూపించింది?</b>Claude account కి remote Trip Splitter connector కూడా connect అయి ఉంది. అందుకే local server తో పాటు remote server నుంచి కూడా data తెచ్చింది. Test చేసేటప్పుడు ఏ servers connect అయ్యాయో చూసుకోండి.</div>
+<div class="box note"><b class="t">అదే పేర్లు వాడాలా?</b>Video లోని commands ఆయన project structure ప్రకారం ఉన్నాయి. మీ folder / package పేర్లు వేరైతే commands లో (<code>--directory</code> path, script పేరు) అవే మార్చండి.</div>
+<div class="box note"><b class="t">Deployment, authentication ఎప్పుడు?</b>తర్వాతి live session లో — Trip Splitter ని cloud లో deploy చేయడం, auth. రాగానే ఈ course లో కలుపుతాం.</div>
+<h2>Balaji గారి ముఖ్యమైన మాటలు</h2>
+<ul>
+<li><b>AI code రాస్తుంది, కానీ మీరు దాన్ని guide చేయగలగాలి</b> — అందుకే theory ముందు. AI ఇచ్చింది గుడ్డిగా follow అయితే మీ value ఏమీ ఉండదు.</li>
+<li>ఆయన company లో 4–5 MCPs production లో run అవుతున్నాయి, అన్నీ scratch నుంచి build చేసినవే.</li>
+<li>Logic ని code లో build చెయ్యి, communication ని AI కి వదిలెయ్యి — MCP standard కాబట్టి ఏ agent అయినా మాట్లాడగలదు.</li>
+<li>Code &amp; resources: <a href="https://forms.gle/cy1WuJmbCgxHfEnD7" target="_blank" rel="noopener">video description లోని form</a>.</li>
+</ul>
+</template>
+
+<template data-id="p7-live" data-lang="en" data-part="Live session (uncut)" data-title="Full live — chapter map & live Q&amp;A">
+<div class="kicker">Live session · 2:39:42</div>
+<h1>Build MCP From Scratch LIVE — the full session</h1>
+<p>Parts 1–5 were all cut from this single <b>Telugu live session</b>. The live version adds the opening agenda, viewer questions during breaks, and a closing Q&amp;A. To watch it in one go, use the map below.</p>
+<h2>Chapter map — where each part is in the live</h2>
+<table><tr><th>In the live (approx.)</th><th>What</th><th>In this course</th></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=0s">0:00</a></td><td>Pre-show: setup, chat, agenda</td><td>—</td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=625s">10:25</a></td><td>Chapters 1–3: what is MCP, the Splitwise problem, Trip Splitter demo</td><td><a href="#p1-problem">Part 1</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=1910s">31:50</a></td><td>Chapter 4: architecture — host, client, server</td><td><a href="#p2-host">Part 2</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=3305s">55:05</a></td><td>Chapter 5: how MCP talks — JSON-RPC, STDIO, HTTP</td><td><a href="#p3-protocol">Part 3</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=4650s">1:17:30</a></td><td>Break + live Q&amp;A</td><td>below</td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=4950s">1:22:30</a></td><td>Chapter 6: what a server offers</td><td><a href="#p4-tools">Part 4</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=5560s">1:32:40</a></td><td>Chapter 7: setup &amp; build (FastMCP, Inspector, Kiro, VS Code)</td><td><a href="#p5-stack">Part 5</a></td></tr>
+<tr><td><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=_THgor4Lu4o&amp;t=9240s">2:34:00</a></td><td>Closing Q&amp;A</td><td>below</td></tr></table>
+<p>Session plan (agenda): theory → build with FastMCP → test with the Inspector → integrate into apps → remote deployment → authentication &amp; security. The last two didn't happen in this live — he said they'd come in the next one.</p>
+<h2>Live Q&amp;A — viewer questions</h2>
+<div class="box note"><b class="t">Any prerequisites?</b>None. MCP is taught from scratch. Having watched the channel's Python videos is enough. The first 1–2 hours (theory) need no prerequisites at all.</div>
+<div class="box note"><b class="t">If the LLM already has a search tool, why a 1:1 client?</b>If Jira and Wikipedia both have a <code>search</code> tool, one shared client confuses the LLM. With one client per server, it's clear whose search is whose. → <a href="#p2-multi">Part 2 · Lesson 5</a></div>
+<div class="box note"><b class="t">Can we build an MCP for a tool that gives no API keys?</b>Generally no — the MCP server calls that app's API internally, so you need some access (an API key / token). → <a href="#p0-mcp">Part 0: MCP doesn't replace APIs</a></div>
+<div class="box note"><b class="t">Is a custom MCP the same as tool calling?</b>Yes, the same concept. The difference: the tools are exposed through a standard protocol, so any host can use them. Balaji has built many MCPs (like Trip Splitter) for real-world problems.</div>
+<div class="box note"><b class="t">Why did Claude in VS Code show older trips?</b>His Claude account also had the remote Trip Splitter connector attached, so it pulled data from the remote server as well as the local one. When testing, check which servers are connected.</div>
+<div class="box note"><b class="t">Do I have to use the same names?</b>The commands follow his project structure. If your folder / package names differ, change them in the commands (the <code>--directory</code> path, the script name).</div>
+<div class="box note"><b class="t">When are deployment and authentication covered?</b>In the next live session — deploying Trip Splitter to the cloud, plus auth. It'll be added to this course when released.</div>
+<h2>Balaji's key points</h2>
+<ul>
+<li><b>AI writes the code, but you must be able to guide it</b> — that's why theory comes first. Follow AI's output blindly and you add no value.</li>
+<li>He has 4–5 MCPs running in production at his company, all built from scratch.</li>
+<li>Build the logic in code, leave the communication to AI — because MCP is a standard, any agent can talk to it.</li>
+<li>Code &amp; resources: <a href="https://forms.gle/cy1WuJmbCgxHfEnD7" target="_blank" rel="noopener">the form in the video description</a>.</li>
+</ul>
+</template>
+
 <!-- ============ INTERVIEW ============ -->
-<template data-id="p6-cards" data-part="Interview Prep" data-title="Flashcards — 20 interview ప్రశ్నలు">
+<template data-id="p6-cards" data-part="Interview Prep" data-title="Flashcards — 23 interview ప్రశ్నలు">
 <div class="kicker">Interview Prep</div>
 <h1>Flashcards</h1>
 <p>Card నొక్కితే తిరుగుతుంది. జవాబు గట్టిగా చెప్పి తర్వాత flip చేయండి. Interview English లో జరుగుతుంది కాబట్టి ప్రతి జవాబు చివర ఒక English line ఇచ్చాం.</p>
@@ -799,15 +1024,17 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <template data-id="home" data-lang="en" data-part="Start" data-title="How to use this course">
 <div class="kicker">MCP Full Course · English</div>
 <h1>Model Context Protocol (MCP) — from zero to building your own server</h1>
-<p>This course is built from the 5 videos in <b>Balaji Chippada</b>'s <a href="https://www.youtube.com/playlist?list=PLIISdMibo3Ns" target="_blank" rel="noopener">"MCP Full Course 2026"</a> playlist. Each video is broken into short lessons and explained again with diagrams, animations, a live Trip Splitter simulator and quizzes. Use the <b>తెలుగు / English</b> switch at the top to read any lesson in Telugu or English.</p>
+<p>This course is built from the 5 videos in <b>Balaji Chippada</b>'s <a href="https://www.youtube.com/playlist?list=PLIISdMibo3Ns" target="_blank" rel="noopener">"MCP Full Course 2026"</a> playlist, plus the <a href="https://www.youtube.com/watch?v=doK5RNQeE9c" target="_blank" rel="noopener">"MCP vs API"</a> video he recommends watching first. Each video is broken into short lessons and explained again with diagrams, animations, a live Trip Splitter simulator and quizzes. Use the <b>తెలుగు / English</b> switch at the top to read any lesson in Telugu or English.</p>
 <div class="box de"><b class="t">MCP in one line</b>MCP is a <b>standard language (protocol)</b> that lets any AI app (Claude, VS Code, Kiro, ChatGPT…) use the <b>plain code</b> we write (tools, data, prompts) in the same way.</div>
 <h2>What's inside</h2>
 <div class="grid2">
+  <a class="card" href="#p0-api"><h4>Part 0 · MCP vs API (watch first)</h4><p>Traditional APIs, function calling, the integration explosion, when not to use MCP</p></a>
   <a class="card" href="#p1-problem"><h4>Part 1 · What is MCP?</h4><p>A real problem, the Trip Splitter demo, "the LLM decides, code executes"</p></a>
   <a class="card" href="#p2-host"><h4>Part 2 · Architecture</h4><p>Host, client, server, the SIM card analogy, local vs remote</p></a>
   <a class="card" href="#p3-protocol"><h4>Part 3 · How MCP talks</h4><p>Protocol, RPC, JSON-RPC 2.0, STDIO, Streamable HTTP, spec changes</p></a>
   <a class="card" href="#p4-tools"><h4>Part 4 · What a server offers</h4><p>Tools, resources, prompts, elicitation — who picks each?</p></a>
   <a class="card" href="#p5-stack"><h4>Part 5 · Build with FastMCP</h4><p>uv, first tool, raw JSON-RPC, Inspector, Trip Splitter, connect to Kiro/VS Code</p></a>
+  <a class="card" href="#p7-live"><h4>Full live session</h4><p>The 2h40m uncut live: chapter map and viewer Q&amp;A</p></a>
   <a class="card" href="#p6-cards"><h4>Interview prep</h4><p>Flashcards, final quiz, cheat sheet</p></a>
 </div>
 <h2>Remember these three icons</h2>
@@ -815,11 +1042,13 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <div class="legend"><span class="pill p-llm">🧠 LLM — understands language and decides</span><span class="pill p-code">⚙️ Plain code — maths, saving, deleting</span><span class="pill p-human">🙋 Human — confirms</span></div>
 <h2>Videos</h2>
 <table><tr><th>Part</th><th>Video</th><th>Length</th></tr>
+<tr><td>0</td><td><a href="https://www.youtube.com/watch?v=doK5RNQeE9c" target="_blank" rel="noopener">MCP vs API Explained Visually — When Do You Actually Need MCP?</a></td><td>21:40</td></tr>
 <tr><td>1</td><td><a href="https://www.youtube.com/watch?v=tSg7RtJvuIo" target="_blank" rel="noopener">What is MCP? Explained with a Real Project</a></td><td>19:01</td></tr>
 <tr><td>2</td><td><a href="https://www.youtube.com/watch?v=KrM1uNIdfGU" target="_blank" rel="noopener">MCP Architecture: Host vs Client vs Server</a></td><td>23:10</td></tr>
 <tr><td>3</td><td><a href="https://www.youtube.com/watch?v=uQO5MLv7BkI" target="_blank" rel="noopener">How MCP Works: JSON-RPC, STDIO &amp; HTTP</a></td><td>20:25</td></tr>
 <tr><td>4</td><td><a href="https://www.youtube.com/watch?v=R28nZJIjNqo" target="_blank" rel="noopener">MCP Tools vs Resources vs Prompts</a></td><td>8:40</td></tr>
-<tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr></table>
+<tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr>
+<tr><td>Live</td><td><a href="https://www.youtube.com/watch?v=_THgor4Lu4o" target="_blank" rel="noopener">Build MCP From Scratch LIVE (uncut)</a></td><td>2:39:42</td></tr></table>
 <div class="box note"><b class="t">How to study</b>Read a lesson, play with its widget, then press "Mark as done". Progress is saved in your browser. The ▶ link on each lesson jumps to the same point in the video. The deployment and authentication parts are still coming — they'll be added here when released.</div>
 </template>
 
@@ -1334,7 +1563,7 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <div data-widget="quiz" data-q="p5"></div>
 </template>
 
-<template data-id="p6-cards" data-lang="en" data-part="Interview prep" data-title="Flashcards — 20 interview questions">
+<template data-id="p6-cards" data-lang="en" data-part="Interview prep" data-title="Flashcards — 23 interview questions">
 <div class="kicker">Interview prep</div>
 <h1>Flashcards</h1>
 <p>Tap a card to flip it. Say the answer out loud first, then flip. Each answer ends with a one-line English version to say in the interview.</p>
@@ -1774,8 +2003,96 @@ W.cfg=function(w){
   [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.onclick=function(){r(+b.dataset.i);};});r(0);
 };
 
+
+/* ---------- Part0: integration counter ---------- */
+W.ints=function(w){
+  var P=3,S=10;
+  w.innerHTML='<div class="wt">'+t('Integrations లెక్క','Integration count')+'</div>'+
+   '<div class="row" style="gap:18px"><label style="flex:1;min-width:200px">'+t('Programs','Programs')+': <b id="pv"></b><br><input type="range" min="1" max="5" value="3" id="pr" style="width:100%"></label>'+
+   '<label style="flex:1;min-width:200px">'+t('Services','Services')+': <b id="sv"></b><br><input type="range" min="1" max="15" value="10" id="sr" style="width:100%"></label></div>'+
+   '<div class="tabs" style="margin-top:8px"><button data-m="api" aria-pressed="true">API only</button><button data-m="mcp" aria-pressed="false">With MCP</button></div>'+
+   '<svg id="isv" viewBox="0 0 640 260" width="100%"></svg><div class="cap" id="ic"></div>';
+  var mode='api',svg=w.querySelector('#isv');
+  function r(){
+    w.querySelector('#pv').textContent=P;w.querySelector('#sv').textContent=S;
+    var h='',py=function(i){return 130+(i-(P-1)/2)*Math.min(46,220/P);},sy=function(j){return 130+(j-(S-1)/2)*Math.min(17,240/S);};
+    if(mode==='api'){for(var i=0;i<P;i++)for(var j=0;j<S;j++)h+='<line x1="150" y1="'+py(i)+'" x2="490" y2="'+sy(j)+'" stroke="var(--warn)" stroke-opacity=".55" stroke-width="1.4"/>';}
+    else{for(var i2=0;i2<P;i2++)h+='<line x1="150" y1="'+py(i2)+'" x2="300" y2="130" stroke="var(--accent)" stroke-width="2.5"/>';
+      for(var j2=0;j2<S;j2++)h+='<line x1="340" y1="130" x2="490" y2="'+sy(j2)+'" stroke="var(--accent)" stroke-opacity=".7" stroke-width="1.6"/>';
+      h+='<rect x="290" y="108" width="60" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><text x="320" y="135" text-anchor="middle" style="font:700 13px var(--mono);fill:var(--accent)">MCP</text>';}
+    for(var a=0;a<P;a++)h+='<rect x="30" y="'+(py(a)-14)+'" width="120" height="28" rx="7" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><text x="90" y="'+(py(a)+5)+'" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--ink)">Program '+String.fromCharCode(65+a)+(mode==='mcp'?' + client':'')+'</text>';
+    var names=['Slack','Gmail','Jira','Notion','Drive','DB','Calendar','GitHub','Figma','Sheets','Teams','Stripe','Zoom','S3','Salesforce'];
+    for(var b=0;b<S;b++)h+='<rect x="490" y="'+(sy(b)-7)+'" width="120" height="14" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="550" y="'+(sy(b)+4)+'" text-anchor="middle" style="font-size:10px;fill:var(--ink)">'+names[b]+(mode==='mcp'?' server':'')+'</text>';
+    svg.innerHTML=h;
+    var api=P*S,mcp=P+S;
+    w.querySelector('#ic').innerHTML=mode==='api'
+      ?t('<b>API only:</b> '+P+' programs × '+S+' services = <b>'+api+' integrations</b> — ప్రతిదానికీ auth, errors, retries, అదే code copy-paste.','<b>API only:</b> '+P+' programs × '+S+' services = <b>'+api+' integrations</b> — each with auth, errors, retries, the same code copy-pasted.')
+      :t('<b>MCP తో:</b> '+P+' clients + '+S+' servers = <b>'+mcp+'</b> ('+api+' కి బదులు). పైగా servers ని providers నే build చేస్తారు — మన వైపు పని ఇంకా తక్కువ.','<b>With MCP:</b> '+P+' clients + '+S+' servers = <b>'+mcp+'</b> (instead of '+api+'). And the providers build the servers — even less work on our side.');}
+  w.querySelector('#pr').oninput=function(){P=+this.value;r();};
+  w.querySelector('#sr').oninput=function(){S=+this.value;r();};
+  [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.onclick=function(){mode=b.dataset.m;[].forEach.call(w.querySelectorAll('.tabs button'),function(x){x.setAttribute('aria-pressed',String(x===b));});r();};});
+  r();
+};
+
+/* ---------- Part0: horizontal step chains ---------- */
+W.chain=function(w){
+  var CH={
+   fn:{nodes:[['🙋','User'],['🧠','LLM'],['⚙️','Program'],['📧','Gmail API']],
+    steps:LANG==='en'?[[0,1,'Task: "Email the team that the pipeline failed". The program sends the task + its function list (send_email, read_drive, create_jira…) to the LLM.'],
+      [1,2,'The LLM picks <code>gmail_send</code> and generates to, subject, body. It returns this as information — it calls nothing.'],
+      [2,3,'<b>Our program</b> calls the Gmail API (traditional route) with those details, handling auth and errors.'],
+      [3,2,'Gmail sends the mail and returns a response to the program.'],
+      [2,0,'The program (often via the LLM) tells the user: "Email sent ✅". The model said what to do; the application executed it.']]
+     :[[0,1,'Task: "Pipeline fail అయిందని team కి email పంపు". Program task + తన function list (send_email, read_drive, create_jira…) LLM కి పంపింది.'],
+      [1,2,'LLM <code>gmail_send</code> ఎంచుకుని to, subject, body తయారు చేసింది. ఇది కేవలం information — ఏమీ call చేయదు.'],
+      [2,3,'<b>మన program</b> ఆ details తో Gmail API ని call చేసింది (traditional route), auth, errors చూసుకుంటూ.'],
+      [3,2,'Gmail mail పంపి program కి response ఇచ్చింది.'],
+      [2,0,'Program (తరచు LLM ద్వారా) user కి: "Email పంపాను ✅". Model ఏం చేయాలో చెప్పింది; application అమలు చేసింది.']]},
+   refund:{nodes:[['🙋','User'],['🧠','LLM'],['🔌','MCP client'],['⚙️','Jira MCP server'],['🎫','Jira API']],
+    steps:LANG==='en'?[[0,1,'Customer: "I want a refund for order 406". Program B passes it to the LLM along with the available actions.'],
+      [1,2,'The LLM generates: tool = create_ticket, {type:"refund", order_id:406}. This data goes to the MCP client.'],
+      [2,3,'The MCP client sends it to the Jira MCP server in <b>JSON-RPC</b>.'],
+      [3,4,'The MCP server (built by Jira) <b>calls the Jira API internally</b> to create the ticket. APIs are still there!'],
+      [4,3,'Jira creates ticket #06 and responds to the MCP server.'],
+      [3,2,'The MCP server returns the ticket details to the client…'],
+      [2,1,'…which hands them to the LLM.'],
+      [1,0,'The LLM summarises: "Your refund request for order 406 is logged as ticket 06."']]
+     :[[0,1,'Customer: "Order 406 కి refund కావాలి". Program B దాన్ని available actions తో పాటు LLM కి ఇచ్చింది.'],
+      [1,2,'LLM తయారు చేసింది: tool = create_ticket, {type:"refund", order_id:406}. ఈ data MCP client కి వెళ్తుంది.'],
+      [2,3,'MCP client దాన్ని <b>JSON-RPC</b> లో Jira MCP server కి పంపింది.'],
+      [3,4,'MCP server (Jira వాళ్ళు build చేసింది) <b>లోపల Jira API ని call</b> చేసి ticket create చేసింది. APIs ఇంకా ఉన్నాయి!'],
+      [4,3,'Jira ticket #06 create చేసి MCP server కి response ఇచ్చింది.'],
+      [3,2,'MCP server ticket details ని client కి తిరిగి పంపింది…'],
+      [2,1,'…client వాటిని LLM కి ఇచ్చింది.'],
+      [1,0,'LLM summary: "Order 406 కోసం మీ refund request ticket 06 గా log అయింది."']]}};
+  var c=CH[w.dataset.k];if(!c)return;var n=c.nodes.length;
+  var X=function(i){return 20+i*(600/(n-1))-50+ (i===0?50:i===n-1?-50:0);};
+  var cx=function(i){return 70+i*(500/(n-1));};
+  var h='<div class="wt">'+(w.dataset.k==='fn'?'Function calling':'MCP round trip')+'</div><svg viewBox="0 0 640 150" width="100%">';
+  h+='<defs><marker id="ar'+w.dataset.k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--accent)"/></marker></defs><g id="ce"></g>';
+  c.nodes.forEach(function(nd,i){h+='<g class="nd" data-n="'+i+'"><rect x="'+(cx(i)-58)+'" y="40" width="116" height="62" rx="12"/><text x="'+cx(i)+'" y="66" text-anchor="middle" style="font-size:20px">'+nd[0]+'</text><text x="'+cx(i)+'" y="90" text-anchor="middle" style="font-size:12.5px">'+nd[1]+'</text></g>';});
+  h+='</svg><div class="row"><button class="btn" data-a="p">'+t('← ముందు','← Back')+'</button><button class="btn pri" data-a="n">'+t('తర్వాత →','Next →')+'</button></div><div class="dots"></div><div class="cap"></div>';
+  w.innerHTML=h;var i=-1,dots=w.querySelector('.dots'),cap=w.querySelector('.cap'),ce=w.querySelector('#ce');
+  c.steps.forEach(function(){dots.appendChild(document.createElement('i'));});
+  function r(){var s=c.steps[i];
+    [].forEach.call(w.querySelectorAll('.nd'),function(g){g.classList.toggle('hot',!!s&&(+g.dataset.n===s[1]));});
+    ce.innerHTML='';
+    if(s){var a=cx(s[0]),b=cx(s[1]),fw=b>a,y=fw?30:118,x1=a+(fw?20:-20),x2=b+(fw?-20:20);
+      ce.innerHTML='<path class="edge hot" d="M'+x1+' '+(fw?40:102)+' Q'+((a+b)/2)+' '+(fw?0:148)+' '+x2+' '+(fw?40:102)+'" marker-end="url(#ar'+w.dataset.k+')"/>';}
+    [].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j<=i);});
+    cap.innerHTML=s?'<b>Step '+(i+1)+'/'+c.steps.length+':</b> '+s[2]:t('"తర్వాత" నొక్కండి.','Press "Next".');}
+  w.querySelector('[data-a=n]').onclick=function(){if(i<c.steps.length-1){i++;r();}};
+  w.querySelector('[data-a=p]').onclick=function(){if(i>-1){i--;r();}};
+  r();
+};
+
 /* ---------- Quiz ---------- */
 var QTE={
+ p0:[['LLM కి function calling ఉన్నప్పుడు Gmail API ని నిజంగా call చేసేది ఎవరు?',['LLM','మన application / program','Gmail user','MCP Inspector'],1,'LLM function + details మాత్రమే ఇస్తుంది. API call మన application చేస్తుంది.'],
+  ['3 programs, 10 services — API only లో ఎన్ని integrations?',['13','30','10','3'],1,'Programs × services = 30. MCP తో 3 clients + 10 servers = 13.'],
+  ['Slack MCP server ని సాధారణంగా ఎవరు build చేస్తారు?',['ప్రతి app developer','Slack developers (provider)','Anthropic','User'],1,'Provider కే తమ APIs బాగా తెలుసు — వాళ్ళే server build చేస్తారు.'],
+  ['MCP APIs ని replace చేస్తుందా?',['అవును, APIs అవసరం లేదు','కాదు — MCP server లోపల API calls జరుగుతాయి; agents కి friction తగ్గుతుంది','HTTP మాత్రమే replace','Databases ని replace'],1,'Final verdict: MCP APIs ని replace చేయదు, agents ద్వారా scale లో వాడడాన్ని మెరుగుపరుస్తుంది.'],
+  ['ఏ సందర్భంలో MCP overkill?',['20 services, dynamic tool discovery','ఒక్క fixed API call ఉన్న చిన్న script','ఎన్నో agents ఒకే tools వాడేటప్పుడు','Enterprise connectors'],1,'ఒక app, fixed calls, prototype — నేరుగా API చాలు.']],
  p1:[['MCP server లోపల ఏముంటుంది?',['ఒక చిన్న LLM','Plain code (Python) — tools, resources, prompts','ఒక AI agent','Claude యొక్క copy'],1,'MCP server లో LLM లేదు. అది plain code. LLM host వైపు, company servers లో ఉంటుంది.'],
   ['Trip Splitter demo లో ₹4900 ని €47.98 గా convert చేసింది ఎవరు?',['Claude LLM','MCP server code (fx.py)','User','Splitwise'],1,'Exchange rate తెచ్చి convert చేసింది code. డబ్బు లెక్కలు ఎప్పుడూ code లోనే.'],
   ['"ఏ Friday?" అని అడిగి స్పష్టం చేసుకుంది ఎవరు?',['MCP server','LLM','Database','Inspector'],1,'భాషలో ambiguity అర్థం చేసుకోవడం LLM పని.'],
@@ -1801,6 +2118,11 @@ var QTE={
   ['VS Code mcp.json లో top-level key?',['"mcpServers"','"servers"','"tools"','"hosts"'],1,'VS Code "servers" వాడుతుంది; Claude Desktop, Kiro "mcpServers".']]
 };
 var QEN={
+ p0:[['With function calling, who actually calls the Gmail API?',['The LLM','Our application / program','The Gmail user','The MCP Inspector'],1,'The LLM only returns the function + details. Our application makes the API call.'],
+  ['3 programs, 10 services — how many integrations with APIs only?',['13','30','10','3'],1,'Programs × services = 30. With MCP: 3 clients + 10 servers = 13.'],
+  ['Who usually builds the Slack MCP server?',['Every app developer','Slack\'s developers (the provider)','Anthropic','The user'],1,'The provider knows its own APIs best — so it builds the server.'],
+  ['Does MCP replace APIs?',['Yes, no APIs needed','No — API calls still happen inside the MCP server; MCP reduces friction for agents','It only replaces HTTP','It replaces databases'],1,'Final verdict: MCP doesn\'t replace APIs; it makes using them through agents at scale cleaner.'],
+  ['When is MCP overkill?',['20 services with dynamic tool discovery','A small script with one fixed API call','Many agents sharing the same tools','Enterprise connectors'],1,'One app, fixed calls, a prototype — a plain API is enough.']],
  p1:[['What is inside an MCP server?',['A small LLM','Plain code (Python) — tools, resources, prompts','An AI agent','A copy of Claude'],1,'There is no LLM in an MCP server. It is plain code. The LLM is on the host side, on the provider\'s servers.'],
   ['In the Trip Splitter demo, who converted ₹4900 to €47.98?',['The Claude LLM','The MCP server code (fx.py)','The user','Splitwise'],1,'Code fetched the exchange rate and converted. Money maths always lives in code.'],
   ['Who asked "which Friday?" to clarify?',['The MCP server','The LLM','The database','The Inspector'],1,'Understanding ambiguity in language is the LLM\'s job.'],
@@ -1825,7 +2147,7 @@ var QEN={
   ['Which file does currency conversion in Trip Splitter?',['domain.py','fx.py','storage.py','server.py'],1,'fx.py — the Frankfurter API.'],
   ['Top-level key in VS Code\'s mcp.json?',['"mcpServers"','"servers"','"tools"','"hosts"'],1,'VS Code uses "servers"; Claude Desktop and Kiro use "mcpServers".']]
 };
-[QTE,QEN].forEach(function(Q){Q.final=[].concat(Q.p1.slice(0,2),Q.p2.slice(1,4),Q.p3.slice(0,3),Q.p4.slice(0,2),Q.p5.slice(0,2));});
+[QTE,QEN].forEach(function(Q){Q.final=[].concat(Q.p0.slice(0,2),Q.p1.slice(0,2),Q.p2.slice(1,4),Q.p3.slice(0,3),Q.p4.slice(0,2),Q.p5.slice(0,2));});
 W.quiz=function(w){
   var key=w.dataset.q,qs=(LANG==='en'?QEN:QTE)[key];if(!qs)return;
   var h=key==='final'?'':'<h2>Quiz</h2>';
@@ -1843,7 +2165,10 @@ W.quiz=function(w){
 };
 
 /* ---------- Flashcards (q_te, a_te, q_en, a_en, interview line) ---------- */
-var FC=[['MCP అంటే ఏమిటి?','AI apps (hosts) బయట ఉన్న tools, data, prompts ని ఒకే standard విధంగా వాడడానికి ఒక open protocol. "USB-C for AI apps" లాంటిది.','What is MCP?','An open protocol that lets AI apps (hosts) use external tools, data and prompts in one standard way. Like "USB-C for AI apps".','"MCP is an open protocol that standardises how AI applications connect to external tools, data and prompts."'],
+var FC=[['MCP vs API — తేడా ఏమిటి?','API = ఒక program ఇంకో program తో మాట్లాడే మార్గం (మనుషులు రాసే integration). MCP = agents ఎన్నో APIs ని ఒకే standard విధంగా వాడడానికి protocol. MCP server లోపల API calls ఇంకా జరుగుతాయి.','MCP vs API — what is the difference?','An API is how one program talks to another (integration code we write). MCP is a protocol that lets agents use many APIs in one standard way. API calls still happen inside the MCP server.','"MCP doesn\'t replace APIs — it makes using APIs through agents at scale cleaner."'],
+ ['Function calling లో API call ఎవరు చేస్తారు?','మన application. LLM కేవలం ఏ function, ఏ arguments అని information ఇస్తుంది.','In function calling, who makes the API call?','Our application. The LLM only returns which function and which arguments.','"The model says what to do; the application executes it."'],
+ ['MCP integrations ని ఎలా తగ్గిస్తుంది?','API only: programs × services (3×10=30). MCP: ప్రతి program లో ఒక client + ప్రతి service కి ఒక server (3+10=13), servers ని providers build చేస్తారు.','How does MCP reduce integrations?','APIs only: programs × services (3×10=30). MCP: one client per program + one server per service (3+10=13), and providers build the servers.','"MCP turns an N×M integration problem into N+M."'],
+ ['MCP అంటే ఏమిటి?','AI apps (hosts) బయట ఉన్న tools, data, prompts ని ఒకే standard విధంగా వాడడానికి ఒక open protocol. "USB-C for AI apps" లాంటిది.','What is MCP?','An open protocol that lets AI apps (hosts) use external tools, data and prompts in one standard way. Like "USB-C for AI apps".','"MCP is an open protocol that standardises how AI applications connect to external tools, data and prompts."'],
  ['MCP ఒక AI agent నా?','కాదు. MCP server plain code. LLM భాష చూసుకుంటుంది (ఏ tool, ఏ args); code సరిగ్గా ఉండాల్సిన పనులన్నీ చేస్తుంది.','Is MCP an AI agent?','No. The MCP server is plain code. The LLM handles language (which tool, which args); code does everything that must be correct.','"No. The LLM decides; the MCP server is plain code that executes."'],
  ['Host, Client, Server తేడా?','Host = LLM వాడే app. Client = host లోపల, ఒక server తో 1:1 connection. Server = tools/resources/prompts ఇచ్చే మన code.','Host vs client vs server?','Host = the app that uses the LLM. Client = inside the host, one 1:1 connection to one server. Server = our code offering tools/resources/prompts.','"Host runs the model interaction, each client holds one connection to one server, servers expose capabilities."'],
  ['ఒక client కి ఒకే server ఎందుకు?','Isolation, security, tool-name clashes (రెండు "search" tools) నుంచి రక్షణ, scale సులభం.','Why one server per client?','Isolation, security, protection from tool-name clashes (two "search" tools), easy scaling.','"One client per server keeps connections isolated and unambiguous."'],
