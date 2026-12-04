@@ -232,6 +232,7 @@ svg text{font-family:var(--body)}
   <a class="card" href="#p3-protocol"><h4>Part 3 · MCP ఎలా మాట్లాడుతుంది</h4><p>Protocol, RPC, JSON-RPC 2.0, STDIO, Streamable HTTP, spec మార్పులు</p></a>
   <a class="card" href="#p4-tools"><h4>Part 4 · Server ఏమి ఇస్తుంది</h4><p>Tools, Resources, Prompts, Elicitation — ఎవరు ఎంచుకుంటారు?</p></a>
   <a class="card" href="#p5-stack"><h4>Part 5 · FastMCP తో Build</h4><p>uv, first tool, raw JSON-RPC, Inspector, Trip Splitter, Kiro/VS Code connect</p></a>
+  <a class="card" href="#p8-connectors"><h4>Part 6 · Claude Code లో MCPs</h4><p>Gmail/Calendar connectors, GitHub MCP + token, scopes, Chrome DevTools MCP, skills vs hooks vs MCPs</p></a>
   <a class="card" href="#p7-live"><h4>పూర్తి Live session</h4><p>2h40m uncut live: chapter map, viewers అడిగిన Q&amp;A</p></a>
   <a class="card" href="#p6-cards"><h4>Interview Prep</h4><p>Flashcards, final quiz, cheat sheet</p></a>
 </div>
@@ -246,6 +247,7 @@ svg text{font-family:var(--body)}
 <tr><td>3</td><td><a href="https://www.youtube.com/watch?v=uQO5MLv7BkI" target="_blank" rel="noopener">How MCP Works: JSON-RPC, STDIO &amp; HTTP</a></td><td>20:25</td></tr>
 <tr><td>4</td><td><a href="https://www.youtube.com/watch?v=R28nZJIjNqo" target="_blank" rel="noopener">MCP Tools vs Resources vs Prompts</a></td><td>8:40</td></tr>
 <tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr>
+<tr><td>6</td><td><a href="https://www.youtube.com/watch?v=q0doXVA18-A&amp;t=6004s" target="_blank" rel="noopener">Use Claude Code like a Pro</a> (MCP section, 1:40:04 →)</td><td>~53:00</td></tr>
 <tr><td>Live</td><td><a href="https://www.youtube.com/watch?v=_THgor4Lu4o" target="_blank" rel="noopener">Build MCP From Scratch LIVE (uncut)</a><br><small>Part 1–5 అన్నీ కలిపిన పూర్తి recording</small></td><td>2:39:42</td></tr></table>
 <div class="box note"><b class="t">ఎలా చదవాలి</b>ఒక్కో పాఠం చదివి, widget తో ఆడి, చివర "పూర్తయింది" నొక్కండి. Progress మీ browser లోనే save అవుతుంది. ప్రతి పాఠంలో ఉన్న ▶ link నొక్కితే video లో అదే చోటుకి వెళ్తుంది. Deployment, authentication parts ఇంకా రాబోతున్నాయి — వచ్చాక ఇక్కడ కలుపుతాం.</div>
 </template>
@@ -922,6 +924,191 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <div data-widget="quiz" data-q="p5"></div>
 </template>
 
+<!-- ============ PART 6: MCP in Claude Code (Telugu) ============ -->
+<template data-id="p8-connectors" data-part="Part 6 · Claude Code లో MCPs" data-title="Ready-made connectors — Gmail, Calendar" data-vid="q0doXVA18-A" data-t="6183">
+<div class="kicker">Part 6 · పాఠం 1 · Animated</div>
+<h1>Ready-made MCP connectors వాడడం</h1>
+<div class="box eli"><b class="t">ఈ part ఎక్కడి నుంచి?</b>Balaji గారి 2.5 గంటల <a href="https://www.youtube.com/watch?v=q0doXVA18-A" target="_blank" rel="noopener">"Use Claude Code like a Pro"</a> masterclass లో చివరి 50 నిమిషాలు MCPs గురించే (1:40:04 నుంచి). Parts 1–5 లో MCP server <b>build</b> చేశాం; ఇక్కడ రోజువారీ పనిలో ఇతరుల MCPs ని <b>వాడడం</b> నేర్చుకుంటాం.</div>
+<p>Claude ని వాడుతున్నప్పుడు అది మీ laptop / VS Code / మీరు ఇచ్చిన content కే పరిమితం. Gmail, Outlook, Slack, Calendar తో connect చేస్తే దానికి సరిపడా context వస్తుంది — అదే MCP పని.</p>
+<h2>Connector ఎలా కలపాలి</h2>
+<ol>
+<li>Claude Desktop → <b>Customize</b> → <b>Connectors</b> → <b>Browse connectors</b> (Google Drive, Slack, Notion, Gmail, Calendar…)</li>
+<li>ఒకటి ఎంచుకుని <b>Connect</b> → మీ account తో <b>authenticate</b> (OAuth sign-in)</li>
+<li>అంతే — chat లో మామూలుగా అడగండి</li>
+</ol>
+<p>Live demo: "వచ్చే మంగళవారం నా calendar లో ఏం block అయి ఉంది?" — date కూడా చెప్పలేదు. Claude "finding tools" → Calendar tool వాడి real-time లో చదివి జవాబు ఇచ్చింది:</p>
+<div class="w" data-widget="chain" data-k="cal"></div>
+<div class="box warn"><b class="t">Tool permissions గమనించండి</b>"Gautham కి email పంపు" అంటే Claude: "నాకు <code>create_draft</code> tool మాత్రమే ఉంది, direct send లేదు — draft చేశాను, మీరు review చేసి పంపండి" అంది. Gmail లో Drafts లో అది ఉంది. <b>MCP server ఏ tools ఇస్తే అవే చేయగలదు</b> — దీని వల్లే send లాంటి risky actions human చేతిలో ఉంటాయి.</div>
+<div class="box de"><b class="t">Data engineer కి</b>Atlassian (Jira, Confluence) MCP తో Balaji గారు office లో పొద్దున్నే పనులు ఇచ్చి, సాయంత్రం 5 కి అదే MCP తో Jira tickets update చేస్తారు. మనకు: Jira stories, Confluence runbooks, GitHub PRs — ఒకే chat నుంచి.</div>
+</template>
+
+<template data-id="p8-github" data-part="Part 6 · Claude Code లో MCPs" data-title="Public MCP add చేయడం — GitHub + token" data-vid="q0doXVA18-A" data-t="6465">
+<div class="kicker">Part 6 · పాఠం 2 · Interactive</div>
+<h1>మీ సొంత / public MCP ని Claude Code కి కలపడం — GitHub ఉదాహరణ</h1>
+<p>Ready-made connectors కాకుండా, skills లాగే బయట ఎన్నో public MCP servers ఉన్నాయి — ఉదా. <b>mcp.so</b> లాంటి directories లో Canva, AWS, Redis, Postgres, Figma, Brave, Firebase, Slack… Live లో Balaji గారు <b>GitHub MCP</b> కలిపి, project code ని ఒక public repo కి push చేయించారు.</p>
+<h2>Step 1 — Authentication: Personal Access Token</h2>
+<p>MCP install చేయడం Claude చేయగలదు, కానీ <b>key లేకుండా authenticate కాదు</b>. APIs ఇచ్చే ప్రతి site సాధారణంగా <b>personal access token (PAT)</b> ఇస్తుంది. GitHub లో: Settings → <b>Developer settings</b> → Personal access tokens → <b>Fine-grained token</b>.</p>
+<div class="box warn"><b class="t">Token ని chat లో ఎప్పుడూ పెట్టొద్దు</b>Keys చాలా sensitive. Chat లో paste చేయకుండా మీ machine environment లో పెట్టండి, Claude కి కేవలం variable పేరు చెప్పండి:
+<pre><code><span class="cm"># ~/.zshrc (macOS) — తర్వాత: source ~/.zshrc</span>
+export GITHUB_PAT=<span class="st">"github_pat_xxxxxxxx"</span></code></pre>
+ఎలా securely పెట్టాలో తెలియకపోతే Claude నే అడగండి — కానీ token విలువ కాదు, పద్ధతి మాత్రమే.</div>
+<h2>Step 2 — MCP కలపడం (Claude ని అడగండి, లేదా మీరే)</h2>
+<p>Balaji గారు ఒక్క line code కూడా రాయలేదు: "GitHub కి MCP create చెయ్యి, token <code>GITHUB_PAT</code> లో export చేశాను" అని Claude Code కి చెప్పారు. Claude ఒక <code>.mcp.json</code> తయారు చేసింది. మీరే చేయాలంటే (official docs ప్రకారం):</p>
+<pre><code><span class="cm"># GitHub యొక్క remote MCP server, project scope లో</span>
+claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
+  --scope project --header <span class="st">"Authorization: Bearer ${GITHUB_PAT}"</span></code></pre>
+<p>Project root లో వచ్చే <code>.mcp.json</code> (token విలువ కాదు, <code>${VAR}</code> మాత్రమే — git లో పెట్టినా safe):</p>
+<pre><code>{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"github"</span>: {
+      <span class="st">"type"</span>: <span class="st">"http"</span>,
+      <span class="st">"url"</span>: <span class="st">"https://api.githubcopilot.com/mcp/"</span>,
+      <span class="st">"headers"</span>: { <span class="st">"Authorization"</span>: <span class="st">"Bearer ${GITHUB_PAT}"</span> }
+    }
+  }
+}</code></pre>
+<p>Video లో వచ్చిన file ఇంకో రూపం: <code>"type": "stdio"</code> + <code>command</code> + <code>args</code> + <code>env</code> లో token — అంటే GitHub server ని laptop లోనే process గా run చేయడం (Part 3 లో STDIO గుర్తుందా?). రెండూ పని చేస్తాయి.</p>
+<h2>Step 3 — Scope: ఎక్కడ పెట్టాలి?</h2>
+<p>Claude "ఏ scope లో?" అని అడిగింది. Balaji గారు "local project మాత్రమే" అన్నారు — కానీ Claude దాన్ని వేరే చోట (global) పెట్టేసింది! "Claude చాలాసార్లు ఇలా mess up చేస్తుంది, అందుకే hooks ముఖ్యం" — మళ్ళీ "ఈ project కి మాత్రమే, ఈ location లో" అని చెప్తే సరిచేసింది. Scopes ని ఇక్కడ చూడండి:</p>
+<div class="w" data-widget="scope"></div>
+<h2>Step 4 — Reload, check, వాడండి</h2>
+<ol>
+<li>కొత్త server కలిపాక window reload / Claude session restart</li>
+<li><code>/mcp</code> → server list, status (✔ connected / ✘ failed), reconnect, OAuth</li>
+<li>"GitHub MCP వాడి <i>balaji-claude-masterclass</i> అనే public repo create చేసి code మొత్తం push చెయ్యి"</li>
+</ol>
+<div class="box warn"><b class="t">Live లో జరిగిన error</b>Repo create అవ్వలేదు, commit "permission denied". కారణం: <b>fine-grained token కి ఆ permissions ఇవ్వలేదు</b>. Balaji గారు repo ని చేతితో create చేసి push చేయమన్నారు. పాఠం: token కి కావలసిన permissions (repo create, contents write) ఇవ్వండి; credentials తప్పైతే <code>/mcp</code> లో ✘ మరియు 401 లాంటి status కనిపిస్తుంది. అలాగే ఒక pre-tool hook ".env edit" ని block చేసింది — hooks guardrails గా పని చేశాయి.</div>
+</template>
+
+<template data-id="p8-devtools" data-part="Part 6 · Claude Code లో MCPs" data-title="Chrome DevTools MCP & troubleshooting" data-vid="q0doXVA18-A" data-t="7830">
+<div class="kicker">Part 6 · పాఠం 3 · Animated</div>
+<h1>Chrome DevTools MCP — LLM కి browser చేతులు</h1>
+<p>రెండో ఉదాహరణ: <b>Chrome DevTools MCP</b>. Testing engineer website open చేసి, buttons నొక్కి, అన్నీ monitor చేసినట్టే — ఈ MCP LLM కి internet access, browser లో actions ఇస్తుంది.</p>
+<p>Task: "Chrome DevTools MCP వాడి ఈ 5 URLs (courses, balajichippada.com, YouTube channel, GitHub, LinkedIn) ఒక్కొక్కటిగా open చేసి, page load అయ్యాక full-page screenshot తీసి folder లో save చెయ్యి."</p>
+<div class="w" data-widget="chain" data-k="devtools"></div>
+<h2>Live లో వచ్చిన సమస్య, పరిష్కారం</h2>
+<table><tr><th>Symptom</th><th>కారణం</th><th>Fix</th></tr>
+<tr><td>MCP add చేశాం కానీ Claude వాడట్లేదు; <code>/mcp</code> లో "not connected"</td><td>Server add అయ్యాక session reload కాలేదు</td><td>Claude session exit చేసి మళ్ళీ <code>claude</code> start (skills, hooks లాగే MCP కి కూడా restart)</td></tr>
+<tr><td>ఇంకా connect అవ్వలేదు</td><td>Install సగంలో ఆగింది</td><td>MCP install command ని Claude కి ఇచ్చి "install చెయ్యి" అని అడగడం → approve → restart</td></tr>
+<tr><td>Push / API call permission denied</td><td>Token permissions తక్కువ</td><td>Token scopes పెంచండి లేదా సరైన token <code>.env</code> / environment లో పెట్టండి</td></tr>
+<tr><td>File తప్పు చోట (global vs project)</td><td>Scope తప్పు</td><td>Scope స్పష్టంగా చెప్పండి (<code>--scope project</code>), file location verify చేయండి</td></tr></table>
+<div class="box de"><b class="t">Data engineer కి</b>Glue job కోసం ఒక dashboard UI check, Athena console screenshot, ఒక docs page నుంచి వివరాలు — DevTools MCP తో agent నే browser లో చేయగలదు. Production credentials ఉన్న browser profile ఇవ్వకండి.</div>
+</template>
+
+<template data-id="p8-compare" data-part="Part 6 · Claude Code లో MCPs" data-title="Skills vs Hooks vs MCPs + token cost" data-vid="q0doXVA18-A" data-t="7150">
+<div class="kicker">Part 6 · పాఠం 4</div>
+<h1>Skills vs Hooks vs MCPs — మరియు token ఖర్చు</h1>
+<div class="box eli"><b class="t">MCP అంటే (Claude Code దృష్టిలో)</b>Claude Code ఒక <b>మెదడు</b> — తనంతట తాను బయట ఏమీ చేయలేదు. Database, git repo, SQL server, ఏ external source తో connect అవ్వాలన్నా <b>MCP</b>. ఇది agents కి బయటి ప్రపంచంతో interact అయ్యి tasks execute చేసే శక్తి ఇస్తుంది.</div>
+<table><tr><th></th><th>Skills</th><th>Hooks</th><th>MCPs</th></tr>
+<tr><td>ఒక్క మాటలో</td><td>Recipes — step-by-step instructions</td><td>Guardrails + automation</td><td>కొత్త abilities</td></tr>
+<tr><td>ఉదాహరణ</td><td>"ఈ format లో report రాయి"</td><td>.env edit block; ప్రతి action ని <code>claude_log.txt</code> లో log; session summary ని <code>sessionlog.md</code> లో save</td><td>GitHub, Gmail, Calendar, Chrome DevTools, Jira</td></tr>
+<tr><td>Token ఖర్చు</td><td>Description మాత్రమే load; అవసరమైతేనే పూర్తి skill</td><td><b>Zero tokens</b> (Claude బయట run అవుతాయి)</td><td>ప్రతి server యొక్క tools session start లోనే context లోకి — <b>ఖర్చు ఎక్కువ</b></td></tr></table>
+<h2>Session start లో context లోకి ఏమి వస్తుంది</h2>
+<ul>
+<li><code>CLAUDE.md</code> మొత్తం</li>
+<li>అన్ని <b>MCP servers</b> (వాటి tools) — "చాలా MCPs add చేయకండి, 4–5 చాలు"</li>
+<li>Skills యొక్క <b>descriptions</b> మాత్రమే</li>
+<li>Hooks — zero; Subagents — వేరే isolated context (తర్వాతి masterclass)</li>
+</ul>
+<p><code>/context</code> తో ఎన్ని tokens వాడుతున్నారో (video లో ~64.7k), ఏ MCPs, skills ఉన్నాయో చూడొచ్చు; పెద్దదైతే compact చేయొచ్చు.</p>
+<div class="box int"><b class="t">Part 4 తో connect చేయండి</b>"చాలా tools context ని నింపేస్తాయి" — Part 4 లో resources ఎందుకో చెప్పిన కారణం ఇదే. Claude Code లో ప్రతి అదనపు MCP server = అదనపు token బరువు.</div>
+<h2>పెద్ద చిత్రం: Claude Code ఒక agent</h2>
+<p>Prompt రాగానే Claude Code (లేదా Codex, Gemini, Llama…) ఏం చేయాలో నిర్ణయిస్తుంది → tools, skills, hooks, MCPs, subagents వాడుతుంది → output తిరిగి Claude Code కి → results verify చేస్తుంది, బాలేకపోతే మళ్ళీ ప్రయత్నిస్తుంది. ఇదే <b>agent loop</b>. Balaji గారి సందేశం: tools ఎవరైనా 2–3 గంటల్లో నేర్చుకోగలరు; ఇలాంటి agents ని <b>build</b> చేయడానికి internals (orchestration, context, LangChain/LangGraph, observability) తెలియాలి.</p>
+<div data-widget="quiz" data-q="p8"></div>
+</template>
+
+<!-- ============ PART 6 (English) ============ -->
+<template data-id="p8-connectors" data-lang="en" data-part="Part 6 · MCPs in Claude Code" data-title="Ready-made connectors — Gmail, Calendar">
+<div class="kicker">Part 6 · Lesson 1 · Animated</div>
+<h1>Using ready-made MCP connectors</h1>
+<div class="box eli"><b class="t">Where is this part from?</b>The last 50 minutes of Balaji's 2.5-hour <a href="https://www.youtube.com/watch?v=q0doXVA18-A" target="_blank" rel="noopener">"Use Claude Code like a Pro"</a> masterclass are all about MCPs (from 1:40:04). In Parts 1–5 we <b>built</b> an MCP server; here we learn to <b>use</b> other people's MCPs in daily work.</div>
+<p>When you use Claude, it's confined to your laptop / VS Code / the content you've given it. Connect it to Gmail, Outlook, Slack or Calendar and it gets the context it needs — that's MCP's job.</p>
+<h2>How to add a connector</h2>
+<ol>
+<li>Claude Desktop → <b>Customize</b> → <b>Connectors</b> → <b>Browse connectors</b> (Google Drive, Slack, Notion, Gmail, Calendar…)</li>
+<li>Pick one → <b>Connect</b> → <b>authenticate</b> with your account (OAuth sign-in)</li>
+<li>That's it — just ask in chat</li>
+</ol>
+<p>Live demo: "What am I blocked for on my calendar next Tuesday?" — no date given. Claude went "finding tools" → used the Calendar tool, read it in real time and answered:</p>
+<div class="w" data-widget="chain" data-k="cal"></div>
+<div class="box warn"><b class="t">Notice the tool permissions</b>Asked to "send an email to Gautham", Claude said: "I only have the <code>create_draft</code> tool, not direct send — I've drafted it; review and send it yourself." It was sitting in Gmail Drafts. <b>An MCP server can only do what its tools allow</b> — that's how risky actions like sending stay in human hands.</div>
+<div class="box de"><b class="t">Data engineer translation</b>With the Atlassian (Jira, Confluence) MCP, Balaji hands out work in the morning and at 5 pm uses the same MCP to update Jira tickets. For us: Jira stories, Confluence runbooks, GitHub PRs — all from one chat.</div>
+</template>
+
+<template data-id="p8-github" data-lang="en" data-part="Part 6 · MCPs in Claude Code" data-title="Adding a public MCP — GitHub + token">
+<div class="kicker">Part 6 · Lesson 2 · Interactive</div>
+<h1>Adding your own / a public MCP to Claude Code — the GitHub example</h1>
+<p>Beyond the ready-made connectors, there are many public MCP servers, just like skills — e.g. directories like <b>mcp.so</b> list Canva, AWS, Redis, Postgres, Figma, Brave, Firebase, Slack… Live, Balaji added the <b>GitHub MCP</b> and had it push the project code to a public repo.</p>
+<h2>Step 1 — Authentication: a personal access token</h2>
+<p>Claude can install the MCP, but <b>it can't authenticate without a key</b>. Most sites with APIs offer a <b>personal access token (PAT)</b>. On GitHub: Settings → <b>Developer settings</b> → Personal access tokens → <b>Fine-grained token</b>.</p>
+<div class="box warn"><b class="t">Never paste a token into chat</b>Keys are very sensitive. Instead of pasting it into chat, put it in your machine's environment and tell Claude only the variable name:
+<pre><code><span class="cm"># ~/.zshrc (macOS) — then: source ~/.zshrc</span>
+export GITHUB_PAT=<span class="st">"github_pat_xxxxxxxx"</span></code></pre>
+If you don't know how to store it securely, ask Claude — for the method, not with the token value.</div>
+<h2>Step 2 — Add the MCP (ask Claude, or do it yourself)</h2>
+<p>Balaji wrote no code: he told Claude Code "create an MCP for GitHub; I've exported the token as <code>GITHUB_PAT</code>". Claude created a <code>.mcp.json</code>. To do it yourself (per the official docs):</p>
+<pre><code><span class="cm"># GitHub's remote MCP server, in project scope</span>
+claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
+  --scope project --header <span class="st">"Authorization: Bearer ${GITHUB_PAT}"</span></code></pre>
+<p>The resulting <code>.mcp.json</code> in the project root (only <code>${VAR}</code>, not the token value — safe to commit):</p>
+<pre><code>{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"github"</span>: {
+      <span class="st">"type"</span>: <span class="st">"http"</span>,
+      <span class="st">"url"</span>: <span class="st">"https://api.githubcopilot.com/mcp/"</span>,
+      <span class="st">"headers"</span>: { <span class="st">"Authorization"</span>: <span class="st">"Bearer ${GITHUB_PAT}"</span> }
+    }
+  }
+}</code></pre>
+<p>The file in the video is the other form: <code>"type": "stdio"</code> + <code>command</code> + <code>args</code> + the token in <code>env</code> — i.e. running the GitHub server as a process on your laptop (remember STDIO from Part 3?). Both work.</p>
+<h2>Step 3 — Scope: where should it live?</h2>
+<p>Claude asked "which scope?". Balaji said "local project only" — but Claude put it somewhere else (global)! "Claude messes things up a lot; that's why hooks matter" — telling it again "only for this project, in this location" fixed it. Explore the scopes here:</p>
+<div class="w" data-widget="scope"></div>
+<h2>Step 4 — Reload, check, use</h2>
+<ol>
+<li>After adding a server, reload the window / restart the Claude session</li>
+<li><code>/mcp</code> → server list and status (✔ connected / ✘ failed), reconnect, OAuth</li>
+<li>"Use the GitHub MCP to create a public repo called <i>balaji-claude-masterclass</i> and push all the code"</li>
+</ol>
+<div class="box warn"><b class="t">The error that happened live</b>The repo wasn't created and the commit failed with "permission denied". Cause: <b>the fine-grained token didn't have those permissions</b>. Balaji created the repo by hand and asked Claude to push. Lesson: give the token the permissions it needs (repo create, contents write); with bad credentials <code>/mcp</code> shows ✘ and a status like 401. Also, a pre-tool hook blocked an ".env edit" — hooks working as guardrails.</div>
+</template>
+
+<template data-id="p8-devtools" data-lang="en" data-part="Part 6 · MCPs in Claude Code" data-title="Chrome DevTools MCP & troubleshooting">
+<div class="kicker">Part 6 · Lesson 3 · Animated</div>
+<h1>Chrome DevTools MCP — giving the LLM a browser</h1>
+<p>Second example: the <b>Chrome DevTools MCP</b>. Like a testing engineer who opens a website, clicks every button and monitors everything — this MCP gives the LLM internet access and actions in a browser.</p>
+<p>Task: "Using the Chrome DevTools MCP, open these 5 URLs (courses, balajichippada.com, the YouTube channel, GitHub, LinkedIn) one at a time, wait for each page to load, take a full-page screenshot and save it in the folder."</p>
+<div class="w" data-widget="chain" data-k="devtools"></div>
+<h2>Problems from the live session, and fixes</h2>
+<table><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>MCP added but Claude doesn't use it; <code>/mcp</code> shows "not connected"</td><td>The session wasn't reloaded after adding the server</td><td>Exit the Claude session and start <code>claude</code> again (MCP needs a restart, like skills and hooks)</td></tr>
+<tr><td>Still not connecting</td><td>The install stopped halfway</td><td>Give Claude the MCP's install command and ask it to install → approve → restart</td></tr>
+<tr><td>Push / API call: permission denied</td><td>Token lacks permissions</td><td>Widen the token's scopes, or put the right token in <code>.env</code> / the environment</td></tr>
+<tr><td>File in the wrong place (global vs project)</td><td>Wrong scope</td><td>State the scope explicitly (<code>--scope project</code>) and verify the file's location</td></tr></table>
+<div class="box de"><b class="t">Data engineer translation</b>Checking a dashboard UI for a Glue job, screenshotting the Athena console, pulling details from a docs page — with the DevTools MCP the agent can do it in a browser. Don't give it a browser profile with production credentials.</div>
+</template>
+
+<template data-id="p8-compare" data-lang="en" data-part="Part 6 · MCPs in Claude Code" data-title="Skills vs hooks vs MCPs + token cost">
+<div class="kicker">Part 6 · Lesson 4</div>
+<h1>Skills vs hooks vs MCPs — and the token cost</h1>
+<div class="box eli"><b class="t">MCP, from Claude Code's point of view</b>Claude Code is a <b>brain</b> — it can't do anything outside on its own. To connect to a database, a git repo, a SQL server or any external source, you use <b>MCP</b>. It gives agents the power to interact with the outside world and execute tasks.</div>
+<table><tr><th></th><th>Skills</th><th>Hooks</th><th>MCPs</th></tr>
+<tr><td>In one word</td><td>Recipes — step-by-step instructions</td><td>Guardrails + automation</td><td>New abilities</td></tr>
+<tr><td>Example</td><td>"Write the report in this format"</td><td>Block .env edits; log every action to <code>claude_log.txt</code>; save a session summary to <code>sessionlog.md</code></td><td>GitHub, Gmail, Calendar, Chrome DevTools, Jira</td></tr>
+<tr><td>Token cost</td><td>Only the description is loaded; the full skill only when needed</td><td><b>Zero tokens</b> (they run outside Claude)</td><td>Each server's tools enter the context at session start — <b>expensive</b></td></tr></table>
+<h2>What enters the context at session start</h2>
+<ul>
+<li>All of <code>CLAUDE.md</code></li>
+<li>All <b>MCP servers</b> (their tools) — "don't add too many MCPs; 4–5 is enough"</li>
+<li>Only the <b>descriptions</b> of skills</li>
+<li>Hooks — zero; subagents — a separate, isolated context (next masterclass)</li>
+</ul>
+<p><code>/context</code> shows how many tokens you're using (~64.7k in the video) and which MCPs and skills are loaded; compact when it grows.</p>
+<div class="box int"><b class="t">Connect it to Part 4</b>"Too many tools fill the context" — the same reason Part 4 gave for resources. In Claude Code, every extra MCP server = extra token weight.</div>
+<h2>The big picture: Claude Code is an agent</h2>
+<p>When a prompt arrives, Claude Code (or Codex, Gemini, Llama…) decides what to do → uses tools, skills, hooks, MCPs, subagents → the output flows back to Claude Code → it verifies the results and retries if they're bad. That's the <b>agent loop</b>. Balaji's message: anyone can learn the tools in 2–3 hours; to <b>build</b> agents like this you need the internals (orchestration, context, LangChain/LangGraph, observability).</p>
+<div data-widget="quiz" data-q="p8"></div>
+</template>
 <!-- ============ LIVE SESSION ============ -->
 <template data-id="p7-live" data-part="Live session (uncut)" data-title="పూర్తి Live — chapter map & live Q&amp;A" data-vid="_THgor4Lu4o" data-t="625">
 <div class="kicker">Live session · 2:39:42</div>
@@ -992,7 +1179,7 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 </template>
 
 <!-- ============ INTERVIEW ============ -->
-<template data-id="p6-cards" data-part="Interview Prep" data-title="Flashcards — 23 interview ప్రశ్నలు">
+<template data-id="p6-cards" data-part="Interview Prep" data-title="Flashcards — 25 interview ప్రశ్నలు">
 <div class="kicker">Interview Prep</div>
 <h1>Flashcards</h1>
 <p>Card నొక్కితే తిరుగుతుంది. జవాబు గట్టిగా చెప్పి తర్వాత flip చేయండి. Interview English లో జరుగుతుంది కాబట్టి ప్రతి జవాబు చివర ఒక English line ఇచ్చాం.</p>
@@ -1038,6 +1225,7 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
   <a class="card" href="#p3-protocol"><h4>Part 3 · How MCP talks</h4><p>Protocol, RPC, JSON-RPC 2.0, STDIO, Streamable HTTP, spec changes</p></a>
   <a class="card" href="#p4-tools"><h4>Part 4 · What a server offers</h4><p>Tools, resources, prompts, elicitation — who picks each?</p></a>
   <a class="card" href="#p5-stack"><h4>Part 5 · Build with FastMCP</h4><p>uv, first tool, raw JSON-RPC, Inspector, Trip Splitter, connect to Kiro/VS Code</p></a>
+  <a class="card" href="#p8-connectors"><h4>Part 6 · MCPs in Claude Code</h4><p>Gmail/Calendar connectors, GitHub MCP + token, scopes, Chrome DevTools MCP, skills vs hooks vs MCPs</p></a>
   <a class="card" href="#p7-live"><h4>Full live session</h4><p>The 2h40m uncut live: chapter map and viewer Q&amp;A</p></a>
   <a class="card" href="#p6-cards"><h4>Interview prep</h4><p>Flashcards, final quiz, cheat sheet</p></a>
 </div>
@@ -1052,6 +1240,7 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <tr><td>3</td><td><a href="https://www.youtube.com/watch?v=uQO5MLv7BkI" target="_blank" rel="noopener">How MCP Works: JSON-RPC, STDIO &amp; HTTP</a></td><td>20:25</td></tr>
 <tr><td>4</td><td><a href="https://www.youtube.com/watch?v=R28nZJIjNqo" target="_blank" rel="noopener">MCP Tools vs Resources vs Prompts</a></td><td>8:40</td></tr>
 <tr><td>5</td><td><a href="https://www.youtube.com/watch?v=armUKCS14DY" target="_blank" rel="noopener">Build an MCP Server in Python (FastMCP)</a></td><td>49:01</td></tr>
+<tr><td>6</td><td><a href="https://www.youtube.com/watch?v=q0doXVA18-A&amp;t=6004s" target="_blank" rel="noopener">Use Claude Code like a Pro</a> (MCP section, 1:40:04 →)</td><td>~53:00</td></tr>
 <tr><td>Live</td><td><a href="https://www.youtube.com/watch?v=_THgor4Lu4o" target="_blank" rel="noopener">Build MCP From Scratch LIVE (uncut)</a><br><small>Full recording of Parts 1–5 combined</small></td><td>2:39:42</td></tr></table>
 <div class="box note"><b class="t">How to study</b>Read a lesson, play with its widget, then press "Mark as done". Progress is saved in your browser. The ▶ link on each lesson jumps to the same point in the video. The deployment and authentication parts are still coming — they'll be added here when released.</div>
 </template>
@@ -1567,7 +1756,7 @@ pwd          <span class="cm"># → /Users/you/Desktop/trip-splitter   (--direct
 <div data-widget="quiz" data-q="p5"></div>
 </template>
 
-<template data-id="p6-cards" data-lang="en" data-part="Interview prep" data-title="Flashcards — 23 interview questions">
+<template data-id="p6-cards" data-lang="en" data-part="Interview prep" data-title="Flashcards — 25 interview questions">
 <div class="kicker">Interview prep</div>
 <h1>Flashcards</h1>
 <p>Tap a card to flip it. Say the answer out loud first, then flip. Each answer ends with a one-line English version to say in the interview.</p>
@@ -1647,7 +1836,7 @@ function buildSide(){
   var cur=(location.hash||'#home').slice(1);
   [].forEach.call(side.querySelectorAll('a'),function(a){a.classList.toggle('on',a.dataset.id===cur);});
 }
-function fmtT(s){s=+s;return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+function fmtT(s){s=+s;var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=('0'+s%60).slice(-2);return h?h+':'+('0'+m).slice(-2)+':'+x:m+':'+x;}
 var lastId=null;
 function show(id){
   var i=L.findIndex(function(l){return l.id===id;});if(i<0)i=0;var l=L[i];
@@ -2038,6 +2227,48 @@ W.ints=function(w){
   r();
 };
 
+
+/* ---------- Part6: extra chains + scope picker ---------- */
+var CHX=function(){return{
+ cal:{nodes:[['🙋','User'],['🧠','Claude'],['🔌','Calendar MCP'],['📅','Google Calendar']],
+  steps:LANG==='en'?[[0,1,'"What am I blocked for next Tuesday?" — no date given.'],
+    [1,2,'Claude goes "finding tools", picks the Calendar tool and works out the date for "next Tuesday".'],
+    [2,3,'The Calendar MCP server (authenticated via OAuth when you connected it) calls the Google Calendar API.'],
+    [3,2,'The calendar returns the events: 16:30–19:00 (Amsterdam time), a Zoom lecture.'],
+    [2,1,'The tool result goes back to Claude…'],
+    [1,0,'…which answers in plain words — without you opening Calendar.']]
+   :[[0,1,'"వచ్చే మంగళవారం నేను దేనికి block అయ్యాను?" — date ఇవ్వలేదు.'],
+    [1,2,'Claude "finding tools" → Calendar tool ఎంచుకుని, "వచ్చే మంగళవారం" date లెక్కించింది.'],
+    [2,3,'Calendar MCP server (connect చేసినప్పుడు OAuth తో authenticate అయింది) Google Calendar API ని call చేసింది.'],
+    [3,2,'Calendar events తిరిగి వచ్చాయి: 16:30–19:00 (Amsterdam time), ఒక Zoom lecture.'],
+    [2,1,'Tool result Claude కి తిరిగి…'],
+    [1,0,'…Claude మామూలు మాటల్లో జవాబు — మీరు Calendar open చేయకుండానే.']]},
+ devtools:{nodes:[['🙋','User'],['🧠','Claude Code'],['🔌','DevTools MCP'],['🌐','Chrome'],['📁','Folder']],
+  steps:LANG==='en'?[[0,1,'Task: open 5 URLs one by one and save full-page screenshots.'],
+    [1,2,'Claude Code plans the steps and calls the Chrome DevTools MCP tools (navigate, wait, screenshot).'],
+    [2,3,'The MCP drives a real Chrome window: open the URL, wait for the page to load.'],
+    [3,2,'Chrome returns the full-page screenshot.'],
+    [2,4,'The image is saved to the folder (e.g. youtube.png).'],
+    [1,0,'Repeat for each URL → "5 screenshots saved". Remember: restart the session after adding the MCP.']]
+   :[[0,1,'Task: 5 URLs ఒక్కొక్కటిగా open చేసి full-page screenshots save చెయ్యి.'],
+    [1,2,'Claude Code steps plan చేసి Chrome DevTools MCP tools (navigate, wait, screenshot) పిలుస్తుంది.'],
+    [2,3,'MCP నిజమైన Chrome window ని నడుపుతుంది: URL open, page load అయ్యే దాకా wait.'],
+    [3,2,'Chrome full-page screenshot తిరిగి ఇస్తుంది.'],
+    [2,4,'Image folder లో save (ఉదా. youtube.png).'],
+    [1,0,'ప్రతి URL కి repeat → "5 screenshots save అయ్యాయి". గుర్తుంచుకోండి: MCP add చేశాక session restart.']]}
+};};
+W.scope=function(w){
+  var S=[['local',t('Local (default)','Local (default)'),t('ఈ project లో, మీకు మాత్రమే','This project, only you'),'~/.claude.json',t('Team కి కనిపించదు. Personal tokens, experiments కి.','Not shared with the team. For personal tokens and experiments.'),'claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \\\n  --header "Authorization: Bearer ${GITHUB_PAT}"'],
+   ['project','Project',t('ఈ project లో, team అందరికీ (git ద్వారా)','This project, the whole team (via git)'),t('project root లో .mcp.json','.mcp.json in the project root'),t('Repo తో పాటు share అవుతుంది — token విలువ కాదు, ${GITHUB_PAT} మాత్రమే పెట్టండి. మొదటిసారి వాడే ముందు Claude Code approval అడుగుతుంది.','Shared with the repo — put only ${GITHUB_PAT}, never the token value. Claude Code asks for approval before first use.'),'claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \\\n  --scope project --header "Authorization: Bearer ${GITHUB_PAT}"'],
+   ['user','User',t('మీ అన్ని projects లో','All your projects'),'~/.claude.json',t('ప్రతి folder లో load అవుతుంది — ప్రతి session కి token ఖర్చు పెరుగుతుంది. Balaji గారు "local కావాలి, ప్రతి directory లో వద్దు" అన్నది ఇందుకే.','Loads in every folder — adds token cost to every session. That\'s why Balaji wanted "local, not in every directory".'),'claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \\\n  --scope user --header "Authorization: Bearer ${GITHUB_PAT}"']];
+  var h='<div class="wt">'+t('MCP scope ఎంచుకోండి','Pick an MCP scope')+'</div><div class="tabs">';
+  S.forEach(function(s,i){h+='<button data-i="'+i+'" aria-pressed="'+(i===0)+'">'+s[1]+'</button>';});
+  h+='</div><div id="scb"></div><p style="font-size:14px;color:var(--muted);margin:8px 0 0">'+t('ఒకే server ఎక్కువ scopes లో ఉంటే precedence: local → project → user. Source: Claude Code MCP docs.','If one server exists in several scopes, precedence is local → project → user. Source: Claude Code MCP docs.')+'</p>';
+  w.innerHTML=h;
+  function r(i){var s=S[i];[].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.i===i));});
+    var b=w.querySelector('#scb');b.innerHTML='<table><tr><th>'+t('ఎక్కడ load','Loads in')+'</th><td>'+s[2]+'</td></tr><tr><th>'+t('ఎక్కడ save','Stored in')+'</th><td><code>'+s[3]+'</code></td></tr><tr><th>'+t('ఎప్పుడు','When')+'</th><td>'+s[4]+'</td></tr></table><pre><code>'+esc(s[5])+'</code></pre>';addCopy(b);}
+  [].forEach.call(w.querySelectorAll('.tabs button'),function(b){b.onclick=function(){r(+b.dataset.i);};});r(1);
+};
 /* ---------- Part0: horizontal step chains ---------- */
 W.chain=function(w){
   var CH={
@@ -2069,10 +2300,10 @@ W.chain=function(w){
       [3,2,'MCP server ticket details ని client కి తిరిగి పంపింది…'],
       [2,1,'…client వాటిని LLM కి ఇచ్చింది.'],
       [1,0,'LLM summary: "Order 406 కోసం మీ refund request ticket 06 గా log అయింది."']]}};
-  var c=CH[w.dataset.k];if(!c)return;var n=c.nodes.length;
+  var c=CH[w.dataset.k]||CHX()[w.dataset.k];if(!c)return;var n=c.nodes.length;
   var X=function(i){return 20+i*(600/(n-1))-50+ (i===0?50:i===n-1?-50:0);};
   var cx=function(i){return 70+i*(500/(n-1));};
-  var h='<div class="wt">'+(w.dataset.k==='fn'?'Function calling':'MCP round trip')+'</div><svg viewBox="0 0 640 150" width="100%">';
+  var h='<div class="wt">'+({fn:'Function calling',refund:'MCP round trip',cal:'Calendar connector',devtools:'Chrome DevTools MCP'}[w.dataset.k])+'</div><svg viewBox="0 0 640 150" width="100%">';
   h+='<defs><marker id="ar'+w.dataset.k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--accent)"/></marker></defs><g id="ce"></g>';
   c.nodes.forEach(function(nd,i){h+='<g class="nd" data-n="'+i+'"><rect x="'+(cx(i)-58)+'" y="40" width="116" height="62" rx="12"/><text x="'+cx(i)+'" y="66" text-anchor="middle" style="font-size:20px">'+nd[0]+'</text><text x="'+cx(i)+'" y="90" text-anchor="middle" style="font-size:12.5px">'+nd[1]+'</text></g>';});
   h+='</svg><div class="row"><button class="btn" data-a="p">'+t('← ముందు','← Back')+'</button><button class="btn pri" data-a="n">'+t('తర్వాత →','Next →')+'</button></div><div class="dots"></div><div class="cap"></div>';
@@ -2092,6 +2323,11 @@ W.chain=function(w){
 
 /* ---------- Quiz ---------- */
 var QTE={
+ p8:[['Calendar connector ని కలిపేటప్పుడు ఏమి చేయాలి?',['Code రాయాలి','Connect నొక్కి account తో authenticate (OAuth)','Server deploy చేయాలి','API docs paste చేయాలి'],1,'Customize → Connectors → Connect → sign-in. అంతే.'],
+  ['"Email పంపు" అంటే Claude draft మాత్రమే ఎందుకు చేసింది?',['Internet లేదు','ఆ Gmail MCP లో create_draft tool మాత్రమే ఉంది, send లేదు','LLM కి email రాదు','Hook block చేసింది'],1,'MCP server ఇచ్చిన tools మాత్రమే వాడగలదు.'],
+  ['GitHub token ని ఎక్కడ పెట్టాలి?',['Chat లో paste','Environment variable (ఉదా. ~/.zshrc లో export) — .mcp.json లో ${GITHUB_PAT}','README లో','Commit message లో'],1,'Token chat లో, git లో ఎప్పుడూ వద్దు.'],
+  ['Team తో git ద్వారా share అయ్యే MCP scope ఏది?',['local','project (.mcp.json)','user','global'],1,'Project scope = project root లోని .mcp.json.'],
+  ['ఏది zero tokens ఖర్చు?',['MCP servers','Hooks','CLAUDE.md','Skill descriptions'],1,'Hooks Claude బయట run అవుతాయి. MCP servers ఎక్కువ ఖర్చు — 4–5 చాలు.']],
  p0:[['LLM కి function calling ఉన్నప్పుడు Gmail API ని నిజంగా call చేసేది ఎవరు?',['LLM','మన application / program','Gmail user','MCP Inspector'],1,'LLM function + details మాత్రమే ఇస్తుంది. API call మన application చేస్తుంది.'],
   ['3 programs, 10 services — API only లో ఎన్ని integrations?',['13','30','10','3'],1,'Programs × services = 30. MCP తో 3 clients + 10 servers = 13.'],
   ['Slack MCP server ని సాధారణంగా ఎవరు build చేస్తారు?',['ప్రతి app developer','Slack developers (provider)','Anthropic','User'],1,'Provider కే తమ APIs బాగా తెలుసు — వాళ్ళే server build చేస్తారు.'],
@@ -2122,6 +2358,11 @@ var QTE={
   ['VS Code mcp.json లో top-level key?',['"mcpServers"','"servers"','"tools"','"hosts"'],1,'VS Code "servers" వాడుతుంది; Claude Desktop, Kiro "mcpServers".']]
 };
 var QEN={
+ p8:[['What do you do to add the Calendar connector?',['Write code','Press Connect and authenticate with your account (OAuth)','Deploy a server','Paste the API docs'],1,'Customize → Connectors → Connect → sign in. That\'s it.'],
+  ['Asked to "send an email", why did Claude only create a draft?',['No internet','That Gmail MCP only has a create_draft tool, no send','LLMs can\'t write email','A hook blocked it'],1,'It can only use the tools the MCP server provides.'],
+  ['Where should the GitHub token go?',['Paste it in chat','An environment variable (e.g. export in ~/.zshrc) — ${GITHUB_PAT} in .mcp.json','In the README','In a commit message'],1,'Never put a token in chat or git.'],
+  ['Which MCP scope is shared with the team via git?',['local','project (.mcp.json)','user','global'],1,'Project scope = .mcp.json in the project root.'],
+  ['What costs zero tokens?',['MCP servers','Hooks','CLAUDE.md','Skill descriptions'],1,'Hooks run outside Claude. MCP servers are expensive — 4–5 is enough.']],
  p0:[['With function calling, who actually calls the Gmail API?',['The LLM','Our application / program','The Gmail user','The MCP Inspector'],1,'The LLM only returns the function + details. Our application makes the API call.'],
   ['3 programs, 10 services — how many integrations with APIs only?',['13','30','10','3'],1,'Programs × services = 30. With MCP: 3 clients + 10 servers = 13.'],
   ['Who usually builds the Slack MCP server?',['Every app developer','Slack\'s developers (the provider)','Anthropic','The user'],1,'The provider knows its own APIs best — so it builds the server.'],
@@ -2151,7 +2392,7 @@ var QEN={
   ['Which file does currency conversion in Trip Splitter?',['domain.py','fx.py','storage.py','server.py'],1,'fx.py — the Frankfurter API.'],
   ['Top-level key in VS Code\'s mcp.json?',['"mcpServers"','"servers"','"tools"','"hosts"'],1,'VS Code uses "servers"; Claude Desktop and Kiro use "mcpServers".']]
 };
-[QTE,QEN].forEach(function(Q){Q.final=[].concat(Q.p0.slice(0,2),Q.p1.slice(0,2),Q.p2.slice(1,4),Q.p3.slice(0,3),Q.p4.slice(0,2),Q.p5.slice(0,2));});
+[QTE,QEN].forEach(function(Q){Q.final=[].concat(Q.p0.slice(0,2),Q.p8.slice(2,5),Q.p1.slice(0,2),Q.p2.slice(1,4),Q.p3.slice(0,3),Q.p4.slice(0,2),Q.p5.slice(0,2));});
 W.quiz=function(w){
   var key=w.dataset.q,qs=(LANG==='en'?QEN:QTE)[key];if(!qs)return;
   var h=key==='final'?'':'<h2>Quiz</h2>';
@@ -2169,7 +2410,9 @@ W.quiz=function(w){
 };
 
 /* ---------- Flashcards (q_te, a_te, q_en, a_en, interview line) ---------- */
-var FC=[['MCP vs API — తేడా ఏమిటి?','API = ఒక program ఇంకో program తో మాట్లాడే మార్గం (మనుషులు రాసే integration). MCP = agents ఎన్నో APIs ని ఒకే standard విధంగా వాడడానికి protocol. MCP server లోపల API calls ఇంకా జరుగుతాయి.','MCP vs API — what is the difference?','An API is how one program talks to another (integration code we write). MCP is a protocol that lets agents use many APIs in one standard way. API calls still happen inside the MCP server.','"MCP doesn\'t replace APIs — it makes using APIs through agents at scale cleaner."'],
+var FC=[['Claude Code లో MCP add చేయడానికి command?','claude mcp add --transport http &lt;name&gt; &lt;url&gt; (remote) లేదా claude mcp add &lt;name&gt; -- &lt;command&gt; (stdio). --scope local/project/user, --header లేదా --env తో credentials.','How do you add an MCP in Claude Code?','claude mcp add --transport http &lt;name&gt; &lt;url&gt; (remote) or claude mcp add &lt;name&gt; -- &lt;command&gt; (stdio). --scope local/project/user; credentials via --header or --env.','"claude mcp add with a transport and scope, then check it with /mcp."'],
+ ['Skills vs Hooks vs MCPs?','Skills = recipes (description మాత్రమే load), Hooks = guardrails/automation (zero tokens), MCPs = కొత్త abilities (tools context లోకి — ఖర్చు ఎక్కువ).','Skills vs hooks vs MCPs?','Skills = recipes (only the description loads), hooks = guardrails/automation (zero tokens), MCPs = new abilities (tools enter the context — expensive).','"Skills teach, hooks guard, MCPs connect."'],
+ ['MCP vs API — తేడా ఏమిటి?','API = ఒక program ఇంకో program తో మాట్లాడే మార్గం (మనుషులు రాసే integration). MCP = agents ఎన్నో APIs ని ఒకే standard విధంగా వాడడానికి protocol. MCP server లోపల API calls ఇంకా జరుగుతాయి.','MCP vs API — what is the difference?','An API is how one program talks to another (integration code we write). MCP is a protocol that lets agents use many APIs in one standard way. API calls still happen inside the MCP server.','"MCP doesn\'t replace APIs — it makes using APIs through agents at scale cleaner."'],
  ['Function calling లో API call ఎవరు చేస్తారు?','మన application. LLM కేవలం ఏ function, ఏ arguments అని information ఇస్తుంది.','In function calling, who makes the API call?','Our application. The LLM only returns which function and which arguments.','"The model says what to do; the application executes it."'],
  ['MCP integrations ని ఎలా తగ్గిస్తుంది?','API only: programs × services (3×10=30). MCP: ప్రతి program లో ఒక client + ప్రతి service కి ఒక server (3+10=13), servers ని providers build చేస్తారు.','How does MCP reduce integrations?','APIs only: programs × services (3×10=30). MCP: one client per program + one server per service (3+10=13), and providers build the servers.','"MCP turns an N×M integration problem into N+M."'],
  ['MCP అంటే ఏమిటి?','AI apps (hosts) బయట ఉన్న tools, data, prompts ని ఒకే standard విధంగా వాడడానికి ఒక open protocol. "USB-C for AI apps" లాంటిది.','What is MCP?','An open protocol that lets AI apps (hosts) use external tools, data and prompts in one standard way. Like "USB-C for AI apps".','"MCP is an open protocol that standardises how AI applications connect to external tools, data and prompts."'],
