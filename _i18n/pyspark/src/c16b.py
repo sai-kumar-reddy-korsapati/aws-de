@@ -1,0 +1,11 @@
+T={}
+T['7eba4763ec65']='''Spark version (Nov 2026 నాటికి)'''
+T['ed168440182c']='''3.5.6 (5.1), 4.1 (6.0)'''
+T['9aa71861c7b4']='''EKS + EMR fee'''
+T['3bdc7add13ad']='''Data Catalog, bookmarks, connectors, Data Quality, Studio'''
+T['12f8f7ab75d2']='''64 / 128 GB'''
+T['70e2532117c8']='''256 / 512 GB'''
+T['554fd293ecde']='''192 / 256 GB'''
+T['92ee38890ee8']='''768 / 1024 GB'''
+T['1ce6ff542feb']='''<code>job-bookmark-enable</code> / <code>disable</code> / <code>pause</code>.'''
+T['67f9eedde18d']='''<code>Insufficient Lake Formation permission(s)</code>'''

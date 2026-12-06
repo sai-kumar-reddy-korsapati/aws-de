@@ -1,0 +1,10 @@
+T={}
+T['fbc00ef4f588']='''Plain local PySpark (pip తో)'''
+T['1567f0ce295a']='''Dev Glue job run (dev account లో)'''
+T['7421c3b9d3b9']='''Mask (<code>a*******@gmail.com</code>)'''
+T['83982ed6721f']='''Encrypt (AES / KMS)'''
+T['d442e53d9b55']='''<b>Python Data Source API</b>'''
+T['4ab7883c3054']='''<code>FROM orders |&gt; WHERE amount &gt; 100 |&gt; AGGREGATE SUM(amount) GROUP BY country</code>'''
+T['ff332ef51b57']='''<b>SQL UDFs, session variables, EXECUTE IMMEDIATE</b>'''
+T['acab43b18835']='''<b>transformWithState</b>, State Data Source'''
+T['bc083556fa44']='''VARIANT, Spark Connect, Python data sources, pipe syntax, transformWithState.'''
