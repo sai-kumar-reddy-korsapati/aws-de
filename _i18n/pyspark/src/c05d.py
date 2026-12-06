@@ -1,0 +1,10 @@
+T={}
+T['92b280580ce3']='''<code>FileScan</code> / <code>Scan parquet</code>'''
+T['08f25fde8735']='''<code>HashAggregate</code> / <code>ObjectHashAggregate</code> / <code>SortAggregate</code>'''
+T['cc981c794114']='''Python UDF / pandas UDF'''
+T['916e2738400a']='''<code>AQEShuffleRead coalesced / skewed</code>'''
+T['f515f737d549']='''Shuffle Read Fetch Wait Time'''
+T['f4ff73aab119']='''<code>java.lang.OutOfMemoryError: Java heap space</code> (executor)'''
+T['b711a6a20974']='''<code>Container killed by YARN for exceeding physical memory limits</code>'''
+T['c5ffb3e41315']='''Exit code 137 / “Killed” (Glue, EMR Serverless, Kubernetes లో)'''
+T['f43176bed8b2']='''<code>GC overhead limit exceeded</code> / UI లో ఎరుపు GC time'''

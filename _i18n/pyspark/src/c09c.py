@@ -1,0 +1,10 @@
+T={}
+T['21d6ca4688d9']='''Iceberg <code>bucket(16, customer_id)</code> partition transform'''
+T['4b46b756d76d']='''Column pruning vs projection pushdown'''
+T['ac2a07703a17']='''Predicate pushdown vs partition pruning'''
+T['d8386bf6abd8']='''Partition pruning vs partition projection'''
+T['91c36758773b']='''Static vs dynamic partition pruning'''
+T['87f470dcabd5']='''Glue push_down_predicate vs Spark predicate pushdown'''
+T['3ebf63a1d631']='''DPP vs runtime bloom filter'''
+T['db66c211a420']='''Broadcast join vs DPP'''
+T['6e2dc3f1eeaa']='''Plain <code>col op literal</code> రూపం'''
