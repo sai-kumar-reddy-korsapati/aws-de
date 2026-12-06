@@ -1,0 +1,10 @@
+T={}
+T['b61acf6d2806']='''<code>Cannot convert column into bool</code>'''
+T['dce22660e097']='''<code>PicklingError</code> / <code>Could not serialize object</code>'''
+T['95e2eb4bd8c7']='''<code>SparkUpgradeException: Fail to parse ... in the new parser</code>'''
+T['74397aa1c429']='''<code>FileNotFoundException ... underlying files have been updated</code>'''
+T['6b2ae045425f']='''<code>Parquet column cannot be converted ... Expected: bigint, Found: INT32</code>'''
+T['56e2e7b26cbf']='''<code>AmazonS3Exception: Slow Down (503)</code>'''
+T['859530f4f150']='''<code>Detected implicit cartesian product</code>'''
+T['1aa79ddc5dac']='''<code>No space left on device</code>'''
+T['0084e7cdf7f9']='''Glue <code>Command failed with exit code 1</code>'''
