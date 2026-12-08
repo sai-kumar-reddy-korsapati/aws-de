@@ -143,6 +143,112 @@ tr:last-child td{border-bottom:0}
 .card.soon{opacity:.75}
 .pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--code);color:var(--muted);margin-left:6px;vertical-align:2px}
 
+
+/* animated diagrams */
+figure.anim{margin:24px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.atitle{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 16px 2px}
+.att{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.3}
+.alab{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+figure.anim .stage{padding:8px 12px 12px;overflow-x:auto}
+figure.anim svg{display:block;width:100%;height:auto}
+figure.anim [data-s],figure.anim [data-only],figure.anim [data-hide]{transition:opacity .45s ease}
+figure.anim .off{opacity:.1}
+figure.anim .gone{opacity:0;pointer-events:none}
+.actl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--code)}
+.ab{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:6px 12px;font:600 14px var(--body);cursor:pointer}
+.ab:hover{border-color:var(--accent)}
+.ab.play{background:var(--accent);border-color:var(--accent);color:var(--panel);min-width:96px}
+.acount{margin-left:auto;font:600 12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+ol.asteps{margin:0;padding:12px 16px 14px 38px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.5}
+ol.asteps li{color:var(--ink);cursor:pointer;padding:4px 8px;border-radius:6px;max-width:none;margin:2px 0}
+figure.anim.stepping ol.asteps li{color:var(--muted)}
+figure.anim.stepping ol.asteps li.past{color:var(--ink)}
+figure.anim ol.asteps li.cur{color:var(--ink);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+figure.anim .swipe{display:none;margin:0;padding:0 16px 8px;font-size:13px;color:var(--muted)}
+@media (max-width:620px){figure.anim .swipe{display:block}}
+figure.anim figcaption{padding:0 16px 14px;font-size:14px;color:var(--muted)}
+.anim svg text{font-family:var(--body)}
+.anim svg .h{font-size:15px;font-weight:700;fill:var(--ink)}
+.anim svg .hs{font-size:13.5px}
+.anim svg .s{font-size:13px;fill:var(--muted)}
+.anim svg .m{font-size:12.5px;font-family:var(--mono);fill:var(--ink)}
+.anim svg .lbl{font-size:12.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.anim svg .t-a{fill:var(--accent)}.anim svg .t-w{fill:var(--warn)}.anim svg .t-o{fill:var(--ok)}.anim svg .t-t{fill:var(--tip)}.anim svg .t-b{fill:var(--simple)}
+.anim svg .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.anim svg .zone{fill:var(--bg)}
+.anim svg .bx-a{fill:var(--accent-soft);stroke:var(--accent)}
+.anim svg .bx-b{fill:var(--simple-soft);stroke:var(--simple)}
+.anim svg .bx-w{fill:var(--warn-soft);stroke:var(--warn)}
+.anim svg .bx-o{fill:var(--ok-soft);stroke:var(--ok)}
+.anim svg .bx-t{fill:var(--tip-soft);stroke:var(--tip)}
+.anim svg .bx-g{fill:none;stroke:var(--muted);stroke-dasharray:6 5}
+.anim svg .fail{fill-opacity:.92}
+.anim svg .ln{fill:none;stroke:var(--muted);stroke-width:2}
+.anim svg .ln-a{stroke:var(--accent)}.anim svg .ln-w{stroke:var(--warn)}.anim svg .ln-o{stroke:var(--ok)}.anim svg .ln-t{stroke:var(--tip)}.anim svg .ln-b{stroke:var(--simple)}
+.anim svg .thick{stroke-width:3}
+.anim svg .dash{stroke-dasharray:7 5}
+.anim svg .flow{stroke-dasharray:8 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.anim svg .tree{stroke-width:1.5}
+.anim svg .pk{fill:var(--accent);stroke:var(--panel);stroke-width:2}
+.anim svg .pk-w{fill:var(--warn)}.anim svg .pk-o{fill:var(--ok)}.anim svg .pk-t{fill:var(--tip)}.anim svg .pk-b{fill:var(--simple)}
+.anim svg .xm path{stroke:var(--warn);stroke-width:3.2;stroke-linecap:round;fill:none}
+.anim svg .xm-bg{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+.anim svg .axis{stroke:var(--muted);stroke-width:1.5}
+.anim svg .curve{fill:none;stroke:var(--ink);stroke-width:3}
+.anim svg .fill-t{fill:var(--tip-soft)}.anim svg .fill-w{fill:var(--warn-soft)}.anim svg .fill-bg{fill:var(--panel)}
+.anim svg .fill-bb{fill:var(--simple-soft)}.anim svg .fill-tt{fill:var(--tip-soft)}
+.anim svg .cell{stroke:var(--line);stroke-width:1}
+.anim svg .c1{fill:var(--code)}.anim svg .c2{fill:var(--simple-soft)}.anim svg .c3{fill:var(--tip-soft)}.anim svg .c4{fill:var(--accent-soft)}
+.anim svg .scan{fill:var(--warn);opacity:.28}
+.anim svg .skip{fill:var(--panel);fill-opacity:.9;stroke:var(--warn);stroke-dasharray:5 4}
+.anim svg .hlbox{fill:none;stroke:var(--tip);stroke-width:3;stroke-dasharray:7 5}
+.anim svg .okbox{stroke:var(--ok);stroke-dasharray:none}
+.anim svg .scp{stroke-width:2.5}
+.anim svg .slot{fill:var(--panel);stroke:var(--line)}
+.anim svg .task{fill:var(--accent);opacity:.75}
+.anim svg .lane{fill:var(--code);stroke:var(--line)}
+.anim svg .pbar{fill:var(--accent);opacity:.85}
+.anim svg .pbar-w{fill:var(--warn)}.anim svg .pbar-o{fill:var(--ok)}
+.anim svg .skipL{fill-opacity:.5}
+.anim svg .now>rect:first-child,.anim svg .now>polygon,.anim svg rect.now{stroke:var(--tip);stroke-width:3}
+.anim svg path.now.ln{stroke-width:3}
+.mk{fill:var(--muted)}.mkA{fill:var(--accent)}.mkW{fill:var(--warn)}.mkO{fill:var(--ok)}.mkB{fill:var(--simple)}.mkT{fill:var(--tip)}
+.apre{margin:0;border:0;border-radius:0;background:var(--code);font-size:13.5px}
+.apre span[data-s]{border-radius:4px;transition:background .3s,box-shadow .3s;padding:1px 0}
+.apre span.now{background:var(--tip-soft);box-shadow:0 0 0 2px var(--tip)}
+.anat-w{margin:16px 0}
+.anat{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 2px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.anat .seg{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.anat .seg code{font-size:14.5px;padding:4px 7px;border-bottom:3px solid var(--muted);border-radius:4px 4px 0 0;background:var(--code)}
+.anat .seg small{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+.anat .sep{font-family:var(--mono);padding-top:6px;color:var(--muted)}
+.anat .c1 code{border-color:var(--muted)}.anat .c2 code{border-color:var(--simple)}.anat .c3 code{border-color:var(--accent)}.anat .c4 code{border-color:var(--tip)}.anat .c5 code{border-color:var(--ok)}.anat .c6 code{border-color:var(--warn)}
+.anat-cap{font-size:14.5px;color:var(--muted);margin:8px 2px 0}
+@media (prefers-reduced-motion:reduce){.anim svg .flow{animation:none}.anim svg .pkg,.anim svg .scan{display:none}}
+
+/* practice banks */
+.q p.dom{margin:0 0 6px}
+.pill.dom-1{background:var(--simple-soft);color:var(--simple)}.pill.dom-2{background:var(--accent-soft);color:var(--accent)}.pill.dom-3{background:var(--tip-soft);color:var(--tip)}.pill.dom-4{background:var(--warn-soft);color:var(--warn)}
+.q p.dom .pill{margin-left:0}
+ul.whys{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+ul.whys li{display:flex;gap:8px;align-items:flex-start;max-width:none;margin:0;padding:7px 10px;border-radius:7px;background:var(--panel);border:1px solid var(--line);font-size:15px;line-height:1.45}
+ul.whys li.y{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+ul.whys .mk2{font-weight:700;flex:none;width:16px}
+ul.whys b{color:var(--ink)}
+ul.whys li.y .mk2{color:var(--ok)}ul.whys li.n .mk2{color:var(--warn)}
+.dombreak{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:grid;gap:8px}
+.dombreak .drow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:10px;align-items:center;font-size:15px}
+.dombreak .dbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.dombreak .dbar i{display:block;height:100%}
+.dombreak .dbar i.g{background:var(--ok)}.dombreak .dbar i.m{background:var(--tip)}.dombreak .dbar i.l{background:var(--warn)}
+.dombreak .drow b{text-align:right;font-variant-numeric:tabular-nums}
+.dombreak p{margin:0;font-size:14px;color:var(--muted)}
+.drillbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:14px 0}
+.drillbar #drillTime{font:700 22px var(--mono);font-variant-numeric:tabular-nums}
+.drillbar #drillTime.low{color:var(--tip)}.drillbar #drillTime.over{color:var(--warn);font-size:16px}.drillbar #drillTime.done{color:var(--ok);font-size:16px}
+.drillbar .ab{margin-left:auto}
+@media (max-width:520px){.dombreak .drow{grid-template-columns:minmax(0,1fr) 60px 40px}}
 @media (max-width:900px){
   .wrap{grid-template-columns:minmax(0,1fr)}
   .menu-btn{display:block}
@@ -157,6 +263,7 @@ tr:last-child td{border-bottom:0}
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mk"/></marker><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkA"/></marker><marker id="arW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkW"/></marker><marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkO"/></marker><marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkB"/></marker><marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkT"/></marker></defs></svg>
 <header class="top">
   <button class="menu-btn" id="menuBtn" aria-controls="side" aria-expanded="false">Topics</button>
   <div class="brand">DEA-C01 <span>Study Hub</span></div>
@@ -314,7 +421,7 @@ const CASE_SENSITIVE=new Set(GLOSSARY.filter(g=>g[1]!=="—").map(g=>g[0]));
 function linkTerms(root){
   const seen=new Set(),nodes=[];
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>
-    n.parentElement.closest("pre,code,a,button,h1,.crumb,.why,.opt,.gloss,.pop")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    n.parentElement.closest("pre,code,a,button,h1,.crumb,.why,.opt,.gloss,.pop,svg,.actl,.atitle,.anat")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach(n=>{
     const txt=n.nodeValue;let m,last=0,frag=null;TERM_RE.lastIndex=0;
@@ -336,6 +443,638 @@ const T=(label,cls,html)=>`<div class="box ${cls}"><b class="l">${label}</b>${ht
 const simple=h=>T("In simple words","simple",h), tip=h=>T("Exam tip","tip",h), key=h=>T("Remember","key",h), trap=h=>T("Common trap","trap",h), lab=h=>T("Hands-on","lab",h);
 const learn=items=>`<div class="learn"><b class="l">In this lesson</b><ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`;
 const table=(head,rows)=>`<div class="tbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* ---------- animated diagram helpers ---------- */
+let FIGID=0;
+const P=pts=>"M"+pts.map(p=>p[0]+" "+p[1]).join(" L");
+const AT=o=>(o.s!=null?` data-s="${o.s}"`:"")+(o.only?` data-only="${o.only}"`:"")+(o.hide!=null?` data-hide="${o.hide}"`:"");
+const TC=c=>c?` t-${c}`:"";
+function tx(x,y,t,o={}){return `<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" class="${o.c||"s"}${TC(o.tc)}"${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:""}${AT(o)}>${t}</text>`;}
+function bx(x,y,w,h,title,sub,o={}){
+  const L=sub?sub.split("|"):[],lh=17,tot=(title?20:0)+L.length*lh,left=o.al==="l",cx=left?x+12:x+w/2,an=left?"start":"middle";
+  let ty=y+h/2-tot/2+13,s=`<g${AT(o)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r??9}" class="bx${o.c?" bx-"+o.c:""}"/>`;
+  if(title){s+=`<text x="${cx}" y="${ty}" text-anchor="${an}" class="h${TC(o.tc)}">${title}</text>`;ty+=20;}
+  L.forEach(l=>{s+=`<text x="${cx}" y="${ty}" text-anchor="${an}" class="${o.mono?"m":"s"}">${l}</text>`;ty+=lh;});
+  return s+"</g>";
+}
+function zn(x,y,w,h,title,sub,o={}){return `<g${AT(o)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r??12}" class="bx zone${o.c?" bx-"+o.c:""}"/>${title?`<text x="${x+14}" y="${y+24}" class="h${TC(o.tc)}">${title}</text>`:""}${sub?`<text x="${x+14}" y="${y+42}" class="s">${sub}</text>`:""}</g>`;}
+const MK={a:"arA",w:"arW",o:"arO",b:"arB",t:"arT"};
+function ar(d,o={}){const p=Array.isArray(d)?P(d):d,m=MK[o.c]||"ar";return `<path d="${p}" class="ln${o.c?" ln-"+o.c:""}${o.flow?" flow":""}${o.dash?" dash":""}"${o.head===false?"":` marker-end="url(#${m})"`}${o.both?` marker-start="url(#${m})"`:""}${AT(o)}/>`;}
+function pk(d,o={}){const p=Array.isArray(d)?P(d):d;return `<g class="pkg"${AT(o)}><circle r="${o.r||6}" class="pk${o.c?" pk-"+o.c:""}"><animateMotion dur="${o.dur||2.2}s" repeatCount="indefinite" path="${p}"${o.begin?` begin="-${o.begin}s"`:""}/></circle></g>`;}
+function xm(x,y,o={}){const r=o.r||6;return `<g class="xm"${AT(o)}><circle cx="${x}" cy="${y}" r="${r+6}" class="xm-bg"/><path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x+r} ${y-r}L${x-r} ${y+r}"/></g>`;}
+function dm(cx,cy,hw,hh,lines,o={}){const L=lines.split("|");let s=`<g${AT(o)}><polygon points="${cx},${cy-hh} ${cx+hw},${cy} ${cx},${cy+hh} ${cx-hw},${cy}" class="bx${o.c?" bx-"+o.c:""}"/>`;let ty=cy-(L.length-1)*9+5;L.forEach(l=>{s+=`<text x="${cx}" y="${ty}" text-anchor="middle" class="h hs">${l}</text>`;ty+=18;});return s+"</g>";}
+function figure(title,stage,steps,o={}){
+  return `<figure class="anim"${o.mode?` data-mode="${o.mode}"`:""} data-n="${steps.length}"><div class="atitle"><span class="att">${title}</span><span class="alab">${steps.length} steps</span></div><div class="stage">${stage}</div><p class="swipe">Swipe the diagram sideways to see all of it.</p><div class="actl"><button type="button" class="ab play">▶ Play</button><button type="button" class="ab prev">‹ Back</button><button type="button" class="ab next">Next ›</button><button type="button" class="ab all">Full picture</button><span class="acount">Full picture</span></div><ol class="asteps">${steps.map((s,i)=>`<li data-i="${i+1}">${s}</li>`).join("")}</ol>${o.cap?`<figcaption>${o.cap}</figcaption>`:""}</figure>`;
+}
+function svgf(title,vb,body,steps,o={}){const id="fg"+(++FIGID);return figure(title,`<svg viewBox="${vb}" role="img" aria-label="${title}" style="min-width:${o.minw||560}px">${typeof body==="function"?body(id):body}</svg>`,steps,o);}
+function anat(parts,cap){return `<div class="anat-w"><div class="anat">${parts.map(p=>p.length===1?`<span class="sep">${p[0]}</span>`:`<span class="seg c${p[2]}"><code>${p[0]}</code><small>${p[1]}</small></span>`).join("")}</div>${cap?`<p class="anat-cap">${cap}</p>`:""}</div>`;}
+
+const F={};
+
+/* ===== Week 1: cloud ===== */
+F.elastic=svgf("Fixed servers vs cloud capacity","0 0 760 340",id=>{
+  const d=[[70,250],[130,240],[190,215],[250,230],[310,200],[370,210],[430,190],[470,120],[510,70],[550,110],[590,200],[650,215],[720,230]];
+  const area=P(d)+" L720 300 L70 300 Z", cloud=d.map(([x,y])=>[x,y-16]);
+  return `<defs><clipPath id="${id}c"><rect x="60" y="0" width="680" height="150"/></clipPath></defs>
+  <line x1="70" y1="300" x2="730" y2="300" class="axis"/><line x1="70" y1="30" x2="70" y2="300" class="axis"/>
+  ${tx(42,170,"Servers needed",{rot:-90})}${tx(400,328,"One month →")}
+  <g data-s="2"><rect x="70" y="150" width="650" height="150" class="fill-t"/><path d="${area}" class="fill-bg"/><path d="${area}" class="fill-w" clip-path="url(#${id}c)"/>
+  <line x1="70" y1="150" x2="730" y2="150" class="ln ln-t dash"/>${tx(80,142,"Servers you bought (fixed)",{a:"start",tc:"t",c:"lbl"})}
+  ${tx(260,172,"Wasted: paid for, never used",{tc:"t",c:"lbl"})}${tx(560,62,"Not enough servers:",{a:"start",tc:"w",c:"lbl"})}${tx(560,78,"the site slows down",{a:"start",tc:"w",c:"lbl"})}</g>
+  <g data-s="1"><path d="${P(d)}" class="curve"/>${tx(510,34,"Big sale day",{c:"lbl"})}${tx(165,268,"Real demand",{c:"lbl"})}</g>
+  <g data-s="3"><path d="${P(cloud)}" class="ln ln-o flow thick"/>${tx(420,284,"Cloud capacity follows demand",{tc:"o",c:"lbl"})}</g>
+  ${tx(640,284,"Pay only for what you use",{tc:"o",c:"lbl",s:4})}`;
+},["The dark line is how many servers a shopping website needs during one month. Demand jumps on the big sale day.",
+   "The old way: buy a fixed number of servers. On normal days the amber area is money spent on idle machines. On sale day there still aren't enough, so the site slows down.",
+   "The cloud way: capacity (green) rises and falls with demand. Adding and removing capacity automatically is called <b>elasticity</b>.",
+   "You pay only for the capacity you actually use: no idle waste on quiet days and no shortage on the busy one."]);
+
+F.region=svgf("Region, Availability Zones and Multi-AZ","0 0 760 420",
+  zn(20,20,720,300,"Region: ap-south-2 (Hyderabad)","",{s:1,c:"g"})+
+  [["a",45],["b",285],["c",525]].map(([n,x])=>zn(x,70,210,190,"Availability Zone "+n,"own power, cooling, network",{s:2})+bx(x+15,122,85,36,"","data centre",{s:2,r:6})+bx(x+110,122,85,36,"","data centre",{s:2,r:6})).join("")+
+  bx(60,190,180,52,"Primary database","",{s:3,c:"a"})+bx(300,190,180,52,"Standby copy","",{s:3,c:"b"})+
+  ar([[240,216],[298,216]],{s:3,c:"a",flow:true})+tx(270,180,"copied continuously",{c:"lbl",s:3})+
+  `<g data-only="4"><rect x="45" y="70" width="210" height="190" rx="12" class="bx bx-w fail"/>${tx(150,108,"AZ a has failed",{c:"h",tc:"w"})}${xm(150,150,{r:9})}</g>`+
+  bx(300,350,160,52,"Users and apps","",{})+
+  ar([[350,350],[170,246]],{s:3,hide:4})+pk([[350,350],[170,246]],{only:"3"})+
+  ar([[400,350],[390,246]],{only:"4",c:"o"})+pk([[400,350],[390,246]],{only:"4",c:"o"})+
+  tx(560,300,"automatic failover",{c:"lbl",tc:"o",only:"4"}),
+ ["A <b>Region</b> is one geographic area, such as Hyderabad (ap-south-2). Your data stays in it unless you copy it somewhere else.",
+  "Inside it are at least three <b>Availability Zones</b>: separate data centres with their own power, cooling and network, kilometres apart.",
+  "<b>Multi-AZ</b>: the database runs in AZ a and keeps a standby copy in AZ b that is updated continuously.",
+  "If AZ a fails, traffic switches to the standby in AZ b automatically. Users see a short blip, not an outage."]);
+
+F.resp=svgf("Who looks after what","0 0 760 350",(()=>{
+  const rows=["Data, access, encryption","Your code and SQL","Capacity and scaling","Engine / runtime updates","Operating system","Virtual servers","Hardware and network","Building and guards"];
+  const cols=[["On-premises","your own building"],["EC2","IaaS"],["RDS","managed"],["Serverless","e.g. Athena"]];
+  const who=["YYYYYYYY","YYYYYAAA","YYYAAAAA","YYAAAAAA"];
+  const x0=250,cw=122,y0=58,rh=30;let b="";
+  rows.forEach((r,i)=>{b+=tx(x0-12,y0+i*rh+20,r,{a:"end",c:"s"});});
+  cols.forEach((c,j)=>{const x=x0+j*cw;let g=tx(x+cw/2-4,26,c[0],{c:"h"})+tx(x+cw/2-4,44,c[1],{c:"s"});
+    rows.forEach((r,i)=>{const y=y0+i*rh,me=who[j][i]==="Y";g+=`<rect x="${x}" y="${y+2}" width="${cw-8}" height="${rh-4}" rx="5" class="bx ${me?"bx-b":"bx-o"}"/>`+tx(x+cw/2-4,y+21,me?"You":"AWS",{c:"h hs",tc:me?"b":"o"});});
+    b+=`<g data-s="${j+1}">${g}</g>`;});
+  b+=`<rect x="${x0-6}" y="${y0-1}" width="${4*cw+4}" height="${rh+2}" rx="7" class="hlbox" data-only="5"/>`;
+  b+=`<rect x="250" y="318" width="16" height="16" rx="3" class="bx bx-b"/>${tx(272,331,"You look after it",{a:"start"})}<rect x="420" y="318" width="16" height="16" rx="3" class="bx bx-o"/>${tx(442,331,"AWS looks after it",{a:"start"})}`;
+  return b;})(),
+ ["<b>On-premises</b>: you own everything, from the building up to your data.",
+  "<b>EC2 (IaaS)</b>: AWS runs the building, hardware and virtual servers. You still manage the operating system and everything above it.",
+  "<b>RDS (managed)</b>: AWS also updates the operating system and the database engine. You choose the size and look after data and access.",
+  "<b>Serverless</b> (for example Athena): AWS even handles capacity and scaling. You bring only your SQL or code and your data settings.",
+  "The top row never moves: your data, who can access it and encryption settings are always your job."]);
+
+F.transfer=svgf("What moving data costs","0 0 760 350",
+  bx(20,140,120,64,"Internet","",{c:"g"})+
+  zn(180,30,380,300,"Region A","",{})+zn(200,70,150,130,"AZ 1","",{})+bx(220,108,110,50,"EC2","server")+
+  zn(410,70,140,130,"AZ 2","",{})+bx(425,108,110,50,"EC2","server")+bx(300,240,140,56,"S3 bucket","same Region")+
+  zn(595,110,150,130,"Region B","",{})+bx(612,158,116,50,"S3 copy","")+
+  ar([[140,160],[218,128]],{c:"o",s:1})+tx(172,128,"in: free",{c:"lbl",tc:"o",s:1})+pk([[140,160],[218,128]],{c:"o",only:"1"})+
+  ar([[220,150],[142,186]],{c:"w",s:2})+tx(178,210,"out: per GB",{c:"lbl",tc:"w",s:2})+pk([[220,150],[142,186]],{c:"w",only:"2"})+
+  ar([[330,133],[425,133]],{c:"t",both:true,s:3})+tx(380,104,"AZ to AZ",{c:"lbl",tc:"t",s:3})+tx(380,122,"per GB",{c:"lbl",tc:"t",s:3})+pk([[330,133],[425,133]],{c:"t",only:"3"})+
+  ar([[275,158],[330,238]],{c:"o",s:4})+tx(292,206,"to S3: free",{a:"end",c:"lbl",tc:"o",s:4})+pk([[275,158],[330,238]],{c:"o",only:"4"})+
+  ar([[440,266],[610,192]],{c:"w",s:5})+tx(670,264,"to another Region:",{c:"lbl",tc:"w",s:5})+tx(670,280,"per GB",{c:"lbl",tc:"w",s:5})+pk([[440,266],[610,192]],{c:"w",only:"5"}),
+ ["Data coming <b>into</b> AWS from the internet (ingress) is free.",
+  "Data going <b>out</b> of AWS to the internet (egress) is charged per GB.",
+  "Traffic between two Availability Zones is charged per GB, in each direction.",
+  "Reading S3 from inside the same Region has no transfer charge (you still pay a tiny amount per request).",
+  "Copying data to another Region, for example with S3 replication, is charged per GB."]);
+
+F.api=svgf("Four ways in, one API","0 0 760 320",
+  bx(20,28,170,52,"Console","click in the browser",{s:1})+bx(20,96,170,52,"CLI","aws s3 ls",{s:1})+bx(20,164,170,52,"SDK","boto3 in Python",{s:1})+bx(20,232,170,52,"IaC","CloudFormation, CDK",{s:1})+
+  ar([[190,54],[288,132]],{s:2})+ar([[190,122],[288,146]],{s:2})+ar([[190,190],[288,160]],{s:2})+ar([[190,258],[288,176]],{s:2})+
+  bx(290,108,180,90,"AWS API","HTTPS request,|signed with your keys",{s:2,c:"a"})+pk([[190,54],[288,132]],{only:"2"})+pk([[190,190],[288,160]],{only:"2",begin:.6})+
+  bx(290,242,180,56,"IAM check","who are you? allowed?",{s:3,c:"t"})+ar([[380,198],[380,240]],{s:3,both:true,c:"t"})+
+  bx(570,28,170,52,"Amazon S3","",{s:4})+bx(570,96,170,52,"AWS Glue","",{s:4})+bx(570,164,170,52,"Amazon Athena","",{s:4})+
+  ar([[470,132],[568,56]],{s:4,c:"a"})+ar([[470,150],[568,122]],{s:4,c:"a"})+ar([[470,168],[568,188]],{s:4,c:"a"})+pk([[470,150],[568,122]],{only:"4"})+
+  bx(570,242,170,56,"CloudTrail","logs who did what",{s:5,c:"b"})+ar([[470,190],[568,262]],{s:5,dash:true,c:"b"}),
+ ["You can control AWS four ways: the web <b>console</b>, the <b>CLI</b> (command line), code using an <b>SDK</b>, or templates (<b>Infrastructure as Code</b>).",
+  "All four end up sending the same thing: an HTTPS request to an AWS <b>API</b>, signed with your credentials.",
+  "<b>IAM</b> checks every request: who is calling, and are they allowed to do this action on this resource?",
+  "If allowed, the service does the work: creates the bucket, starts the Glue job, runs the query.",
+  "<b>CloudTrail</b> records each call (who, what, when, from where) so it can be audited later."]);
+
+const ANAT_ARN=anat([["arn","always arn",1],[":"],["aws","partition",2],[":"],["glue","service",3],[":"],["ap-south-1","Region",4],[":"],["123456789012","account ID",5],[":"],["table/sales_db/orders","resource",6]],"Each part of an ARN, colour-coded. S3 ARNs leave the Region and account parts empty: <code>arn:aws:s3:::bucket/key</code>.");
+
+/* ===== Week 1: networking ===== */
+F.reqreply=svgf("A request and its reply","0 0 760 260",
+  bx(20,80,200,100,"Glue job","IP 10.0.2.15",{s:1})+bx(540,80,200,100,"PostgreSQL","IP 10.0.3.20",{s:1})+
+  bx(176,113,88,34,"","port 49152",{s:2,c:"t"})+bx(496,113,88,34,"","port 5432",{s:2,c:"a"})+
+  ar([[222,98],[538,98]],{s:3,c:"a"})+tx(380,62,"request (TCP)",{c:"lbl",s:3})+tx(380,82,"10.0.2.15:49152 → 10.0.3.20:5432",{c:"m",s:3})+pk([[222,98],[538,98]],{only:"3"})+
+  ar([[538,162],[222,162]],{s:4,c:"o"})+tx(380,186,"10.0.3.20:5432 → 10.0.2.15:49152",{c:"m",s:4})+tx(380,206,"reply",{c:"lbl",tc:"o",s:4})+pk([[538,162],[222,162]],{only:"4",c:"o"})+
+  tx(640,64,"request = inbound for the DB",{c:"lbl",tc:"a",s:5})+tx(640,204,"reply = outbound for the DB",{c:"lbl",tc:"o",s:5}),
+ ["Two computers in the same network, each with an <b>IP address</b>, like two postal addresses.",
+  "The database listens on <b>port 5432</b> (PostgreSQL's door). The Glue job picks a temporary high-numbered port, 49152, to receive the answer on.",
+  "<b>Request</b>: from 10.0.2.15 port 49152 to 10.0.3.20 port 5432, using TCP.",
+  "<b>Reply</b>: the database answers to the address and temporary port the request came from.",
+  "From the database's point of view, the request is <b>inbound</b> and the reply is <b>outbound</b>. The firewall lesson builds on exactly this."]);
+
+F.vpc=svgf("Inside a VPC","0 0 760 425",
+  bx(310,10,140,40,"Internet","",{c:"g"})+
+  zn(20,90,720,325,"VPC 10.0.0.0/16","Region ap-south-1",{s:1})+
+  zn(40,145,340,260,"Availability Zone a","",{s:1,c:"g"})+zn(390,145,340,260,"Availability Zone b","",{s:1,c:"g"})+
+  bx(310,72,140,34,"Internet Gateway","",{s:3,c:"a"})+
+  zn(55,180,310,92,"Public 10.0.1.0/24","",{s:2,c:"o"})+zn(55,285,310,110,"Private 10.0.2.0/24","",{s:2,c:"b"})+
+  zn(405,180,310,92,"Public 10.0.3.0/24","",{s:2,c:"o"})+zn(405,285,310,110,"Private 10.0.4.0/24","",{s:2,c:"b"})+
+  bx(70,216,130,44,"NAT Gateway","",{s:4,c:"t"})+
+  bx(70,345,120,42,"Glue workers","",{s:2})+bx(205,345,145,42,"RDS database","",{s:2})+bx(420,345,140,42,"RDS standby","",{s:2})+bx(575,345,125,42,"EMR cluster","",{s:2})+
+  bx(222,224,130,28,"","0.0.0.0/0 → IGW",{s:3,c:"t",mono:true,r:5})+bx(562,224,140,28,"","0.0.0.0/0 → IGW",{s:3,c:"t",mono:true,r:5})+
+  bx(150,314,150,26,"","0.0.0.0/0 → NAT",{s:4,c:"t",mono:true,r:5})+
+  ar([[380,50],[380,70]],{s:3,both:true,c:"a"})+ar([[360,106],[300,178]],{s:3,c:"a",flow:true,both:true})+ar([[400,106],[470,178]],{s:3,c:"a",flow:true,both:true})+
+  ar([[130,345],[130,262]],{s:4,c:"t"})+ar([[200,238],[328,108]],{s:4,c:"t"})+pk([[130,345],[130,262],[200,238],[328,108],[380,72],[380,50]],{only:"4",c:"t",dur:3})+
+  ar([[420,106],[356,278]],{only:"5",c:"w",dash:true})+xm(352,288,{only:"5"})+tx(600,118,"Blocked: the internet can't",{c:"lbl",tc:"w",only:"5"})+tx(600,134,"start a connection inward",{c:"lbl",tc:"w",only:"5"}),
+ ["A <b>VPC</b> is your own private network in one Region. This one spans two Availability Zones.",
+  "It is split into <b>subnets</b>, each inside one AZ: public subnets for things that face the internet, private subnets for databases and processing.",
+  "The <b>Internet Gateway</b> connects the VPC to the internet. Public subnets have the route 0.0.0.0/0 → Internet Gateway.",
+  "Private subnets have no such route. To go out (for example to download a library), their traffic goes to the <b>NAT Gateway</b>, which forwards it and brings the replies back.",
+  "Nothing on the internet can start a connection into a private subnet. That's why databases and EMR clusters live there."]);
+
+F.layers=svgf("Two guards on the way to a database","0 0 760 320",
+  bx(20,50,160,64,"Glue job","member of sg-glue",{s:3})+bx(20,200,160,64,"Unknown host","198.51.100.7",{s:4})+
+  zn(220,30,275,260,"NACL (subnet gate)","checks rules lowest number first",{s:1,c:"t"})+
+  [["#90","DENY","198.51.100.7"],["#100","ALLOW","TCP 5432, 10.0.0.0/16"],["*","DENY","everything else"]].map((r,i)=>tx(236,130+i*28,r[0],{a:"start",c:"m",s:1})+tx(278,130+i*28,r[1],{a:"start",c:"m",s:1,tc:r[1]==="DENY"?"w":"o"})+tx(332,130+i*28,r[2],{a:"start",c:"m",s:1})).join("")+
+  zn(505,20,245,290,"Private subnet","",{s:1,c:"g"})+
+  zn(520,62,215,230,"Security group","allow 5432 from sg-glue",{s:2,c:"o"})+bx(548,160,160,64,"PostgreSQL","port 5432",{s:2})+
+  ar([[180,82],[500,82],[500,192],[546,192]],{s:3,c:"o"})+pk([[180,82],[500,82],[500,192],[546,192]],{only:"3",c:"o",dur:2.6})+
+  ar([[180,232],[300,232]],{s:4,c:"w"})+xm(314,232,{s:4})+tx(400,268,"dropped by rule #90",{c:"lbl",tc:"w",s:4})+pk([[180,232],[300,232]],{only:"4",c:"w",dur:1.4}),
+ ["Traffic into a subnet first meets its <b>NACL</b>, the gate of the whole subnet. It checks numbered rules from lowest to highest, and the first rule that matches decides.",
+  "Next it meets the <b>security group</b> on the database itself. It has only allow rules: anything not allowed is dropped.",
+  "The Glue job's request matches NACL rule #100 (port 5432 from inside the VPC), and the security group allows members of sg-glue. Connected.",
+  "The unknown host matches rule #90 (deny) first, so it is dropped at the gate and never reaches the security group."]);
+
+F.state=svgf("Stateful vs stateless: what happens to the reply","0 0 760 370",
+  tx(20,32,"Security group = stateful (remembers)",{a:"start",c:"h",s:1})+
+  bx(20,52,140,70,"Client","10.0.1.5",{s:1})+bx(300,44,170,96,"Security group","inbound: allow 443|remembers connections",{s:1,c:"o"})+bx(600,52,140,70,"Web server","port 443",{s:1})+
+  ar([[160,72],[298,72]],{s:1,c:"a"})+ar([[470,72],[598,72]],{s:1,c:"a"})+pk([[160,72],[600,72]],{only:"1"})+
+  ar([[600,108],[472,108]],{s:2,c:"o"})+ar([[300,108],[162,108]],{s:2,c:"o"})+pk([[600,108],[160,108]],{only:"2",c:"o"})+tx(385,160,"✓ request remembered, so the reply goes out",{c:"lbl",tc:"o",s:2})+
+  tx(20,210,"NACL = stateless (no memory)",{a:"start",c:"h",s:1})+
+  bx(20,232,140,70,"Client","10.0.1.5",{s:1})+bx(300,224,170,112,"NACL","inbound: allow 443",{s:1,c:"t"})+bx(600,232,140,70,"Web server","port 443",{s:1})+
+  tx(385,320,"outbound: no rule",{tc:"w",c:"lbl",only:"1 2 3"})+tx(385,320,"outbound: allow 1024–65535",{tc:"o",c:"lbl",only:"4 all"})+
+  ar([[160,252],[298,252]],{s:1,c:"a"})+ar([[470,252],[598,252]],{s:1,c:"a"})+pk([[160,252],[600,252]],{only:"1"})+
+  ar([[600,290],[480,290]],{only:"3",c:"w"})+xm(474,290,{only:"3"})+pk([[600,290],[482,290]],{only:"3",c:"w",dur:1.2})+tx(385,358,"reply dropped: nothing allows it out",{c:"lbl",tc:"w",only:"3"})+
+  ar([[600,290],[472,290]],{s:4,c:"o"})+ar([[300,290],[162,290]],{s:4,c:"o"})+pk([[600,290],[160,290]],{only:"4",c:"o"}),
+ ["A client sends a request to port 443. Both firewalls let it in with an inbound rule.",
+  "<b>Security group (stateful)</b>: it remembered the request, so the reply goes back automatically. No outbound rule needed.",
+  "<b>NACL (stateless)</b>: it has no memory. The reply leaves on a temporary port (1024–65535) and nothing allows that out, so the reply is dropped.",
+  "Fix: add an outbound NACL rule allowing ports 1024–65535. Now the reply gets through."]);
+
+F.endpoints=svgf("Three ways to reach AWS services from a private subnet","0 0 760 350",
+  zn(20,20,490,310,"VPC","",{})+zn(35,60,270,255,"Private subnet","",{c:"b"})+zn(320,60,170,110,"Public subnet","",{c:"o"})+
+  bx(55,110,230,60,"EMR cluster","no internet route")+bx(340,100,130,50,"NAT Gateway","",{c:"t"})+bx(482,104,56,36,"IGW","",{c:"a"})+
+  bx(610,60,130,60,"Amazon S3","")+bx(610,250,130,60,"Kinesis","Data Streams")+
+  ar([[285,130],[338,125]],{s:1,hide:2,c:"t"})+ar([[470,124],[480,123]],{s:1,hide:2,c:"t",head:false})+ar([[538,116],[608,92]],{s:1,hide:2,c:"t"})+
+  pk([[285,130],[340,125],[470,124],[538,116],[610,92]],{only:"1",c:"t",dur:2.6})+tx(405,165,"NAT: charged per GB",{c:"lbl",tc:"t",s:1,hide:2})+
+  bx(430,186,150,46,"Gateway endpoint","",{s:2,c:"o"})+tx(50,200,"route: S3 → gateway endpoint",{a:"start",c:"lbl",tc:"o",s:2})+
+  ar([[285,160],[428,206]],{s:2,c:"o"})+ar([[580,200],[650,122]],{s:2,c:"o"})+pk([[285,160],[430,208],[580,200],[650,122]],{only:"2",c:"o"})+
+  tx(690,200,"free, stays on",{c:"lbl",tc:"o",s:2})+tx(690,216,"the AWS network",{c:"lbl",tc:"o",s:2})+
+  bx(55,235,230,62,"Interface endpoint","network card, IP 10.0.2.40",{s:3,c:"a"})+ar([[285,266],[608,280]],{s:3,c:"a"})+pk([[285,266],[608,280]],{only:"3"})+
+  tx(450,302,"hourly + per GB, private IP",{c:"lbl",tc:"a",s:3}),
+ ["Without an endpoint, EMR in a private subnet reaches S3 through the NAT Gateway and the Internet Gateway. It works, but NAT charges for every GB.",
+  "A <b>gateway endpoint</b> (only for S3 and DynamoDB) adds a route to the subnet's route table. Traffic goes straight to S3 on the AWS network, and it's free.",
+  "For other services such as Kinesis, an <b>interface endpoint</b> puts a network card with a private IP in your subnet. It's charged per hour and per GB."]);
+
+/* ===== Week 1: IAM ===== */
+F.assume=svgf("How a Glue job gets temporary credentials","0 0 760 320",
+  bx(20,120,160,72,"Glue job","runs as GlueJobRole",{s:1})+
+  bx(270,20,240,110,"Role: GlueJobRole","Who may use it: the Glue service|Can do: read raw/, write clean/",{s:1,c:"a"})+
+  ar([[180,132],[268,98]],{s:1,dash:true})+tx(206,104,"runs as",{c:"lbl",s:1})+
+  bx(290,220,200,72,"AWS STS","Security Token Service",{s:2,c:"t"})+
+  ar([[180,176],[288,240]],{s:2,c:"t"})+tx(206,226,"AssumeRole",{c:"lbl",tc:"t",s:2})+pk([[180,176],[288,240]],{only:"2",c:"t"})+
+  ar([[390,220],[390,132]],{s:2,c:"t",dash:true})+tx(455,180,"check trust policy",{c:"lbl",tc:"t",s:2})+
+  ar([[290,270],[150,194]],{s:3,c:"o"})+tx(214,284,"temporary keys",{c:"lbl",tc:"o",s:3})+pk([[290,270],[150,194]],{only:"3",c:"o"})+
+  bx(590,120,150,72,"S3 bucket","raw/ and clean/",{s:4})+ar([[180,156],[588,156]],{s:4,c:"a"})+tx(480,148,"GetObject / PutObject",{c:"lbl",s:4})+pk([[180,156],[590,156]],{only:"4"})+
+  tx(665,214,"keys expire:",{c:"lbl",tc:"w",s:5})+tx(665,230,"access simply stops",{c:"lbl",tc:"w",s:5}),
+ ["The Glue job is configured to run as the IAM role <b>GlueJobRole</b>.",
+  "When the job starts, Glue asks <b>STS</b> to assume the role. STS checks the role's <b>trust policy</b>: is the Glue service allowed to use it? Yes.",
+  "STS returns <b>temporary credentials</b> (an access key, secret key and session token) that expire automatically.",
+  "The job uses them to read and write S3. Each request is checked against the role's <b>permissions policy</b>.",
+  "When the credentials expire they stop working. No permanent password or key was ever stored in the code."]);
+
+F.policy=figure("Read a policy line by line",`<pre class="apre"><code>{
+  <span data-s="1">"Version": "2012-10-17",</span>
+  "Statement": [
+    {
+      "Sid": "ReadRawZone",
+      <span data-s="2">"Effect": "Allow",</span>
+      <span data-s="3">"Action": ["s3:GetObject"],</span>
+      <span data-s="4">"Resource": "arn:aws:s3:::sales-data-lake/raw/*"</span>
+    },
+    {
+      "Sid": "ListRawFolderOnly",
+      <span data-s="5">"Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::sales-data-lake",</span>
+      <span data-s="6">"Condition": {"StringLike": {"s3:prefix": ["raw/*"]}}</span>
+    }
+  ]
+}</code></pre>`,
+ ["<b>Version</b> is the policy language version. It is always 2012-10-17; it is not a date you change.",
+  "Statement 1, <b>Effect: Allow</b>. This rule gives permission (the other option is Deny).",
+  "<b>Action: s3:GetObject</b>. The permission is to read (download) objects.",
+  "<b>Resource</b>: only objects whose key starts with raw/ in the sales-data-lake bucket. Note the /* for objects.",
+  "Statement 2 allows <b>s3:ListBucket</b>. Listing acts on the bucket itself, so the Resource is the bucket ARN with no /*.",
+  "<b>Condition</b>: listing is allowed only for the raw/ prefix, so the user can't even see what's in other folders.",
+  "Anything not mentioned (for example s3:PutObject or s3:DeleteObject) has no Allow, so it is denied by default."],{mode:"hl"});
+
+F.ptypes=svgf("Where each kind of policy applies","0 0 760 330",
+  zn(20,20,720,290,"AWS account","",{s:1,c:"g"})+
+  `<rect x="24" y="24" width="712" height="282" rx="10" class="hlbox scp" data-s="4"/>`+tx(205,296,"SCP: only actions in ap-south-1",{c:"lbl",tc:"t",s:4})+
+  zn(50,62,320,214,"Permissions boundary","the most this role can ever do: S3 only",{s:3,c:"t"})+
+  bx(80,130,260,110,"Role's identity policy","Allow s3:*|Allow glue:*",{s:1,c:"a"})+
+  ar([[340,184],[448,170]],{s:2,flow:true})+
+  bx(450,80,260,120,"Bucket policy","resource-based, on the bucket|Deny s3:DeleteObject",{s:2,c:"b"})+
+  bx(450,220,260,58,"What the role can really do","S3 in ap-south-1, no deletes",{s:5,c:"o"}),
+ ["The role's <b>identity-based policy</b> allows s3:* and glue:*. On its own, that would allow both services.",
+  "The bucket has a <b>resource-based policy</b>. It controls access to this bucket, even for other accounts. Here it denies DeleteObject.",
+  "A <b>permissions boundary</b> on the role sets its maximum: S3 only. Glue is now out, even though the identity policy allows it.",
+  "An <b>SCP</b> on the whole account allows only actions in ap-south-1, for everyone including admins.",
+  "The role can do only what all of them allow: S3 in ap-south-1, without deleting objects."]);
+
+F.evalflow=svgf("How AWS decides: allow or deny","0 0 760 470",
+  bx(230,12,200,54,"Request arrives","denied by default",{s:1})+
+  dm(330,130,135,42,"Any explicit Deny?",{s:2})+ar([[330,66],[330,86]],{s:2})+ar([[465,130],[578,130]],{s:2,c:"w"})+tx(520,122,"yes",{c:"lbl",tc:"w",s:2})+bx(580,106,160,48,"DENIED","explicit deny",{s:2,c:"w"})+
+  ar([[330,172],[330,196]],{s:3})+tx(344,190,"no",{a:"start",c:"lbl",s:3})+
+  dm(330,240,135,42,"Do SCPs, boundaries and|session policies allow it?",{s:3})+ar([[465,240],[578,240]],{s:3,c:"w"})+tx(520,232,"no",{c:"lbl",tc:"w",s:3})+bx(580,216,160,48,"DENIED","outside the limits",{s:3,c:"w"})+
+  ar([[330,282],[330,306]],{s:4})+tx(344,300,"yes",{a:"start",c:"lbl",s:4})+
+  dm(330,350,135,42,"Does an identity or|resource policy Allow it?",{s:4})+ar([[465,350],[578,350]],{s:4,c:"w"})+tx(520,342,"no",{c:"lbl",tc:"w",s:4})+bx(580,326,160,48,"DENIED","implicit deny",{s:4,c:"w"})+
+  ar([[330,392],[330,414]],{s:4,c:"o"})+tx(344,408,"yes",{a:"start",c:"lbl",tc:"o",s:4})+bx(250,416,160,44,"ALLOWED","",{s:4,c:"o"})+
+  bx(15,86,170,96,"Example 1","role allows s3:*|bucket policy denies|DeleteObject",{only:"5",c:"w"})+pk([[330,40],[330,130],[600,130]],{only:"5",c:"w",dur:2.4})+
+  bx(15,300,170,96,"Example 2","role allows GetObject|no Deny anywhere|SCP allows S3",{only:"6",c:"o"})+pk([[330,40],[330,350],[330,438]],{only:"6",c:"o",dur:3}),
+ ["Every request starts out denied by default.",
+  "Check 1: is there an <b>explicit Deny</b> in any policy that applies? If yes, it stops here. No Allow can override a Deny.",
+  "Check 2: do the <b>limits</b> (SCPs, permissions boundaries, session policies) permit this action? If any of them doesn't, it is denied.",
+  "Check 3: does an <b>identity-based or resource-based policy Allow</b> it? If yes, allowed. If nothing allows it, denied (implicit deny).",
+  "Example 1: a role with s3:* tries DeleteObject, but the bucket policy denies it. It stops at check 1.",
+  "Example 2: a role allowed s3:GetObject, nothing denies it and the SCP allows S3. It passes all three checks."]);
+
+F.cross=svgf("Reading another account's data with a role","0 0 760 340",
+  zn(20,20,300,300,"Account B: analytics","444455556666",{s:1,c:"g"})+zn(440,20,300,300,"Account A: data lake","111122223333",{s:1,c:"g"})+
+  bx(40,90,260,74,"Analyst","role: AnalystRole|may call sts:AssumeRole",{s:1,c:"b"})+
+  bx(460,190,260,90,"Role: DataReader","trusts account 444455556666|can read the lake bucket",{s:2,c:"a"})+bx(460,80,260,70,"S3: lake bucket","s3://acme-lake/",{s:2})+
+  bx(330,216,100,62,"STS","",{s:3,c:"t"})+
+  ar([[200,164],[340,214]],{s:3,c:"t"})+tx(300,184,"AssumeRole",{c:"lbl",tc:"t",s:3})+pk([[200,164],[340,214]],{only:"3",c:"t"})+
+  ar([[430,240],[458,236]],{s:4,c:"t",dash:true})+tx(392,300,"checks trust",{c:"lbl",tc:"t",s:4})+
+  ar([[330,262],[152,166]],{s:4,c:"o"})+tx(196,262,"temporary keys",{c:"lbl",tc:"o",s:4})+pk([[330,262],[152,166]],{only:"4",c:"o"})+
+  ar([[300,114],[458,114]],{s:5,c:"a"})+tx(380,104,"reads as DataReader",{c:"lbl",tc:"a",s:5})+pk([[300,114],[458,114]],{only:"5"}),
+ ["Two separate AWS accounts: <b>B</b> runs analytics, <b>A</b> owns the data lake.",
+  "Account A creates the role <b>DataReader</b>. Its trust policy names account B; its permissions policy allows reading the lake bucket.",
+  "The analyst in B calls <b>sts:AssumeRole</b> on DataReader. B's own policy must allow this call too.",
+  "STS checks DataReader's trust policy, sees account B is trusted, and returns temporary credentials.",
+  "The analyst reads the bucket <b>as DataReader</b>. Account A manages all access in one place, and nothing is copied."]);
+
+F.abac=svgf("ABAC: one policy, access by matching tags","0 0 760 400",
+  bx(150,8,460,52,"One policy for everyone","Allow when the resource's project tag = your project tag",{s:3,c:"a"})+
+  bx(20,88,170,62,"Ravi","tag project=sales",{s:1,c:"b"})+bx(20,198,170,62,"Anita","tag project=hr",{s:1,c:"t"})+bx(20,320,170,62,"Kiran","tag project=finance",{s:6,c:"o"})+
+  bx(570,78,170,64,"sales-reports","bucket · project=sales",{s:2,c:"b"})+bx(570,158,170,64,"sales_orders","Glue table · project=sales",{s:2,c:"b"})+bx(570,238,170,64,"hr-payroll","bucket · project=hr",{s:2,c:"t"})+bx(570,318,170,64,"finance-budget","bucket · project=finance",{s:6,c:"o"})+
+  ar([[190,112],[568,94]],{s:4,c:"o"})+ar([[190,118],[568,174]],{s:4,c:"o"})+ar([[190,124],[546,252]],{s:4,c:"w",dash:true})+xm(556,256,{s:4})+
+  ar([[190,234],[568,286]],{s:5,c:"o"})+ar([[190,226],[546,208]],{s:5,c:"w",dash:true})+xm(556,207,{s:5})+
+  ar([[190,351],[568,350]],{s:6,c:"o"})+
+  pk([[190,112],[568,94]],{only:"4",c:"o"})+pk([[190,234],[568,286]],{only:"5",c:"o"})+pk([[190,351],[568,350]],{only:"6",c:"o"}),
+ ["People get <b>tags</b>: Ravi is tagged project=sales and Anita project=hr.",
+  "Resources get tags too: buckets and tables are tagged with their project.",
+  "One single policy for everyone: allow access when the resource's project tag equals the person's project tag.",
+  "Ravi (sales) can use both sales resources, but not the hr bucket.",
+  "Anita (hr) can use the hr bucket, but not the sales table. Same policy, different result.",
+  "A new finance project starts: tag Kiran and the new bucket with project=finance. Access works, and nobody edits the policy."]);
+
+/* ===== Week 2: data engineering ===== */
+F.rowcol=svgf("Row storage vs columnar storage","0 0 760 300",(()=>{
+  const rows=[["1","Ravi","HYD","500"],["2","Anita","PUN","1200"],["3","Kiran","HYD","300"],["4","Meena","BLR","800"]];
+  const cell=(x,y,v,c)=>`<rect x="${x}" y="${y}" width="40" height="40" rx="4" class="cell c${c}"/>`+tx(x+20,y+25,v,{c:"m"});
+  let r="",c="";rows.forEach((row,i)=>row.forEach((v,j)=>{r+=cell(50+(i*4+j)*42,74,v,j+1);}));
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++)c+=cell(50+j*174+i*42,204,rows[i][j],j+1);
+  const names=["order_id","customer","city","amount"];
+  let gl="";names.forEach((n,j)=>{gl+=tx(50+j*174+82,268,n,{c:"s"});});
+  let rl="";for(let i=0;i<4;i++)rl+=tx(50+i*168+82,138,"order "+(i+1),{c:"s"});
+  return `<g data-s="1">${tx(50,60,"Row storage (app databases)",{a:"start",c:"h"})}${r}${rl}</g>
+  <g data-s="2">${tx(50,190,"Columnar storage (Redshift, Parquet)",{a:"start",c:"h"})}${c}${gl}</g>
+  <g data-only="3"><rect x="48" y="70" width="44" height="48" rx="5" class="scan"><animate attributeName="x" values="48;680" dur="3.2s" repeatCount="indefinite"/></rect>${tx(722,60,"reads all 16 values",{a:"end",c:"lbl",tc:"w"})}</g>
+  <g data-s="4"><rect x="569" y="198" width="174" height="52" rx="7" class="hlbox okbox"/>${tx(740,190,"reads only 4 values",{a:"end",c:"lbl",tc:"o"})}</g>`;})(),
+ ["<b>Row storage</b> keeps each order's values together: id, customer, city, amount, then the next order. Colours mark the four columns.",
+  "<b>Columnar storage</b> keeps all the ids together, then all the customers, then the cities, then the amounts.",
+  "Query: <code>SELECT SUM(amount)</code>. In row storage the engine must read through all 16 values to find the 4 amounts.",
+  "In columnar storage it reads only the amount column: 4 values. With 50 columns and a billion rows, that's the difference between reading everything and reading about 2%."]);
+
+F.platform=svgf("How data flows through a data platform","0 0 760 340",
+  bx(20,40,140,52,"App database","orders, payments",{s:1})+bx(20,110,140,52,"SaaS tools","e.g. Salesforce",{s:1})+bx(20,180,140,52,"Event streams","clicks, IoT",{s:1})+bx(20,250,140,52,"Partner files","CSV over SFTP",{s:1})+
+  zn(190,20,350,300,"Amazon S3 data lake","",{s:2,c:"g"})+
+  bx(205,70,95,235,"Raw","bronze|exact copy,|as received",{s:2,c:"t"})+bx(330,70,95,235,"Cleaned","silver|types fixed,|Parquet",{s:3,c:"b"})+bx(455,70,75,235,"Curated","gold|joined and|aggregated",{s:4,c:"o"})+
+  ar([[160,66],[203,140]],{s:2,flow:true})+ar([[160,136],[203,165]],{s:2,flow:true})+ar([[160,206],[203,190]],{s:2,flow:true})+ar([[160,276],[203,215]],{s:2,flow:true})+
+  ar([[300,188],[328,188]],{s:3,c:"b"})+ar([[425,188],[453,188]],{s:4,c:"o"})+
+  bx(580,30,160,56,"Athena","SQL on the lake",{s:5})+bx(580,110,160,56,"Redshift","fast warehouse SQL",{s:5})+bx(580,190,160,56,"BI dashboards","e.g. QuickSight",{s:5})+bx(580,270,160,56,"ML and AI","SageMaker, Bedrock",{s:5})+
+  ar([[530,140],[578,62]],{s:5,c:"a"})+ar([[530,165],[578,138]],{s:5,c:"a"})+ar([[660,166],[660,188]],{s:5,c:"a"})+ar([[530,240],[578,296]],{s:5,c:"a"})+
+  pk([[160,66],[205,140],[300,188],[455,188],[530,165],[580,138]],{only:"5",dur:3.4}),
+ ["Data starts in many <b>sources</b>: app databases, SaaS tools, event streams and partner files.",
+  "Ingestion pipelines land it in the <b>raw</b> zone of the S3 data lake, exactly as received.",
+  "Cleaning jobs fix data types, remove duplicates and write Parquet to the <b>cleaned</b> zone.",
+  "Curating jobs join and aggregate it into business-ready tables in the <b>curated</b> zone.",
+  "Consumers use it: Athena queries S3 directly, Redshift serves fast warehouse SQL, and dashboards and ML sit on top."]);
+
+F.etl=svgf("ETL vs ELT","0 0 760 340",
+  tx(20,30,"ETL: transform, then load",{a:"start",c:"h"})+
+  bx(20,52,130,64,"Source","app database",{s:1})+ar([[150,84],[288,84]],{s:1,c:"a"})+tx(219,74,"extract",{c:"lbl",s:1})+pk([[150,84],[290,84]],{only:"1"})+
+  bx(290,42,180,84,"Glue / EMR","cleans and reshapes|outside the warehouse",{s:2,c:"a"})+
+  ar([[470,84],[598,84]],{s:3,c:"o"})+tx(534,74,"load clean data",{c:"lbl",tc:"o",s:3})+pk([[470,84],[600,84]],{only:"3",c:"o"})+bx(600,52,140,64,"Warehouse","gets clean data only",{s:3})+
+  tx(20,178,"ELT: load, then transform",{a:"start",c:"h"})+
+  bx(20,222,130,64,"Source","app database",{s:4})+
+  zn(290,192,450,132,"Redshift (the warehouse)","",{s:4,c:"g"})+bx(305,240,150,64,"Staging tables","raw copy",{s:4,c:"t"})+
+  ar([[150,254],[303,270]],{s:4,c:"t"})+tx(222,248,"load raw (COPY)",{c:"lbl",tc:"t",s:4})+pk([[150,254],[305,270]],{only:"4",c:"t"})+
+  bx(575,240,150,64,"Final tables","clean, modelled",{s:5,c:"o"})+ar([[455,272],[573,272]],{s:5,c:"o"})+tx(515,232,"transform with SQL",{c:"lbl",tc:"o",s:5})+pk([[455,272],[575,272]],{only:"5",c:"o"}),
+ ["<b>ETL</b>: extract data from the source…",
+  "…transform it in a separate engine such as Glue or EMR…",
+  "…then load only the finished, clean data into the target.",
+  "<b>ELT</b>: extract the data and load it raw, straight into the warehouse's staging tables (for example with Redshift COPY).",
+  "Then transform it inside the warehouse with SQL (INSERT … SELECT or MERGE) into the final tables."]);
+
+F.cdc=svgf("Change Data Capture, change by change","0 0 760 320",
+  zn(20,20,240,280,"Source database","transaction log (oldest first)",{})+
+  [["I   101  PLACED","o"],["U   101  SHIPPED","a"],["I   102  PLACED","o"],["D   99","w"]].map(([t,c],i)=>`<rect x="38" y="${76+i*50}" width="204" height="38" rx="6" class="bx"/>`+tx(54,100+i*50,t,{a:"start",c:"m"})+`<rect x="38" y="${76+i*50}" width="204" height="38" rx="6" class="hlbox" data-only="${i+1}"/>`).join("")+
+  bx(300,118,140,80,"AWS DMS","reads the log,|applies changes",{c:"a"})+ar([[260,158],[298,158]],{})+ar([[440,158],[478,158]],{})+
+  zn(480,20,260,280,"Target table","for example in Redshift",{})+
+  `<rect x="496" y="74" width="228" height="30" rx="5" class="bx bx-g"/>`+tx(512,94,"order_id",{a:"start",c:"m"})+tx(612,94,"status",{a:"start",c:"m"})+
+  `<g data-only="1 2 3">${tx(512,134,"99",{a:"start",c:"m"})}${tx(612,134,"PLACED",{a:"start",c:"m"})}</g>`+
+  `<g data-only="4"><text x="512" y="134" class="m t-w">99</text><text x="612" y="134" class="m t-w">PLACED</text><line x1="506" y1="130" x2="700" y2="130" class="ln ln-w"/>${tx(612,150,"deleted",{a:"start",c:"lbl",tc:"w"})}</g>`+
+  `<g data-only="1">${tx(512,174,"101",{a:"start",c:"m"})}${tx(612,174,"PLACED",{a:"start",c:"m"})}</g>`+
+  `<g data-only="2 3 4 all">${tx(512,174,"101",{a:"start",c:"m"})}${tx(612,174,"SHIPPED",{a:"start",c:"m",tc:"a"})}</g>`+
+  `<g data-only="3 4 all">${tx(512,210,"102",{a:"start",c:"m"})}${tx(612,210,"PLACED",{a:"start",c:"m",tc:"o"})}</g>`+
+  [0,1,2,3].map(i=>pk([[242,95+i*50],[300,158],[440,158],[500,[170,170,206,130][i]]],{only:String(i+1),c:["o","a","o","w"][i],dur:2.4})).join(""),
+ ["<b>Insert</b>: order 101 is placed. DMS reads the change from the log and inserts the row in the target.",
+  "<b>Update</b>: order 101 ships. DMS updates the same row in the target.",
+  "<b>Insert</b>: order 102 is placed and added.",
+  "<b>Delete</b>: order 99 was removed at the source, so it's removed from the target too. A query on an updated_at column would never have seen this."],
+ {cap:"When the target is S3, DMS can't edit files in place. It writes each change as a new row with an Op column (I, U or D), and a later job applies them."});
+
+F.parquet=svgf("How Parquet lets the engine skip data","0 0 760 380",(()=>{
+  const cols=["order_date","city","amount","customer"],ys=[55,135,215];let b=zn(20,15,525,355,"orders.parquet","",{c:"g"});
+  ys.forEach((y,i)=>{b+=`<g data-s="1"><rect x="36" y="${y}" width="494" height="70" rx="8" class="bx"/>${tx(46,y+16,"Row group "+(i+1),{a:"start",c:"s"})}</g>`;
+    b+=`<g data-s="2">${cols.map((c,k)=>`<rect x="${50+k*120}" y="${y+22}" width="110" height="40" rx="5" class="cell c${k+1}"/>`+tx(105+k*120,y+47,c,{c:"m"})).join("")}</g>`;});
+  b+=bx(36,295,494,58,"Footer","schema + min/max of each column in each row group",{s:3,c:"a"});
+  b+=bx(570,150,170,110,"Footer stats","RG1 dates: 1–10 Oct|RG2 dates: 11–20 Oct|RG3 dates: 21–31 Oct",{s:3,c:"a"});
+  b+=bx(570,30,170,96,"Query","SELECT SUM(amount)|WHERE order_date|= '2026-10-15'",{s:4,c:"b",mono:true});
+  b+=ar([[570,100],[540,100],[540,320],[532,320]],{s:4,c:"b"})+pk([[570,100],[540,100],[540,320],[532,320]],{only:"4",c:"b"});
+  [55,215].forEach(y=>{b+=`<g data-s="5"><rect x="36" y="${y}" width="494" height="70" rx="8" class="skip"/>${xm(280,y+36)}${tx(330,y+41,"skipped",{a:"start",c:"lbl",tc:"w"})}</g>`;});
+  b+=`<g data-s="6"><rect x="48" y="155" width="114" height="44" rx="6" class="hlbox okbox"/><rect x="288" y="155" width="114" height="44" rx="6" class="hlbox okbox"/>${tx(522,151,"read only these 2 chunks",{a:"end",c:"lbl",tc:"o"})}</g>`;
+  return b;})(),
+ ["A Parquet file is split into <b>row groups</b>: blocks of many rows (here three).",
+  "Inside each row group, every column is stored as its own <b>column chunk</b>.",
+  "The <b>footer</b> at the end records the schema and the minimum and maximum value of each column in each row group.",
+  "A query for 15 October arrives. The engine reads the small footer first.",
+  "Row groups 1 and 3 can't contain 15 October (their dates stop at the 10th or start at the 21st), so they are skipped. This is <b>predicate pushdown</b>.",
+  "In row group 2 it reads only the order_date and amount chunks. This is <b>column projection</b>. Most of the file is never read."]);
+
+F.prune=svgf("Partition pruning: reading one folder","0 0 760 318",
+  bx(20,18,280,36,"","s3://lake/clean/orders/",{mono:true,s:1,r:6})+
+  `<path d="M40 54 V87 H58 M40 87 V133 H58 M80 150 V179 H98 M80 179 V225 H98 M120 242 V271 H138 M120 271 H258 M120 271 H378" class="ln tree" data-s="1"/>`+
+  bx(58,70,170,34,"","year=2025/",{mono:true,s:1,r:6})+bx(58,116,170,34,"","year=2026/",{mono:true,s:1,r:6})+
+  bx(98,162,170,34,"","month=09/",{mono:true,s:1,r:6})+bx(98,208,170,34,"","month=10/",{mono:true,s:1,r:6})+
+  bx(138,254,110,34,"","day=27/",{mono:true,s:1,r:6})+bx(258,254,110,34,"","day=28/",{mono:true,s:1,r:6})+bx(378,254,110,34,"","day=29/",{mono:true,s:1,r:6})+
+  bx(520,18,220,92,"Query","WHERE year = 2026|AND month = 10|AND day = 29",{s:2,c:"b",mono:true})+
+  [[58,70,170],[98,162,170],[138,254,110],[258,254,110]].map(([x,y,w])=>`<g data-s="3"><rect x="${x}" y="${y}" width="${w}" height="34" rx="6" class="skip skipL"/>${y>250?tx(x+w/2,y+52,"skipped",{c:"lbl",tc:"w"}):tx(x+w+8,y+22,"skipped",{a:"start",c:"lbl",tc:"w"})}</g>`).join("")+
+  [[20,18,280],[58,116,170],[98,208,170],[378,254,110]].map(([x,y,w])=>`<rect x="${x-2}" y="${y-2}" width="${w+4}" height="40" rx="7" class="hlbox okbox" data-s="3"/>`).join("")+
+  pk([[520,64],[300,36],[228,133],[268,225],[433,271]],{only:"3",c:"o",dur:2.6})+
+  tx(520,160,"Without partitions: reads every day",{a:"start",c:"lbl",tc:"w",s:4})+`<rect x="520" y="170" width="220" height="16" rx="3" class="pbar-w" data-s="4"/>`+
+  tx(520,222,"With partitions: reads one day's folder",{a:"start",c:"lbl",tc:"o",s:4})+`<rect x="520" y="232" width="3" height="16" rx="1" class="pbar-o" data-s="4"/>`,
+ ["Data is stored in folders named <b>column=value</b> (Hive style): year, then month, then day.",
+  "A query filters on the partition columns: 2026, October, the 29th.",
+  "The engine opens only the matching folders and skips every other year, month and day. This is <b>partition pruning</b>.",
+  "Without partitions it would read every day stored; with them it reads one folder, so it is faster and cheaper (Athena charges by data scanned)."]);
+
+F.star=svgf("A star schema","0 0 760 360",
+  bx(290,128,180,106,"fact_sales","date_key, customer_key|product_key, store_key|quantity, amount",{s:1,c:"a"})+
+  bx(300,18,160,62,"dim_date","date, month, year",{s:2,c:"b"})+bx(30,144,180,74,"dim_customer","name, city, segment",{s:2,c:"b"})+bx(550,144,180,74,"dim_product","name, category, brand",{s:2,c:"b"})+bx(300,280,160,62,"dim_store","store, city, region",{s:2,c:"b"})+
+  ar([[380,128],[380,82]],{s:2,head:false})+ar([[290,181],[212,181]],{s:2,head:false})+ar([[470,181],[548,181]],{s:2,head:false})+ar([[380,234],[380,278]],{s:2,head:false})+
+  bx(20,280,250,62,"Question","sales by customer city, Oct 2026",{s:3,c:"t"})+
+  `<rect x="28" y="140" width="190" height="82" rx="11" class="hlbox" data-only="3 4"/><rect x="292" y="14" width="176" height="70" rx="11" class="hlbox" data-only="3 4"/>`+
+  pk([[120,181],[290,181]],{only:"3",c:"t"})+pk([[380,49],[380,128]],{only:"3",c:"t",begin:.5})+
+  bx(490,280,250,62,"Answer","one row per city: total amount",{s:4,c:"o"})+ar([[470,220],[560,278]],{s:4,c:"o"}),
+ ["The <b>fact table</b> has one row per sale: numbers you add up (quantity, amount) and keys that point to dimensions.",
+  "<b>Dimension tables</b> describe the who, what, where and when: customer, product, store and date. Together they look like a star.",
+  "A question like “sales by customer city in October” joins the fact table to just two dimensions: customer (for city) and date (for month).",
+  "Few, simple joins on keys. That's why star schemas make BI queries fast."]);
+
+F.scd2=svgf("SCD Type 2: keeping history","0 0 760 290",(()=>{
+  const X=[40,110,230,350,480,620],H=["key","customer_id","city","valid_from","valid_to","is_current"];
+  let b=`<rect x="20" y="28" width="720" height="32" rx="6" class="bx bx-g"/>`+H.map((h,i)=>tx(X[i],49,h,{a:"start",c:"m"})).join("");
+  b+=`<g data-s="1"><rect x="20" y="62" width="720" height="38" rx="6" class="bx"/>${["1","C100","Hyderabad","2023-01-01"].map((v,i)=>tx(X[i],86,v,{a:"start",c:"m"})).join("")}</g>`;
+  b+=`<g data-only="1">${tx(X[4],86,"9999-12-31",{a:"start",c:"m"})}${tx(X[5],86,"true",{a:"start",c:"m",tc:"o"})}</g>`;
+  b+=`<g data-only="2 3 4 all">${tx(X[4],86,"2026-09-30",{a:"start",c:"m",tc:"w"})}${tx(X[5],86,"false",{a:"start",c:"m",tc:"w"})}</g>`;
+  b+=`<rect x="20" y="62" width="720" height="38" rx="6" class="hlbox" data-only="2"/>`;
+  b+=`<g data-s="3"><rect x="20" y="104" width="720" height="38" rx="6" class="bx bx-o"/>${["57","C100","Bengaluru","2026-10-01","9999-12-31","true"].map((v,i)=>tx(X[i],128,v,{a:"start",c:"m"})).join("")}</g>`;
+  b+=bx(20,196,330,70,"Sale on 12 Mar 2025","customer_key 1 → report shows Hyderabad",{s:4,c:"b"})+bx(410,196,330,70,"Sale on 5 Oct 2026","customer_key 57 → report shows Bengaluru",{s:4,c:"o"});
+  b+=ar([[185,194],[185,102]],{s:4,c:"b"})+ar([[575,194],[575,144]],{s:4,c:"o"});
+  return b;})(),
+ ["Ravi (customer C100) lives in Hyderabad. His dimension row has surrogate key 1 and is current.",
+  "On 1 October 2026 he moves to Bengaluru. Type 2 doesn't overwrite: it closes the old row (valid_to 2026-09-30, is_current false)…",
+  "…and adds a new row with a new surrogate key, 57, for Bengaluru, valid from 1 October 2026.",
+  "Old sales still point to key 1, so past reports show Hyderabad; new sales point to key 57. History stays correct."]);
+
+F.sqlorder=svgf("The order SQL actually runs in","0 0 760 210",(()=>{
+  const st=["FROM / JOIN","WHERE","GROUP BY","HAVING","SELECT","ORDER BY","LIMIT"],ct=["10,000 rows","2,500 rows","40 groups","12 groups","12 rows","sorted","5 rows"];
+  let b=tx(380,26,"You write: SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT",{c:"m"});
+  st.forEach((s,i)=>{const x=12+i*106;b+=`<g data-s="${i+1}"><rect x="${x}" y="62" width="96" height="56" rx="9" class="bx${i===4?" bx-a":""}"/>`+tx(x+48,95,s,{c:"h hs"})+tx(x+48,150,ct[i],{c:"lbl"})+`</g>`;
+    if(i>0){b+=ar([[x-10,90],[x-1,90]],{s:i+1})+pk([[x-58,90],[x+48,90]],{only:String(i+1),dur:1.4});}});
+  b+=tx(380,192,"The database runs it in this order →",{c:"s"});
+  return b;})(),
+ ["<b>FROM / JOIN</b> runs first and gathers the rows: say 10,000 joined order rows.",
+  "<b>WHERE</b> filters individual rows: only 2026 orders remain (2,500).",
+  "<b>GROUP BY</b> forms groups: one per city (40).",
+  "<b>HAVING</b> filters whole groups: only cities whose total sales are over 100,000 (12).",
+  "<b>SELECT</b> picks the output columns and computes values like SUM(amount). Column aliases are created here, which is why WHERE can't use them.",
+  "<b>ORDER BY</b> sorts the result.",
+  "<b>LIMIT</b> keeps the first 5 rows."]);
+
+F.dedup=svgf("Keep the latest row per order with ROW_NUMBER","0 0 760 300",(()=>{
+  const X=[90,200,320,470],R=[["101","10:00","PLACED","3",0],["101","12:00","PACKED","2",0],["101","14:00","SHIPPED","1",0],["102","09:00","PLACED","2",1],["102","11:00","CANCELLED","1",1]];
+  let b=`<rect x="70" y="20" width="440" height="30" rx="6" class="bx bx-g"/>`+["order_id","updated_at","status"].map((h,i)=>tx(X[i],40,h,{a:"start",c:"m"})).join("")+tx(X[3],40,"rn",{a:"start",c:"m",s:3});
+  R.forEach((r,i)=>{const y=56+i*44;b+=`<rect x="70" y="${y}" width="440" height="38" rx="6" class="bx"/>`+`<rect x="70" y="${y}" width="440" height="38" rx="6" class="${r[4]?"fill-tt":"fill-bb"}" data-s="2"/>`+r.slice(0,3).map((v,k)=>tx(X[k],y+24,v,{a:"start",c:"m"})).join("")+tx(X[3]+4,y+24,r[3],{a:"start",c:"m",tc:r[3]==="1"?"o":"",s:3});
+    if(r[3]!=="1")b+=`<rect x="70" y="${y}" width="440" height="38" rx="6" class="skip" data-s="4"/>`;else b+=`<rect x="68" y="${y-2}" width="444" height="42" rx="7" class="hlbox okbox" data-s="4"/>`;});
+  b+=`<path d="M60 58 H52 V186 H60 M60 190 H52 V274 H60" class="ln" data-s="2"/>`+tx(36,122,"order 101",{rot:-90,c:"lbl",s:2})+tx(36,232,"order 102",{rot:-90,c:"lbl",s:2});
+  b+=bx(560,90,180,110,"Result","101 · SHIPPED|102 · CANCELLED",{s:4,c:"o",mono:true});
+  return b;})(),
+ ["The raw table has several versions of the same order, because the source sent each change as a new row.",
+  "<code>PARTITION BY order_id</code> puts each order's rows into its own group.",
+  "<code>ORDER BY updated_at DESC</code> numbers the rows in each group, newest first: ROW_NUMBER() gives 1, 2, 3…",
+  "Keep only <code>rn = 1</code>: exactly one row per order, the latest version."]);
+
+F.spark=svgf("What happens when a Spark job runs","0 0 760 380",
+  bx(20,30,200,110,"Driver","runs your script|builds the plan|schedules tasks",{s:1,c:"a"})+
+  bx(290,30,220,70,"Cluster manager","Glue manages it; YARN on EMR",{s:2,c:"t"})+ar([[220,66],[288,66]],{s:2,c:"t"})+tx(254,52,"need 3",{c:"lbl",tc:"t",s:2})+
+  [230,400,570].map((x,i)=>zn(x,180,160,90,"Executor "+(i+1),"",{s:3,c:"b"})+[0,1,2,3].map(k=>`<rect x="${x+14+k*35}" y="${226}" width="28" height="28" rx="4" class="slot" data-s="3"/><rect x="${x+14+k*35}" y="${226}" width="28" height="28" rx="4" class="task" data-s="4"/>`).join("")).join("")+
+  ar([[400,100],[312,178]],{s:3,c:"t",dash:true})+ar([[400,100],[480,178]],{s:3,c:"t",dash:true})+ar([[400,100],[648,178]],{s:3,c:"t",dash:true})+
+  ar([[120,140],[226,210]],{s:4,c:"a"})+tx(150,190,"sends tasks",{c:"lbl",tc:"a",s:4})+
+  zn(230,300,500,64,"S3","",{s:4})+[0,1,2,3,4,5,6,7].map(k=>bx(270+k*56,316,48,32,"","p"+(k+1),{s:4,r:4,mono:true})).join("")+
+  [310,480,650].map((x,i)=>ar([[x,314],[x,272]],{s:4,c:"b",both:true})+pk([[x,314],[x,272]],{only:"4",c:"b",begin:i*.3})+pk([[x,272],[x,314]],{only:"5",c:"o",begin:i*.3})).join("")+
+  tx(120,300,"results written",{c:"lbl",tc:"o",s:5})+tx(120,316,"to S3 in parallel",{c:"lbl",tc:"o",s:5}),
+ ["The <b>driver</b> runs your PySpark script and turns it into a plan of tasks.",
+  "It asks the <b>cluster manager</b> for executors. On Glue this happens for you; on EMR it's YARN.",
+  "<b>Executors</b> start on the worker machines. Each has several cores, so it can run several tasks at the same time.",
+  "The driver sends <b>tasks</b>. Each task reads one <b>partition</b> (here one Parquet file) from S3 and processes it, all in parallel.",
+  "Executors write their results to S3 in parallel. The driver tracks progress and reports success or failure."]);
+
+F.shuffle=svgf("Shuffle join vs broadcast join","0 0 760 420",(()=>{
+  const K={A:"b",B:"t",C:"o"},X=[200,380,560];
+  const chip=(x,y,k,o)=>`<g${AT(o)}><rect x="${x}" y="${y}" width="38" height="34" rx="5" class="bx bx-${K[k]}"/>${tx(x+19,y+23,k,{c:"h hs"})}</g>`;
+  let b=tx(20,64,"Shuffle join",{a:"start",c:"h"})+tx(20,84,"both tables big",{a:"start"});
+  const before=[["A","B","C"],["B","A","C"],["C","A","B"]],after=[["A","A","A"],["B","B","B"],["C","C","C"]];
+  X.forEach((x,i)=>{b+=zn(x,40,160,110,"Executor "+(i+1),"",{s:1});
+    before[i].forEach((k,j)=>{b+=chip(x+16+j*46,92,k,{only:"1 2"});});after[i].forEach((k,j)=>{b+=chip(x+16+j*46,92,k,{only:"3 all"});});});
+  b+=`<g data-only="2">${ar("M262 92 Q 340 6 426 92",{c:"w",dash:true})}${ar("M308 92 Q 460 -4 606 92",{c:"w",dash:true})}${ar("M426 126 Q 330 182 236 126",{c:"w",dash:true})}${ar("M652 126 Q 560 182 472 126",{c:"w",dash:true})}</g>`;
+  b+=pk("M262 92 Q 340 6 426 92",{only:"2",c:"t"})+pk("M308 92 Q 460 -4 606 92",{only:"2",c:"o"})+pk("M426 126 Q 330 182 236 126",{only:"2",c:"b"})+pk("M652 126 Q 560 182 472 126",{only:"2",c:"b"});
+  b+=tx(470,186,"rows cross the network: slow",{c:"lbl",tc:"w",only:"2"});
+  b+=tx(20,252,"Broadcast join",{a:"start",c:"h",s:4})+tx(20,272,"one table small",{a:"start",s:4});
+  b+=bx(20,300,150,56,"countries","5 MB lookup",{s:4,c:"o"});
+  X.forEach((x,i)=>{b+=zn(x,226,160,120,"Executor "+(i+1),"",{s:4})+bx(x+14,266,132,28,"","orders part (big)",{s:4,c:"b",r:5})+bx(x+14,302,132,28,"","countries copy",{s:5,c:"o",r:5});});
+  b+=ar([[170,318],[212,316]],{s:5,c:"o"})+ar("M170 340 Q 300 400 450 346",{s:5,c:"o"})+ar("M170 344 Q 420 418 630 346",{s:5,c:"o"});
+  b+=pk([[170,318],[212,316]],{only:"5",c:"o"})+pk("M170 340 Q 300 400 450 346",{only:"5",c:"o"})+pk("M170 344 Q 420 418 630 346",{only:"5",c:"o"});
+  b+=tx(470,212,"each executor joins locally; the big table never moves",{c:"lbl",tc:"o",s:6});
+  return b;})(),
+ ["<b>Shuffle join</b>: both tables are big, and rows with keys A, B and C are spread across every executor.",
+  "To join, rows with the same key must meet, so they travel across the network between executors. This is a <b>shuffle</b>, the slowest part of most jobs.",
+  "After the shuffle each executor holds all the rows for its keys and can join them.",
+  "<b>Broadcast join</b>: the big orders table stays where it is, and the other table is a small 5 MB lookup.",
+  "Spark sends a full copy of the small table to every executor.",
+  "Each executor joins its own part of the big table locally. The big table never moves, so this is much faster."]);
+
+/* ===== Week 2: S3 ===== */
+const ANAT_KEY=anat([["s3://","scheme",1],["acme-sales-lake-prod","bucket",3],["/"],["raw/orders/2026/10/29/","prefix",4],["orders_001.parquet","file name",5]],"The <b>key</b> is everything after the bucket: the prefix plus the file name, <code>raw/orders/2026/10/29/orders_001.parquet</code>.");
+
+F.s3put=svgf("What happens when you upload to S3","0 0 760 330",
+  bx(20,120,160,70,"Glue job","writes a file",{s:1})+
+  zn(220,20,520,290,"Region ap-south-1","bucket: acme-sales-lake-prod",{s:1,c:"g"})+
+  [[240,155],[410,155],[580,145]].map(([x,w],i)=>zn(x,90,w,200,"AZ "+"abc"[i],"",{s:1})+bx(x+15,170,w-30,50,"orders_001","stored copy",{s:2,c:"a"})).join("")+
+  ar([[180,146],[252,180]],{s:1,c:"a"})+tx(100,110,"PUT orders_001",{c:"lbl",tc:"a",s:1})+pk([[180,146],[252,180]],{only:"1"})+
+  ar("M180 136 Q 330 4 486 168",{s:2,c:"a",dash:true})+ar("M180 132 Q 420 -6 652 168",{s:2,c:"a",dash:true})+pk("M180 136 Q 330 4 486 168",{only:"2"})+pk("M180 132 Q 420 -6 652 168",{only:"2"})+
+  ar([[252,206],[182,176]],{s:3,c:"o"})+tx(150,222,"200 OK: stored",{c:"lbl",tc:"o",s:3})+pk([[252,206],[182,176]],{only:"3",c:"o"})+
+  tx(100,262,"GET right after",{c:"lbl",tc:"b",s:4})+tx(100,278,"returns the new file",{c:"lbl",tc:"b",s:4}),
+ ["Your job sends a <b>PUT</b> request with the bucket name and the object key.",
+  "S3 stores the object redundantly across at least three Availability Zones in the Region (S3 Standard).",
+  "Only once it's stored durably does S3 reply <b>200 OK</b>.",
+  "Any read straight after that returns the new object. This is <b>strong read-after-write consistency</b>."]);
+
+F.classes=svgf("S3 storage classes: price vs speed","0 0 760 330",(()=>{
+  const C=[["Standard","",0.023,"read: ms","min: none"],["Standard-IA","",0.0125,"read: ms","min: 30 days"],["One Zone-IA","",0.01,"read: ms","min: 30 days"],["Glacier","Instant Retrieval",0.004,"read: ms","min: 90 days"],["Glacier","Flexible Retrieval",0.0036,"restore: min–hrs","min: 90 days"],["Glacier","Deep Archive",0.00099,"restore: 12–48 h","min: 180 days"]];
+  const step=[1,2,2,3,4,5];let b=tx(740,22,"Bars: storage price per GB-month (USD, us-east-1, approx.)",{a:"end",c:"s"})+`<line x1="40" y1="230" x2="740" y2="230" class="axis"/>`;
+  C.forEach((c,i)=>{const x=60+i*115,h=c[2]/0.023*180,cx=x+32;
+    b+=`<g data-s="${step[i]}"><rect x="${x}" y="${230-h}" width="64" height="${h}" rx="3" class="pbar"/>${tx(cx,222-h,"$"+c[2],{c:"m"})}${tx(cx,250,c[0],{c:"h hs"})}${c[1]?tx(cx,266,c[1],{c:"s"}):""}${tx(cx,290,c[3],{c:"lbl",tc:"b"})}${tx(cx,308,c[4],{c:"lbl",tc:"t"})}</g>`;});
+  return b;})(),
+ ["<b>S3 Standard</b>: the highest storage price, but no retrieval fee and no minimum duration. For data you use often.",
+  "<b>Standard-IA and One Zone-IA</b>: roughly half the storage price and still millisecond reads, but you pay per GB read and for at least 30 days.",
+  "<b>Glacier Instant Retrieval</b>: much cheaper storage, still millisecond reads, a higher read fee and a 90-day minimum.",
+  "<b>Glacier Flexible Retrieval</b>: similar storage price, but objects must be restored before reading (minutes to hours). 90-day minimum.",
+  "<b>Glacier Deep Archive</b>: the cheapest storage. Restores take up to 12 hours (Standard) or 48 hours (Bulk). 180-day minimum."],
+ {cap:"Prices are approximate us-east-1 list prices for storage only; other Regions differ, and request and retrieval fees are extra. Check the S3 pricing page before quoting them."});
+
+F.itier=svgf("S3 Intelligent-Tiering moves objects for you","0 0 760 270",
+  zn(30,70,200,100,"Frequent Access","recently read",{s:1,c:"a"})+zn(280,70,200,100,"Infrequent Access","no reads for 30 days",{s:2,c:"b"})+zn(530,70,200,100,"Archive Instant Access","no reads for 90 days",{s:3,c:"t"})+
+  bx(55,126,150,30,"","sales_2025.parquet",{only:"1 4 all",mono:true,r:6})+bx(305,126,150,30,"","sales_2025.parquet",{only:"2",mono:true,r:6})+bx(555,126,150,30,"","sales_2025.parquet",{only:"3",mono:true,r:6})+
+  ar([[230,120],[278,120]],{s:2,c:"b"})+tx(254,58,"30 days",{c:"lbl",tc:"b",s:2})+
+  ar([[480,120],[528,120]],{s:3,c:"t"})+tx(504,58,"90 days",{c:"lbl",tc:"t",s:3})+
+  ar("M630 172 Q 380 262 130 172",{s:4,c:"o"})+tx(380,236,"someone reads it → straight back, no retrieval fee",{c:"lbl",tc:"o",s:4})+pk("M630 172 Q 380 262 130 172",{only:"4",c:"o"}),
+ ["A new object starts in the <b>Frequent Access</b> tier.",
+  "Not read for 30 days in a row: S3 moves it to <b>Infrequent Access</b> automatically.",
+  "Not read for 90 days: it moves to <b>Archive Instant Access</b>. It can still be read in milliseconds.",
+  "The moment someone reads it, it moves back to Frequent Access. There is no retrieval fee, only a small monthly monitoring fee per object."],
+ {cap:"Objects smaller than 128 KB are not monitored and always stay in the Frequent Access tier."});
+
+F.lifeline=svgf("A lifecycle rule over one year","0 0 760 200",
+  `<line x1="40" y1="128" x2="740" y2="128" class="axis"/>`+
+  [[60,"day 0"],[250,"day 30"],[440,"day 90"],[630,"day 365"]].map(([x,t])=>`<line x1="${x}" y1="122" x2="${x}" y2="134" class="axis"/>`+tx(x,152,t,{c:"m"})).join("")+
+  bx(60,88,190,34,"","S3 Standard",{s:1,c:"a",r:5})+bx(250,88,190,34,"","Standard-IA",{s:2,c:"b",r:5})+bx(440,88,190,34,"","Glacier Flexible",{s:3,c:"t",r:5})+bx(630,88,100,34,"","deleted",{s:4,c:"w",r:5})+
+  [[90,"1"],[280,"2"],[470,"3"]].map(([x,o])=>bx(x,40,130,30,"","orders.csv",{only:o,mono:true,r:6,c:"o"})).join("")+
+  xm(680,56,{only:"4 all"})+tx(380,186,"Not to scale. One rule, no code.",{c:"s"})+
+  pk([[155,72],[345,72]],{only:"2",c:"b",dur:1.6})+pk([[345,72],[535,72]],{only:"3",c:"t",dur:1.6}),
+ ["Day 0: orders.csv is uploaded to <b>S3 Standard</b> and used a lot.",
+  "Day 30: the rule moves it to <b>Standard-IA</b>. Objects must spend at least 30 days in Standard before this transition.",
+  "Day 90: the rule moves it to <b>Glacier Flexible Retrieval</b>.",
+  "Day 365: the <b>expiration</b> action deletes it. No code and no manual clean-up."]);
+
+F.versions=svgf("Versioning and delete markers","0 0 760 300",
+  tx(380,26,"Bucket with versioning on · key: report.csv",{c:"h"})+
+  bx(20,110,170,60,"","PUT report.csv",{only:"1",c:"b"})+bx(20,110,170,60,"","PUT again (overwrite)",{only:"2",c:"b"})+bx(20,110,170,60,"","DELETE report.csv",{only:"3",c:"w"})+bx(20,110,170,60,"","delete the|delete marker",{only:"4 all",c:"o"})+
+  bx(220,214,240,44,"Version 1","",{s:1})+tx(470,241,"current",{a:"start",c:"lbl",tc:"o",only:"1"})+tx(470,241,"noncurrent (kept)",{a:"start",c:"lbl",only:"2 3 4 all"})+
+  bx(220,164,240,44,"Version 2","",{s:2})+tx(470,191,"current",{a:"start",c:"lbl",tc:"o",only:"2 4 all"})+tx(470,191,"noncurrent (kept)",{a:"start",c:"lbl",only:"3"})+
+  bx(220,114,240,44,"Delete marker","",{only:"3",c:"w"})+tx(470,141,"current",{a:"start",c:"lbl",tc:"w",only:"3"})+
+  zn(580,80,160,110,"GET report.csv","",{c:"g"})+tx(660,154,"→ version 1",{c:"h hs",only:"1"})+tx(660,154,"→ version 2",{c:"h hs",tc:"o",only:"2 4 all"})+tx(660,154,"→ 404 Not Found",{c:"h hs",tc:"w",only:"3"}),
+ ["Upload report.csv. It becomes <b>version 1</b>, the current version.",
+  "Upload it again. Nothing is lost: <b>version 2</b> becomes current and version 1 is kept as noncurrent.",
+  "Delete it (without a version ID). S3 only adds a <b>delete marker</b> on top. A normal GET now returns 404, but both versions still exist.",
+  "Delete the delete marker. Version 2 is current again and the file is back."]);
+
+F.repl=svgf("Replication to another Region","0 0 760 290",
+  zn(20,20,290,250,"Region ap-south-1","",{s:1,c:"g"})+zn(40,64,255,190,"Source bucket","versioning: ON",{s:1})+
+  zn(450,20,290,250,"Another Region","",{s:1,c:"g"})+zn(465,64,255,190,"Destination bucket","versioning: ON",{s:1})+
+  bx(320,30,120,62,"IAM role","read source,|write destination",{s:2,c:"t"})+tx(380,108,"replication rule",{c:"lbl",tc:"t",s:2})+
+  bx(55,140,220,32,"","old.csv (before rule)",{s:1,mono:true,r:6})+bx(55,190,220,32,"","new.csv (after rule)",{s:3,mono:true,r:6})+
+  bx(480,190,220,32,"","new.csv (replica)",{s:3,mono:true,r:6,c:"o"})+ar([[275,206],[478,206]],{s:3,c:"o"})+pk([[275,206],[480,206]],{only:"3",c:"o"})+
+  ar([[275,156],[466,156]],{only:"4",c:"w",dash:true})+xm(470,156,{only:"4"})+tx(380,252,"existing objects are not copied by the rule",{c:"lbl",tc:"w",only:"4"})+
+  bx(480,140,220,32,"","old.csv (replica)",{only:"5 all",mono:true,r:6,c:"o"})+ar([[275,156],[478,156]],{only:"5 all",c:"o"})+pk([[275,156],[480,156]],{only:"5",c:"o"})+tx(380,252,"S3 Batch Replication copies them once",{c:"lbl",tc:"o",only:"5"}),
+ ["Two buckets in different Regions. Replication requires <b>versioning</b> on both.",
+  "Add a <b>replication rule</b>. S3 uses an IAM role that can read the source and write the destination.",
+  "Every new object written after that is copied automatically (<b>Cross-Region Replication</b>).",
+  "Objects that existed before the rule are <b>not</b> copied by it…",
+  "…unless you run <b>S3 Batch Replication</b>, which copies existing objects."]);
+
+F.prefix=svgf("Request limits are per prefix","0 0 760 300",
+  bx(20,100,140,100,"Many readers","Athena, Spark, apps",{s:1})+bx(640,20,110,240,"S3 bucket","",{s:1})+
+  ["raw/2026/10/27/","raw/2026/10/28/","raw/2026/10/29/","raw/2026/10/30/"].map((p,i)=>{const y=30+i*60,o=i?{s:3}:{s:1};return `<g${AT(o)}><rect x="190" y="${y}" width="420" height="40" rx="20" class="lane"/>${tx(208,y+25,p,{a:"start",c:"m"})}${tx(596,y+25,"≈5,500 GET/s",{a:"end",c:"lbl",tc:"a"})}</g>`+[0,.7,1.4].map(b=>pk([[160,y+20],[640,y+20]],{only:i?"3 all":"1 3 all",begin:b,r:5,dur:2.1})).join("");}).join("")+
+  [0,.3,.6,.9].map(b=>pk([[160,150],[200,58],[170,96]],{only:"2",c:"w",begin:b,r:5,dur:1.2})).join("")+tx(400,118,"503 Slow Down: too many requests on one prefix",{c:"lbl",tc:"w",only:"2"})+
+  tx(400,288,"4 prefixes × 5,500 = at least 22,000 reads per second",{c:"lbl",tc:"o",s:3}),
+ ["S3 handles at least <b>5,500 read (GET) requests per second for each prefix</b> (and 3,500 writes).",
+  "If one prefix suddenly gets more than that, some requests get <b>503 Slow Down</b> while S3 scales up. Clients should retry with exponential backoff.",
+  "Spread objects across more prefixes (date partitions do this naturally). Four prefixes serve at least 22,000 reads per second, and there's no limit on the number of prefixes."]);
+
+F.multipart=svgf("Multipart upload","0 0 760 280",
+  bx(20,100,140,80,"big_file.bin","20 GB",{s:1})+ar([[160,140],[218,140]],{s:1})+
+  [0,1,2,3,4].map(i=>bx(220,25+i*48,110,36,"","part "+(i+1),{s:1,mono:true,r:6,c:i===2?"":"b"})).join("")+
+  `<rect x="220" y="121" width="110" height="36" rx="6" class="bx bx-b" data-only="2 4 all"/>${tx(275,144,"part 3",{c:"m",only:"2 4 all"})}<rect x="220" y="121" width="110" height="36" rx="6" class="bx bx-w" data-only="3"/>${tx(275,144,"part 3",{c:"m",only:"3"})}`+
+  bx(600,80,140,120,"Amazon S3","",{s:1})+
+  [0,1,2,3,4].map(i=>ar([[330,43+i*48],[598,140]],{s:2,dash:true,c:"b",head:i===2?true:true})+(i===2?"":pk([[330,43+i*48],[600,140]],{only:"2",c:"b",begin:i*.15}))).join("")+
+  pk([[330,139],[600,140]],{only:"2",c:"b"})+pk([[330,139],[460,139]],{only:"3",c:"w",dur:1.2})+xm(468,139,{only:"3"})+pk([[330,139],[600,140]],{only:"3",c:"o",begin:1.2,dur:2.4})+
+  tx(470,262,"only part 3 is sent again",{c:"lbl",tc:"w",only:"3"})+
+  bx(612,150,116,40,"","one object",{s:4,c:"o",r:6})+tx(670,226,"CompleteMultipartUpload",{c:"m",s:4}),
+ ["The file is split into <b>parts</b>: 5 MB to 5 GB each, up to 10,000 parts. Required for objects over 5 GB.",
+  "The parts upload <b>in parallel</b>, using more of your bandwidth at once.",
+  "If one part fails, only that part is uploaded again, not the whole 20 GB.",
+  "When every part has arrived, <b>CompleteMultipartUpload</b> joins them into one object."]);
+
+F.events=svgf("A pipeline that starts itself when a file lands","0 62 760 152",
+  bx(15,80,115,64,"Partner","uploads CSV",{s:1})+bx(170,80,115,64,"S3 bucket","raw/orders/",{s:1})+bx(325,80,115,64,"S3 event","Object Created",{s:2,c:"t"})+bx(480,80,115,64,"EventBridge","rule matches",{s:3,c:"a"})+bx(635,80,115,64,"Workflow","Step Functions|runs Glue job",{s:4,c:"o"})+
+  ar([[130,112],[168,112]],{s:1})+pk([[130,112],[170,112]],{only:"1"})+
+  ar([[285,112],[323,112]],{s:2,c:"t"})+pk([[285,112],[325,112]],{only:"2",c:"t"})+tx(382,170,"filter: prefix raw/orders/, suffix .csv",{c:"lbl",tc:"t",s:2})+
+  ar([[440,112],[478,112]],{s:3,c:"a"})+pk([[440,112],[480,112]],{only:"3"})+tx(538,200,"S3 can also notify Lambda, SQS or SNS",{c:"s",s:3})+
+  ar([[595,112],[633,112]],{s:4,c:"o"})+pk([[595,112],[635,112]],{only:"4",c:"o"}),
+ ["A partner uploads orders.csv into raw/orders/.",
+  "S3 emits an <b>Object Created</b> event. Notifications can filter on prefix and suffix, so only matching files count.",
+  "With EventBridge turned on for the bucket, an <b>EventBridge rule</b> matches the event.",
+  "The rule starts a <b>Step Functions</b> workflow, which runs the Glue job. The pipeline started itself, with no polling."]);
+
+/* ---------- animation engine ---------- */
+function initAnims(root){
+  root.querySelectorAll("figure.anim").forEach(f=>{
+    const n=+f.dataset.n,hl=f.dataset.mode==="hl";
+    const els=[...f.querySelectorAll("[data-s],[data-only],[data-hide]")];
+    const items=[...f.querySelectorAll(".asteps li")],cnt=f.querySelector(".acount"),playB=f.querySelector(".play");
+    let cur=0,timer=null;
+    const apply=i=>{cur=i;
+      els.forEach(e=>{const s=e.dataset.s!=null?+e.dataset.s:null,only=e.dataset.only?e.dataset.only.split(" "):null,hide=e.dataset.hide!=null?+e.dataset.hide:null;
+        let st="on";
+        if(hl)st="on";
+        else if(i===0){if(only&&!only.includes("all"))st="gone";}
+        else if(only)st=only.includes(String(i))?"on":"gone";
+        else if(hide!=null&&i>=hide)st="gone";
+        else if(s!=null&&s>i)st="off";
+        e.classList.toggle("off",st==="off");e.classList.toggle("gone",st==="gone");e.classList.toggle("now",i>0&&s===i);});
+      items.forEach((li,k)=>{li.classList.toggle("cur",k+1===i);li.classList.toggle("past",i>0&&k+1<i);});
+      cnt.textContent=i===0?"Full picture":`Step ${i} of ${n}`;
+      f.classList.toggle("stepping",i>0);};
+    const stop=()=>{clearTimeout(timer);timer=null;playB.textContent=cur>=n?"↺ Replay":"▶ Play";};
+    const tick=()=>{if(!f.isConnected){stop();return;}if(cur>=n){stop();return;}apply(cur+1);const t=items[cur-1]?items[cur-1].textContent.length:80;timer=setTimeout(tick,Math.min(9000,2400+t*40));};
+    playB.onclick=()=>{if(timer){stop();return;}if(cur>=n)cur=0;playB.textContent="❚❚ Pause";tick();};
+    f.querySelector(".next").onclick=()=>{stop();apply(Math.min(n,cur+1));stop();};
+    f.querySelector(".prev").onclick=()=>{stop();apply(Math.max(1,cur-1));stop();};
+    f.querySelector(".all").onclick=()=>{stop();apply(0);playB.textContent="▶ Play";};
+    items.forEach((li,k)=>li.onclick=e=>{if(e.target.closest(".gl"))return;stop();apply(k+1);stop();});
+    apply(0);
+  });
+}
 
 /* ---------- curriculum ---------- */
 const MODULES=[
@@ -365,6 +1104,7 @@ add("start","home","Welcome to your DEA-C01 study hub",`
 <li>Words with a <button type="button" class="gl" data-k="__demo">dotted underline</button> are abbreviations or key terms. <b>Tap them</b> to see the full form and a plain-English meaning.</li>
 <li>Every term is also listed on the <a href="#glossary">Glossary</a> page, which you can search.</li>
 <li>Blue <b>In simple words</b> boxes explain each idea with an everyday example before the technical detail.</li>
+<li><b>Animated diagrams</b> show how each process works. Press <b>▶ Play</b> to walk through it step by step, use Back and Next to go at your own pace, or tap any step in the list. At rest each diagram shows the full picture.</li>
 <li>Each lesson ends with a quiz. Read every explanation, even when you get the answer right.</li>
 <li>Press <b>Mark this page as done</b> at the bottom of a lesson. Your progress is saved in this browser.</li>
 </ul>
@@ -408,6 +1148,7 @@ ${learn(["What a server and a data centre are","What “the cloud” means and w
 <p><b>Old way:</b> a company buys its own servers, waits weeks for delivery, installs them in its own room, pays for electricity and staff, and replaces them every few years. If it buys too few, things slow down. If it buys too many, money is wasted on idle machines.</p>
 <p><b>Cloud way:</b> the company rents servers, storage and ready-made services from a provider like <b>AWS</b> over the internet. It can get them in minutes, pays only for what it uses, and stops paying when it stops using them.</p>
 ${simple("<p>It's like the difference between <b>buying a car</b> and <b>booking a cab</b>. With your own car you pay the full price upfront, plus insurance and servicing, even on days you don't drive. With a cab you pay only for the trips you take, and someone else maintains the car.</p>")}
+${F.elastic}
 <h2>Why companies use the cloud</h2>
 <ul>
 <li><b>No big upfront cost:</b> pay monthly for what you use.</li>
@@ -431,7 +1172,7 @@ ${tip("<p>When a question says <b>“least operational overhead”</b> (the leas
 ${table(["Word","Meaning","Everyday example"],[
  ["High availability","The system keeps working even if one part fails, perhaps with a short blip","A hospital with a backup generator that starts within seconds of a power cut"],
  ["Fault tolerance","No interruption at all when a part fails","An aeroplane with two engines; it keeps flying if one stops"],
- ["Durability","Data you saved is not lost","S3 is designed so that, on average, you'd lose one file in 10,000 every 10 million years"],
+ ["Durability","Data you saved is not lost","S3 is designed for 99.999999999% durability: if you store 10 million objects, you'd expect to lose one about once every 10,000 years"],
  ["Scalability","Handling more load by adding resources. <b>Vertical</b> = make one machine bigger. <b>Horizontal</b> = add more machines","Vertical: swap a small bus for a bigger bus. Horizontal: run more buses on the route"],
  ["Elasticity","Scaling up <i>and back down</i> automatically as load changes","Extra cash counters open at a supermarket on weekends and close on weekdays"]])}
 `,[
@@ -445,6 +1186,7 @@ add("cloud","global-infra","Regions, Availability Zones and edge locations",`
 ${learn(["What an AWS Region is and how to choose one","What an Availability Zone (AZ) is and why “Multi-AZ” matters","Which AWS services are global and which belong to a Region","Why this matters for keeping data inside a country"])}
 <p>AWS has data centres all over the world. They are organised in three levels: <b>Regions</b>, <b>Availability Zones</b> and <b>edge locations</b>.</p>
 ${simple("<p>Think of AWS as a hospital chain.</p><ul><li>A <b>Region</b> is a <b>city</b> where the chain operates, like Hyderabad or Mumbai.</li><li>An <b>Availability Zone</b> is one of several <b>separate hospital buildings</b> in different parts of that city. Each has its own power backup and water supply, so if one building has a problem, the others keep working.</li><li>An <b>edge location</b> is a small <b>clinic</b> close to where people live, for quick visits.</li></ul>")}
+${F.region}
 <h2>Region</h2>
 <p>A <b>Region</b> is a separate geographic area. Each one has a code: for example <code>ap-south-1</code> is Mumbai and <code>ap-south-2</code> is Hyderabad. Regions are independent of each other.</p>
 <p>Most AWS services are <b>regional</b>. When you create a bucket, a Glue job or a Redshift data warehouse, you create it in one Region and it lives there.</p>
@@ -483,6 +1225,7 @@ ${table(["AWS is responsible for (security <b>of</b> the cloud)","You are respon
  ["The software that runs the virtual machines","Turning on encryption and managing keys"],
  ["Patching the engine of managed services (for example the RDS database software)","Network rules: security groups, NACLs (network firewalls) and private endpoints"],
  ["",'On EC2 only: updating the operating system and the software you install']])}
+${F.resp}
 <p>How much is “yours” depends on the service model from the first lesson:</p>
 <ul>
 <li><b>EC2</b> (IaaS): you update the operating system and everything above it.</li>
@@ -518,6 +1261,7 @@ ${table(["Charged by","Services","What lowers the bill"],[
 <li>Between two Regions, and between two Availability Zones: <b>charged</b>.</li>
 <li>Inside one AZ using private addresses, and to S3 or DynamoDB in the same Region: generally <b>free</b>.</li>
 </ul>
+${F.transfer}
 ${tip("<p>“Most cost-effective” answers usually involve one of: Spot for interruptible work, Glue Flex (cheaper Glue for jobs that aren't urgent), columnar formats plus partitions to scan less data, cheaper S3 storage classes with automatic lifecycle rules, or serverless options for workloads that sit idle a lot.</p>")}
 ${lab("<p>Create an <b>AWS Budget</b> of 10 US dollars with an email alert at 80%. Do this before any other lab so you're never surprised by a bill.</p>")}
 `,[
@@ -537,10 +1281,10 @@ ${table(["Tool","What it is","Typical use for a data engineer"],[
  ["CLI (Command Line Interface)","Typing commands in a terminal, e.g. <code>aws s3 ls</code>","Quick checks, uploads, simple scripts"],
  ["SDK (Software Development Kit)","A code library for calling AWS. <b>boto3</b> is the one for Python","Lambda functions, Glue Python code, automation"],
  ["Infrastructure as Code (IaC)","Files that describe your resources: CloudFormation, CDK (Cloud Development Kit), SAM (Serverless Application Model)","Creating the same setup in development, test and production"]])}
+${F.api}
 <h2>ARN: the full address of a resource</h2>
 <p>Every AWS resource has an <b>ARN</b> (Amazon Resource Name). It is used in permission policies to say exactly which resource a rule is about.</p>
-<pre><code>arn : aws : service : region      : account-id   : resource
-arn : aws : glue    : ap-south-1  : 123456789012 : table/sales_db/orders</code></pre>
+${ANAT_ARN}
 ${table(["Part","Meaning","Example"],[
  ["arn","Always the same start","arn"],["partition","Normally aws","aws"],["service","Which AWS service","s3, glue, iam, kinesis"],
  ["region","Region code (left empty for global services and S3)","ap-south-1"],["account-id","The 12-digit AWS account number (left empty for S3)","123456789012"],
@@ -595,6 +1339,7 @@ ${table(["Port","Used by"],[
 <li>A <b>reply</b> comes back. The database sends the rows back to <code>10.0.2.15</code> on an ephemeral port the Glue job chose, say <code>49152</code>. For the database, this reply is <i>outbound</i>.</li>
 </ol>
 <p>Keep this two-way picture in mind. It is exactly what “stateful” and “stateless” are about in the firewall lesson.</p>
+${F.reqreply}
 <h2>Firewall: the security guard of a network</h2>
 <p>A <b>firewall</b> checks every piece of traffic against a list of rules (which address it's from, which address and port it's going to, which protocol) and either lets it through or blocks it. In AWS the two firewalls are <b>security groups</b> and <b>NACLs</b> (Network Access Control Lists), covered in two lessons' time.</p>
 `,[
@@ -622,14 +1367,7 @@ ${table(["Part","What it does"],[
 <li><b>Public subnet:</b> its route table sends internet traffic (<code>0.0.0.0/0</code>) to the <b>Internet Gateway</b>. Things here can have public IPs and be reached from the internet if firewalls allow.</li>
 <li><b>Private subnet:</b> no route to the Internet Gateway. Things here can't be reached from the internet at all. If they need to go <i>out</i> (for example to download a library), their route table sends <code>0.0.0.0/0</code> to a <b>NAT Gateway</b>.</li>
 </ul>
-<pre><code>Region ap-south-1
-└─ VPC 10.0.0.0/16  ── Internet Gateway ── internet
-   ├─ AZ a
-   │   ├─ Public subnet  10.0.1.0/24   (NAT Gateway lives here)
-   │   └─ Private subnet 10.0.2.0/24   (databases, Glue connections, EMR)
-   └─ AZ b
-       ├─ Public subnet  10.0.3.0/24
-       └─ Private subnet 10.0.4.0/24   (standby database copy)</code></pre>
+${F.vpc}
 ${key("<p>Databases, EMR clusters, Redshift and Glue connections normally live in <b>private subnets</b>. Only things that must face the internet go in public subnets.</p>")}
 <h2>Connecting the VPC to other networks</h2>
 ${table(["Option","What it is","Choose it when"],[
@@ -662,6 +1400,7 @@ ${simple("<p>Imagine two kinds of security guard at a gate.</p><p><b>The statefu
 <li>A <b>stateful</b> firewall remembers each connection it allowed. If the request was allowed, the reply is <b>automatically allowed</b> back, whatever the rules say.</li>
 <li>A <b>stateless</b> firewall remembers nothing. The reply is checked as completely new traffic, so you need a rule allowing the reply as well. Replies come back on <b>ephemeral ports</b> (1024–65535), so a stateless firewall usually needs a rule allowing that range.</li>
 </ul>
+${F.state}
 ${key("<p><b>Security groups are stateful. NACLs are stateless.</b> This one fact answers many exam questions.</p>")}
 <h2>Security group: a guard at each door</h2>
 <p>A <b>security group</b> is a virtual firewall attached to one resource, more exactly to its network card (ENI). Servers, databases, Redshift clusters, Lambda functions in a VPC and Glue connections all have one or more security groups.</p>
@@ -696,6 +1435,7 @@ ${table(["","Security group","NACL (Network Access Control List)"],[
  ["Default behaviour","New group: no inbound allowed, all outbound allowed","Default NACL: everything allowed. New custom NACL: everything denied"]])}
 <h2>How they work together</h2>
 <p>Traffic coming into a database in a private subnet passes <b>two guards</b>: first the subnet's NACL (the block gate), then the database's security group (the flat door). <b>Both must allow it.</b> Most teams leave NACLs open and do almost all filtering with security groups. NACLs are used for broad blocks, such as denying a known bad IP range.</p>
+${F.layers}
 <h2>The Glue “self-referencing” rule</h2>
 <p>When a Glue job connects to a database inside a VPC, Glue starts several workers. Each gets its own network card in your subnet, and they all use the security group you chose for the Glue connection. The workers need to talk <b>to each other</b> as well as to the database.</p>
 <p>So that security group needs an inbound rule whose source is <b>the same security group</b>: “allow all TCP traffic from members of this group”. This is called a <b>self-referencing rule</b>. Without it the job fails with a network or timeout error.</p>
@@ -721,6 +1461,7 @@ ${table(["","Gateway endpoint","Interface endpoint (powered by PrivateLink)"],[
  ["How it works","Adds an entry to the subnet's route table pointing at the service","Creates a network card (ENI) with a private IP address in your subnet"],
  ["Cost","<b>Free</b>","Charged per hour and per GB"],
  ["Reachable from your office over VPN/Direct Connect?","No","Yes"]])}
+${F.endpoints}
 <h2>Controlling access through endpoints</h2>
 <ul>
 <li>An <b>endpoint policy</b> limits what can be done through the endpoint, e.g. only certain buckets.</li>
@@ -754,6 +1495,7 @@ ${table(["Identity","What it is","How it signs in","Use it for"],[
 <h2>Roles: the preferred way to give access</h2>
 <p>A role has no password and no permanent keys. When someone or something “assumes” the role, <b>STS</b> (Security Token Service) hands out credentials that expire after a while (from 15 minutes up to 12 hours).</p>
 ${simple("<p>A role is like a <b>visitor badge</b> at the reception desk. The badge itself decides which floors open. Anyone on the approved list can collect it, wear it for a while, and hand it back. Nobody takes a permanent key home.</p>")}
+${F.assume}
 <p>Every AWS data service works through a role:</p>
 <ul>
 <li>A <b>Glue job</b> runs with a Glue service role that can read the source bucket and write the target bucket.</li>
@@ -775,24 +1517,7 @@ add("iam","iam-policies","IAM policies: how permissions are written",`
 ${learn(["What a policy is and how to read one line by line","The six types of policy and where each is attached","Useful condition keys"])}
 <p>A <b>policy</b> is a document that lists what is allowed or denied. It's written in <b>JSON</b> (JavaScript Object Notation), a text format of names and values inside curly braces. Exam questions often show a policy and ask what it allows, so practise reading them.</p>
 <h2>A policy, line by line</h2>
-<pre><code>{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "ReadRawZone",
-      "Effect": "Allow",
-      "Action": ["s3:GetObject"],
-      "Resource": "arn:aws:s3:::sales-data-lake/raw/*"
-    },
-    {
-      "Sid": "ListRawFolderOnly",
-      "Effect": "Allow",
-      "Action": "s3:ListBucket",
-      "Resource": "arn:aws:s3:::sales-data-lake",
-      "Condition": {"StringLike": {"s3:prefix": ["raw/*"]}}
-    }
-  ]
-}</code></pre>
+${F.policy}
 <p>In plain English: “You may read any file under <code>raw/</code> in the sales-data-lake bucket, and you may list the bucket, but only the contents of the <code>raw/</code> folder.”</p>
 ${table(["Part","Meaning"],[
  ["Version","Always <code>2012-10-17</code>, the current policy language version. It isn't a date you change"],
@@ -812,6 +1537,7 @@ ${table(["Type","Attached to","What it does"],[
  ["SCP (Service Control Policy)","An AWS account or an OU (Organizational Unit, a folder of accounts) in AWS Organizations","Sets the maximum for <b>everyone</b> in those accounts, even admins. Gives nothing by itself"],
  ["Session policy","One assumed-role session","Narrows a single session further"]])}
 ${simple("<p>A <b>permissions boundary</b> or an <b>SCP</b> is like the <b>credit limit on a card</b>. The limit doesn't put money in your account; it only caps what you can spend. You still need an actual Allow (the money) from an identity or resource policy.</p>")}
+${F.ptypes}
 <h2>Useful condition keys</h2>
 ${table(["Condition key","Use it to"],[
  ["<code>aws:SourceIp</code>","Allow only from certain IP addresses, e.g. the office"],
@@ -837,6 +1563,7 @@ ${learn(["The four rules AWS follows for every request","Implicit deny vs explic
 <li><b>The limits must permit it.</b> SCPs, permissions boundaries and session policies must all allow the action. They only limit; they never grant.</li>
 <li><b>Something must say Allow.</b> An identity-based or resource-based policy must allow the action. If nothing does, the implicit deny from step 1 stands.</li>
 </ol>
+${F.evalflow}
 ${simple("<p>Think of entry to a members' club.</p><ul><li>By default, nobody gets in.</li><li>If your name is on the <b>banned list</b> (explicit deny), you're turned away, even holding an invitation.</li><li>The club's <b>house rules</b> (SCP / boundary) must not forbid it, e.g. “no entry after midnight”.</li><li>You still need an <b>invitation</b> (an Allow) to get in.</li></ul>")}
 ${table(["Situation","Result"],[
  ["No policy mentions the action","Denied (implicit deny)"],
@@ -875,6 +1602,7 @@ ${learn(["Why companies use many AWS accounts","How assuming a role works, step 
   }]
 }</code></pre>
 ${key("<p>Every role has <b>two</b> policies: the <b>trust policy</b> (who can assume it) and the <b>permissions policy</b> (what it can do once assumed). If a service can't use a role, check the trust policy's <code>Principal</code> first.</p>")}
+${F.cross}
 <h2>Two ways to share across accounts</h2>
 ${table(["Method","How it works","Good for"],[
  ["A role in the account that owns the data","Account A creates a role that trusts account B. People in B assume it and act inside A","Broad access to many resources in A, managed in one place"],
@@ -909,6 +1637,7 @@ ${table(["","RBAC (Role-Based Access Control)","ABAC (Attribute-Based Access Con
  ["Example","The Analyst role may read the curated bucket","Allow access when the resource's tag <code>project</code> equals the person's tag <code>project</code>"],
  ["When a new project starts","Write or change policies","Just tag the new people and resources; no policy change"],
  ["Exam signal","A few stable teams","“Many teams or projects, minimise policy changes, scale”"]])}
+${F.abac}
 <pre><code>ABAC: allow access only to resources tagged with your own project
 "Condition": {
   "StringEquals": {"aws:ResourceTag/project": "\${aws:PrincipalTag/project}"}
@@ -960,6 +1689,7 @@ ${table(["order_id","customer","city","amount"],[["1","Ravi","Hyderabad","500"],
 <p>A <b>columnar</b> store writes each column together:</p>
 <pre><code>order_id: 1,2,3 | customer: Ravi,Anita,Kiran | city: Hyderabad,Pune,Hyderabad | amount: 500,1200,300</code></pre>
 <p>Now run <code>SELECT SUM(amount) FROM orders</code>. The row store must read every row, including names and cities it doesn't need. The columnar store reads only the <code>amount</code> column. With 50 columns and a billion rows, that's the difference between reading everything and reading 2% of it.</p>
+${F.rowcol}
 <p>Columnar data also <b>compresses much better</b>, because values in one column look alike (lots of “Hyderabad”s next to each other).</p>
 ${simple("<p>A row store is like a <b>register book</b> where each line has one student's name, roll number, marks and address. To add up everyone's marks you must turn every page. A columnar store is like keeping a <b>separate notebook for each column</b>. To add up marks you open only the marks notebook.</p>")}
 <p>Row storage is better for OLTP, where you usually want one whole record. Columnar storage is better for OLAP, where you want a few columns across many records.</p>
@@ -982,6 +1712,7 @@ ${table(["Zone","Also called","What it holds","Example path"],[
  ["Raw","Bronze, landing","An exact copy of the source data, as received. Never changed","<code>s3://lake/raw/orders/2026/10/29/orders.json</code>"],
  ["Cleaned","Silver, processed","Fixed data types, duplicates removed, bad rows filtered, converted to Parquet","<code>s3://lake/clean/orders/order_date=2026-10-29/</code>"],
  ["Curated","Gold, analytics","Business-ready tables: joined, aggregated, named for users","<code>s3://lake/curated/daily_sales_by_city/</code>"]])}
+${F.platform}
 ${key("<p>Keep the raw zone untouched. If you find a bug in your cleaning logic months later, you can rebuild the cleaned and curated zones from raw data.</p>")}
 ${tip("<p>“Store any data format cheaply and decide how to analyse it later” → <b>S3 data lake</b>.<br>“Complex joins and fast, consistent dashboard queries on structured data” → <b>Redshift</b>.<br>“Update or delete individual rows in the data lake” → a <b>lakehouse</b> table format like <b>Iceberg</b> (Week 7).</p>")}
 `,[
@@ -1002,6 +1733,7 @@ ${table(["","ETL (Extract, Transform, Load)","ELT (Extract, Load, Transform)"],[
  ["Good when","Data needs heavy cleaning or reshaping first; target should only get clean data","The warehouse is powerful and analysts are comfortable in SQL"],
  ["AWS example","Glue job reads raw JSON from S3, cleans it, writes Parquet","<code>COPY</code> raw data into Redshift staging tables, then SQL builds final tables"]])}
 ${simple("<p><b>ETL</b> is washing and chopping vegetables before putting them in the fridge. <b>ELT</b> is putting the shopping straight into the fridge and washing and chopping only when you cook.</p>")}
+${F.etl}
 <h2>Batch vs streaming</h2>
 ${table(["","Batch","Micro-batch","Streaming"],[
  ["How it works","Collect data, then process a big chunk on a schedule","Process small chunks every few seconds or minutes","Process each event continuously as it arrives"],
@@ -1028,6 +1760,8 @@ ${table(["Method","How","Weakness"],[
 ${table(["Operation","order_id","status","changed_at"],[
  ["I (insert)","101","PLACED","10:00:01"],["U (update)","101","SHIPPED","14:22:40"],["I (insert)","102","PLACED","14:25:03"],["D (delete)","99","—","15:01:10"]])}
 <p>The target applies these changes in order, so it stays in sync with the source. On AWS, <b>DMS</b> (Database Migration Service) does log-based CDC from databases such as MySQL, PostgreSQL, Oracle and SQL Server into S3, Redshift, Kinesis and others (Week 4).</p>
+${F.cdc}
+<p>When the target is <b>S3</b>, DMS can't change a file in place. It writes each change as a new row with an extra <code>Op</code> column (I, U or D), and a later job applies those changes to a table, for example with an Iceberg <code>MERGE</code> (Week 7).</p>
 ${simple("<p>A full load is photocopying the entire attendance register every day. CDC is reading only today's new entries in the register's daily diary: “Ravi joined, Anita's surname changed, Kiran left”.</p>")}
 <h2>Four ideas that keep pipelines correct</h2>
 ${table(["Term","Meaning","How to achieve it"],[
@@ -1065,10 +1799,7 @@ ${table(["Format","Row or column","Has a schema?","Human-readable?","Best for"],
 ${key("<p>For analytics, the answer is almost always <b>Parquet</b> (or ORC): columnar, compressed and typed. Converting CSV or JSON to Parquet is one of the most common “make it faster and cheaper” answers.</p>")}
 <h2>How Parquet lets engines skip data</h2>
 <p>A Parquet file is divided into <b>row groups</b> (blocks of, say, a million rows). Inside each row group, every column is stored separately. The file's <b>footer</b> records the schema and, for each column in each row group, the <b>minimum and maximum value</b>.</p>
-<pre><code>orders.parquet
-├─ row group 1: order_date min 2026-10-01, max 2026-10-10 | amount ... | city ...
-├─ row group 2: order_date min 2026-10-11, max 2026-10-20 | ...
-└─ footer: schema + min/max of every column in every row group</code></pre>
+${F.parquet}
 <p>For <code>SELECT SUM(amount) WHERE order_date = '2026-10-15'</code>, the engine:</p>
 <ol>
 <li>reads the footer first;</li>
@@ -1091,6 +1822,7 @@ ${key("<p>Inside <b>Parquet and ORC</b>, compression is applied to each block se
 <pre><code>s3://lake/clean/orders/year=2026/month=10/day=28/part-0001.parquet
 s3://lake/clean/orders/year=2026/month=10/day=29/part-0001.parquet</code></pre>
 <p>A query with <code>WHERE year = 2026 AND month = 10 AND day = 29</code> opens only one folder and ignores all others. This is <b>partition pruning</b>. Athena, Redshift Spectrum, Glue and EMR all do it.</p>
+${F.prune}
 <p>How to choose partition columns:</p>
 <ul>
 <li>Pick columns people <b>filter on most often</b>, usually a date, sometimes a region or source system.</li>
@@ -1138,13 +1870,7 @@ ${table(["","Normalised (many small linked tables)","Denormalised (fewer, wider 
  ["Used in","OLTP app databases","Data warehouses and lakes"]])}
 <h2>Star schema</h2>
 <p>The standard design for analytics is the <b>star schema</b>: one central <b>fact table</b> surrounded by <b>dimension tables</b>.</p>
-<pre><code>                 dim_date
-                    │
- dim_customer ── fact_sales ── dim_product
-                    │
-                 dim_store
-
-fact_sales(date_key, customer_key, product_key, store_key, quantity, amount)</code></pre>
+${F.star}
 <ul>
 <li><b>Fact table:</b> one row per business event, holding the numbers you add up (quantity, amount) plus keys pointing to dimensions. Usually very long: millions or billions of rows.</li>
 <li><b>Dimension tables:</b> the descriptive context: <i>who</i> (customer), <i>what</i> (product), <i>where</i> (store), <i>when</i> (date). Usually much smaller and wide (many descriptive columns).</li>
@@ -1172,6 +1898,7 @@ ${table(["customer_key","customer_id","city","valid_from","valid_to","is_current
  ["1","C100","Hyderabad","2023-01-01","2026-09-30","false"],
  ["57","C100","Bengaluru","2026-10-01","9999-12-31","true"]])}
 <p>Sales from 2025 still point to key 1 (Hyderabad), so last year's report by city stays correct.</p>
+${F.scd2}
 <h2>Schema evolution, metadata and lineage</h2>
 <ul>
 <li><b>Schema evolution:</b> the structure of data changes over time: a new column appears, a type widens. Avro, Parquet and especially Iceberg handle this well; Glue crawlers can detect changes (Week 3). <b>Schema drift</b> means unexpected changes from a source.</li>
@@ -1195,6 +1922,7 @@ orders(order_id, customer_id, order_date, amount, status, updated_at)</code></pr
 <p>You write <code>SELECT</code> first, but the database runs the parts in this order:</p>
 <ol><li><code>FROM</code> and <code>JOIN</code>: which tables</li><li><code>WHERE</code>: filter rows</li><li><code>GROUP BY</code>: form groups</li><li><code>HAVING</code>: filter groups</li><li><code>SELECT</code>: choose columns, compute values</li><li><code>ORDER BY</code>: sort</li><li><code>LIMIT</code>: keep the first N</li></ol>
 <p>That's why a column alias made in <code>SELECT</code> can't be used in <code>WHERE</code>: <code>WHERE</code> runs first.</p>
+${F.sqlorder}
 <h2>Joins</h2>
 ${table(["Join","Returns"],[
  ["INNER JOIN","Only rows that match in both tables"],
@@ -1231,6 +1959,7 @@ SELECT AVG(sales) AS avg_daily_sales FROM daily;</code></pre>
 )
 SELECT * FROM ranked WHERE rn = 1;   -- one row per order: the newest version</code></pre>
 <p>This removes duplicates that arrive when a source sends the same order several times.</p>
+${F.dedup}
 <h3>ROW_NUMBER vs RANK vs DENSE_RANK</h3>
 <p>For amounts ordered from highest to lowest: 900, 800, 800, 700</p>
 ${table(["amount","ROW_NUMBER","RANK","DENSE_RANK"],[["900","1","1","1"],["800","2","2","2"],["800","3","2","2"],["700","4","4","3"]])}
@@ -1288,6 +2017,7 @@ ${table(["Part","What it does"],[
  ["Task","One unit of work on one partition"],
  ["Stage","A group of tasks that can run without moving data between machines. Stages are separated by shuffles"],
  ["Cluster manager","Gives the application machines. YARN on EMR; Glue handles this for you"]])}
+${F.spark}
 <h2>A small PySpark job</h2>
 <pre><code>df = spark.read.parquet("s3://lake/clean/orders/")              # nothing runs yet
 
@@ -1312,9 +2042,10 @@ ${table(["Kind","Examples","What happens"],[
 <li>A <b>shuffle join</b> moves both tables across the network so matching keys meet. Fine for two big tables, but expensive.</li>
 <li>A <b>broadcast join</b> sends a full copy of a <b>small</b> table to every executor, so the big table never moves. Much faster when one side is small (by default Spark broadcasts tables under about 10 MB automatically; you can also hint it).</li>
 </ul>
+${F.shuffle}
 <h2>Data skew</h2>
 <p>If one key has far more rows than others (say one customer has 60% of all orders), the partition for that key is huge. One task runs for an hour while the rest finish in a minute. Signs: in the Spark UI, most tasks are quick and one or two are very slow.</p>
-<p>Fixes: <b>AQE</b> (Adaptive Query Execution, on by default in Spark 3) can split skewed partitions automatically; <b>salting</b> adds a random number to the hot key to spread it out; filter out junk keys such as NULLs before joining.</p>
+<p>Fixes: <b>AQE</b> (Adaptive Query Execution, on by default since Spark 3.2) can split skewed partitions automatically; <b>salting</b> adds a random number to the hot key to spread it out; filter out junk keys such as NULLs before joining.</p>
 <h2>repartition vs coalesce</h2>
 ${table(["","repartition(n)","coalesce(n)"],[
  ["Can increase partitions?","Yes","No, only reduce"],
@@ -1350,6 +2081,7 @@ ${table(["Part","Meaning","Example"],[
  ["Object","One stored file: the data itself plus metadata (content type, custom labels). Up to <b>5 TB</b>","<code>orders_001.parquet</code>"],
  ["Key","The object's full name inside the bucket, including any “folders”","<code>raw/orders/2026/10/29/orders_001.parquet</code>"],
  ["Prefix","The beginning part of a key, used like a folder path","<code>raw/orders/2026/10/</code>"]])}
+${ANAT_KEY}
 ${key("<p>S3 has <b>no real folders</b>. A key is just one long name that happens to contain slashes. The console shows prefixes as folders for convenience. Prefixes still matter a lot, for partitioning, for permissions and for performance.</p>")}
 ${simple("<p>S3 is like a <b>cloakroom</b>. You hand over a bag and get a token with a unique number (the key). To get the bag back, you show the token. You can't go in and rearrange things inside a bag; you swap the whole bag. The cloakroom (bucket) is in one city (Region).</p>")}
 <h2>Object storage vs file storage vs block storage</h2>
@@ -1364,6 +2096,7 @@ ${table(["Type","AWS service","How you use it","Can you change part of a file in
 <li><b>Availability</b> (being reachable): S3 Standard is designed for 99.99% availability. Cheaper classes are a little lower.</li>
 <li><b>Consistency:</b> S3 has <b>strong read-after-write consistency</b>. As soon as a write or delete succeeds, every following read and list sees the change. No waiting.</li>
 </ul>
+${F.s3put}
 <h2>Uploading</h2>
 <ul>
 <li>A single upload request (PUT) can be up to <b>5 GB</b>.</li>
@@ -1402,6 +2135,7 @@ ${table(["Class","Use when","How fast you get data back","Minimum storage charge
  ["S3 Glacier Instant Retrieval","Archive read about once a quarter, but needed instantly","Milliseconds","90 days; at least 128 KB","Yes, higher"],
  ["S3 Glacier Flexible Retrieval","Archive read once or twice a year","Expedited 1–5 minutes; Standard 3–5 hours; Bulk 5–12 hours","90 days","Depends on speed"],
  ["S3 Glacier Deep Archive","Kept for years for compliance, almost never read. Cheapest","Standard within 12 hours; Bulk within 48 hours","180 days","Yes"]])}
+${F.classes}
 <p>There is also <b>S3 Express One Zone</b>: a high-performance class in a single AZ with single-digit-millisecond access, stored in special “directory buckets”. It's for very hot data used by analytics and ML jobs in the same AZ.</p>
 <h2>Two rules that catch people out</h2>
 <ul>
@@ -1419,6 +2153,7 @@ ${table(["Class","Use when","How fast you get data back","Minimum storage charge
 <li>Archive where minutes or hours are fine? → <b>Glacier Flexible Retrieval</b>.</li>
 <li>Must be kept for years, hours to days is fine, cheapest possible? → <b>Glacier Deep Archive</b>.</li>
 </ol>
+${F.itier}
 ${tip("<p>“Unpredictable access, minimise cost, no operational effort” → <b>Intelligent-Tiering</b>.<br>“Keep for 7 years for audit, rarely or never accessed, retrieval within 48 hours is fine” → <b>Glacier Deep Archive</b>.<br>“Infrequent access but data must be available within milliseconds” → <b>Standard-IA</b> or <b>Glacier Instant Retrieval</b>.</p>")}
 ${trap("<p><b>One Zone-IA</b> keeps data in one AZ. It's wrong for the only copy of important data. Use it only for copies or data you can regenerate (like processed outputs or thumbnails).</p>")}
 `,[
@@ -1439,6 +2174,7 @@ ${learn(["Lifecycle rules: moving and deleting objects automatically","Versionin
   after 30 days   → move to S3 Standard-IA
   after 90 days   → move to S3 Glacier Flexible Retrieval
   after 365 days  → delete</code></pre>
+${F.lifeline}
 <p>Useful clean-up rules for every data lake bucket:</p>
 <ul>
 <li><b>Abort incomplete multipart uploads</b> after, say, 7 days. Half-finished uploads are invisible but still charged.</li>
@@ -1457,6 +2193,7 @@ ${simple("<p>Like <b>version history</b> in a Google Doc: every save is kept, an
 <li>Every version is billed, so pair versioning with a lifecycle rule for noncurrent versions.</li>
 <li><b>MFA Delete</b> can require an MFA code to permanently delete versions or change versioning settings.</li>
 </ul>
+${F.versions}
 <h2>Replication</h2>
 <p><b>Replication</b> copies new objects automatically from one bucket to another.</p>
 ${table(["Type","Full form","Use it for"],[
@@ -1472,6 +2209,7 @@ ${table(["Type","Full form","Use it for"],[
 <li>You can change the storage class or owner of the copies.</li>
 <li><b>RTC</b> (Replication Time Control) guarantees 99.99% of objects are copied within 15 minutes, for strict requirements.</li>
 </ul>
+${F.repl}
 <h2>Object Lock (WORM)</h2>
 <p><b>Object Lock</b> stops objects from being deleted or overwritten for a set time. This is called <b>WORM</b>: Write Once, Read Many. It needs versioning and is used for financial, medical and legal records that regulations say must not be changed.</p>
 ${table(["Setting","What it does"],[
@@ -1494,6 +2232,7 @@ ${learn(["How many requests per second S3 handles, and why prefixes matter","Mul
 <p>S3 handles at least <b>3,500 write requests</b> (PUT, COPY, POST, DELETE) and <b>5,500 read requests</b> (GET, HEAD) <b>per second, per prefix</b>. There's no limit on the number of prefixes, so spreading objects across prefixes multiplies the limit: 10 prefixes can support 55,000 reads per second.</p>
 <p>When traffic jumps suddenly, S3 scales automatically, but you may briefly see <b>503 Slow Down</b> errors. Clients should <b>retry with exponential backoff</b> (wait a little longer before each retry).</p>
 <p>Partitioned data lakes spread data across many prefixes naturally, which helps.</p>
+${F.prefix}
 <h2>Multipart upload</h2>
 <p>Large files are split into parts that upload <b>in parallel</b>. If one part fails, only that part is retried.</p>
 <ul>
@@ -1502,6 +2241,7 @@ ${learn(["How many requests per second S3 handles, and why prefixes matter","Mul
 <li>Unfinished multipart uploads are still charged until removed, so add a lifecycle rule to abort them after a few days.</li>
 </ul>
 <p>The opposite direction is a <b>byte-range fetch</b>: download different byte ranges of one object in parallel, or read just the part you need (for example only a file's header or a Parquet footer).</p>
+${F.multipart}
 <h2>Transfer Acceleration</h2>
 <p><b>S3 Transfer Acceleration</b> speeds up uploads from far away. Your data goes to the nearest AWS <b>edge location</b>, then travels over AWS's own fast network to the bucket's Region. Use it when users or offices upload large files over long distances. It costs extra per GB.</p>
 <h2>Event notifications: starting a pipeline when a file lands</h2>
@@ -1512,6 +2252,7 @@ ${table(["Destination","Use"],[
  ["SNS (Simple Notification Service)","Fan out one event to many subscribers"],
  ["EventBridge","Send <b>all</b> S3 events to EventBridge for advanced filtering, many targets (Step Functions, Glue workflows…), archiving and replay"]])}
 ${simple("<p>Event notifications are like a <b>doorbell</b>. Instead of checking the front door every five minutes to see if a parcel has arrived (polling), the bell rings when it does, and your pipeline starts.</p>")}
+${F.events}
 <h2>Working with millions of objects</h2>
 ${table(["Feature","What it does","Use when"],[
  ["S3 Inventory","Produces a daily or weekly list of all objects and their properties (size, storage class, encryption, replication status) as CSV, ORC or Parquet","You need to audit or find objects in a huge bucket; query the list with Athena instead of listing the bucket"],
@@ -1584,6 +2325,409 @@ S("sec","sagemaker-catalog","SageMaker Catalog and governance","Business catalog
 S("exam","patterns","Exam decision patterns","“If the question says X, the answer is Y” drills.");
 S("exam","mock","Full mock exams","65 questions, timed.");
 
+/* ---------- practice banks (original exam-style questions) ---------- */
+const DOM={1:"Ingestion and transformation",2:"Data store management",3:"Operations and support",4:"Security and governance"};
+function addPractice(mod,id,title,topic,quiz,beforeId){
+  const body=`<p class="lead">${quiz.length} extra exam-style questions on ${topic}.</p>
+<p>These are original practice questions written to the real exam's pattern: a short scenario, believable wrong options, and one best answer decided by a condition such as cost, effort, speed or least privilege. They are not copied from any exam or dump site.</p>
+<ul><li>Each question shows which of the four exam <b>domains</b> it practises.</li><li>After you check an answer, you see <b>why every option is right or wrong</b>. That's where most of the learning happens.</li><li>Questions and options are <b>shuffled</b> each time you open the page, so you can't remember answers by position.</li><li>When you finish, you get your score per domain. Your best score is saved, and the sidebar ticks the page at 80% or more.</li></ul>`;
+  const page={mod,id,title,body,quiz,ready:true,noDone:true,practice:true};
+  let idx;
+  if(beforeId)idx=PAGES.findIndex(p=>p.id===beforeId);
+  else{idx=-1;PAGES.forEach((p,i)=>{if(p.mod===mod)idx=i;});idx++;}
+  PAGES.splice(idx,0,page);
+}
+
+addPractice("cloud","cloud-practice","Practice bank: cloud and AWS basics","cloud basics, Regions, shared responsibility, pricing and working with AWS",[
+ {d:3,q:"A team runs a nightly transformation that needs about 40 vCPUs for 2 hours and nothing for the rest of the day. They want the lowest cost and as little as possible to manage. What should they do?",
+  o:["Buy 3-year Reserved Instances covering 40 vCPUs","Run the job on a serverless or on-demand service only during those 2 hours","Keep 40 vCPUs of On-Demand EC2 running all day so the job starts quickly","Run the job on Dedicated Hosts"],a:[1],
+  e:"Paying only while the job runs avoids 22 idle hours a day, and a serverless option such as Glue removes server management too.",
+  w:["A commitment pays for capacity 24 hours a day while the job uses it for 2.","Pay only for the 2 hours used, with little or nothing to manage.","Idle servers cost money for 22 hours every day.","Dedicated Hosts are the most expensive option, meant for licensing or compliance needs."]},
+ {d:3,q:"Which workload is the best fit for EC2 Spot Instances?",
+  o:["The primary node of a production database","EMR task nodes for a nightly batch job that retries failed tasks","A payment API that must never be interrupted","A single long-running job that can't be restarted if stopped"],a:[1],
+  e:"Spot capacity can be taken back with a 2-minute warning, so it suits work that tolerates interruption. EMR task nodes hold no HDFS data, so losing one only means re-running some tasks.",
+  w:["Losing the primary database without warning would cause an outage.","An interruption only costs a few retried tasks.","Spot can be reclaimed at any time, which this API can't accept.","An interruption would lose all progress."]},
+ {d:2,q:"A healthcare company must make sure patient data never leaves India. Which TWO actions support this?",
+  o:["Create buckets and databases only in AWS Regions in India","Don't set up replication or backups to Regions outside India","Turn on Multi-AZ for the RDS database","Serve the raw patient files through edge locations worldwide","Put all analysts in one IAM group"],a:[0,1],
+  e:"Data stays in the Region where you store it unless you copy it. Choosing Indian Regions and not copying data out keeps it in the country.",
+  w:["The Region decides where the data is stored.","Replication or backups to other Regions would put copies abroad.","Multi-AZ keeps copies in other AZs of the same Region. It helps availability, not location.","Caching at edge locations worldwide would put copies outside India.","IAM groups control permissions, not where data is stored."]},
+ {d:2,q:"An RDS database runs with Multi-AZ turned on. Which problem does this protect against?",
+  o:["The failure of one Availability Zone","A user accidentally running DROP TABLE","An outage of the whole Region","Slow analytical queries"],a:[0],
+  e:"Multi-AZ keeps a standby copy in another AZ and switches to it automatically if the primary's AZ fails.",
+  w:["The standby in another AZ takes over.","The DROP TABLE is copied to the standby too. You'd recover from a backup or snapshot.","Both AZs are in the same Region; a Region outage needs a copy in another Region.","The standby doesn't serve queries. Analytics belongs in a warehouse or data lake."]},
+ {d:4,q:"Under the shared responsibility model, which TWO tasks belong to the customer when running AWS Glue jobs?",
+  o:["Giving the job's IAM role only the S3 access it needs","Choosing to encrypt the job's output with a KMS key","Installing operating system patches on the Glue workers","Replacing failed hardware in the data centre","Guarding the data centre buildings"],a:[0,1],
+  e:"Glue is serverless, so AWS runs everything underneath. You own permissions, encryption settings and the data.",
+  w:["Access control is always yours.","Encryption settings are yours.","AWS manages the workers' operating system.","Hardware is AWS's job.","Physical security is AWS's job."]},
+ {d:3,q:"Analysts working in us-east-1 query 50 TB a month directly from an S3 bucket in ap-south-1. Which extra cost will they see?",
+  o:["Data transfer between Regions","None: reading from S3 never has a transfer charge","An ingress charge into us-east-1","Glacier retrieval fees"],a:[0],
+  e:"Data moving from one Region to another is charged per GB. Running the analytics in the same Region as the data avoids it.",
+  w:["Inter-Region transfer is charged per GB.","S3 reads have no transfer charge only within the same Region.","There is no ingress charge.","The data is in S3 Standard, so there are no retrieval fees."]},
+ {d:3,q:"Which data transfer normally has no transfer charge?",
+  o:["Uploading 1 TB from an office to S3 over the internet","Downloading 1 TB from S3 to an office over the internet","Copying 1 TB between two Regions","Sending 1 TB between EC2 servers in two different AZs"],a:[0],
+  e:"Data coming into AWS from the internet (ingress) is free.",
+  w:["Ingress is free.","Egress to the internet is charged per GB.","Cross-Region transfer is charged per GB.","Cross-AZ transfer is charged per GB in each direction."]},
+ {d:1,q:"A team must create the same buckets, IAM roles and Glue jobs, identically, in development, test and production accounts, and keep every change in Git. What should it use?",
+  o:["Click through the console in each account","Infrastructure as code, such as CloudFormation or CDK","Share the root user's keys between accounts","A written checklist that each engineer follows"],a:[1],
+  e:"Infrastructure as code describes resources in files you can version, review and deploy the same way every time.",
+  w:["Manual clicking drifts between environments and leaves no history.","Repeatable, version-controlled deployments.","Root keys should never be shared or used for daily work.","Checklists still depend on manual steps and drift."]},
+ {d:4,q:"A policy must allow reading every object under the app/ prefix of the bucket logs-prod. Which Resource value is correct?",
+  o:["arn:aws:s3:::logs-prod/app/*","arn:aws:s3:ap-south-1:123456789012:logs-prod/app/*","arn:aws:s3:::logs-prod","arn:aws:s3:::app/*"],a:[0],
+  e:"S3 bucket and object ARNs have no Region or account: arn:aws:s3:::bucket/key-pattern.",
+  w:["The object pattern for that prefix.","S3 bucket and object ARNs leave the Region and account parts empty.","That is the bucket itself, used for actions such as ListBucket, not GetObject.","app is the prefix, not the bucket name."]},
+ {d:3,q:"An analyst runs SQL on files in S3 a few times a week. The team wants no servers to manage and almost no cost when nobody is querying. Which service fits?",
+  o:["Amazon Athena","A provisioned Redshift cluster running all the time","Presto installed on EC2","Loading the files into RDS PostgreSQL"],a:[0],
+  e:"Athena is serverless and charges per data scanned, so idle time costs nothing.",
+  w:["Serverless, pay per query.","A provisioned cluster charges every hour it runs, even when idle.","Self-managed servers mean patching and paying while idle.","RDS is built for transactions, and the files would need loading first."]},
+ {d:3,q:"During festival sales, a retailer's event volume grows ten times for a few days. Which cloud property lets its pipeline match capacity to the load without manual changes?",
+  o:["Elasticity","Durability","Data sovereignty","Strong consistency"],a:[0],
+  e:"Elasticity is scaling up and back down automatically as load changes.",
+  w:["Capacity follows demand automatically.","Durability is about not losing stored data.","Data sovereignty is about where data is kept.","Consistency is about seeing the latest data after a write."]},
+ {d:3,q:"A database server must run 24 hours a day at a steady size for the next three years. Which purchase option is usually cheapest?",
+  o:["On-Demand","A 3-year Savings Plan or Reserved Instance","Spot Instances","Paying per query"],a:[1],
+  e:"Committing to steady use for 1–3 years gives the biggest discount for always-on workloads.",
+  w:["On-Demand has no discount; it suits short or unpredictable work.","The commitment matches a steady, always-on workload.","Spot can be interrupted, which a database can't accept.","Per-query pricing applies to services like Athena, not a server."]},
+ {d:2,q:"Which statement about S3 Standard is correct?",
+  o:["It is designed for 99.999999999% durability and stores data across at least three AZs","It stores data in a single AZ to keep costs low","Its durability and availability figures are the same","It copies data to a second Region automatically"],a:[0],
+  e:"S3 Standard keeps redundant copies across at least three AZs and is designed for eleven nines of durability.",
+  w:["Both parts are correct.","That describes One Zone-IA, not Standard.","Durability (not losing data) is eleven nines; availability (being reachable) is designed for 99.99%.","Copies go to another Region only if you set up replication."]},
+ {d:3,q:"A team in Hyderabad is choosing a Region. Its users and data sources are in India and there is no legal rule about location. Which TWO factors should guide the choice?",
+  o:["Latency to users and data sources","Whether every service the pipeline needs is available in that Region","Whether IAM is available in that Region","The number of edge locations in the United States","How short the Region code is"],a:[0,1],
+  e:"Compliance, latency, service availability and price decide the Region.",
+  w:["Closer is faster.","Not every service and feature launches in every Region at once.","IAM is global, so it's available everywhere.","Edge locations elsewhere don't affect where the pipeline runs.","The code's length is irrelevant."]},
+ {d:4,q:"Someone deleted a Glue table yesterday. Which service shows who made the call and when?",
+  o:["AWS CloudTrail","S3 Inventory","Glue job bookmarks","AWS Budgets"],a:[0],
+  e:"Every console, CLI and SDK action is an API call, and CloudTrail records who made each one.",
+  w:["It logs API calls with the caller's identity and time.","S3 Inventory lists the objects in a bucket.","Job bookmarks track which data a job has already processed.","Budgets track spending."]}
+]);
+
+addPractice("net","net-practice","Practice bank: networking and VPC","IP addresses, VPCs, subnets, gateways, firewalls and VPC endpoints",[
+ {d:4,q:"An EMR cluster in a private subnet must download Python packages from the public internet. Nothing on the internet may start a connection to the cluster. What is needed?",
+  o:["A NAT Gateway in a public subnet, with the private subnet's route 0.0.0.0/0 pointing to it","An S3 gateway endpoint","A route from the private subnet straight to the Internet Gateway","A security group rule allowing inbound 443 from 0.0.0.0/0"],a:[0],
+  e:"A NAT Gateway lets private resources start outbound connections and get replies, while nothing outside can connect in.",
+  w:["Outbound access only.","A gateway endpoint reaches only S3 (or DynamoDB), not the wider internet.","That makes the subnet public and exposes the cluster.","Inbound rules aren't needed for connections the cluster starts, and this one opens the cluster to the internet."]},
+ {d:4,q:"A Glue job uses a JDBC connection to an RDS database in a private subnet. Which TWO are required for the job to run?",
+  o:["A security group on the connection with a self-referencing inbound rule for all TCP","A way to reach S3 from the subnet, such as an S3 gateway endpoint","A public IP address on the RDS database","A route from the private subnet to the Internet Gateway","A NACL rule denying all inbound traffic"],a:[0,1],
+  e:"Glue workers must be able to talk to each other (the self-referencing rule) and must reach S3 for scripts and temporary files.",
+  w:["Lets the Glue workers communicate.","Glue in a VPC needs an S3 endpoint or a NAT Gateway to reach S3.","The database should stay private.","That would make the subnet public.","A deny-all rule would block the job's own traffic."]},
+ {d:3,q:"Glue jobs in private subnets read 20 TB a month from S3 through a NAT Gateway, and the NAT bill is high. How can the team cut this cost while keeping traffic off the internet?",
+  o:["Add an S3 gateway endpoint so S3 traffic is routed through it","Move the jobs to a public subnet","Add a second NAT Gateway","Turn on compression in the NAT Gateway"],a:[0],
+  e:"Gateway endpoints for S3 are free and keep traffic on the AWS network.",
+  w:["Free and private.","Public subnets expose the workers, and S3 traffic would still take the internet path.","More NAT Gateways add cost.","NAT Gateways don't compress traffic."]},
+ {d:4,q:"A Lambda function in a private subnet with no internet access must read a database password from Secrets Manager. What should be added?",
+  o:["An interface VPC endpoint for Secrets Manager","A gateway VPC endpoint for Secrets Manager","An Internet Gateway route for the private subnet","A NACL rule allowing port 5432"],a:[0],
+  e:"Interface endpoints (PrivateLink) give private access to most AWS services.",
+  w:["Private access with an IP inside your subnet.","Gateway endpoints exist only for S3 and DynamoDB.","That would make the subnet public.","Port 5432 is for PostgreSQL, not for reaching Secrets Manager."]},
+ {d:4,q:"A subnet's NACL has rule #100 allowing HTTPS from 0.0.0.0/0. Security wants to block 203.0.113.0/24 from the subnet. What should they add?",
+  o:["A DENY rule for 203.0.113.0/24 numbered lower than 100, such as #90","A DENY rule for 203.0.113.0/24 numbered #200","A deny rule in the security group","A route table entry for 203.0.113.0/24"],a:[0],
+  e:"NACLs check rules from the lowest number and stop at the first match, so the deny must come before the allow.",
+  w:["Checked before #100, so it blocks the range.","Rule #100 would match first and allow the traffic.","Security groups can't deny.","Route tables decide where traffic goes, not whether it's allowed in."]},
+ {d:4,q:"A custom NACL allows only inbound TCP 443 and outbound TCP 443. Clients reach the web server but never receive responses. Why?",
+  o:["Replies go to the clients' ephemeral ports (1024–65535), which the outbound rules don't allow","The security group is blocking the replies","HTTPS should use port 80","The subnet needs a NAT Gateway"],a:[0],
+  e:"NACLs are stateless: the reply is checked on its own, and it goes to the client's temporary port, not 443.",
+  w:["The reply's destination port is not 443.","Security groups are stateful and allow replies automatically.","HTTPS uses port 443.","NAT is for outbound connections started inside the subnet."]},
+ {d:4,q:"A Redshift cluster in a private subnet must accept connections only from the BI servers, whose IP addresses change as they scale. What is the best inbound rule?",
+  o:["TCP 5439 from the BI servers' security group","TCP 5439 from 0.0.0.0/0","TCP 22 from the BI servers' security group","TCP 5439 from the BI servers' current IP addresses"],a:[0],
+  e:"A security group as the source covers every member, whatever its IP address.",
+  w:["Works for every BI server, now and later.","That allows anyone who can reach the network.","Port 22 is SSH; Redshift listens on 5439.","The IPs change as servers scale, so the rule would break."]},
+ {d:4,q:"A bucket must accept requests only if they come through the company's VPC endpoint. What should be used?",
+  o:["A bucket policy that denies requests where aws:SourceVpce isn't the endpoint's ID","S3 Block Public Access on its own","A NACL on the subnet","S3 versioning"],a:[0],
+  e:"The aws:SourceVpce condition key ties access to one specific VPC endpoint.",
+  w:["Everything not coming through that endpoint is refused.","It blocks public access, but other AWS principals could still reach the bucket from anywhere.","NACLs filter subnet traffic, not requests arriving at S3 from elsewhere.","Versioning keeps old versions; it doesn't control access."]},
+ {d:1,q:"A company copies 10 TB a day from its data centre to S3 and needs consistent, private network performance. What should it use?",
+  o:["AWS Direct Connect","A Site-to-Site VPN over the internet","Ship a Snowball device every day","Upload over the public internet without encryption"],a:[0],
+  e:"Direct Connect is a dedicated private connection with consistent bandwidth.",
+  w:["Dedicated and steady.","A VPN runs over the internet, so its speed varies.","Snow devices suit one-off or occasional bulk moves, not daily transfers.","Neither private nor consistent."]},
+ {d:4,q:"A VPC uses 10.0.0.0/16. A new subnet needs at least 1,000 usable IP addresses. What is the smallest size that works?",
+  o:["/22","/24","/26","/28"],a:[0],
+  e:"A /22 has 1,024 addresses; AWS reserves 5 in every subnet, leaving 1,019.",
+  w:["1,019 usable addresses.","A /24 has 256 addresses.","A /26 has 64.","A /28 has 16, the smallest AWS allows."]},
+ {d:4,q:"Which TWO statements about subnets are true?",
+  o:["Each subnet sits in exactly one Availability Zone","A subnet is public when its route table sends 0.0.0.0/0 to an Internet Gateway","A subnet can span all the AZs in a Region","Adding a route to a NAT Gateway makes a private subnet public","Subnets are global, like IAM"],a:[0,1],
+  e:"Subnets live in one AZ, and the route table decides whether they're public or private.",
+  w:["One subnet, one AZ.","The route to the Internet Gateway is what makes it public.","Each subnet is in one AZ only.","A NAT route only allows outbound connections; the subnet stays private.","Subnets belong to a VPC in one Region."]},
+ {d:4,q:"Servers in the office reach the VPC over Direct Connect. They must reach S3 privately through the VPC. Which endpoint type works?",
+  o:["An interface endpoint for S3","A gateway endpoint for S3","No endpoint: traffic through the VPC reaches S3 privately by itself","A NAT Gateway"],a:[0],
+  e:"Gateway endpoints only serve traffic that starts inside the VPC. Interface endpoints have private IPs that on-premises networks can reach.",
+  w:["Reachable from on-premises.","Not usable from outside the VPC.","Without an endpoint there is no private path to S3.","NAT would send the traffic out along the internet path."]},
+ {d:4,q:"A Lambda function in a VPC has a security group with no outbound rules, and now it can't reach S3 through the gateway endpoint. Which outbound rule fixes this with the least access?",
+  o:["Allow TCP 443 to the S3 managed prefix list","Allow inbound TCP 443 from anywhere","Allow outbound TCP 5432 to anywhere","Allow outbound TCP 22 to anywhere"],a:[0],
+  e:"S3 API calls use HTTPS on port 443, and the prefix list covers exactly S3's addresses in the Region.",
+  w:["Just HTTPS, just to S3.","Inbound rules don't help connections the function starts.","5432 is PostgreSQL.","22 is SSH."]},
+ {d:4,q:"Traffic from another subnet reaches a database in a private subnet. In which order is it checked?",
+  o:["The subnet's NACL, then the database's security group","The security group, then the NACL","Only the security group","Only the NACL"],a:[0],
+  e:"The NACL guards the edge of the subnet; the security group guards the resource. Both must allow the traffic.",
+  w:["Subnet gate first, then the resource.","The subnet gate comes first.","Both firewalls apply.","Both firewalls apply."]},
+ {d:4,q:"A new security group is created and attached without changing any rules. What does it allow?",
+  o:["No inbound traffic and all outbound traffic","All inbound and outbound traffic","No traffic at all","Only HTTPS in both directions"],a:[0],
+  e:"A new security group blocks all inbound traffic and allows all outbound traffic until you change it.",
+  w:["That's the default.","That isn't the default.","Outbound is allowed by default.","There's no HTTPS-only default."]}
+]);
+
+addPractice("iam","iam-practice","Practice bank: IAM","identities, roles, policies, policy evaluation, cross-account access and least privilege",[
+ {d:4,q:"A developer hard-coded an IAM user's access keys in a Glue script to read S3. What is the best fix?",
+  o:["Remove the keys and give the Glue job an IAM role with the S3 permissions it needs","Rotate the keys every month","Move the keys into a comment in the script","Make the bucket public so no keys are needed"],a:[0],
+  e:"Roles give services temporary credentials, so nothing secret is stored in code.",
+  w:["No secrets in code, credentials expire automatically.","Rotation still leaves long-term keys in code.","Comments are still in the code.","A public bucket exposes the data to everyone."]},
+ {d:4,q:"A role in account B must read objects in a bucket in account A. The objects are encrypted with a customer managed KMS key in account A. Which THREE are needed?",
+  o:["A bucket policy in account A allowing the role to read","A policy on the role in account B allowing s3:GetObject and kms:Decrypt","A key policy on the KMS key allowing account B to use it for decryption","Making the bucket public","Sharing account A's root user credentials"],a:[0,1,2],
+  e:"Cross-account access needs permission on both sides, and a customer managed KMS key needs its own key policy permission too.",
+  w:["The resource side.","The caller's side.","Without key access the objects can't be decrypted.","Never needed, and it exposes the data.","Never share root credentials."]},
+ {d:4,q:"An engineer can create Glue jobs but gets “not authorized to perform iam:PassRole” when choosing the job's role. What is the least-privilege fix?",
+  o:["Allow iam:PassRole on that specific role's ARN","Attach AdministratorAccess to the engineer","Allow iam:* on all resources","Let the job run without a role"],a:[0],
+  e:"PassRole on one role ARN lets the engineer attach only that role.",
+  w:["Exactly the permission needed.","Far more than needed.","Far more than needed, and lets them create powerful roles.","Glue jobs must have a role."]},
+ {d:4,q:"A role's identity policy allows s3:*. Its permissions boundary allows only s3:GetObject. The SCP allows everything, and the bucket policy says nothing about the role. Can the role upload objects (s3:PutObject)?",
+  o:["No, because the boundary doesn't allow PutObject","Yes, because the identity policy allows s3:*","Yes, because the SCP allows everything","Only if MFA is used"],a:[0],
+  e:"The role can do only what both its identity policy and its boundary allow: GetObject.",
+  w:["The boundary caps the role.","The boundary still caps it.","SCPs only limit; they never grant, and the boundary still applies.","MFA isn't part of these policies."]},
+ {d:4,q:"A bucket policy denies all actions when aws:SecureTransport is false. A script uploads a file over plain HTTP. What happens?",
+  o:["It's denied, because the explicit Deny matches","It's allowed if the script's role allows PutObject","It's allowed, but the file isn't encrypted","It's allowed, and S3 upgrades it to HTTPS"],a:[0],
+  e:"An explicit Deny overrides every Allow.",
+  w:["The Deny wins.","No Allow can override an explicit Deny.","The request is refused, not stored.","S3 doesn't upgrade the request; the policy blocks it."]},
+ {d:4,q:"A company has 300 project teams. Each team may access only the S3 prefixes and Glue tables of its own project, and new projects start every week. Which approach needs the fewest policy changes?",
+  o:["Tag people and resources with their project and use one policy that compares the tags (ABAC)","Write a separate IAM policy for each project","Create one IAM user per team with inline policies","Give everyone read access to everything"],a:[0],
+  e:"With ABAC a new project only needs tags; the single policy stays the same.",
+  w:["One policy, tags do the rest.","Hundreds of policies to write and maintain.","Long-term users and per-team policies are the hardest to manage.","That breaks least privilege."]},
+ {d:4,q:"A job must only write new files under s3://lake/clean/. Which permission follows least privilege?",
+  o:["Allow s3:PutObject on arn:aws:s3:::lake/clean/*","Allow s3:* on arn:aws:s3:::lake/*","Allow s3:PutObject on *","Allow s3:PutObject and s3:DeleteObject on arn:aws:s3:::lake/clean/*"],a:[0],
+  e:"Only the action needed, only on the prefix needed.",
+  w:["Exactly what the job needs.","Every action on the whole bucket.","Writes to every bucket.","Deleting isn't needed."]},
+ {d:4,q:"A role can read objects in s3://reports/2026/ but listing that folder fails. Its policy allows s3:ListBucket on arn:aws:s3:::reports/*. What is wrong?",
+  o:["ListBucket acts on the bucket, so the resource must be arn:aws:s3:::reports","ListBucket needs a Region in the ARN","The role also needs s3:PutObject","Listing requires the bucket to be public"],a:[0],
+  e:"Bucket actions use the bucket ARN; object actions use bucket/*.",
+  w:["The bucket ARN, without /*.","S3 ARNs have no Region.","Writing isn't needed to list.","Listing works with normal IAM permissions."]},
+ {d:4,q:"A Step Functions state machine fails because it can't assume its execution role. The role's permissions policy is correct. What should you check first?",
+  o:["That the role's trust policy allows the states.amazonaws.com service","The S3 bucket policy","The NACL on the subnet","The Glue job bookmarks"],a:[0],
+  e:"Who may assume a role is controlled by the role's trust policy.",
+  w:["The trust policy decides who can assume the role.","Bucket policies don't affect assuming a role.","NACLs filter network traffic, not IAM.","Unrelated to assuming roles."]},
+ {d:4,q:"A partner's application runs in the partner's own AWS account and must upload files to one prefix in your bucket. What is the most secure approach?",
+  o:["A role in your account that trusts the partner's account and allows PutObject on that prefix only","An IAM user with long-term keys emailed to the partner","Allow public writes on the bucket","Share your root user's credentials"],a:[0],
+  e:"A cross-account role gives temporary credentials with narrow permissions that you control.",
+  w:["Temporary credentials, narrow scope.","Long-term keys can leak and are hard to manage.","Anyone could write to the bucket.","Never share root credentials."]},
+ {d:4,q:"A company must make sure nobody, including administrators, creates resources outside ap-south-1 in any of its 40 accounts. What enforces this?",
+  o:["An SCP in AWS Organizations that denies actions when aws:RequestedRegion isn't ap-south-1","An IAM policy on every user","A NACL in every VPC","AWS Budgets alerts"],a:[0],
+  e:"SCPs set the maximum permissions for every user and role in the accounts they apply to.",
+  w:["Applies to everyone in those accounts, admins included.","Admins could change their own IAM policies.","NACLs filter network traffic, not API calls.","Budgets alert on spending; they don't block actions."]},
+ {d:4,q:"Team leads may create IAM roles for their Glue jobs, but no role they create may ever get more than S3 and Glue permissions. What should be used?",
+  o:["Require a permissions boundary that allows only S3 and Glue on the roles they create","Give team leads AdministratorAccess and trust them","An S3 bucket policy","A security group"],a:[0],
+  e:"Permissions boundaries cap what a role can ever do, which makes delegating role creation safe.",
+  w:["A hard ceiling on every role they create.","No guardrail at all.","A bucket policy only controls one bucket.","Security groups are network firewalls."]},
+ {d:4,q:"No policy anywhere mentions athena:StartQueryExecution for a user. What happens when they run a query?",
+  o:["It's denied by implicit deny","It's allowed because nothing denies it","It's allowed for read-only queries","It's denied by an explicit deny"],a:[0],
+  e:"Everything is denied unless some policy allows it.",
+  w:["No Allow means no access.","The absence of a Deny isn't an Allow.","There is no such exception.","No policy says Deny, so the deny is implicit."]},
+ {d:4,q:"In one AWS account, a bucket policy allows a role to read objects. The role's own policies say nothing about S3. Can the role read the objects?",
+  o:["Yes: within one account, an Allow in the resource policy is enough","No: the role's identity policy must also allow it","No: bucket policies only apply to other accounts","Only if the bucket is public"],a:[0],
+  e:"Within the same account an Allow on either side is enough, unless a Deny or a KMS key policy gets in the way.",
+  w:["Either side's Allow is enough in one account.","That's the rule for cross-account access.","Bucket policies apply to principals in the same account too.","Public access isn't needed."]},
+ {d:4,q:"Which kind of policy contains a Principal element?",
+  o:["A resource-based policy, such as an S3 bucket policy","An identity-based policy attached to a role","A permissions boundary","An inline policy on a user"],a:[0],
+  e:"Resource-based policies must say who they apply to.",
+  w:["It names who gets access.","The identity it's attached to is the principal, so none is written.","Boundaries are attached to an identity and have no Principal.","Inline identity policies have no Principal."]},
+ {d:4,q:"Which practice is correct for the AWS account root user?",
+  o:["Turn on MFA, create no access keys, and use it only for the few tasks that need it","Use it every day for admin work","Create access keys for automation scripts","Share the password with the team lead"],a:[0],
+  e:"IAM policies can't restrict the root user, so it must be locked down.",
+  w:["Locked down and rarely used.","Use other identities for daily work.","Root access keys are a major risk.","Never share root credentials."]},
+ {d:4,q:"200 analysts must sign in to AWS with their company login, without IAM users being created for them. What should be used?",
+  o:["AWS IAM Identity Center (single sign-on)","One shared IAM user for all the analysts","An IAM group for each analyst","The root user with MFA"],a:[0],
+  e:"Identity Center connects to the company directory and gives people temporary role credentials.",
+  w:["Company login, temporary credentials.","Shared users break accountability and least privilege.","Groups hold IAM users, which the company wants to avoid.","Root must never be shared."]},
+ {d:4,q:"A bucket must reject any upload that doesn't request SSE-KMS encryption. What should be added?",
+  o:["A bucket policy that denies s3:PutObject when s3:x-amz-server-side-encryption isn't aws:kms","A lifecycle rule","An IAM group","S3 versioning"],a:[0],
+  e:"A Deny with a condition key lets the bucket refuse requests that don't meet the rule.",
+  w:["Refuses non-KMS uploads.","Lifecycle rules move or delete objects; they don't check uploads.","Groups don't put conditions on requests.","Versioning keeps old versions."]},
+ {d:4,q:"Security wants a list of buckets, KMS keys and roles that are shared with principals outside the organization. Which tool helps most?",
+  o:["IAM Access Analyzer","Amazon Inspector","AWS Budgets","S3 Transfer Acceleration"],a:[0],
+  e:"Access Analyzer reviews resource policies and reports anything shared outside your zone of trust.",
+  w:["Finds external access.","Inspector scans workloads for software vulnerabilities.","Budgets track cost.","Transfer Acceleration speeds up uploads."]}
+],"week1-review");
+
+addPractice("de","de-practice","Practice bank: data engineering concepts","storage types, ETL and ELT, file formats, partitioning, data modelling, SQL and Spark",[
+ {d:1,q:"5 TB of JSON logs sit in S3. Athena queries filter on event_date and read 4 of 60 fields. Which TWO changes cut cost and time the most?",
+  o:["Convert the data to Parquet with Snappy compression","Partition the data by event_date","Partition the data by user_id","Combine everything into one large GZIP file","Add more fields to each record"],a:[0,1],
+  e:"A columnar format reads only the 4 fields needed; date partitions let Athena skip the days it doesn't need.",
+  w:["Reads only the needed columns, compressed.","Skips whole folders of other days.","Millions of users would create millions of tiny folders.","One large GZIP file can't be split for parallel reading.","More data means more to scan."]},
+ {d:1,q:"A Glue job with 20 workers processes one 30 GB .csv.gz file, but one worker does almost all the work. What is the best fix?",
+  o:["Split the input into many smaller files, or convert it to Parquet","Add 40 more workers","Switch to a larger worker type","Turn on job bookmarks"],a:[0],
+  e:"A GZIP text file can't be split, so only one task can read it.",
+  w:["Lets many workers read in parallel.","Extra workers stay idle with one unsplittable file.","A bigger worker helps a little but reading stays single-threaded.","Bookmarks track processed files; they don't split them."]},
+ {d:3,q:"Firehose writes a 1 MB file to S3 every 60 seconds, and Athena queries over a month of data are getting slow. What helps most?",
+  o:["Increase the Firehose buffer size and compact older files into larger ones","Partition the data by second","Convert the files to CSV","Increase the Athena query timeout"],a:[0],
+  e:"Fewer, larger files (roughly 128 MB to 1 GB) remove per-file overhead.",
+  w:["Fewer, bigger files.","Even more tiny partitions make it worse.","CSV is larger and slower than columnar formats.","A longer timeout doesn't make queries faster."]},
+ {d:3,q:"A daily Glue job appends yesterday's orders to a table. When a failed run is retried, totals double. What should change?",
+  o:["Overwrite yesterday's partition on each run, or MERGE on the order key","Run the job twice as often","Turn on S3 versioning","Switch the output to JSON"],a:[0],
+  e:"An idempotent job gives the same result however many times it runs.",
+  w:["Re-runs replace rather than add.","More runs create more duplicates.","Versioning keeps object versions; it doesn't remove duplicate rows.","The format doesn't stop duplicates."]},
+ {d:1,q:"An Oracle database must be copied to the lake continuously, including deleted rows, with minimal extra load on the database. Which approach fits?",
+  o:["Log-based change data capture with AWS DMS","An hourly query for rows with a newer updated_at value","A nightly full export","Database triggers that write every change to a CSV file"],a:[0],
+  e:"Reading the transaction log captures inserts, updates and deletes with little extra load.",
+  w:["Captures every change, deletes included.","Deleted rows never appear in such a query.","Full exports are heavy and only daily.","Triggers add load and are hard to maintain."]},
+ {d:1,q:"Dashboards must show new events within about a minute of arrival, with as little code to run as possible. Which option fits?",
+  o:["Near-real-time delivery with Amazon Data Firehose","A nightly Glue batch job","A custom consumer application on EC2 reading Kinesis","A monthly CSV export"],a:[0],
+  e:"Firehose buffers briefly and delivers automatically, with no consumer code to write.",
+  w:["About a minute, no code.","Nightly is far too slow.","It works, but means writing and running your own code.","Far too slow."]},
+ {d:1,q:"Analysts are strong in SQL, the data warehouse is powerful, and the team wants to keep a raw copy inside the warehouse. Which pattern fits?",
+  o:["ELT: load raw data into staging tables, then transform it with SQL","ETL: transform everything in a separate engine first","Load only aggregated results","Transform the data in the analysts' spreadsheets"],a:[0],
+  e:"ELT loads first and transforms inside the warehouse.",
+  w:["Raw copy kept, SQL does the work.","No raw copy in the warehouse.","The raw detail would be lost.","Not a pipeline pattern."]},
+ {d:2,q:"Monthly reports run directly on the app's PostgreSQL database and slow down checkout for customers. What is the best long-term fix?",
+  o:["Copy the data into an analytics store such as Redshift or an S3 data lake and report from there","Run the reports at a random time","Add more columns to the orders table","Ask customers to retry"],a:[0],
+  e:"Transactional (OLTP) and analytical (OLAP) work belong in different stores.",
+  w:["Separates analytics from the app.","The load still hits the app database.","Wider tables make queries heavier.","Not a fix."]},
+ {d:2,q:"Producers on a data stream sometimes add new optional fields. Consumers must not break when this happens. Which choice helps most?",
+  o:["Avro with a schema registry that enforces backward-compatible changes","CSV without headers","Plain text with one value per line","Fixed-width text files"],a:[0],
+  e:"Avro carries its schema, and compatibility rules stop breaking changes.",
+  w:["Schemas evolve safely.","Column positions shift silently when fields are added.","No structure to evolve.","Any change breaks fixed positions."]},
+ {d:2,q:"A customer's name was entered with a typo. Reports should simply show the corrected name everywhere, with no history. Which approach fits?",
+  o:["SCD Type 1: overwrite the value","SCD Type 2: add a new row with validity dates","SCD Type 3: add a previous-value column","Delete the customer and create a new one"],a:[0],
+  e:"Type 1 overwrites when history doesn't matter, as with corrections.",
+  w:["A correction, so overwrite.","It would keep the typo as history.","It keeps the typo in an extra column.","It breaks the links from past sales."]},
+ {d:2,q:"A fact table mixes order-level rows (shipping cost) with line-level rows (product amounts), and revenue totals are inflated. What is the root cause?",
+  o:["Mixed grain: the rows don't all represent the same thing","The table isn't compressed","The dimensions are denormalized","The date column is stored as text"],a:[0],
+  e:"Every fact row must represent the same thing; mixing levels causes double counting.",
+  w:["Define one grain per fact table.","Compression doesn't affect totals.","Denormalized dimensions are normal in star schemas.","A text date doesn't inflate sums."]},
+ {d:1,q:"A raw table holds several versions of each order. Which SQL keeps only the latest version of each order?",
+  o:["ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC), then keep row 1","SELECT DISTINCT *","GROUP BY order_id with SUM(amount)","ORDER BY updated_at DESC LIMIT 1"],a:[0],
+  e:"Numbering each order's versions newest first and keeping 1 leaves one row per order.",
+  w:["One row per order, the newest.","The versions differ in status and time, so DISTINCT keeps them all.","It adds amounts across versions instead of choosing one.","It returns one row for the whole table."]},
+ {d:3,q:"You need cities whose total 2026 sales exceed 100,000. Where does each filter go?",
+  o:["The year filter in WHERE, the total filter in HAVING","Both in WHERE","Both in HAVING","The year in HAVING, the total in WHERE"],a:[0],
+  e:"WHERE filters rows before grouping; HAVING filters groups after aggregation.",
+  w:["Rows first, then groups.","WHERE can't use SUM().","HAVING can only use grouped columns or aggregates, and the year isn't grouped.","WHERE can't use the aggregate."]},
+ {d:1,q:"A Spark job joins a 3 TB orders table with a 20 MB product table and spends most of its time shuffling. What helps most?",
+  o:["Broadcast the product table to every executor","Repartition the orders table into one partition","Collect the orders table to the driver","Convert both tables to CSV"],a:[0],
+  e:"Broadcasting the small side means the big table never moves. At 20 MB it's above Spark's default 10 MB automatic threshold, so add a broadcast hint or raise the threshold.",
+  w:["The big table stays put.","One partition removes all parallelism.","3 TB would crash the driver.","CSV is slower to read."]},
+ {d:3,q:"In the Spark UI, 199 tasks of a join finish in 30 seconds and one runs for 25 minutes. What is the likely cause and fix?",
+  o:["Data skew on the join key: let AQE split the skewed partition, or salt the hot key","Too much memory: reduce executor memory","Lazy evaluation: call collect() earlier","Parquet input: switch to JSON"],a:[0],
+  e:"One very common key puts most rows into one task. AQE can split skewed partitions; salting spreads the key out.",
+  w:["Classic skew symptom and fixes.","Memory isn't the issue here.","collect() moves data to the driver and makes things worse.","The file format doesn't cause one slow task."]},
+ {d:3,q:"A Glue job fails with the driver out of memory right after a line that calls df.collect() on a 50 GB DataFrame. What should be done?",
+  o:["Write the DataFrame to S3 instead of collecting it to the driver","Add more executors","Use a different file format","Call collect() twice"],a:[0],
+  e:"collect() pulls every row into the driver's memory.",
+  w:["Keeps the data distributed.","Executors aren't the problem; the driver is.","The format doesn't change driver memory.","Makes it worse."]},
+ {d:3,q:"A Spark job writes 4,000 tiny Parquet files per run. How can you reduce the number of files cheaply?",
+  o:["coalesce() to fewer partitions before writing","repartition() to 10,000 partitions","cache() the DataFrame","Call collect() before writing"],a:[0],
+  e:"coalesce reduces partitions without a full shuffle, so fewer, larger files are written.",
+  w:["Fewer partitions, fewer files, no full shuffle.","More partitions means more files.","Caching doesn't change the output files.","Pulls the data to the driver."]},
+ {d:2,q:"Most queries on a 2 TB events table filter by day, and some also by country. Which partitioning is best?",
+  o:["Partition by date, adding country only if each partition stays large","Partition by event_id","Partition by user_id and event_id","Never partition the table"],a:[0],
+  e:"Partition on columns used in filters that have low to medium cardinality.",
+  w:["Matches the filters without creating tiny partitions.","Unique IDs create millions of tiny partitions.","Even worse cardinality.","Every query would scan everything."]},
+ {d:2,q:"Which TWO file formats are columnar?",
+  o:["Parquet","ORC","Avro","CSV","JSON"],a:[0,1],
+  e:"Parquet and ORC store each column separately.",
+  w:["Columnar.","Columnar.","Avro is row-based.","CSV is row-based text.","JSON is row-based text."]},
+ {d:2,q:"Months after launch, a bug is found in the cleaning logic. How can the team rebuild correct cleaned and curated tables?",
+  o:["Reprocess everything from the untouched raw zone","Edit the curated tables by hand","Ask every source system to resend years of data","It can't be fixed"],a:[0],
+  e:"Keeping raw data unchanged is what makes reprocessing possible.",
+  w:["The raw zone is the safety net.","Manual edits are error-prone and untraceable.","Often impossible, and slow.","It can, if the raw data was kept."]}
+]);
+
+addPractice("s3","s3-practice","Practice bank: Amazon S3","storage classes, lifecycle rules, versioning, replication, Object Lock and performance",[
+ {d:2,q:"Data is read heavily for some weeks, then rarely, but nobody can predict when. The team wants lower storage cost with no rules to manage and no retrieval fees. Which storage class fits?",
+  o:["S3 Intelligent-Tiering","S3 Standard","S3 Standard-IA","S3 Glacier Flexible Retrieval"],a:[0],
+  e:"Intelligent-Tiering moves objects between tiers based on real access, with no retrieval fees (just a small monitoring fee per object).",
+  w:["Automatic tiering, no retrieval fees.","No savings during cold periods.","It charges per GB read and has a 30-day minimum, which hurts when access spikes.","Objects must be restored before they can be read."]},
+ {d:2,q:"Audit records must be kept for 10 years and are almost never read. A retrieval time of up to 48 hours is acceptable. Which class is cheapest?",
+  o:["S3 Glacier Deep Archive","S3 Glacier Instant Retrieval","S3 Standard-IA","S3 Intelligent-Tiering with its default tiers"],a:[0],
+  e:"Deep Archive has the lowest storage price, with restores within 12 hours (Standard) or 48 hours (Bulk).",
+  w:["The cheapest class, and the wait is acceptable.","Millisecond access costs more than needed.","Several times the price of Deep Archive.","The default tiers stop at Archive Instant Access, which costs more than Deep Archive."]},
+ {d:2,q:"Quarterly finance reports are opened a few times a year but must open instantly when needed. Which class is cheapest and suitable?",
+  o:["S3 Glacier Instant Retrieval","S3 Glacier Flexible Retrieval","S3 Glacier Deep Archive","S3 Standard"],a:[0],
+  e:"Glacier Instant Retrieval has archive storage prices with millisecond reads.",
+  w:["Archive price, instant reads.","Needs a restore that takes minutes to hours.","Restores take up to 12–48 hours.","Costs more for data read this rarely."]},
+ {d:2,q:"Thumbnails can be regenerated from the originals at any time and are read rarely. Which class is cheapest and acceptable?",
+  o:["S3 One Zone-IA","S3 Standard","S3 Glacier Deep Archive","S3 Standard-IA"],a:[0],
+  e:"One Zone-IA is cheaper because it keeps data in one AZ; losing that AZ only means regenerating thumbnails.",
+  w:["Cheaper, and the risk is acceptable for re-creatable data.","More expensive than needed.","Reads would need restores of up to 48 hours.","You'd pay extra for multi-AZ protection the data doesn't need."]},
+ {d:2,q:"Raw files are used often for 30 days, rarely after that, and must be deleted after one year. What is the simplest solution?",
+  o:["A lifecycle rule: move to Standard-IA after 30 days, expire after 365 days","A Lambda function that moves and deletes files every night","Intelligent-Tiering with no expiration","Manually deleting files once a year"],a:[0],
+  e:"Lifecycle rules handle age-based moves and deletes with no code.",
+  w:["No code, fully automatic.","It works, but it's code you must build and run.","It never deletes the files.","Manual and error-prone."]},
+ {d:3,q:"Objects were moved to S3 Glacier Flexible Retrieval and deleted 20 days later. How much storage time is billed?",
+  o:["90 days","20 days","30 days","180 days"],a:[0],
+  e:"Glacier Flexible Retrieval has a 90-day minimum storage charge.",
+  w:["The Glacier Flexible minimum.","Early deletes are billed up to the minimum.","30 days is the minimum for the IA classes.","180 days is Deep Archive's minimum."]},
+ {d:3,q:"Millions of 10 KB log files were moved from Standard to Standard-IA to save money, but the bill went up. Why?",
+  o:["Standard-IA bills each object as at least 128 KB","Standard-IA costs more per GB than Standard","Lifecycle transitions are free, so it must be a billing error","Standard-IA stores data in only one AZ"],a:[0],
+  e:"A 10 KB object in Standard-IA is billed as if it were 128 KB, so tiny files can cost more there.",
+  w:["The minimum billable object size.","Its per-GB price is lower.","Transitions are charged per request, but the bigger cause is the size minimum.","That describes One Zone-IA."]},
+ {d:2,q:"A user deleted report.csv from a versioned bucket with a normal DELETE request. How can it be brought back quickly?",
+  o:["Delete the delete marker","Restore it from Glacier","Turn versioning on now","It can't; it's permanently gone"],a:[0],
+  e:"A normal delete in a versioned bucket only adds a delete marker; the older versions are still there.",
+  w:["The previous version becomes current again.","It was never archived.","Versioning was already on; turning it on later can't recover data.","Only deleting a specific version ID removes data permanently."]},
+ {d:3,q:"A versioned bucket's cost keeps growing because overwritten files keep their old versions forever. What should be added?",
+  o:["A lifecycle rule that expires noncurrent versions after a number of days","Suspend versioning","Object Lock","Transfer Acceleration"],a:[0],
+  e:"Noncurrent-version expiration cleans up old versions automatically.",
+  w:["Removes old versions after a set time.","Suspending stops new versions, but existing ones stay billed.","Locking would prevent clean-up.","Speeds uploads; unrelated."]},
+ {d:2,q:"Cross-Region Replication was set up today, but five years of existing objects are not in the destination bucket. What copies them?",
+  o:["S3 Batch Replication","Waiting 24 hours","Turning versioning off and on again","Changing the destination's storage class"],a:[0],
+  e:"Replication rules copy only objects written after they are enabled; Batch Replication copies existing ones.",
+  w:["Made for existing objects.","The rule never copies old objects.","Versioning can't be turned off once on, and this wouldn't trigger copies.","Unrelated to which objects are copied."]},
+ {d:2,q:"Which TWO are required before S3 replication can work?",
+  o:["Versioning on both the source and destination buckets","An IAM role that S3 can use to read the source and write the destination","Object Lock on both buckets","Transfer Acceleration on the source bucket","Both buckets in the same AWS account"],a:[0,1],
+  e:"Replication needs versioning on both buckets and a role S3 can assume.",
+  w:["Required.","Required.","Optional.","Unrelated.","Cross-account replication is supported."]},
+ {d:4,q:"Regulations say trade records must not be changed or deleted by anyone, including the root user, for 7 years. What meets this?",
+  o:["S3 Object Lock in Compliance mode with a 7-year retention period","Object Lock in Governance mode","Versioning with MFA Delete","A bucket policy that denies DeleteObject"],a:[0],
+  e:"In Compliance mode nobody can delete or shorten the retention until it ends.",
+  w:["Nobody can override it.","Users with a special permission can override Governance mode.","Authorized users can still remove versions; it's not a retention lock.","An administrator could change the policy."]},
+ {d:4,q:"Files involved in a lawsuit must be kept unchanged until the case ends, and nobody knows when that will be. What fits?",
+  o:["An Object Lock legal hold","A 1-year retention period","A lifecycle expiration rule","Moving them to Glacier Deep Archive"],a:[0],
+  e:"A legal hold has no end date; it stays until someone with permission removes it.",
+  w:["No end date until removed.","It might expire before the case ends.","It would delete the files.","That changes cost, not protection."]},
+ {d:3,q:"An application reading heavily from one S3 prefix gets 503 Slow Down errors. Which TWO actions help?",
+  o:["Retry with exponential backoff","Spread the objects across more prefixes","Move the objects to Glacier","Turn off versioning","Reduce the number of prefixes"],a:[0,1],
+  e:"Request limits apply per prefix, and backoff handles temporary throttling while S3 scales.",
+  w:["Handles throttling gracefully.","More prefixes raise the total request rate.","Archived objects can't be read directly at all.","Unrelated to request rates.","Fewer prefixes lowers the total limit."]},
+ {d:1,q:"A 100 GB file upload over an unreliable link keeps failing near the end. What should be used?",
+  o:["Multipart upload, so failed parts are retried on their own","A single PUT request","S3 Batch Operations","Requester Pays"],a:[0],
+  e:"Multipart upload sends parts in parallel and retries only the parts that fail. It's required above 5 GB anyway.",
+  w:["Parallel parts, small retries.","A single PUT is limited to 5 GB and restarts from zero on failure.","Works on existing objects, not uploads.","Changes who pays, not reliability."]},
+ {d:1,q:"Offices in Europe upload large files to a bucket in ap-south-1, and uploads are slow. What improves speed with minimal changes?",
+  o:["S3 Transfer Acceleration","Cross-Region Replication","S3 One Zone-IA","Object Lock"],a:[0],
+  e:"Uploads enter AWS at a nearby edge location and travel the rest of the way on AWS's network.",
+  w:["Faster long-distance uploads.","It copies data after it arrives; it doesn't speed up the upload.","A storage class; no effect on upload speed.","Protection, not speed."]},
+ {d:1,q:"A pipeline must start as soon as a .csv file lands in raw/orders/, without polling. What should trigger it?",
+  o:["An S3 event, filtered on the prefix and suffix, sent to EventBridge (or Lambda or SQS)","A cron job that checks the bucket every minute","S3 Inventory","S3 Storage Lens"],a:[0],
+  e:"S3 event notifications fire when objects are created and can filter on prefix and suffix.",
+  w:["Event-driven, no polling.","That's polling.","Inventory produces daily or weekly reports.","Storage Lens shows usage dashboards."]},
+ {d:3,q:"You must add a tag to 500 million existing objects. Which feature is designed for this?",
+  o:["S3 Batch Operations","A lifecycle rule","S3 event notifications","Transfer Acceleration"],a:[0],
+  e:"Batch Operations runs one action across a list of existing objects at very large scale.",
+  w:["Bulk actions on existing objects.","Lifecycle rules move or expire objects; they don't add tags.","Events fire on new activity, not on existing objects.","Speeds uploads."]},
+ {d:3,q:"Athena returns errors for part of a table. Those objects are stored in S3 Glacier Flexible Retrieval. What must happen before Athena can read them?",
+  o:["Restore the objects, or move them to a class that can be read directly","Turn on versioning","Enable Transfer Acceleration","Nothing: Athena reads Glacier Flexible Retrieval directly"],a:[0],
+  e:"Glacier Flexible Retrieval and Deep Archive objects must be restored before any service can read them.",
+  w:["Restore first.","Unrelated.","Unrelated.","They can't be read until restored."]},
+ {d:2,q:"A job writes an object, and another job reads it one second later. What will the reader see?",
+  o:["The new object, because S3 has strong read-after-write consistency","Possibly an older version for a few minutes","A 404 error until replication finishes","Nothing until the next day"],a:[0],
+  e:"Since December 2020, S3 has been strongly consistent for all reads and lists.",
+  w:["Strongly consistent.","That was S3's old behaviour, before December 2020.","No replication delay applies within a bucket.","Not true."]},
+ {d:3,q:"The bill shows S3 storage that doesn't match any visible objects. Many large uploads failed halfway through. What should be added?",
+  o:["A lifecycle rule that aborts incomplete multipart uploads after a few days","S3 Inventory on its own","Versioning","Object Lock"],a:[0],
+  e:"Parts of unfinished multipart uploads are billed until they are removed.",
+  w:["Cleans up the invisible parts.","Inventory reports objects but doesn't clean anything up.","Unrelated.","Unrelated."]},
+ {d:2,q:"A company shares a 200 TB research dataset with partner organizations that have their own AWS accounts. It wants the partners to pay for requests and data transfer. What should it enable?",
+  o:["Requester Pays","Transfer Acceleration","Cross-Region Replication","Intelligent-Tiering"],a:[0],
+  e:"With Requester Pays, the AWS account making the request pays for requests and transfer.",
+  w:["The requester pays.","Speeds uploads and costs the owner more.","Copies data at the owner's cost.","Changes storage cost only."]}
+],"week2-review");
+
+/* timed drill across all practice banks */
+(()=>{const i=PAGES.findIndex(p=>p.mod==="exam");
+ PAGES.splice(i,0,{mod:"exam",id:"drill-w12",title:"Timed drill: Weeks 1–2 mix",ready:true,noDone:true,practice:true,drill:20,quiz:[],
+  body:`<p class="lead">20 questions picked at random from all the Weeks 1–2 practice banks, with a 40-minute clock: the real exam's pace of 2 minutes per question.</p>
+<p>Every visit draws a new set. The clock is a guide; if it runs out you can still finish. At the end you get your score per domain. Aim for 80% or more within the time before moving on.</p>
+<div class="drillbar"><span>Time left</span><b id="drillTime">40:00</b><button type="button" class="ab" id="reshuffleTop">New set of questions</button></div>`});})();
+
+function shuffleArr(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffleQuiz(src,n){return shuffleArr(src).slice(0,n).map(q=>{const perm=shuffleArr(q.o.map((_,k)=>k));
+  return {...q,o:perm.map(k=>q.o[k]),w:q.w?perm.map(k=>q.w[k]):undefined,a:q.a.map(k=>perm.indexOf(k)).sort((x,y)=>x-y)};});}
+
 /* ---------- state ---------- */
 const STORE="dea-hub-v1";
 let state={done:{},scores:{}};
@@ -1600,7 +2744,7 @@ function renderTree(filter=""){
     const items=PAGES.filter(p=>p.mod===m.id&&(!f||p.title.toLowerCase().includes(f)));
     if(!items.length)return"";
     return`<div class="mod"><h4>${m.name}<small>${m.week}</small></h4>${items.map(p=>
-      `<a href="#${p.id}" data-id="${p.id}" class="${p.ready?"":"soon"}"><span class="d">${state.done[p.id]?"✓":""}</span>${p.title}</a>`).join("")}</div>`;
+      `<a href="#${p.id}" data-id="${p.id}" class="${p.ready?"":"soon"}"><span class="d">${(p.practice?(state.scores[p.id]!=null&&state.scores[p.id]/(p.drill||p.quiz.length)>=.8):state.done[p.id])?"✓":""}</span>${p.title}</a>`).join("")}</div>`;
   }).join("")||`<p style="padding:0 16px;color:var(--muted)">No topics match.</p>`;
   markActive();
 }
@@ -1622,8 +2766,9 @@ function render(){
   if(!p.ready){
     html+=`<p>This lesson is planned for <b>${mod.week}</b>. It will cover: ${p.summary}</p><p>It will be written in the same step-by-step style as Week 1, with every abbreviation explained.</p>`;
   }else{
+    if(p.practice){const src=p.drill?PAGES.filter(x=>x.practice&&!x.drill).flatMap(x=>x.quiz):p.quiz;p.view=shuffleQuiz(src,p.drill||src.length);p.finished=false;}
     html+=p.body;
-    if(p.quiz.length) html+=quizHTML(p);
+    if((p.view||p.quiz).length) html+=quizHTML(p);
     if(!p.noDone) html+=`<button class="done-btn ${state.done[id]?"is":""}" id="doneBtn">${state.done[id]?"✓ Marked as done":"Mark this page as done"}</button>`;
     const prev=navable[idx-1], next=navable[idx+1];
     html+=`<div class="foot">${prev?`<a class="nav" href="#${prev.id}"><small>Previous</small>${prev.title}</a>`:"<span></span>"}${next?`<a class="nav nx" href="#${next.id}"><small>Next</small>${next.title}</a>`:""}</div>`;
@@ -1636,8 +2781,10 @@ function render(){
   if(id==="glossary") renderGlossary("");
   const db=document.getElementById("doneBtn");
   if(db) db.onclick=()=>{state.done[id]=!state.done[id];save();render();renderTree(document.getElementById("search").value);updateProgress();};
-  if(p.ready&&p.quiz.length) wireQuiz(p);
+  if(p.ready&&(p.view||p.quiz).length) wireQuiz(p);
+  if(p.practice) wirePractice(p);
   if(id!=="glossary") linkTerms(page);
+  initAnims(page);
   markActive(); window.scrollTo(0,0); document.title="DEA-C01 Study Hub";
 }
 
@@ -1654,16 +2801,16 @@ function renderGlossary(f){
 }
 
 function quizHTML(p){
-  const best=state.scores[p.id];
-  return`<section class="quiz"><h2>Check yourself</h2><p>${p.quiz.length} questions. ${best!=null?`<span class="score">Best score: ${best}/${p.quiz.length}</span>`:"Choose an answer, then press Check."}</p>`+
-  p.quiz.map((q,i)=>{const multi=q.a.length>1;return`<div class="q" data-i="${i}"><p class="stem"><span class="n">${i+1}.</span>${q.q}${multi?` <span class="pill">Choose ${q.a.length}</span>`:""}</p>`+
+  const best=state.scores[p.id],Q=p.view||p.quiz;
+  return`<section class="quiz"><h2>${p.practice?"Practice questions":"Check yourself"}</h2><p>${Q.length} questions. ${best!=null?`<span class="score">Best score: ${best}/${Q.length}</span>`:"Choose an answer, then press Check."}</p>${p.practice?`<p><button type="button" class="ab" id="reshuffle">Shuffle and start again</button></p>`:""}`+
+  Q.map((q,i)=>{const multi=q.a.length>1;return`<div class="q" data-i="${i}">${q.d?`<p class="dom"><span class="pill dom-${q.d}">Domain ${q.d} · ${DOM[q.d]}</span></p>`:""}<p class="stem"><span class="n">${i+1}.</span>${q.q}${multi?` <span class="pill">Choose ${q.a.length}</span>`:""}</p>`+
     q.o.map((o,j)=>`<label class="opt"><input id="q-${p.id}-${i}-${j}" type="${multi?"checkbox":"radio"}" name="q-${p.id}-${i}" value="${j}"><span>${o}</span></label>`).join("")+
     `<button class="qbtn" disabled>Check</button><div class="why" hidden></div></div>`;}).join("")+`<p class="score" id="tally" hidden></p></section>`;
 }
 function wireQuiz(p){
   const res={};
   page.querySelectorAll(".q").forEach(el=>{
-    const i=+el.dataset.i, q=p.quiz[i], btn=el.querySelector(".qbtn"), inputs=[...el.querySelectorAll("input")];
+    const Q=p.view||p.quiz, i=+el.dataset.i, q=Q[i], btn=el.querySelector(".qbtn"), inputs=[...el.querySelectorAll("input")];
     inputs.forEach(inp=>inp.onchange=()=>{btn.disabled=!inputs.some(x=>x.checked);});
     btn.onclick=()=>{
       const picked=inputs.filter(x=>x.checked).map(x=>+x.value).sort(), want=[...q.a].sort();
@@ -1671,15 +2818,31 @@ function wireQuiz(p){
       inputs.forEach((x,j)=>{x.disabled=true;const lab=x.closest(".opt");
         if(q.a.includes(j))lab.classList.add("right");else if(x.checked)lab.classList.add("wrong");});
       const w=el.querySelector(".why");w.hidden=false;
-      w.innerHTML=`${ok?"<b>Correct.</b>":"<b class='x'>Not quite.</b>"} ${q.e}`;
+      w.innerHTML=`${ok?"<b>Correct.</b>":"<b class='x'>Not quite.</b>"} ${q.e}`+(q.w?`<ul class="whys">${q.o.map((o,j)=>{const r=q.a.includes(j);return `<li class="${r?"y":"n"}"><span class="mk2">${r?"✓":"✗"}</span><div><b>${o}</b><br>${q.w[j]}</div></li>`;}).join("")}</ul>`:"");
       btn.hidden=true;res[i]=ok;
-      if(Object.keys(res).length===p.quiz.length){
+      if(Object.keys(res).length===Q.length){
         const sc=Object.values(res).filter(Boolean).length,t=document.getElementById("tally");
-        t.hidden=false;t.textContent=`You scored ${sc} out of ${p.quiz.length}.`;
+        t.hidden=false;t.textContent=`You scored ${sc} out of ${Q.length}.`;
+        if(Q.some(x=>x.d)){const by={};Q.forEach((x,k)=>{if(!x.d)return;by[x.d]=by[x.d]||[0,0];by[x.d][1]++;if(res[k])by[x.d][0]++;});
+          t.insertAdjacentHTML("afterend",`<div class="dombreak" id="dombreak"><b>Score by exam domain</b>${Object.keys(by).sort().map(d=>{const [c,n]=by[d],pc=Math.round(c/n*100);return `<div class="drow"><span>Domain ${d} · ${DOM[d]}</span><span class="dbar"><i style="width:${pc}%" class="${pc>=80?"g":pc>=60?"m":"l"}"></i></span><b>${c}/${n}</b></div>`;}).join("")}<p>Re-read the lessons for any domain under 80%, then shuffle and try again.</p></div>`);
+          p.finished=true;}
         if(state.scores[p.id]==null||sc>state.scores[p.id]){state.scores[p.id]=sc;save();}
       }
     };
   });
+}
+
+function wirePractice(p){
+  const rs=[document.getElementById("reshuffle"),document.getElementById("reshuffleTop")];
+  rs.forEach(b=>{if(b)b.onclick=()=>render();});
+  if(!p.drill)return;
+  const el=document.getElementById("drillTime");if(!el)return;
+  const total=p.drill*120,start=Date.now();
+  const tickT=()=>{if(!el.isConnected){clearInterval(iv);return;}
+    const used=Math.floor((Date.now()-start)/1000),left=total-used,f=x=>String(Math.floor(Math.abs(x)/60)).padStart(2,"0")+":"+String(Math.abs(x)%60).padStart(2,"0");
+    if(p.finished){el.textContent=`Finished in ${f(used)}`;el.className="done";clearInterval(iv);return;}
+    if(left>=0){el.textContent=f(left);el.className=left<300?"low":"";}else{el.textContent=`Time's up (+${f(left)})`;el.className="over";}};
+  const iv=setInterval(tickT,1000);tickT();
 }
 
 /* ---------- term popover ---------- */
