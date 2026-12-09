@@ -14,7 +14,7 @@ html[lang="te"] .pop p{font-family:"Noto Sans Telugu","Nirmala UI",var(--body);l
 .lvl{display:inline-block;font:700 11.5px var(--body);letter-spacing:.04em;padding:2px 8px;border-radius:99px;vertical-align:2px;margin-right:4px}
 .lvl-b{background:var(--ok-soft);color:var(--ok)}.lvl-i{background:var(--simple-soft);color:var(--simple)}.lvl-s{background:var(--tip-soft);color:var(--tip)}
 details.iq{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:10px 0}
-details.iq summary{cursor:pointer;padding:12px 16px;font-weight:600;line-height:1.5;list-style-position:outside;margin-left:14px}
+details.iq summary{cursor:pointer;padding:12px 16px 12px 36px;font-weight:600;line-height:1.5;list-style:none;position:relative}details.iq summary::-webkit-details-marker{display:none}details.iq summary::before{content:'\25B8';position:absolute;left:16px;top:12px;color:var(--muted,#667);transition:transform .15s}details.iq[open] summary::before{transform:rotate(90deg)}
 details.iq[open] summary{border-bottom:1px solid var(--line)}
 details.iq .ans{padding:6px 16px 12px}
 details.iq .ans p,details.iq .ans li{max-width:none}

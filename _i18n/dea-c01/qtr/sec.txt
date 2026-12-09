@@ -1,0 +1,117 @@
+Q1| Analysts customers table లో email, phone తప్ప అన్ని columns చూడవచ్చు. Athena, Redshift Spectrum కోసం దీన్ని ఎలా అమలు చేయాలి?
+O| ఆ columns ని మినహాయించే Lake Formation column-level grant (లేదా data filter) || S3 bucket policy || Table యొక్క వేరే copy || CloudTrail
+E| Integrated engines లో Lake Formation column పరిమితులను అమలు చేస్తుంది.
+Q2| Sensitivity ఆధారంగా 2,000 tables కి permissions manage చేయాలి. ఏది ఉత్తమంగా scale అవుతుంది?
+O| Tag-based grants తో LF-Tags || ప్రతి table మీద వ్యక్తిగత grants || ప్రతి table కి ఒక IAM policy || S3 ACLs
+E| Tag expressions మీద grant చేయండి; కొత్త tables తమ tags ద్వారా access పొందుతాయి.
+Q3| Data copy చేయకుండా ఇంకో account మీ Lake Formation tables ని ఎలా query చేస్తుంది?
+O| Cross-account grant; consumer resource link create చేసి locally grant చేస్తాడు || CSV కి export చేసి email చేయడం || S3 replication || Root user ని share చేయడం
+E| Resource links shared catalog objects కి point చేస్తాయి.
+Q4| Lake Formation grants set చేశాక కూడా users అన్ని data చూస్తున్నారు. సంభావ్య కారణం ఏమిటి?
+O| IAMAllowedPrincipals కి ఇంకా resources మీద permissions ఉన్నాయి || CloudTrail disable అయి ఉంది || Table Parquet || Bucket versioned
+E| Lake Formation అమలు కావడానికి IAMAllowedPrincipals default ని తీసేయండి.
+Q5| Account A లోని customer managed key తో encrypt చేసిన S3 objects ని account B decrypt చేయడానికి ఏమి కావాలి?
+O| A లోని key policy B ని allow చేయాలి, B IAM policy key మీద kms:Decrypt allow చేయాలి || Bucket policy మాత్రమే || B IAM policy మాత్రమే || ఏమీ అవసరం లేదు; KMS keys public
+E| Key policy, caller IAM permissions రెండూ allow చేయాలి.
+Q6| Millions objects ఉన్న S3 workload KMS request limits ని తాకుతోంది. KMS calls ని ఏది తగ్గిస్తుంది?
+O| S3 Bucket Keys enable చేయడం || SSE-C కి మారడం || Versioning disable చేయడం || Multipart upload వాడటం
+E| Bucket Keys KMS requests ని భారీగా తగ్గిస్తాయి.
+Q7| Bucket కి వచ్చే అన్ని requests HTTPS వాడేలా ఎలా బలవంతం చేస్తారు?
+O| aws:SecureTransport false అయిన requests ని deny చేసే bucket policy || Default encryption enable చేయడం || SSE-KMS వాడటం || Object Lock enable చేయడం
+E| aws:SecureTransport condition key TLS కాని requests ని గుర్తిస్తుంది.
+Q8| Envelope encryption లో encrypted object తో పాటు ఏమి store అవుతుంది?
+O| Encrypted data key || Plaintext data key || KMS key material || ఏమీ కాదు
+E| Encrypted data key మాత్రమే store అవుతుంది; అవసరమైనప్పుడు KMS దాన్ని decrypt చేస్తుంది.
+Q9| Glue jobs వాడే Redshift password ప్రతి 30 రోజులకు ఆటోమేటిక్‌గా rotate కావాలి. ఏమి వాడాలి?
+O| Rotation తో AWS Secrets Manager || Parameter Store standard parameter || Environment variables || S3 లో text file
+E| Secrets Manager built-in function తో Redshift credentials ని rotate చేస్తుంది.
+Q10| S3 buckets అంతటా passport numbers వంటి sensitive data ని ఏ service కనుగొంటుంది?
+E| Macie sensitive data కోసం S3 ని scan చేస్తుంది.
+Q11| Analysts నిజమైన email addresses ఎప్పుడూ చూడకుండా email మీద tables join చేయాలి. ఏ technique సరిపోతుంది?
+O| Secret salt తో email ని స్థిరంగా hash చేయడం || ప్రతి row కి domain తప్ప అన్నిటినీ randomly mask చేయడం || Column delete చేయడం || ప్రతి row కి వేరే key తో encrypt చేయడం
+E| స్థిరమైన hashing value ని దాచుతూ join చేయగలిగేలా ఉంచుతుంది.
+Q12| Rotate కాని, కొన్ని encrypt అయిన configuration values ఉంచడానికి చౌకైన చోటు ఏది?
+E| Standard parameters ఉచితం; SecureString KMS వాడుతుంది.
+Q13| S3 bucket నుంచి ఒక object delete అయింది. CloudTrail Event history ఏమీ చూపించడం లేదు. ఎందుకు?
+O| S3 object-level actions data events, అవి default గా record కావు || CloudTrail EC2 ని మాత్రమే cover చేస్తుంది || Bucket versioned కాదు || Event history disable అయింది
+E| Object-level actions capture చేయడానికి trail లేదా event data store మీద data events enable చేయండి.
+Q14| ప్రతి S3 bucket కి encryption enable అయిందో నిరంతరం check చేసి, compliant కాని buckets ని సరిచేయగల service ఏది?
+O| Remediation తో AWS Config rules || CloudTrail Insights || Amazon Macie || CloudWatch Logs
+E| Config resource configuration ని rules తో పోల్చి evaluate చేస్తుంది.
+Q15| Glue job logs లో ERROR అనే పదం కనిపిస్తే alarm ఎలా ఇవ్వవచ్చు?
+O| Log group మీద metric filter create చేసి ఆ metric మీద alarm || AWS Config వాడటం || CloudTrail Lake వాడటం || Macie వాడటం
+E| Metric filters log patterns ని metrics గా మారుస్తాయి.
+Q16| Delivery తర్వాత log files మార్చబడలేదని ఏ CloudTrail feature నిరూపిస్తుంది?
+O| Log file integrity validation || Insights || Event history || Data events
+E| Validation hashes, signatures ఉన్న digest files వాడుతుంది.
+Q17| Business analysts business terms ద్వారా datasets search చేసి, owner approve చేసే access request చేయాలి. ఏ service సరిపోతుంది?
+E| SageMaker Catalog discovery, subscription, approval workflows అందిస్తుంది.
+Q18| SageMaker Catalog లో subscription request approve అయినప్పుడు ఏమి జరుగుతుంది?
+O| Grants ఆటోమేటిక్‌గా వర్తిస్తాయి, ఉదా: Lake Formation లో || Data requester కి email అవుతుంది || Table యొక్క కొత్త copy తయారవుతుంది || ఏమీ కాదు; access చేతితో set చేయాలి
+E| Subscription fulfilment అంతర్లీన permissions ని manage చేస్తుంది.
+Q19| Data mesh లో ప్రతి dataset ని ఎవరు own చేస్తారు?
+O| దాన్ని ఉత్పత్తి చేసి అర్థం చేసుకునే domain team || ఒక central data team మాత్రమే || Cloud provider || ప్రతి consumer
+E| Domains data products ని own చేస్తాయి; governance federated.
+Q20| Athena, Spark table schemas ని ఏ catalog నుంచి చదువుతాయి?
+O| Glue Data Catalog || SageMaker Catalog business glossary || CloudTrail || Macie
+E| Technical metadata Glue Data Catalog లో ఉంటుంది.
+Q21| Athena వాడే data scientists ssn column లేకుండా, EU rows మాత్రమే customers table లో చూడాలి. EMR వాడే engineers అన్నీ చూడాలి. దీన్ని స్థిరంగా అమలు చేయడానికి అతి తక్కువ effort మార్గం ఏమిటి?
+O| Data scientists కి grant చేసిన Lake Formation data filter (row filter + column exclusion), engineers కి పూర్తి grant || Table యొక్క రెండు copies maintain చేయడం || Bucket policies తో వేరే buckets || Athena లో మాత్రమే view
+E| Lake Formation integrated engines అంతటా అవే rules అమలు చేస్తుంది.
+W| కేంద్రీకృతం, స్థిరం, copies లేవు. || Duplicate data, pipelines. || Files లోపల rows లేదా columns filter చేయలేదు. || ఇతర engines లేదా S3 ద్వారా access ని రక్షించదు.
+Q22| ఒక company కి 3,000 catalog tables ఉన్నాయి. Access sensitivity classification (public, internal, pii) మీద ఆధారపడాలి. అత్యంత scalable approach ఏమిటి?
+O| Sensitivity కోసం LF-Tags assign చేసి tag expressions మీద permissions grant చేయడం || ప్రతి table ని వ్యక్తిగతంగా grant చేయడం || ప్రతి table కి IAM policy రాయడం || S3 object tags మాత్రమే వాడటం
+E| LF-TBAC scale అవుతుంది: కొత్త tables తమ tags ద్వారా access పొందుతాయి.
+W| Tags తో scale అవుతుంది. || Manage చేయలేనిది. || Manage చేయలేనిది, fine-grained కాదు. || Lake Formation engines అమలు చేయవు.
+Q23| ఒక central account consumer account తో Lake Formation table ని share చేస్తుంది. Consumer analysts Athena లో దాన్ని చూడలేకపోతున్నారు. Consumer admin share ని accept చేశారు. ఏమి missing?
+O| Consumer catalog లో resource link, దాని మీద (shared table మీద) analysts కి grant || Data యొక్క copy || S3 bucket ACL || కొత్త KMS key
+E| Consumers locally grant చేసిన resource links ద్వారా shared tables ని access చేస్తారు.
+W| Setup ని పూర్తి చేస్తుంది. || అనవసరం. || ACLs mechanism కాదు. || ఇక్కడ కారణం కాదు.
+Q24| Lake Formation enable చేశాక కొందరు users కి column పరిమితులు వర్తించడం లేదు. ముందు ఏమి check చేయాలి?
+O| Database లేదా tables మీద IAMAllowedPrincipals కి ఇంకా permissions ఉన్నాయా || S3 versioning on ఉందా || Data compress అయిందా || Athena engine version
+E| IAMAllowedPrincipals grants Lake Formation fine-grained control ని bypass చేస్తాయి.
+W| సాధారణ కారణం. || సంబంధం లేదు. || సంబంధం లేదు. || సంబంధం లేదు.
+Q25| Lake data యొక్క ప్రతి decryption audit చేయగలగాలని, security team key access ని రద్దు చేయగలగాలని compliance కోరుతోంది. ఏ S3 encryption వాడాలి?
+O| Customer managed key తో SSE-KMS || SSE-S3 || SSE-C || కఠినమైన bucket policy తో encryption లేకుండా
+E| KMS వాడకం CloudTrail లో log అవుతుంది, key policy ద్వారా నియంత్రించబడుతుంది.
+W| Audit, నియంత్రణ. || ప్రతి వాడకం audit లేదా key నియంత్రణ లేదు. || Customer keys manage చేయాలి; KMS audit లేదు. || అవసరాన్ని తీర్చదు.
+Q26| Analytics account Glue job ఇంకో account bucket లోని objects చదువుతున్నప్పుడు AccessDenied వస్తోంది. Bucket policy job role ని allow చేస్తుంది. Objects owner customer managed key తో SSE-KMS వాడతాయి. ఏది సరిచేస్తుంది?
+O| Key policy లో role ని allow చేయడం (kms:Decrypt), role IAM policy కి ఆ key కోసం kms:Decrypt జోడించడం || Bucket ని public చేయడం || Job ని Python shell కి మార్చడం || Glue crawler జోడించడం
+E| Cross-account KMS కి key policy, IAM permission రెండూ కావాలి.
+W| KMS access యొక్క రెండు వైపులా. || ప్రమాదకరం, ఇంకా KMS మీద fail అవుతుంది. || సంబంధం లేదు. || సంబంధం లేదు.
+Q27| SSE-KMS తో millions చిన్న objects రాయడం KMS నుంచి ThrottlingException, ఎక్కువ KMS ఖర్చుకు కారణమవుతోంది. ఏమి చేయాలి?
+O| Bucket మీద S3 Bucket Keys enable చేయడం || SSE-C కి మారడం || DSSE-KMS వాడటం || Lambda memory పెంచడం
+E| Bucket Keys KMS requests ని 99% వరకు తగ్గిస్తాయి.
+W| తక్కువ KMS calls. || అప్పుడు keys ని మీరే manage చేయాలి. || రెండు పొరలు: ఎక్కువ KMS పని. || సంబంధం లేదు.
+Q28| ఒక నిర్దిష్ట KMS key తో encrypt కాని ఏ upload నైనా, HTTPS కాని ఏ access నైనా bucket కి block చేయాలని security కోరుతోంది. ఏమి జోడించాలి?
+O| s3:x-amz-server-side-encryption-aws-kms-key-id mismatch, aws:SecureTransport false మీద Deny statements తో bucket policy || AWS Config rule మాత్రమే || Macie || CloudTrail data events
+E| Bucket policy denies request సమయంలో rules ని అమలు చేస్తాయి.
+W| ఉల్లంఘనలను నివారిస్తుంది. || జరిగిన తర్వాత గుర్తిస్తుంది. || Sensitive data కనుగొంటుంది, uploads ని block చేయదు. || Record చేస్తుంది, block చేయదు.
+Q29| Glue jobs RDS database కి connect అవుతాయి. Password scripts లో కనిపించకూడదు, ప్రతి నెల rotate కావాలి. ఏమి వాడాలి?
+O| Glue connection reference చేసే, rotation తో Secrets Manager secret || Parameter Store standard parameter || Plain text లో job parameters || Script లో environment variables
+E| Secrets Manager database credentials ని store చేసి rotate చేస్తుంది; Glue connections దాన్ని వాడగలవు.
+W| సురక్షితం, rotate అవుతుంది. || Rotation లేదు. || Console, logs లో కనిపిస్తుంది. || Code లో store అవుతుంది.
+Q30| 400 S3 buckets లో ఏవి passport numbers వంటి personal data కలిగి ఉన్నాయో company కనుక్కోవాలి, కొత్త findings కనిపించినప్పుడు alert కావాలి. ఏమి వాడాలి?
+O| EventBridge కి findings తో Amazon Macie automated sensitive data discovery || AWS Config || Glue crawlers || IAM Access Analyzer
+E| Macie S3 లో sensitive data కనుగొని findings publish చేస్తుంది.
+W| దీని కోసమే నిర్మించబడింది. || Configuration check చేస్తుంది, contents కాదు. || Schemas ని ఊహిస్తుంది, sensitivity కాదు. || బయటి access కనుగొంటుంది, PII కాదు.
+Q31| Analysts తో share చేసిన dataset లో customer emails ఉన్నాయి. Analysts distinct customers లెక్కించి email మీద datasets join చేయాలి, కానీ నిజమైన addresses చూడకూడదు. ETL ఏమి చేయాలి?
+O| Email ని salted hash తో మార్చడం (datasets అంతటా స్థిరంగా) || Email column తీసేయడం || ప్రతి row కి emails ని randomly mask చేయడం || ప్రతి run కి కొత్త random key తో encrypt చేయడం
+E| స్థిరమైన hashing joins, distinct counts పని చేసేలా ఉంచుతుంది.
+W| దాగి ఉంటుంది కానీ join చేయవచ్చు. || Join లేదా count చేయలేము. || Joins ని పాడు చేస్తుంది. || Runs మధ్య values మారతాయి; joins పాడవుతాయి.
+Q32| రెండు నెలల క్రితం bucket policy ని ఎవరు మార్చారని auditor అడుగుతున్నారు. జవాబు ఎక్కడ ఉంది?
+O| CloudTrail management events (S3 లో trail లేదా CloudTrail Lake), లేదా bucket కోసం Config history || CloudWatch metrics || Macie findings || S3 server access logs మాత్రమే
+E| CloudTrail PutBucketPolicy calls ని record చేస్తుంది; Config కాలక్రమంలో configuration చూపిస్తుంది.
+W| ఎవరు, ఎప్పుడు చూపిస్తుంది. || API history లేదు. || Sensitive data మాత్రమే. || Caller identity ని ఉపయోగకరమైన రూపంలో ఇవ్వకపోవచ్చు, ముందే enable చేయాలి.
+Q33| Organization లోని ఏ S3 bucket అయినా unencrypted లేదా public అయినప్పుడు team కి తెలియాలి, ఆటోమేటిక్‌గా సరిచేయాలి. ఏది ఉత్తమంగా సరిపోతుంది?
+O| Accounts అంతటా aggregate చేసిన, automatic remediation తో AWS Config managed rules || CloudTrail Event history || నెలకు ఒకసారి Athena queries || ప్రతి గంట ప్రతి bucket ని poll చేసే Lambda
+E| Config నిరంతరం evaluate చేసి remediate చేయగలదు.
+W| నిరంతర compliance, పరిష్కారాలు. || Compliance checks లేవు. || చాలా నెమ్మది. || Config భర్తీ చేసే custom code.
+Q34| Glue job logs లో 'DataQualityFailure' అనే పదం కనిపిస్తే team కి alert రావాలి. అత్యంత సులభమైన solution ఏమిటి?
+O| Job log group మీద SNS కి alarm తో CloudWatch Logs metric filter || AWS Config rule || CloudTrail Insights || Macie custom identifier
+E| Metric filters log patterns ని alarm చేయగల metrics గా మారుస్తాయి.
+W| సులభం, నేరుగా. || Log content కోసం కాదు. || API anomalies కోసం. || S3 content కోసం.
+Q35| చాలా business units ఒకరి datasets ని ఒకరు business terms లో కనుగొని, access request చేసి, approve అయిన requests ఆటోమేటిక్‌గా Lake Formation grants గా మారాలి. ఏమి వాడాలి?
+O| Subscription workflows తో Amazon SageMaker Catalog (DataZone) || Tables యొక్క shared spreadsheet || Glue crawlers || IAM Identity Center మాత్రమే
+E| SageMaker Catalog discovery, approval, automatic fulfilment అందిస్తుంది.
+W| దీని కోసమే నిర్మించబడింది. || Manual, తప్పులు జరిగే అవకాశం. || Technical metadata మాత్రమే. || Identity, catalog లేదా access workflow కాదు.

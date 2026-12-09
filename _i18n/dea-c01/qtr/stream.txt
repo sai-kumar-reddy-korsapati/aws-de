@@ -1,0 +1,111 @@
+Q1| ఒక record ఏ shard కి వెళ్తుందో ఏది నిర్ణయిస్తుంది?
+O| దాని partition key యొక్క hash || అది వచ్చిన సమయం || దాన్ని చదివే consumer || Record size
+E| Shard ఎంచుకోవడానికి Kinesis partition key ని hash చేస్తుంది.
+Q2| చాలా shards ఖాళీగా ఉండగా producers కి ProvisionedThroughputExceededException వస్తోంది. సంభావ్య కారణం ఏమిటి?
+O| సరిగా పంచబడని partition key వల్ల hot shard || Retention చాలా పొడవు || Encryption enable అయి ఉంది || Enhanced fan-out వాడే చాలా consumers
+E| అసమాన keys ఎక్కువ traffic ని ఒక shard కి పంపుతాయి.
+Q3| ఐదు applications ప్రతిదీ తక్కువ latency తో పూర్తి stream చదవాలి. ఏమి వాడాలి?
+O| Enhanced fan-out || Data copy చేసే ఒక shared consumer || తక్కువ retention || Firehose
+E| Enhanced fan-out ప్రతి consumer కి ప్రతి shard కి సొంత 2 MB/s ఇస్తుంది.
+Q4| Kinesis లో ordering గురించి ఏ statement సరైనది?
+O| Records shard లోపల క్రమంలో ఉంటాయి, కాబట్టి ఒకే partition key ఉన్న records క్రమంలో ఉంటాయి || Stream లోని అన్ని records global గా క్రమంలో ఉంటాయి || అసలు ordering లేదు || On-demand mode తో మాత్రమే ordering guarantee
+E| క్రమం ప్రతి shard కి.
+Q5| Streaming JSON ని Parquet గా S3 లోకి load చేయడానికి ఏ service కి అతి తక్కువ management కావాలి?
+O| Record format conversion తో Amazon Data Firehose || EC2 మీద custom consumer తో Kinesis Data Streams || Amazon SQS || AWS DataSync
+E| Firehose Glue table schema వాడి JSON ని Parquet గా మార్చి servers లేకుండా S3 కి deliver చేస్తుంది.
+Q6| Firehose Redshift కి data ఎలా deliver చేస్తుంది?
+O| S3 కి రాసి, తర్వాత COPY command ఇస్తుంది || Rows ని ఒక్కొక్కటిగా insert చేస్తుంది || Redshift Spectrum ద్వారా || చేయలేదు
+E| Firehose data ని S3 లో stage చేసి COPY తో load చేస్తుంది.
+Q7| చాలా చిన్న files వల్ల Firehose output మీద Athena queries నెమ్మదిగా ఉన్నాయి. ఏమి మార్చాలి?
+O| Buffer size, interval పెంచడం || Kinesis Data Streams కి మారడం || Compression off చేయడం || చిన్న buffer వాడటం
+E| పెద్ద buffers తక్కువ, పెద్ద files ఇస్తాయి.
+Q8| Bug సరిచేశాక ఒక team చివరి 3 రోజుల events ని reprocess చేయాలి. ఏ service దీన్ని అందించగలదు?
+O| కనీసం 3 రోజుల retention తో Kinesis Data Streams || Firehose మాత్రమే || SNS || Archive లేని EventBridge rules
+E| KDS retention period వరకు data ఉంచి consumers ని replay చేయనిస్తుంది; Firehose చేయదు.
+Q9| ఒక company on-premises లో Kafka నడుపుతుంది, కనీస code మార్పులతో AWS కి తరలాలనుకుంటోంది. ఏ service సరిపోతుంది?
+E| MSK managed Apache Kafka, కాబట్టి ఉన్న producers, consumers పని చేస్తూనే ఉంటాయి.
+Q10| “ప్రతి వేరు 5-నిమిషాల కాలంలో orders సంఖ్య” కి ఏ window రకం సరిపోతుంది?
+E| Tumbling windows fixed, overlap కావు.
+Q11| Servers manage చేయకుండా Kinesis stream మీద state తో real-time aggregations ఏ service లెక్కిస్తుంది?
+E| Managed Flink stateful stream processing applications నడుపుతుంది.
+Q12| Failure తర్వాత ఆగిన చోటి నుంచే Flink application ని కొనసాగించేది ఏది?
+O| దాని state యొక్క checkpoints, snapshots || పెద్ద KPUs || Enhanced fan-out || తక్కువ retention
+E| App restore చేసి కొనసాగేలా checkpoints state ని store చేస్తాయి.
+Q13| ఒక company కనీస downtime తో Oracle database ని Aurora PostgreSQL కి migrate చేయాలి. ఏమి వాడాలి?
+O| DMS Schema Conversion, తర్వాత DMS full load + CDC || DataSync || AppFlow || Transfer Family
+E| వేర్వేరు engines కి schema conversion కావాలి; full load + CDC cut-over వరకు target ని sync లో ఉంచుతుంది.
+Q14| On-premises NFS share నుంచి S3 కి schedule ప్రకారం, data ని verify చేస్తూ files ని ఏ service copy చేస్తుంది?
+E| DataSync NFS/SMB/HDFS నుంచి AWS storage కి file transfers కోసం నిర్మించబడింది.
+Q15| బయటి partners SFTP ద్వారా మాత్రమే files పంపగలరు. Manage చేయడానికి servers లేకుండా files S3 లో ఎలా దిగవచ్చు?
+O| S3 ఆధారిత AWS Transfer Family SFTP server || SFTP daemon నడిపే EC2 instance || DataSync || Kinesis Data Streams
+E| Transfer Family files ని S3 లో store చేసే managed SFTP endpoints అందిస్తుంది.
+Q16| Marketing కి code రాయకుండా రోజువారీ Salesforce data S3 లో కావాలి. ఏ service సరిపోతుంది?
+E| AppFlow SaaS applications కోసం no-code integration service.
+Q17| Bucket లో raw/ కింద CSV file దిగిన వెంటనే polling లేకుండా pipeline start కావాలి. ఉత్తమ design ఏమిటి?
+O| Processing ని start చేసే S3 event notification (నేరుగా లేదా EventBridge ద్వారా) || ప్రతి నిమిషం bucket ని list చేసే EC2 మీద cron job || రోజువారీ Glue crawler || CloudTrail Lake queries
+E| Event notifications polling లేకుండా వెంటనే స్పందిస్తాయి.
+Q18| ఒక నిర్దిష్ట time zone లో ప్రతి రోజు 2 AM కి Glue workflow నడపడానికి సూచించిన మార్గం ఏమిటి?
+E| EventBridge Scheduler చాలా targets మీద time zones తో cron schedules నడుపుతుంది.
+Q19| S3 event notifications deliver అవుతాయి…
+O| At least once, సాధారణంగా seconds లో, ఎప్పుడూ క్రమంలో కాదు || Exactly once, క్రమంలో || రోజుకు ఒకసారి మాత్రమే || Lambda కి మాత్రమే
+E| Consumers ని idempotent గా design చేయండి.
+Q20| గత వారం events ని సరిచేసిన consumer కి మళ్ళీ ఎలా పంపవచ్చు?
+E| Archives events ని store చేస్తాయి కాబట్టి తర్వాత replay చేయవచ్చు.
+Q21| IoT devices 5 KB readings పంపుతాయి. మూడు teams ఒకే data ని real time లో process చేయాలి, ప్రతిదానికి పూర్తి read throughput కావాలి, data 7 రోజులు replay చేయగలిగేలా ఉండాలి. ఏమి వాడాలి?
+O| 7-రోజుల retention, enhanced fan-out consumers తో Kinesis Data Streams || S3 కి Amazon Data Firehose || Amazon SQS standard queue || Amazon SNS topic
+E| KDS replay కోసం data store చేస్తుంది, enhanced fan-out ప్రతి consumer కి సొంత throughput ఇస్తుంది.
+W| Replay, చాలా consumers, ప్రతిదానికి పూర్తి throughput. || Replay లేదు, ప్రతి stream కి ఒక destination. || Message consume అయి delete అవుతుంది; fan-out replay లేదు. || Push మాత్రమే, storage లేదా replay లేదు.
+Q22| Clickstream JSON అతి తక్కువ operational effort తో event date ద్వారా partition చేసి Parquet గా S3 లో దిగాలి. ఏమి build చేయాలి?
+O| Record format conversion (Glue table schema), dynamic partitioning తో Firehose || Parquet రాసే EC2 మీద custom consumer తో Kinesis Data Streams || ప్రతి event ని వేరే S3 object గా రాసే Lambda || S3 కి DMS
+E| Firehose servers లేకుండా conversion, partitioning చేస్తుంది.
+W| పూర్తిగా managed, రెండూ చేస్తుంది. || పని చేస్తుంది కానీ consumer ని మీరు నడిపి scale చేయాలి. || Millions చిన్న JSON files create చేస్తుంది. || DMS databases కోసం.
+Q23| ఒక Kinesis producer కి ProvisionedThroughputExceededException వస్తోంది. Metrics ఒక shard limit వద్ద, మిగతావి దాదాపు ఖాళీగా ఉన్నట్టు చూపిస్తున్నాయి. Partition key country_code. ఉత్తమ పరిష్కారం ఏమిటి?
+O| device_id వంటి ఎక్కువ cardinality partition key వాడటం || Retention period పెంచడం || Enhanced fan-out consumers జోడించడం || Consumer ని Lambda కి మార్చడం
+E| తక్కువ cardinality key traffic ని కొన్ని shards మీద కేంద్రీకరిస్తుంది.
+W| Writes ని shards అంతటా సమానంగా పంచుతుంది. || Retention write throughput ని ప్రభావితం చేయదు. || Fan-out reads కి సహాయపడుతుంది, writes కి కాదు. || Consumers producer throttling కి కారణం కాదు.
+Q24| ఒక Lambda function Kinesis stream ని consume చేస్తుంది. ఒక తప్పు record మొత్తం batch ని పదే పదే fail చేసి shard ని block చేస్తోంది. ఏ రెండు settings సహాయపడతాయి?
+O| Bisect batch on function error || Maximum retry attempts limit తో on-failure destination || Stream retention పెంచడం || Encryption off చేయడం || Provisioned capacity mode వాడటం
+E| Bisecting చెడ్డ record ని వేరు చేస్తుంది; పరిమిత retries తో on-failure destination అది shard ని block చేయకుండా ఆపుతాయి.
+W| చెడ్డ record కనుక్కోవడానికి batch ని విభజిస్తుంది. || అంతులేని retries ఆపి failure ని record చేస్తుంది. || Block అయిన data ని ఎక్కువ కాలం ఉంచుతుంది, unblock చేయదు. || సంబంధం లేదు. || Processing errors తో సంబంధం లేదు.
+Q25| ఒక retailer ఇప్పటికే on-premises లో చాలా Kafka Connect connectors తో Apache Kafka నడుపుతోంది. AWS కి తరలి తమ tools ఉంచుకోవాలనుకుంటోంది. ఏది ఉత్తమంగా సరిపోతుంది?
+E| MSK Kafka-compatible, MSK Connect Kafka Connect connectors నడుపుతుంది.
+W| అవే APIs, connectors. || వేరే API; code మారాలి. || Queue, Kafka కి ప్రత్యామ్నాయం కాదు. || Delivery service, Kafka కాదు.
+Q26| చివరి నిమిషంలో payment terminal error rate threshold దాటినప్పుడు operations కి seconds లో alert కావాలి. Data Kinesis stream లో ఉంది. దాన్ని ఏది process చేయాలి?
+O| Windowed aggregation తో Managed Service for Apache Flink || రాత్రిపూట Glue job || ప్రతి గంట Athena queries || S3 lifecycle rules
+E| Flink state ఉంచి windowed metrics ని నిరంతరం లెక్కిస్తుంది.
+W| Real-time, stateful windows. || చాలా ఆలస్యం. || చాలా ఆలస్యం, Athena S3 ని చదువుతుంది, stream ని కాదు. || సంబంధం లేదు.
+Q27| On-premises MySQL database ని analysts నిమిషాల్లో మార్పులు చూసేలా S3 data lake లోకి నిరంతరం replicate చేయాలి. ఏమి వాడాలి?
+O| S3 కి full load + CDC తో AWS DMS || AWS DataSync || CLI తో upload చేసే రోజువారీ mysqldump files || Amazon AppFlow
+E| DMS CDC inserts, updates, deletes ని S3 కి stream చేస్తుంది.
+W| ప్రారంభ copy తో పాటు నిరంతర మార్పులు. || Files ని తరలిస్తుంది, database మార్పులను కాదు. || రోజువారీ, near-real-time కాదు. || SaaS apps కోసం, MySQL కి కాదు.
+Q28| Oracle నుంచి Aurora PostgreSQL కి DMS migration తర్వాత, target లో tables, data ఉన్నాయి కానీ stored procedures లేదా secondary indexes లేవు. ఎందుకు?
+O| DMS data, ప్రాథమిక table structure ని migrate చేస్తుంది; code objects, secondary indexes ని వేరుగా convert లేదా create చేయాలి || DMS fail అయింది || Aurora indexes support చేయదు || CDC enable కాలేదు
+E| Code, objects కోసం DMS Schema Conversion (లేదా SCT) వాడండి.
+W| ఆశించిన DMS ప్రవర్తన. || Data బాగానే copy అయింది. || Aurora indexes support చేస్తుంది. || CDC నడుస్తున్న మార్పుల గురించి.
+Q29| ఒక company on-premises NFS file server నుంచి S3 కి 80 TB copy చేసి, తర్వాత ప్రతి వారం మార్పులను sync చేయాలి. Link లో ఖాళీ bandwidth ఉంది. ఏమి వాడాలి?
+O| Scheduled task తో AWS DataSync || AWS DMS || Amazon AppFlow || AWS Transfer Family
+E| DataSync పెద్ద, పునరావృత NFS/SMB transfers ని verification తో handle చేస్తుంది.
+W| దీని కోసమే నిర్మించబడింది. || Databases కోసం. || SaaS apps కోసం. || SFTP/FTP ద్వారా partner file exchange కోసం.
+Q30| Partners SFTP ద్వారా invoices పంపుతారు, processing trigger చేయడానికి files S3 లో దిగాలి. Company servers manage చేయాలనుకోవడం లేదు. ఏమి వాడాలి?
+O| Processing start చేసే S3 event తో, S3 కి store చేసే AWS Transfer Family SFTP endpoint || OpenSSH నడిపే EC2 instance || DataSync || AppFlow
+E| Transfer Family S3 ఆధారిత managed SFTP.
+W| Managed, files events ని trigger చేస్తాయి. || Patch, scale చేయాల్సిన servers. || SFTP server కాదు. || SFTP server కాదు.
+Q31| s3://lake/raw/orders/ కింద file దిగిన వెంటనే Glue job start కావాలి, job fail అయితే రెండో rule team కి alert ఇవ్వాలి. అత్యంత సులభమైన design ఏమిటి?
+O| Bucket కి EventBridge on చేయడం; prefix తో Object Created కి ఒక rule job ని start చేస్తుంది (workflow లేదా Step Functions ద్వారా); Glue job FAILED state మీద ఇంకో rule SNS కి పంపుతుంది || ప్రతి నిమిషం bucket ని list చేసే Lambda || ప్రతి 5 నిమిషాలకు crawler || CloudTrail Insights
+E| EventBridge polling లేకుండా trigger, failure alert రెండూ handle చేస్తుంది.
+W| Event-driven, alerting తో. || Polling compute వృథా చేసి ఆలస్యం జోడిస్తుంది. || Crawlers catalog update చేస్తాయి; jobs నడపవు. || అసాధారణ API activity ని గుర్తిస్తుంది.
+Q32| ఒక consumer లో bug ఉండి రెండు రోజులు events ని తప్పుగా process చేసింది. Events EventBridge custom bus ద్వారా వచ్చాయి. వాటిని ఎలా reprocess చేయవచ్చు?
+O| Bus మీద set up చేసిన EventBridge archive నుంచి replay చేయడం || S3 versions restore చేయడం || CloudWatch metrics నుంచి చదవడం || Glue crawler మళ్ళీ నడపడం
+E| Archive, replay దీని కోసమే ఉన్నాయి; archive ముందే create చేయాలి.
+W| Archive చేసిన events ని replay చేస్తుంది. || Events S3 లో store కావు. || Metrics numbers, events కాదు. || సంబంధం లేదు.
+Q33| Salesforce నుంచి sales data ని code లేకుండా filtering, field mapping తో ప్రతి గంట Redshift లోకి load చేయాలి. ఏది సరిపోతుంది?
+E| AppFlow SaaS applications ని code లేకుండా AWS కి కలుపుతుంది.
+W| No-code SaaS integration. || Databases కోసం. || Connectors తో సాధ్యం కానీ Kafka కావాలి. || File systems కోసం.
+Q34| Firehose ప్రతి 60 seconds కి S3 కి deliver చేసి గంటకు వేల small files ఇస్తోంది. Athena queries నెమ్మదిగా ఉన్నాయి. ముందు ఏమి మార్చాలి?
+O| Buffer interval, buffer size పెంచడం || Lambda transformation జోడించడం || Destination ని OpenSearch కి మార్చడం || Enhanced fan-out వాడటం
+E| పెద్ద buffers తక్కువ, పెద్ద files ఇస్తాయి.
+W| File సంఖ్యను నేరుగా తగ్గిస్తుంది. || File sizes మార్చదు. || Use case ని మారుస్తుంది. || Firehose feature కాదు.
+Q35| ఒక Kinesis data stream card transactions తీసుకెళ్తుంది. Security team తాము నియంత్రించే key తో నిల్వలో encryption, VPC producers నుంచి internet మీద traffic లేకపోవడం కోరుతోంది. ఏమి చేయాలి?
+O| Customer managed KMS key తో server-side encryption enable చేసి Kinesis కోసం VPC interface endpoint వాడటం || చదివాక Lambda లో records encrypt చేయడం || HTTPS మాత్రమే తో public endpoint వాడటం || బదులుగా data ని DynamoDB లో store చేయడం
+E| KDS KMS keys తో SSE, PrivateLink endpoints support చేస్తుంది.
+W| రెండు అవసరాలూ తీరుస్తుంది. || Stream లో నిల్వలో data encrypt కాదు. || Traffic ఇంకా VPC వదిలి public endpoint కి వెళ్తుంది. || అవసరాన్ని పరిష్కరించకుండా తప్పించుకుంటుంది.
