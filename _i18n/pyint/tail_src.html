@@ -1,0 +1,146 @@
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  var store = {
+    get: function(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+
+  // 1. Code blocks -> example boxes (highlighted lazily when a lesson is shown)
+  function buildBoxes(root){
+    root.querySelectorAll('script[type="text/x-python"], script[type="text/x-sql"], script[type="text/x-output"]').forEach(function(s){
+      var isOut = s.type === 'text/x-output';
+      var text = s.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+      var box = document.createElement('div');
+      box.className = 'ex' + (isOut ? ' out' : '');
+      var lbl = document.createElement('div'); lbl.className = 'lbl';
+      var span = document.createElement('span');
+      span.textContent = s.dataset.label || (isOut ? 'Output' : 'Example');
+      lbl.appendChild(span);
+      var pre = document.createElement('pre');
+      var code = document.createElement('code');
+      if (!isOut) code.className = s.type === 'text/x-sql' ? 'language-sql' : 'language-python';
+      code.textContent = text;
+      if (!isOut) {
+        var cp = document.createElement('button');
+        cp.className = 'copy'; cp.type = 'button'; cp.textContent = 'Copy';
+        cp.addEventListener('click', function(){
+          function selectCode(){ var r = document.createRange(); r.selectNodeContents(code); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = 'Selected'; }
+          try {
+            navigator.clipboard.writeText(text).then(function(){ cp.textContent = 'Copied'; setTimeout(function(){ cp.textContent = 'Copy'; }, 1400); }, selectCode);
+          } catch(e) { selectCode(); }
+        });
+        lbl.appendChild(cp);
+      }
+      box.appendChild(lbl);
+      pre.appendChild(code); box.appendChild(pre);
+      s.replaceWith(box);
+    });
+  }
+  buildBoxes(document);
+  function highlight(sec){
+    if (sec.dataset.hl || !window.hljs) return;
+    sec.dataset.hl = '1';
+    sec.querySelectorAll('code.language-python, code.language-sql').forEach(function(c){ try { hljs.highlightElement(c); } catch(e){} });
+  }
+
+  // 2. Navigation
+  var lessons = Array.prototype.slice.call(document.querySelectorAll('section.lesson'));
+  var done = store.get('pysparkbook-done') || {};
+  var navList = document.getElementById('navList');
+  var links = {}, group = null, lessonNo = 0;
+  lessons.forEach(function(sec, i){
+    if (sec.dataset.group !== group) {
+      group = sec.dataset.group;
+      var h = document.createElement('h4'); h.textContent = group; navList.appendChild(h);
+    }
+    var isProb = sec.dataset.kind === 'problem';
+    var a = document.createElement('a');
+    a.href = '#' + sec.id;
+    var n;
+    if (isProb) { var d = (sec.dataset.diff || 'E')[0]; n = '<span class="n d-' + d.toLowerCase() + '">' + d + '</span>'; a.className = 'prob'; }
+    else { n = '<span class="n">' + (i === 0 ? '·' : String(++lessonNo).padStart(2, '0')) + '</span>'; }
+    a.innerHTML = n + '<span class="t"></span><span class="tick" aria-hidden="true"></span>';
+    a.querySelector('.t').textContent = sec.dataset.title;
+    navList.appendChild(a);
+    links[sec.id] = a;
+
+    var mk = function(cls){
+      var p = document.createElement('div'); p.className = 'pager ' + cls;
+      var prev = document.createElement('a'); prev.className = 'btn ghost'; prev.textContent = '❮ Previous';
+      var next = document.createElement('a'); next.className = 'btn'; next.textContent = 'Next ❯';
+      if (i > 0) prev.href = '#' + lessons[i-1].id; else prev.setAttribute('disabled','');
+      if (i < lessons.length - 1) next.href = '#' + lessons[i+1].id; else next.setAttribute('disabled','');
+      p.appendChild(prev); p.appendChild(next); return p;
+    };
+    sec.insertBefore(mk('topbar'), sec.firstChild);
+    if (i > 0) {
+      var row = document.createElement('div'); row.className = 'done-row';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.id = 'done-' + sec.id;
+      b.addEventListener('click', function(){ done[sec.id] = !done[sec.id]; store.set('pysparkbook-done', done); paintDone(); });
+      row.appendChild(b); sec.appendChild(row);
+    }
+    sec.appendChild(mk('bottom'));
+  });
+
+  function paintDone(){
+    var nL = 0, tL = 0, nP = 0, tP = 0;
+    lessons.forEach(function(sec, i){
+      if (i === 0) return;
+      var isProb = sec.dataset.kind === 'problem';
+      var on = !!done[sec.id];
+      if (isProb) { tP++; if (on) nP++; } else { tL++; if (on) nL++; }
+      links[sec.id].querySelector('.tick').textContent = on ? '✓' : '';
+      var b = document.getElementById('done-' + sec.id);
+      b.textContent = on ? (isProb ? '✓ Solved — click to undo' : '✓ Completed — click to undo') : (isProb ? 'Mark as solved' : 'Mark lesson as complete');
+      b.className = 'btn ' + (on ? 'done' : 'ghost');
+    });
+    document.getElementById('progress').textContent = nP + '/' + tP + ' problems · ' + nL + '/' + tL + ' lessons';
+    document.querySelectorAll('[data-solved-count]').forEach(function(el){ el.textContent = nP + ' of ' + tP + ' problems solved'; });
+  }
+
+  function show(){
+    var id = (location.hash || '').slice(1);
+    var target = lessons.find(function(s){ return s.id === id; }) || lessons[0];
+    lessons.forEach(function(s){ s.hidden = s !== target; });
+    Object.keys(links).forEach(function(k){ links[k].classList.toggle('on', k === target.id); });
+    highlight(target);
+    document.title = target.id === 'start' ? 'PySpark Interview Book' : target.dataset.title + ' · PySpark Book';
+    document.body.classList.remove('nav-open');
+    document.getElementById('menuBtn').setAttribute('aria-expanded','false');
+    window.scrollTo(0, 0);
+    var a = links[target.id], side = document.getElementById('side');
+    if (a && side) {                       // keep the active link visible without scrolling the page
+      var top = a.offsetTop - side.offsetTop, bottom = top + a.offsetHeight;
+      if (top < side.scrollTop || bottom > side.scrollTop + side.clientHeight) side.scrollTop = top - side.clientHeight / 3;
+    }
+  }
+  window.addEventListener('hashchange', show);
+
+  document.getElementById('menuBtn').addEventListener('click', function(){
+    var open = document.body.classList.toggle('nav-open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.getElementById('filter').addEventListener('input', function(){
+    var q = this.value.trim().toLowerCase();
+    lessons.forEach(function(sec){
+      var hit = !q || sec.dataset.title.toLowerCase().indexOf(q) > -1 || sec.textContent.toLowerCase().indexOf(q) > -1;
+      links[sec.id].hidden = !hit;
+    });
+    navList.querySelectorAll('h4').forEach(function(h){
+      var el = h.nextElementSibling, any = false;
+      while (el && el.tagName === 'A') { if (!el.hidden) any = true; el = el.nextElementSibling; }
+      h.hidden = !any;
+    });
+  });
+
+  try { history.scrollRestoration = 'manual'; } catch(e){}
+  paintDone(); show();
+  // the browser jumps to the section whose id matches the hash after load; undo that
+  window.addEventListener('load', function(){ setTimeout(function(){ window.scrollTo(0, 0); }, 0); });
+})();
+</script>
+
+<a href="../" aria-label="All courses" style="position:fixed;z-index:60;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#0a7560;color:#fff;font:700 13px system-ui,sans-serif;text-decoration:none;padding:9px 13px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.25)">&#8962; All courses</a>
