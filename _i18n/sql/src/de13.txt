@@ -1,0 +1,71 @@
+t1k8ifjgfjk1	PostgreSQL & AWS SQL కుటుంబం
+tm615861b1k	Database Structure & Data Types
+tsaqderwrqi	SQL Command కుటుంబాలు
+trk3xse4lya	Quiz: పరిచయం
+t1vtly2kmp6l	2 · Data Query చేయడం
+t1p2ugp0mpro	WHERE — Rows Filter చేయడం
+t1utgtee9cjr	ORDER BY — Sort చేయడం
+twcqxca9vbh	GROUP BY — Aggregate చేయడం
+t17qlmtrdm5x	HAVING — Groups Filter చేయడం
+t1a8ejyvd15w	LIMIT / OFFSET — Rows పరిమితం చేయడం
+txvjpemps9g	Coding Order vs Execution Order
+t29ni5w6drgf	Quiz: Querying
+tpbhig1ucho	3 · DDL — Structure Define చేయడం
+t1jfk5hrtqt0	4 · DML — Data మార్చడం
+t1qdahglsbgf	5 · Data Filter చేయడం
+t1xm2upiw20x	BETWEEN — Range
+te3xggnjabh	IN / NOT IN — Membership
+t1nqbfw6wwhc	11 · PostgreSQL Performance
+t2acnvmo1mee	Numeric Functions & Integer Division
+t14mha5zznmp	Date & Time Basics
+t162dr9pbu1	Date Parts తీయడం
+t1685nskpdd1	Quiz: Row-Level Functions
+t1qpmz9tk7eb	Performance Best Practices
+t1518vy6qrvx	Quiz: Transactions
+t1hf2gfvww4l	Redshift SQL తేడాలు Cheat Sheet
+t1k5oxz6g88c	17 · AWS మీద Data Warehousing & ETL
+t2bujdpz3xwb	18 · AI తో SQL
+t2g7y68xj6fq	తప్పక తెలియాల్సిన SQL Patterns
+tvhfcd9cgzk	Rapid-Fire Q&A Bank
+tmxgpqkn6y3	చివరి Mixed Quiz
+towqlh0tex	SQL, databases, DBMS, AWS మీద PostgreSQL, structure, command families
+1ylyvo174oc	SELECT, WHERE, ORDER BY, GROUP BY, HAVING, DISTINCT, LIMIT, execution order
+wfdzo2f9q1	CREATE, ALTER, DROP, constraints, identity columns
+mfaoc2hw4o	INSERT, UPDATE, DELETE, TRUNCATE, upsert, MERGE, RETURNING
+2da20bo1flq	Comparison, logical, BETWEEN, IN, LIKE/ILIKE, regex, NULL-safe comparison
+1kr5lfme3sr	COUNT/SUM/AVG, GROUPING SETS, OVER(), frames, ranking, value functions
+1q1dhnipmoz	Subqueries, CTEs, recursion, views, materialized views, CTAS, temp tables, functions, procedures, triggers
+wdlf00ent3	JSONB, arrays, UNNEST — ఇంకా Redshift SUPER, Athena ROW/ARRAY/MAP
+1fgirwoj8ua	DWH concepts, ETL/ELT, SCD, Medallion, star schema, data quality, analytics patterns
+5rnekzn52r	Sample database
+zccv1jcm9m	మీరే ప్రయత్నించండి »
+1lozk6e833s	<b>Relational (SQL)</b>
+1sfaso2uces	key → value జతలు
+3hscgbehjh	Semi-structured data
+1jpyya0k5gj	128-bit identifier
+uqmug2o5m	ఒక array
+lhh92dt5px	ఒక error
+j3bh5t1m2s	NULL ordering
+1fnte874xil	Month number
+2flehdfcnqu	సమానం కాదు
+170pkzbhz6v	ఎక్కువ / తక్కువ
+enk0iwzrnv	సమానం కాదు, NULL-safe
+1jpty5e8hyy	Single-row (row-level)
+va876320e0	Multi-row (aggregate)
+2dck79de2tf	Running total
+18s9aog2are	Rolling total
+1ikjpvlj5tq	position ÷ rows
+26t51b5a2lr	(position − 1) ÷ (rows − 1)
+74lk6f75uw	build వైపు
+13xe4x0u2se	probe వైపు
+13pn17kmqq0	scalar fields
+peyws10xdd	Round robin
+1bf1dfnct4w	Extract పద్ధతి
+15nldnv57ea	Extract రకం
+1flh5htvic5	Full load
+1ok6h3xkvxn	Incremental load
+s25pcvt2l2	Overwrite (upsert)
+2aziqjh6q4	Chat assistants
+22d1ymsxnu0	Auto id
+1sl21279bxp	SQL Server (course)
+39osxoebmq	Analysts, BI, ML

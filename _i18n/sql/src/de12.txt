@@ -1,0 +1,79 @@
+1m7666boyb1	PostgreSQL లో function vs procedure?
+1lzsetn2six	Function value/set ఇస్తుంది, queries లో వాడతారు, transaction control లేదు. Procedure ని CALL తో పిలుస్తారు, లోపల COMMIT/ROLLBACK చేయొచ్చు (PG 11+). రెండూ PL/pgSQL లో; Redshift కూడా procedures support చేస్తుంది.
+y6gvrlqdqi	MVCC అంటే ఏమిటి, VACUUM ఎందుకు?
+nrmoxjgbe9	ప్రతి write row versions create చేస్తుంది, అప్పుడు readers writers ని block చేయరు. పాత versions (dead tuples) తిరిగి తీసుకోవడానికి, transaction-ID wraparound నివారించడానికి VACUUM కావాలి; ANALYZE planner stats update చేస్తుంది.
+jarilk3lrd	PostgreSQL లో index types?
+tgk8rfl9j	B-tree (default), Hash, GIN (jsonb/arrays/full-text), GiST/SP-GiST (geo, ranges), BRIN (భారీ ordered tables). ఇంకా partial, expression, covering (INCLUDE), unique, multicolumn.
+204g2mxtmqe	Index ఎప్పుడు వాడబడదు?
+mbw4v66v2z	Column మీద function/cast, ముందు wildcard, composite index లో leftmost column లేకపోవడం, తక్కువ selectivity, పాత stats, చిన్న tables.
+230eg1dzi8j	Seq Scan vs Index Scan vs Bitmap Heap Scan?
+oqorhf6dok	మొత్తం table; index navigate చేసి rows fetch; index(es) నుంచి match అయ్యే row locations సేకరించి pages ని physical order లో చదవడం (medium selectivity, indexes కలుపుతుంది).
+mo7qa7rmsj	Nested loop vs hash join vs merge join?
+22fb87t4wcv	Indexed inner తో చిన్న outer; పెద్ద unsorted equi-joins (చిన్న వైపు hash); రెండు inputs key మీద sorted.
+1gpl23szxr2	Row store vs column store?
+2ba9c3dy6ww	Row: మొత్తం rows కలిసి — OLTP (PostgreSQL). Column: column వారీగా values, compressed, కావాల్సిన columns మాత్రమే చదవడం — OLAP (Redshift, Athena లో Parquet).
+dejppj4jgw	DISTKEY vs SORTKEY?
+1zgg2j2s25t	ఒక row ఏ slice లో store అవుతుందో DISTKEY నిర్ణయిస్తుంది (joins co-locate, skew నివారణ). Range filters కి zone maps blocks skip చేసేలా SORTKEY disk మీద data ని order చేస్తుంది.
+ne9sqqjy17	Athena queries ని చౌకగా చేసేది ఏమిటి?
+1n6af48cuio	తక్కువ data scan: Parquet/ORC, compression, partitions + partition filters, తక్కువ columns, పెద్ద files, approximate functions.
+1ajfwf3tjgb	Athena లో Hive table vs Iceberg table?
+bvny0v8q2h	Hive: files + folder partitions, append/overwrite మాత్రమే, manual partition management. Iceberg: ACID, UPDATE/DELETE/MERGE, hidden partitioning, schema evolution, time travel, compaction.
+293zkpvkjpq	Partitioning vs bucketing?
+15lqzqhxvej	Partitioning low-cardinality column ప్రకారం folders గా విభజిస్తుంది (prune). Bucketing high-cardinality column ని hash చేసి స్థిర సంఖ్య files లోకి పెడుతుంది (ఆ key మీద joins/filters).
+bgl5klfqrh	COALESCE vs NULLIF vs NVL?
+1v4b03dh0zj	COALESCE: మొదటి non-NULL (ANSI). NULLIF(a,b): సమానమైతే NULL (divide-by-zero నివారణ). NVL: Redshift/Oracle two-arg COALESCE.
+2a5e7bioy1f	NULL vs '' vs ' '?
+yuey0fbx4x	తెలియదు; empty string; ఒక space. IS NULL, = '', = ' ' తో test చేస్తారు. గమనిక: <code>NULL = NULL</code> NULL — <code>IS NOT DISTINCT FROM</code> వాడండి.
+20gz556c3c3	Aggregates NULL ని ఎలా చూస్తాయి?
+h7kph27mqx	పట్టించుకోవు (COUNT(*) తప్ప). (10, NULL, 20) AVG = 15, 10 కాదు.
+292j6v12s0i	Integer division gotcha?
+256fbudxk1i	PostgreSQL/Redshift లో <code>5/2 = 2</code>. Cast చేయండి: <code>5::NUMERIC/2</code> లేదా 100.0 తో గుణించండి. Integers కి Athena కూడా integer division చేస్తుంది.
+14casworeim	TIMESTAMP vs TIMESTAMPTZ?
+18yupnkpmy4	TIMESTAMPTZ ఒక instant ని store చేసి (UTC కి normalize) session time zone లో చూపిస్తుంది; TIMESTAMP zone లేని wall-clock. Events ని UTC/TIMESTAMPTZ లో store చేయండి.
+28vbu7wgkux	Atomicity, Consistency, Isolation, Durability. PostgreSQL default isolation: read committed; Redshift: serializable.
+1vh38d19f29	Normalization vs denormalization?
+iy4mougsum	1NF–3NF redundancy తగ్గిస్తాయి (OLTP integrity). Denormalized star schemas analytics కి joins తగ్గిస్తాయి.
+3cowubhu7a	OLTP vs OLAP?
+stt3skok63	చిన్న వేగమైన transactions, normalized, row store (RDS/Aurora) vs పెద్ద scans, denormalized, columnar (Redshift/Athena).
+2e6pr6ceqhh	ETL vs ELT?
+1pd7t4v2tkx	Load కి ముందు transform vs raw load చేసి warehouse/lake engine తో transform (Redshift, Athena, dbt) — modern default.
+20tm8absshh	Full vs incremental load; change detection?
+1h1zddfjz83	Full అన్నీ reload చేస్తుంది. Incremental watermarks (updated_at), CDC (logical replication, DMS), లేదా hash/EXCEPT comparison వాడి, తర్వాత MERGE.
+2004st1f4g3	SCD Type 1 vs 2?
+i6oua16mfr	Overwrite vs validity dates, surrogate key తో కొత్త versioned row.
+zve7rgm9ik	Inmon vs Kimball vs Medallion?
+gzlp95vb3r	3NF EDW తర్వాత marts; నేరుగా dimensional marts; bronze → silver → gold.
+11anr9uqt9z	Fact vs dimension; star vs snowflake?
+1be47uz5v0e	Measures + keys vs descriptive attributes; denormalized vs normalized dimensions.
+x5kmj9mich	Migration ని validate చేయడం?
+19aqsmhwqdv	Row counts, aggregate checksums (SUM, COUNT DISTINCT), రెండు దిశల్లో EXCEPT, edge cases spot checks (NULLs, time zones, encodings).
+1t3xyv6wfr8	రాత్రికి రాత్రే query slow అయింది — మీరు ఏం check చేస్తారు?
+5qgu6d92qo	EXPLAIN ANALYZE plan మార్పు, పాత stats (ANALYZE), data పెరుగుదల, bloat (VACUUM), locks/blocking (pg_stat_activity), missing index; Redshift లో WLM queueing, unsorted rows, skew, disk spills కూడా.
+6j29y992kn	Pipelines లో SELECT * ఎందుకు వద్దు?
+zc8vleczdu	I/O వృథా (columnar engines లో చాలా ఖరీదు), columns మారితే break అవుతుంది, index-only scans ని ఆపుతుంది.
+1zrsy6g84xp	Recursive CTE ఎలా ఆగుతుంది?
+1w9bzfjnic8	Recursive part ఏ rows ఇవ్వనప్పుడు — WHERE condition ద్వారా లేదా matches అయిపోయే join ద్వారా. Cycles నుంచి కాపాడుకోండి (path array లేదా depth track చేయండి).
+odsb7joo69	1. Logically ఏది ముందు run అవుతుంది?
+1715qi4go0	2. Athena: '2025-01-01'::date …
+28h6jrydj12	Fail అవుతుంది — DATE literal లేదా CAST వాడండి
+deibhofp90	v2 లో మాత్రమే పని చేస్తుంది
+20qpx5ewsps	NULL ఇస్తుంది
+24bf7mtbudp	3. Redshift: group కి top row ని క్లుప్తంగా ఉంచడం
+swtdej5wkg	4. PostgreSQL upsert syntax
+b59ygt97lt	5. PostgreSQL లో 5 / 2 ఇచ్చేది
+fhzgaeppzb	6. CSV మీద ఖరీదైన Athena query కి అత్యంత చౌకైన fix
+1s3bk1c590u	ఎక్కువ DPUs
+24s8aa61p0x	Partitioned Parquet గా మార్చండి
+8j0mt7aix3	Indexes కలపండి
+1vaxx0cp811	7. Redshift PK constraints…
+mr3h4ctwe1	Informational మాత్రమే
+109rbeqg1yz	SUPER మీద మాత్రమే
+279hytw55in	8. RDS PostgreSQL లో dead tuples ని ఏది తిరిగి తీసుకుంటుంది?
+10tyma97nr8	ఈ page లో నిజమైన PostgreSQL 16 database run అవుతుంది; స్వేచ్ఛగా experiment చేయండి, ఎప్పుడైనా reset చేయండి.
+16ggd0dyriu	"Query run చేసే ముందు result ని ఊహించి practice చేయండి; interviews test చేసేది ఆ అలవాటునే."
+xam96whcmj	ఈ page లోపల అన్ని sample tables తో నిజమైన <b>PostgreSQL 16</b> engine (PGlite, WebAssembly కి compile అయింది) run అవుతుంది. ఏదీ ఎక్కడికీ పంపబడదు.
+1b4fe3yr3ks	Default గా ప్రతి run transaction లో wrap అయి rollback అవుతుంది, కాబట్టి examples sample data ని ఎప్పుడూ పాడు చేయవు. మీ పని ఉంచాలంటే <b>Keep changes</b> tick చేయండి (<code>VACUUM</code>, <code>CREATE INDEX CONCURRENTLY</code> కి అవసరం); <b>Reset DB</b> అన్నిటినీ తిరిగి తెస్తుంది.
+7lwrnw9r5y	మీ browser WebAssembly ని block చేస్తే, page PostgreSQL compatibility layer తో SQLite కి fall back అవుతుంది — ఏ engine active గా ఉందో header చూపిస్తుంది.
+wx4mxshx7a	<span style="color:var(--rs)">Orange</span> blocks Redshift, <span style="color:var(--ath)">violet</span> blocks Athena: అవి ఆ services కి reference syntax, ఇక్కడ run అవ్వవు.
+t1a412o1x4qd	ఎక్కడైనా మొదలుపెట్టండి
+tfm84bytjqk	Database లో ఏముంది?

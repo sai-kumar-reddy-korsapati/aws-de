@@ -1,0 +1,187 @@
+1rae7q66eno	<code>SELECT DISTINCT salary FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) dr FROM employees) t WHERE dr = 2;</code> — లేదా <code>SELECT MAX(salary) FROM employees WHERE salary &lt; (SELECT MAX(salary) FROM employees)</code>, లేదా distinct salaries మీద <code>ORDER BY salary DESC OFFSET 1 LIMIT 1</code>.
+230orc6mhpm	ప్రతి order కి order_id, order_date, sales, date ప్రకారం ముందు order sales చూపించండి (column prev_sales).
+2c5gyknirmh	<b>LAG</b> ముందు row value ని ప్రస్తుత row లోకి తెస్తుంది. మొదటి నెలకి ముందు row లేదు, కాబట్టి NULL వస్తుంది (లేదా default: <code>LAG(sales, 1, 0)</code>).
+1io1ue2zn1s	ఇప్పుడు ఒకే row మీద సాధారణ arithmetic. <b>LEAD</b> బదులుగా ముందుకి చూస్తుంది. Classic వాడకాలు: MoM/YoY growth, orders మధ్య రోజులు, churn detection.
+14rfgwe7g61	1. Sales 90, 60, 60, 50 (DESC): 50 DENSE_RANK?
+2etklc7jxc1	2. అదే data: 50 RANK?
+2ew4eythrwz	3. Window function ఎక్కడ రావచ్చు?
+7lb1rq7g8f	4. Redshift లో frame లేకుండా SUM(x) OVER (ORDER BY d)…
+1mccr9yizfn	Running total ఇస్తుంది
+2a1ip8nfn00	Error — ROWS frame తప్పనిసరి
+13xy2crhi0	Grand total ఇస్తుంది
+22u3zgmexi9	పట్టించుకోదు
+178vd0xgil0	5. Key కి latest row ఉంచడానికి best function (portable)?
+1i1i082xhe9	6. PostgreSQL లో median?
+1xeexapl582	7. ROLLUP(a, b) ఏ grouping sets ఇస్తుంది?
+1qye0lscc8m	ప్రతి combination
+1i6qrvm8n	Subqueries, CTEs ఒక query ని structure చేస్తాయి; views logic ని reuse చేస్తాయి; materialised views, CTAS, temp tables results ని store చేస్తాయి.
+1mfuvs4kf1c	"Lifetime, cost ప్రకారం ఎంచుకుంటాను: readability కి CTE, reuse, security కి view, reads వేగంగా ఉండాలంటే materialised view లేదా CTAS."
+m6fx4ccc52	Complex logic కి structure కావాలి. Course mental model: <b>reuse</b> (logic repeat చేయకండి), <b>simplify</b> (పెద్ద query ని steps గా విభజించండి), <b>persist</b> (speed కోసం results store చేయండి), <b>secure</b> (users కి కావాల్సింది మాత్రమే చూపించండి).
+s8vtxyt0br	Data store చేస్తుందా?
+4odxldz5ft	ఒక query లోపల
+277gjws0ur4	ఒకసారి వాడే intermediate result, filters
+24wj2qizv7q	ఒక query
+2fuys0pb93r	లేదు (PG materialize చేయొచ్చు)
+1kzaq9q11wa	చదవగలిగే step-by-step logic, recursion
+2xz8ciz7mn	Database (permanent)
+zgt78vmwuc	Reusable logic, security, complexity దాచడం
+jneijjyhnh	అవును (refresh)
+1xxsdfo74im	తరచుగా చదివే ఖరీదైన aggregates
+1kkpne93po3	అవును (snapshot)
+28dhsocdt3m	Transform result persist చేయడం, data marts
+1o8tzrjm5mw	అవును (చివర drop అవుతుంది)
+l4vmg655b9	ETL లో intermediate steps staging
+1e93i4enc2c	Reusable code, ETL steps, control flow
+2bubldo4s1q	Subquery అంటే మరో query లోపల query. అది ఒక value, ఒక list లేదా మొత్తం table ఇవ్వగలదు.
+2as0cmp813u	"Correlated subquery outer row మీద ఆధారపడుతుంది. పెద్ద tables మీద planner చేయకపోతే దాన్ని JOIN లేదా EXISTS గా మళ్ళీ రాస్తాను."
+28mytm5la8n	మరో query లోపల query. <b>Inner</b> query ముందు run అయి (correlated కాకపోతే) <b>main</b> query కి ఇస్తుంది.
+1jkpnt25t4n	Result type ప్రకారం
+2e5svxyfxxu	<b>Scalar</b> — ఒక value. <b>Row</b> — ఒక column, ఎన్నో rows (IN/ANY కోసం). <b>Table</b> — ఎన్నో rows &amp; columns (FROM).
+28nwsbv10wr	FROM లో (derived table)
+t1u6v47bh9bm	Average కంటే ఎక్కువ price ఉన్న products
+t2f77mvlya9s	Total sales ప్రకారం customers ని rank చేయండి
+22zrw0p73u8	<b class="lbl">Alias తప్పనిసరి</b>PostgreSQL (16 కి ముందు), Redshift, SQL Server derived table కి alias తప్పనిసరి చేస్తాయి. ఎప్పుడూ ఒకటి పెట్టండి.
+1c8mg37wv8c	SELECT లో (scalar)
+tpp190nfbse	ప్రతి product పక్కన total orders
+1ct9sh0fswr	JOIN లో
+ts0cnx28fpb	Customers వాళ్ళ order counts తో (orders లేని customers ని ఉంచండి)
+1bdottpzwcg	WHERE లో — comparison, IN, ANY/ALL
+t1xbg95osxry	Average కంటే ఖరీదైన products
+t21oclv6vi3h	German customers నుంచి orders
+tcuresip50v	ANY / ALL male employees కంటే ఎక్కువ సంపాదించే female employees
+1okbb07zhs3	Correlated subquery: ప్రతి outer row కి run అవుతుంది
+1m1z7oaohy8	customers + correlated COUNT(*)
+csuxzzc8dr	Customer 1 కి inner query <code>c.customer_id = 1</code> తో run అవుతుంది → 3 orders.
+gj14vvqe2o	Correlated subqueries &amp; EXISTS
+ryov6lxzi0	<b>Correlated</b> subquery outer row ని reference చేస్తుంది, కాబట్టి logically ప్రతి outer row కి ఒకసారి run అవుతుంది. <code>EXISTS</code> మొదటి match దగ్గర ఆగిపోతుంది.
+tbn7z3h9vnr	Correlated subquery తో customer కి orders
+tqqkrf82txi	EXISTS / NOT EXISTS: orders ఉన్న, లేని customers
+1fx0muwzj62	<b class="lbl">NOT EXISTS &gt; NOT IN</b>Anti-joins కి <code>NOT EXISTS</code> వాడండి: subquery లో NULL ఉంటే <code>NOT IN</code> ఏమీ ఇవ్వదు.
+236635e0tlf	Average price కంటే ఎక్కువ price ఉన్న products ఇవ్వండి (columns: product, price).
+5k9gp9mc1q	తర్వాత మళ్ళీ customer 2, 3, 4… కి. Inner query outer row మీద ఆధారపడుతుంది, కాబట్టి logically ప్రతి row కి ఒకసారి run అవుతుంది.
+8ubo5ozsgn	Customer 5 కి orders లేవు → COUNT 0 ఇస్తుంది. పెద్ద tables కి JOIN + GROUP BY (లేదా EXISTS) సాధారణంగా వేగం; planner తరచుగా మీ కోసం rewrite చేస్తుంది.
+cqyjgwy5m8	CTE (WITH …) intermediate result కి పేరు పెడుతుంది, అప్పుడు complex query steps లా చదవబడుతుంది.
+oypieu3hiv	"CTEs readability కోసం. PostgreSQL 12+ ఒకసారి వాడే CTEs ని inline చేస్తుంది, కాబట్టి MATERIALIZED add చేయకపోతే అవి subqueries లాగే perform చేస్తాయి."
+ndcqejmtcf	<code>WITH</code> తో define చేసిన పేరున్న temporary result, తర్వాతి query లో (తర్వాతి CTEs లో కూడా) వాడొచ్చు. పెద్ద queries ని చదవగలిగే, test చేయగలిగే steps గా విభజిస్తుంది.
+tsegxijfbe2	Standalone + nested CTEs → customer report
+f8jws3tied	CTEs: answer ని step by step build చేయండి
+2vzs4klnxw	Customer కి SUM(sales)
+fa8el86ylz	Total మీద RANK()
+1o3p8m4s6h0	Total మీద CASE
+h2l281rqt1	customers LEFT JOIN ప్రతి CTE
+s45ll00ut	Independent CTEs ఒక్కొక్కటి ఒక చిన్న ప్రశ్నకి answer ఇస్తాయి.
+1a0fn9if2t3	Best practices
+1qnezzrthpc	ప్రతి CTE ని ఒక step మీద focus చేయండి; అది ఏం ఇస్తుందో దాని ప్రకారం పేరు పెట్టండి.
+16s2v8v6srx	ఒకటిగా ఉండగలిగే ఎన్నో CTEs create చేయకండి (course query కి ~5 ని sanity limit గా సూచిస్తుంది).
+2493bmerz20	CTEs ని వాటి statement బయట reference చేయలేం — reuse కి view వాడండి.
+z9ietiniki	ఒకసారి వాడిన CTE ని PostgreSQL inline చేస్తుంది (subquery లాగా). రెండుసార్లు వాడితే ఒకసారే compute అవుతుంది. ఏదైనా బలవంతం చేయొచ్చు:
+qna437onx0	<b class="lbl">Interview: CTE vs subquery vs temp table</b>CTE &amp; subquery = చాలావరకు ఒకే performance (optimizer inline చేస్తుంది); readability, recursion లో CTE గెలుస్తుంది. Temp table session మొత్తం ఉంటుంది, index, ANALYZE చేయొచ్చు — ఎన్నోసార్లు reuse అయ్యే భారీ intermediate results కి మెరుగు.
+ezeu8qiq41	Data-modifying CTEs (PostgreSQL)
+t2cjqwkr8h75	Cancelled లా కనిపించే rows ని ఒకే statement లో తరలించండి (run తర్వాత rollback)
+joxf0mbw9n	<b>Nested</b> CTEs ముందువాటి మీద build అవుతాయి: rank, segment రెండూ cte_total_sales చదువుతాయి, కాబట్టి logic ఒకసారే రాస్తాం.
+1jdstyrw3v0	Final query report ని కలుపుతుంది. ప్రతి step ని దాని నుంచి select చేసి విడిగా test చేయొచ్చు — interviewers CTEs ని ఇష్టపడటానికి ఇదే ప్రధాన కారణం.
+j9bnkpg787	Recursive CTE ఒక query ని repeat చేస్తుంది, ప్రతి round కి ముందు round rows ఇస్తూ, కొత్త rows రాని వరకు.
+28t2mllddm5	"Anchor, UNION ALL, stop condition తో recursive part. Hierarchies, graph walks కి వాడతాను, cycles నుంచి కాపాడుకుంటాను."
+4uw7ql1g61	తనని తాను reference చేసే CTE: ఒక <b>anchor</b> query, <code>UNION ALL</code>, stop condition తో <b>recursive</b> query. Hierarchies, sequences, graphs కి వాడండి.
+ebgfxx003d	Recursive CTE, ఒక్కో iteration
+1vdr7xmbhbr	cte_emp (పెరుగుతున్న result)
+36u9h33d5m	Iteration 3 0 rows ఇస్తుంది → stop
+15g48c44xzh	<b>Anchor</b> ఒకసారి run అవుతుంది: <code>WHERE manager_id IS NULL</code> → Frank, level 1.
+t276l3gfq9bk	1..20 sequence generate చేయండి
+t1lck8ocxef9	Level తో employee hierarchy
+tjarksxz2yj	Calendar / date spine (classic DE అవసరం) — generate_series సులువు
+11cbft9ybfn	<code>WITH RECURSIVE</code> (2021 నుంచి support)
+1lxer2p3404	<code>generate_series</code> leader node మీద మాత్రమే — tables తో join చేయలేం; recursive CTE లేదా numbers table వాడండి
+1mxbluj1c6a	<code>WITH RECURSIVE</code> (పరిమిత depth)
+1alg6kk367f	<code>WITH</code> (RECURSIVE keyword లేదు), <code>OPTION (MAXRECURSION n)</code>
+1tm3mpidpws	Recursive CTE వాడి n column లో 1 నుంచి 5 వరకు numbers list చేయండి.
+1ww0wg4tntf	<b>Iteration 1</b>: గతసారి దొరికిన rows (Frank) కి employees ని join చేయండి → Kevin, Mary, level 2.
+cm0pwsskml	<b>Iteration 2</b>: Kevin, Mary కి join → Michael, Carol, level 3.
+23phpksayjq	<b>Iteration 3</b> Michael లేదా Carol manage చేసేవాళ్ళు ఎవరూ దొరకరు, కాబట్టి recursion ఆగుతుంది. Stop condition లేకపోతే (లేదా cycle ఉంటే) ఎప్పటికీ loop అవుతుంది.
+2b9cu09ja7x	View అంటే table లా ప్రవర్తించే saved query, కానీ data store చేయదు.
+2cj2sk867w9	"Views logic ని ఒకచోట ఉంచి security ని enforce చేస్తాయి, team చూడాల్సిన rows, columns మాత్రమే చూపిస్తాయి."
+18jc2rhwsq1	<b>View</b> అంటే stored query — తనదైన data లేని virtual table. దాన్ని query చేస్తే కింద ఉన్న query run అవుతుంది.
+t19dtmku2fia	View create చేసి వాడండి (నెలవారీ running totals)
+sctkev09ox	Use cases
+2frunz6sf2z	<b>Central logic</b> — ఒకసారి define చేయండి, అందరూ reuse చేస్తారు (queries మధ్య redundancy తగ్గుతుంది).
+gwm11xx38l	<b>Complexity దాచడం</b> — analysts కోసం joins ని ఒక సులువైన object వెనుక.
+1lphydaaein	<b>Security</b> — కొన్ని rows/columns మాత్రమే చూపించండి; table మీద కాదు view మీద grant చేయండి.
+6p93sqozbw	<b>Flexibility</b> — స్థిరమైన interface వెనుక tables rename/restructure చేయడం.
+1rztqfs1scv	<b>Multiple languages</b> — audience ప్రకారం column names translate చేయడం.
+t16l8rl21is9	Secured view: EU sales team USA data చూడకూడదు, PII దాచండి
+t1xs9dc9r8nw	Permissions (నిజమైన role కావాలి)
+2kk7uwtnq1	లేదు (query)
+1opk1zq9u8z	ప్రతిసారీ run అవుతుంది
+2c802g09p11	వేగమైన reads
+12qprlu7w5y	ఎప్పుడూ current
+aqhd0tltcn	చివరి load నాటికి
+1831zif0vts	Simple views updatable
+tieo1strws2	Redshift late-binding view — base tables drop/recreate అయినా నిలుస్తుంది, Spectrum కి తప్పనిసరి
+2e29i0819u3	Materialised view query result ని physically store చేస్తుంది, refresh అవసరం.
+1w45urkv1hl	"PostgreSQL పూర్తిగా refresh చేస్తుంది (CONCURRENTLY కి unique index కావాలి); Redshift incremental గా, automatic గా refresh చేయగలదు."
+22hid56lqs8	Query result ని physically store చేస్తుంది. చదవడం వేగం; refresh అయ్యే వరకు stale. Warehouses లో pre-aggregation కి ప్రధాన tool.
+2eybualhc2a	<code>REFRESH MATERIALIZED VIEW CONCURRENTLY mv</code> — read lock ఉండదు; MV మీద UNIQUE index కావాలి.
+18gd519ut82	PostgreSQL refresh ఎప్పుడూ full recompute (natively incremental లేదు).
+t1z50uhn8obh	Redshift: incremental refresh, auto-refresh, automatic query rewrite
+v0pxzt5jd4	Athena లో S3 tables మీద classic materialized views లేవు; సాధారణ pattern summary table తయారు చేసే scheduled <b>CTAS / INSERT INTO</b>.
+2d2wdcgjyx3	CTAS query నుంచి నిజమైన table create చేస్తుంది; temp tables session వరకే ఉంటాయి.
+uyo8eborix	"Athena లో raw CSV ని partitioned Parquet గా మార్చడానికి CTAS వాడతాను; Redshift లో CTAS కి DISTKEY, SORTKEY కలుపుతాను."
+vbf8or5eyq	Query result నుంచి <b>physical</b> table create చేస్తుంది — view లా కాకుండా ఒక snapshot.
+t5760w0n0fi	నెలవారీ orders snapshot
+v6vh6ry9e9	Refresh pattern: <code>DROP TABLE IF EXISTS … ; CREATE TABLE … AS …</code> (లేదా grants ఉంచడానికి <code>TRUNCATE + INSERT … SELECT</code>).
+t1uyd7zmlm6t	Structure మాత్రమే / data తో copy
+t22tr8xu9gbt	Distribution & sort keys తో Redshift CTAS
+t1febt81fi9j	Athena CTAS Parquet files ని S3 కి రాస్తుంది (partitioned)
+21106tt1xjm	Temporary tables
+bvmbedvshm	Session వరకే ఉంటాయి (దానికే కనిపిస్తాయి), automatic గా drop అవుతాయి. Multi-step ETL staging కి చాలా బాగుంటాయి.
+txz1k2qfkka	Temp table లో staging copy ని clean చేయండి
+1zq6h43r7tx	<code>ON COMMIT DROP</code> / <code>ON COMMIT DELETE ROWS</code> transaction లోపల lifetime ని నియంత్రిస్తాయి.
+20jbzyytqtu	పెద్ద temp table load చేసిన తర్వాత <code>ANALYZE tmp_table</code> run చేయండి — autovacuum temp tables ని analyze చేయదు.
+sot0b2j6a2	SQL Server <code>#tmp</code> రాస్తుంది; Redshift <code>CREATE TEMP TABLE</code> support చేస్తుంది; Athena లో temp tables లేవు (CTAS + DROP వాడండి).
+1btcjb2wlc9	Functions values ఇస్తాయి, queries లోపల run అవుతాయి; procedures ని CALL చేస్తారు, అవి commit లేదా roll back చేయగలవు.
+4woq3g0hrr	"Transaction control కావాల్సిన ETL steps కి procedures సరిపోతాయి; reusable calculations కి functions. Redshift కూడా PL/pgSQL procedures support చేస్తుంది."
+tifck6p0pri	Reusable scalar function
+t1a7695fsnjd	Table ఇచ్చే function (parameterised view)
+107aht4qudf	Procedures ని <code>CALL</code> తో పిలుస్తారు, ఏమీ ఇవ్వవు (లేదా OUT params), లోపల <b>COMMIT/ROLLBACK చేయగలవు</b> — functions చేయలేవు. Course SQL Server procedure, మళ్ళీ రాసి:
+td1dczz2x4f	Parameters, variables, IF, error handling
+24rmnqchtdw	Query లో: <code>SELECT f()</code>
+23s6oqmgi4j	Value / set / table
+1fe4oqodq22	ఏమీ కాదు / OUT/INOUT params
+1c3q0pbrd8j	Transaction control
+1rldq3kbwvs	అవును (COMMIT/ROLLBACK)
+nwe04ev20g	IMMUTABLE / STABLE / VOLATILE (optimizer ని ప్రభావితం చేస్తుంది)
+thoo7nym6gn	Redshift PL/pgSQL procedures, Python/SQL/Lambda UDFs support చేస్తుంది
+t2gb4tpdlojn	SQL Server equivalent (course లో ఉన్నట్టు)
+13k0b3dper6	Athena: procedures లేవు; multi-step SQL ని Step Functions / Glue workflows / Airflow (MWAA) తో orchestrate చేయండి. Athena Lambda-based UDFs support చేస్తుంది.
+16kcfiqzts5	Rows insert, update లేదా delete అయినప్పుడు trigger code ని automatic గా run చేస్తుంది.
+1cwtr3cml71	"OLTP లో audit columns కి triggers బాగుంటాయి కానీ bulk loads ని slow చేస్తాయి. Redshift, Athena లో అవి లేవు; CDC బదులుగా WAL వాడుతుంది."
+1czwddqyb1g	Trigger INSERT/UPDATE/DELETE (లేదా DDL events) మీద function ని automatic గా run చేస్తుంది. సాధారణ DE వాడకాలు: audit logs, <code>updated_at</code> maintenance, history table లోకి CDC.
+tjqps38wwz4	కొత్త employees కోసం audit log trigger
+11szel0my98	<code>BEFORE</code> triggers <code>NEW</code> ని మార్చగలవు (ఉదా. <code>NEW.updated_at = now()</code> set చేయడం).
+2ldmiu1fk8	<code>FOR EACH ROW</code> vs <code>FOR EACH STATEMENT</code>; <code>OLD</code>/<code>NEW</code> records.
+21sf1qtebg0	Triggers bulk-load speed ని దెబ్బతీస్తాయి — staging tables మీద disable చేయండి లేదా వాడకండి.
+1v8y9sng4co	<b>Redshift, Athena లో triggers లేవు.</b> AWS లో CDC సాధారణంగా <b>DMS</b> లేదా logical replication తో చేస్తారు.
+duqn5ygxq0	1. ఏది data ని physically store చేస్తుంది?
+1xxafq81z20	2. Subquery లో NULL ఉన్న NOT IN ఇచ్చేది…
+8692b5h3yd	ఏ rows లేవు
+18iqgifwgek	NULLs మాత్రమే
+6q1lgbwye8	3. PostgreSQL లో ఏది తన body లోపల COMMIT చేయగలదు?
+6r0ipezc63	4. Redshift generate_series పరిమితి?
+1w47kp1jl8q	అసలు support లేదు
+167pxzx6nm3	Leader node మీదే run అవుతుంది, tables తో join చేయలేం
+di2n3fboou	Integers మాత్రమే
+267ey60hglt	గరిష్టంగా 100 rows
+p98fpbnh6	5. partitioned_by తో Athena CTAS లో partition columns ఎలా ఉండాలి…
+7r7qh7rh1r	SELECT లో చివర
+2cien5bw88j	Strings మాత్రమే
+4drzixcl04	6. Recursive CTE కి కావాల్సింది…
+1itatfut5jh	Anchor, UNION ALL, stop condition తో recursive part
+27568nz3m2z	ఒక temp table
+13c94xbif4n	ఒక index
+1kbxwwd5zmk	Index అంటే మొత్తం table చదవకుండా rows కనుక్కునే sorted lookup structure.
+9xgb2d7uin	"Equality, ranges కి B-tree, JSONB, arrays కి GIN, భారీ time-ordered tables కి BRIN. ప్రతి index writes ని slow చేస్తుంది, కాబట్టి వాడని వాటిని drop చేస్తాను."
+22858uu0yka	Index అంటే మొత్తం table scan చేయకుండా database rows కనుక్కునేలా చేసే వేరే structure — పుస్తకం index లాగా. Reads ని వేగం చేస్తుంది, writes ని slow చేస్తుంది, storage ఖర్చు.
+uej4uconrw	Sequential scan vs B-tree index lookup
+1k9vdo3cs9y	వాడగలిగే index లేదు: ప్రతి page చదవాలి
+tlvbf1vfczm	చదివిన pages
+asozr7jpcb	Index లేకుండా PostgreSQL table లో <b>ప్రతి page</b> చదివి ప్రతి row check చేస్తుంది. చిన్న tables కి సరే, పెద్దవాటికి slow.

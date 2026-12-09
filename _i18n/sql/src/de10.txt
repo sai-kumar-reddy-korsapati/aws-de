@@ -1,0 +1,164 @@
+i0cf8kxuj1	3. RDS కి ఎన్నో Lambda connections pool చేయడం?
+9qi7xsuzmi	4. వాడని logical replication slot risk?
+gv008amop6	Tables lock చేస్తుంది
+v3w6u6yu16	WAL పేరుకుపోయి storage నింపుతుంది
+2232c0g4o4g	Data drop చేస్తుంది
+2e9rqmp6do2	Backups disable చేస్తుంది
+uj7ix8qbuv	5. Pipeline code లేకుండా Aurora PostgreSQL data ని Redshift లోకి తరలించడం?
+1hlvtwit91g	Data warehouse ఎన్నో systems నుంచి data ని analytics కోసం ఒక నమ్మదగిన, historical source లోకి కలుపుతుంది.
+951l5imud1	"Subject-oriented, integrated, time-variant, non-volatile: Inmon నాలుగు properties."
+23ppabioz56	Bill Inmon definition: data warehouse అంటే decision-making కి support చేయడానికి design చేసిన <b>subject-oriented</b> (sales, customers, finance), <b>integrated</b> (ఎన్నో sources కలుపుతుంది), <b>time-variant</b> (history ఉంచుతుంది), <b>non-volatile</b> (load అయిన తర్వాత data delete లేదా మారదు) data collection.
+1q97oam68uf	అది లేకుండా analysts ప్రతి system నుంచి data ని చేత్తో తీసి, రోజులు transform చేసి, ఒకదానితో ఒకటి ఏకీభవించని reports ఇస్తారు. అది ఉంటే, automated <b>ETL</b> అన్ని sources నుంచి extract చేసి, transform చేసి, <b>single point of truth</b> లోకి load చేస్తుంది. Course నుంచి పోలిక: restaurant kitchen — suppliers (sources), cleaning &amp; prep (ETL), order మీద serve చేసే dish (reports).
+5ch4zknc0o	BI కోసం structured, modelled data
+e001lqwy1z	Redshift (లేదా చిన్నదానికి RDS/Aurora PostgreSQL)
+1ry8icyqv9r	చౌక storage లో ఏ data అయినా; "swamp" అవ్వొచ్చు
+j0hzjq9vvo	Lake + ACID tables + warehouse structure
+eb10k028np	Domains data products ని own చేసి share చేస్తాయి
+1xsyefpm73i	OLTP vs OLAP
+2er7u8qti2b	ఎన్నో చిన్న reads/writes
+1a7z42c4am9	కొన్ని పెద్ద scans &amp; aggregations
+k50i1f6qas	Sources నుంచి extract చేసి, clean shapes గా transform చేసి, target లోకి load చేయండి. ELT ముందు load చేసి warehouse లోపల transform చేస్తుంది.
+26b11ou64h7	"Volume, freshness అవసరాల ప్రకారం full లేదా incremental extraction, batch లేదా streaming, truncate-insert, append లేదా merge loads ఎంచుకుంటాను."
+1x3u8maohy7	<b>Extract</b> — data ని మార్చకుండా తీయండి. <b>Transform</b> — clean, integrate, reshape. <b>Load</b> — target కి రాయండి.
+sw6xnbhoj0	<b>ELT</b> ముందు raw load చేసి warehouse compute తో transform చేస్తుంది (Redshift/Athena SQL, dbt) — modern default.
+1b97jluzg88	Glue JDBC pull; apps Kinesis/MSK కి push చేస్తాయి
+yvd64tb7lf	Transformation types (course list)
+1gvusfphhwf	Data enrichment · data integration · derived columns · normalization &amp; standardization ('M' → 'Male') · business rules (segments) · aggregation · cleansing (dedupe, filter, missing values, invalid values, trim spaces, cast types, outliers).
+tubiuygjgut	PostgreSQL లో silver-layer cleansing
+t26f6ac808o3	Bronze load (full: truncate + COPY) — course BULK INSERT, Redshift మీద
+t9cjwbgn7r4	Course original (SQL Server)
+2fk0xpvr9vz	Attribute మారినప్పుడు history కి ఏం జరుగుతుందో slowly changing dimensions నిర్ణయిస్తాయి.
+u7rhahnih6	"Type 1 overwrite చేస్తుంది; Type 2 పాత row ని expire చేసి కొత్త surrogate key, validity dates తో కొత్తది insert చేస్తుంది."
+27vmdf1rbo3	ఎప్పుడూ update చేయకండి
+4k9rvcugfq	Original మాత్రమే
+1sc55ab7fb0	ప్రతి మార్పుకి కొత్త row; పాతది expire (valid_from / valid_to / is_current)
+28luqsmxk1t	ముందు value మరో column లో
+1dz2mur51y2	ఒక step
+as3d8g3yuh	History table / hybrid 1+2+3
+t1lfzdbmbk2n	ON CONFLICT తో SCD Type 1
+298z1gkpvss	SCD Type 2: versioned rows తో history ఉంచడం
+1t6zmqeyh0m	step 1 — పాత version expire చేయండి
+xdyki09wxt	step 2 — కొత్త versions insert చేయండి
+1t0ec7yyzz0	Dimension లో customer కి ఒక current row ఉంది. ఈరోజు staging data ప్రకారం customer 1 Austria కి మారాడు, customer 3 కొత్తవాడు.
+t2gcvzilth6g	SCD Type 2: మారిన rows expire, కొత్త versions insert (PG & Redshift లో పని చేస్తుంది)
+13cgk4n04kk	<code>sk</code> ఒక <b>surrogate key</b> — warehouse generate చేసేది, source business key తో సంబంధం లేనిది, కాబట్టి ఒక customer కి ఎన్నో versions ఉండొచ్చు.
+1l278nc9l5b	Interview: SCD2 కి point-in-time join?
+1xr3ls2mf2x	<code>JOIN dim_customer d ON f.customer_id = d.customer_id AND f.order_date &gt;= d.valid_from AND f.order_date &lt; d.valid_to</code> — లేదా fact load సమయంలో surrogate key resolve చేసి fact లో store చేయండి.
+cy2wj8u9g	Interview: Data lake మీద SCD2?
+1hmwygc4fwn	Athena లేదా Glue Spark లో Iceberg/Hudi/Delta <code>MERGE</code>: business key + is_current మీద match, expire కి update, కొత్త versions insert (తరచుగా "changed" rows ని రెండుసార్లు union చేసి: ఒకసారి expire కి, ఒకసారి insert కి).
+1nthzt69oh9	Dimension load చేసే ముందు business-key check: customers లో ఒకరి కంటే ఎక్కువ customers ఉన్న ప్రతి country ఇవ్వండి (columns: country, n).
+11f4xr0xly4	Business key మీద <code>IS DISTINCT FROM</code> తో పోల్చండి: 1 మారింది, 2 మారలేదు (ఏమీ చేయకండి), 3 కొత్తది.
+2bnlv7x1ad4	Current row ని <b>UPDATE</b> చేయండి: valid_to, is_current = false set చేయండి. History మూసివేయబడుతుంది, delete కాదు.
+v0ec096wvc	మారిన customer కి (కొత్త surrogate key 3), పూర్తిగా కొత్తవాడికి కొత్త row <b>INSERT</b> చేయండి.
+1paa7jqleyd	Facts ఆ సమయంలో valid అయిన version కి join అవుతాయి: March order Germany కింద, August order Austria కింద report అవుతుంది.
+hqw6mv3mfg	Inmon, Kimball, Data Vault, Medallion warehouse ని layer చేసే వేర్వేరు మార్గాలు.
+1xu795no092	"Medallion: traceability కోసం bronze raw, silver cleaned, gold business-ready star schemas, aggregates."
+1yjur4lf0pr	Trade-off
+sjbtjfjjm7	Consistent, నెమ్మది
+fn8108r6qn	వేగం; logic duplicate అయ్యే risk
+1kjpphojzpq	Auditable, flexible, ఎక్కువ objects
+bfajhqfzlh	సులువు, course ఎంపిక; lakehouses లో standard
+dj9rb1lvoo	Raw, ఉన్నది ఉన్నట్టు
+1fq8xj3vikj	Cleaned, standardized
+1m27nxxf1n	Business-ready
+27bkg46j1ak	Traceability, debugging
+25dcaolew1y	Analysis కి సిద్ధం చేయడం
+1c4cmctsxcu	Views లేదా tables
+1ph4smqin5p	Cleansing, standardizing, derived columns, enrichment
+175ou8qn02b	Integration, aggregation, business logic
+spshub8v6e	Source-shaped
+duganxknwd	Star schema, flat / aggregated tables
+1baufxcog6v	సాధారణ AWS
+1eeu6li183t	AWS మీద Medallion architecture
+1ggen8kydi0	raw, ఉన్నది ఉన్నట్టు · S3 raw/ · Redshift staging
+2bbu8qdh6v	cleaned, standardised · Parquet / Iceberg · Glue, Athena CTAS
+1p0l9iseidy	business-ready · star schemas, aggregates · Redshift marts, views
+11dmwnf86iv	Data ఎన్నో systems నుంచి వస్తుంది: files, databases, APIs, streams.
+iq86nmakwu	Conventions (course)
+eomc8xe6ea	Layer కి schemas: <code>bronze</code>, <code>silver</code>, <code>gold</code>; bronze/silver tables <code>&lt;source&gt;_&lt;entity&gt;</code> (<code>crm_cust_info</code>); gold <code>dim_customers</code>, <code>fact_sales</code>.
+1khsqm8ephg	snake_case, English, reserved words వద్దు; surrogate keys <code>&lt;table&gt;_key</code>; technical columns <code>dwh_load_date</code>; load procedures <code>load_&lt;layer&gt;</code>.
+27jhlkhycb6	ముందు epics, tasks plan చేయండి — చాలా DWH projects సరైన planning లేక fail అవుతాయి.
+7qxyiai2wh	<b>Bronze</b>: మార్చకుండా land చేయండి (EL మాత్రమే). పూర్తి traceability; ఇక్కడి నుంచి ఎప్పుడైనా replay చేయొచ్చు.
+10v2qokup47	<b>Silver</b>: cleanse (trim, dedupe, NULL policy), codes, types standardise, columns derive చేయండి. ఇంకా source-shaped.
+1v33rcra4mh	<b>Gold</b>: business rules తో sources ని star schemas, aggregates లోకి integrate చేయండి. ప్రజలు query చేసేది ఇదే.
+1d8ldwt4ogv	Dashboards, ML features, APIs gold చదువుతాయి. ప్రతి hop దగ్గర data-quality checks run అవుతాయి; Step Functions, MWAA లేదా Glue workflows తో orchestrate చేయండి.
+1jsut1pq7yv	Star schema measures ని central fact table లో, చుట్టూ descriptive dimensions తో ఉంచుతుంది.
+hqxs1onrhd	"ముందు grain నిర్ణయిస్తాను, surrogate keys వాడతాను, dimensions ని denormalised గా ఉంచుతాను, అప్పుడు analysts కి attribute కి ఒక join చాలు."
+1jv5h0y4ul7	<b>Fact</b> — measures + foreign keys తో events (పొడవు, సన్నం). <b>Dimension</b> — descriptive context (వెడల్పు, పొట్టి).
+1neog32ib49	<b>Star</b> — denormalized dimensions; <b>snowflake</b> — normalized sub-dimensions.
+n8kirko2jt	<b>Grain</b> — ఒక fact row అంటే ఏమిటి. దాన్ని ముందు నిర్ణయించండి.
+css1o5azuo	Star schema: ఒక fact, ఎన్నో dimensions
+1tljcscpwso	category_key · name<br>(dim_product నుంచి snowflake అయింది)
+26y32vj4db4	<b>Grain</b> తో మొదలుపెట్టండి: order line కి ఒక fact row. Facts foreign keys, numeric measures ఉంచుతాయి; అవి పొడవుగా, సన్నగా ఉంటాయి.
+t1mga800br29	Views గా gold layer
+t92ws17rlmb	SQL లో generate చేసిన date dimension
+nqfjpxjzhz	Interview: Fact table types?
+14axs52rogy	Transactional (event కి ఒక row), periodic snapshot (intervals లో state — daily balance), accumulating snapshot (process కి ఒక row, milestones దగ్గర update), factless (measures లేని events). Measures: additive, semi-additive (balance — time అంతటా కాదు), non-additive (ratios).
+wtiti2qxjr	Interview: Surrogate keys ఎందుకు?
+2c1ecieifgi	Source key మార్పుల నుంచి విడదీయడం, clash అయ్యే keys ఉన్న sources ని integrate చేయడం, SCD2 సాధ్యం చేయడం, compact integer joins. Redshift లో IDENTITY లేదా ROW_NUMBER + max key వాడండి; lakes లో hash keys (<code>md5(business_key)</code>) సాధారణం.
+1tete38ghq5	<b>Dimensions</b> descriptive context ఉంచుతాయి: ఎవరు, ఏమిటి, ఎప్పుడు. వెడల్పు, పొట్టి, denormalised, surrogate keys తో.
+1odbzewojg4	సాధారణ query fact ని కొన్ని dimensions కి join చేసి వాటి attributes ప్రకారం group చేస్తుంది: <code>revenue by country and category</code>. ఒక్కొక్కటికి ఒక join hop, సులువు, వేగం.
+jc40as8hgr	<b>Snowflake</b> variant: dimension ని ఇంకా normalise చేయండి (product → category). తక్కువ redundancy, ఎక్కువ joins. చాలా warehouses star ని ఇష్టపడతాయి.
+13q679o8ry4	Data-quality checks అంటే data ఆరోగ్యంగా ఉన్నప్పుడు zero rows ఇవ్వాల్సిన queries.
+2exv1gm4yir	"ప్రతి load key uniqueness, NULL, referential-integrity, range, freshness, reconciliation checks run చేస్తుంది, failure వస్తే pipeline ఆగుతుంది."
+2a2e6rss91j	ప్రతి check <b>zero rows</b> (లేదా 0 count) ఇవ్వాలి — Glue Data Quality, dbt tests, Great Expectations లేదా Step Functions task లో automate చేయడం సులువు.
+t1ih9g9gtavb	1. Primary key: NULLs లేదా duplicates
+tj50ngujtd2	2. అనవసర spaces
+tb9hu6gyotb	3. Standardization: distinct values review చేయండి
+t221b6rchtzm	4. తప్పు date order
+t4hrafcdy3x	5. Business rule: sales = quantity × price
+t1bm2qyie5t0	6. Referential integrity: orphan facts
+t24akicodtc4	7. Freshness & volume
+t1m0j6tf56t2	8. Reconciliation: రెండు వైపులా EXCEPT తో source vs target
+bke41f6tx4	ఇంకా: out-of-range values, column కి NULL rate (<code>COUNT(*) - COUNT(col)</code>), schema drift, source vs target row counts, aggregate checksums.
+1ldqtky5lcn	Analytics ప్రశ్నలు patterns ని పాటిస్తాయి: explore, measure, rank, trend, cumulate, compare, segment.
+7wf3rk5wsz	"చాలా business ప్రశ్నలు GROUP BY + window function కి map అవుతాయి: total లో వాటా, MoM growth, running totals, segments."
+mjfzlntsqu	SQL tools
+29sglfzm86h	Database exploration
+21rsgxgz29l	ఏ tables/columns?
+f34yyhurf3	Dimension exploration
+2deo05du489	ఏ countries/categories?
+cjkfl2w6qu	Date exploration
+1aq3x1bau01	మొదటి/చివరి order, span
+2663qo2sflw	Country/category వారీగా
+ibdvfi8vva	కాలక్రమేణా మార్పు
+2byw49fe09n	నెల వారీగా trend
+1lski4qam5s	vs average, vs ముందు సంవత్సరం
+y6131joku4	Part-to-whole
+13my9ebcsjt	Total లో వాటా
+173jzj53unb	VIP / regular / new
+je8rppjj6j	Customer/product report views
+t1fxfn5eh5a5	Part-to-whole: category వాటా
+t2e9cqxm8evo	Spend, lifespan ప్రకారం segmentation
+t24n8qzq2ffe	Cohort retention: మొదటి order నెల, active నెలల ప్రకారం customers
+t1abbhyrg3i6	Conditional aggregation తో funnel
+1bt84lyvtfe	1. ఏ Inmon property అంటే load అయిన తర్వాత data మారదు?
+5pp7khbz4q	2. SCD Type 2 మార్పుని ఎలా handle చేస్తుంది…
+ophddu2191	కొత్త versioned row insert చేసి
+1xz5j2aqn7a	Column add చేసి
+8hs2duquju	3. Cleansing ఏ Medallion layer లో జరుగుతుంది?
+29bkbt1y7vd	4. Kimball staging నుంచి నేరుగా దేనికి వెళ్తుంది…
+1b94vg98hrr	5. RDS నుంచి full load + ongoing CDC కి సాధారణ AWS service?
+vnp4odcvpn	6. కొత్త/మారిన rows మాత్రమే load చేయడం…
+14ndng9ofgi	AI assistants కి dialect, schema, స్పష్టమైన specs ఇచ్చి, అవి ఇచ్చేది test చేస్తే SQL పని వేగం అవుతుంది.
+2dmyo36r8i1	"ఎప్పుడూ engine పేరు చెబుతాను, Redshift లేదా Athena engine v3, ఎందుకంటే ఒకే request ప్రతిదానిలో వేరే సరైన SQL ఇస్తుంది."
+iubhglo318	కష్టమైన tasks ముందు మీరే solve చేయండి — కష్టపడటం skill పెంచుతుంది, AI తప్పు చేసినప్పుడు గుర్తించడం నేర్పుతుంది. తర్వాత AI వాడండి, దాని output ఎప్పుడూ test చేయండి.
+1euywt7uk8u	Brainstorming, planning, learning, documentation, architecture, best practices
+e1cw42eszl	Autocomplete, inline chat, errors fix చేయడం, refactoring, comments, formatting. Amazon Q Redshift Query Editor v2, Athena లో natural language నుంచి SQL కూడా generate చేస్తుంది
+1fcfoitmkh8	Prompt structure
+28flzax7sli	<b>Task</b> — ఏం చేయాలి.
+1rbk1yqvrsz	<b>Context</b> — "నేను <b>Redshift</b> / <b>Athena engine v3</b> / <b>PostgreSQL 16</b> మీద data engineer; tables…" (ఎప్పుడూ dialect పేరు చెప్పండి!).
+ctaru019sz	<b>Specifications</b> — include/exclude, format.
+hrll2vfuvh	<b>Role</b> — "senior SQL expert". <b>Tone</b> — "direct".
+x1hcsz4nr2	అడగండి
+1b3xx7g9qjk	Task solve చేయండి
+27rr2uv5ugu	DDL ఇవ్వండి; 3 versions, readability vs performance evaluation అడగండి
+1x8ddut5vuz	Redundancy తీసేయండి, CTEs ఏకీకరించండి, మార్పులు వివరించండి
+pymns060q9	EXPLAIN ANALYZE output paste చేయండి; bottlenecks కనుక్కోండి, fixes సూచించండి
+2aaed7cfbn1	Error + query paste చేయండి; root cause + fix
+2dutni9lhyo	T-SQL → PostgreSQL / Redshift / Trino గా మార్చండి (ISNULL→COALESCE, TOP→LIMIT, GETDATE→now(), DATEADD→INTERVAL/date_add)
+2bcup9pq43	Test data
+11vg611cy5m	Join అయ్యే keys తో నిజమైన INSERTs
+iiwaakh8fz	Interview prep
+u17waqj6qg	Mock interviews, road maps, concepts వివరించడం
+2deypevbnv9	Public chatbot లో schema లేదా data paste చేసే ముందు మీ company rules check చేయండి.

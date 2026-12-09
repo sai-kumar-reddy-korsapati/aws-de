@@ -1,0 +1,101 @@
+t862t5ozyis	Home & ఎలా వాడాలి
+t1p1bq2q6ief	SQL అంటే ఏంటి?
+t17luh6jk4de	Databases రకాలు
+t2121wdxiopm	Tables కలపడం: Joins vs Set Operators
+t1anbnlv9z6e	Data Engineers కోసం Set Operator use cases
+t11309n6y7hl	Functions అంటే ఏంటి?
+tnn4st09w8l	Technique ఎంచుకోవడం
+t23lultfyiu6	Athena ఎలా పని చేస్తుంది
+tf8f7faxz4	Data Warehouse అంటే ఏంటి?
+t25304kvqvh4	SQL కోసం AI assistants వాడటం
+t26meas2t782	AWS DE scenario ప్రశ్నలు
+1wl96plorc5	AWS data engineering interview reference · 114 lessons
+2es0m3eqdb0	AWS Data Engineers కోసం SQL
+j4c9kmkyj5	AWS data engineering interview తాకే ప్రతి SQL concept ఒకే చోట, <b>PostgreSQL</b> లో నేర్పించాం — Amazon RDS, Aurora PostgreSQL వెనుక ఉన్న dialect, Amazon Redshift కి పూర్వీకుడు — <b>Redshift</b>, <b>Athena (Trino)</b> కోసం ప్రత్యేక chapters తో. ఇది Baraa Khatib Salkini పూర్తి SQL course ని అనుసరిస్తుంది, SQL Server నుంచి PostgreSQL కి మార్చి, interviewers అడిగే PostgreSQL internals, AWS patterns ని కలుపుతుంది.
+oo1snoqcaf	<b class="lbl">ఈ page ఎలా వాడాలి</b><ul style="margin:4px 0"><li>ఎడమ menu నుంచి lessons ని వరుసగా <b>చదవండి</b>, లేదా <kbd>/</kbd> తో search చేయండి.</li><li><b>Try it Yourself »</b> మీ browser లోనే sample database మీద <b>నిజమైన PostgreSQL 16</b> run చేసే live editor తెరుస్తుంది. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> run చేస్తుంది. <i>Keep changes</i> tick చేయకపోతే ప్రతి run తర్వాత changes rollback అవుతాయి.</li><li><b>Step-through animations</b> engine row by row ఏం చేస్తుందో చూపిస్తాయి (joins, window functions, indexes, Redshift, Athena, Iceberg, SCD2, CDC మీద మొత్తం 34). <i>Play</i> నొక్కండి లేదా <i>Next</i> తో step చేయండి.</li><li>ప్రతి lesson <b>సులువైన మాటల్లో</b>, <b>Interview లో ఇలా చెప్పండి</b> అనే line తో మొదలవుతుంది.</li><li><b>Exercises</b> మీ query ని expected result తో check చేస్తాయి. ప్రతి chapter <b>Quizzes</b> తో ముగుస్తుంది.</li><li><b>Purple boxes</b> model answers ఉన్న interview ప్రశ్నలు.</li><li>Code boxes కి ఎడమ అంచు రంగు ఉంటుంది: <b>blue</b> = PostgreSQL (ఇక్కడ run అవుతుంది), <b>orange</b> = Redshift, <b>violet</b> = Athena/Trino, <b>grey</b> = పోలిక కోసం SQL Server.</li></ul>
+kn7ycp5qqx	<b class="lbl">Course నుంచి వచ్చింది ఏంటి, add చేసింది ఏంటి</b>Chapters 1–11, warehouse chapter course topics, order, examples ని అనుసరిస్తాయి (PostgreSQL కి మార్చి). Redshift, Athena, RDS, PostgreSQL-internals కి సంబంధించినవన్నీ, JSON, transactions chapters, Interview Kit AWS interviews కోసం add చేసినవి.
+188b8nk7u69	Columns కలపడం: inner, outer, anti, cross, self, LATERAL joins
+1lfcrttykum	UNION, UNION ALL, EXCEPT, INTERSECT, వాటి DE use cases
+21gfbzamvcw	String, number, date/time, NULL functions, CASE — Redshift/Athena equivalents తో PostgreSQL
+7fjnw9j3m4	Indexes, EXPLAIN, statistics, VACUUM, partitioning, 30 best practices
+1g82ttuupoj	ACID, isolation levels, locks, idempotent loads
+16cw66ubukj	Architecture, DIST/SORT keys, COPY/UNLOAD, Spectrum, PostgreSQL నుంచి తేడాలు
+8k53ejk9rn	S3 మీద serverless SQL: Glue catalog, partitions, CTAS, Iceberg, cost &amp; performance
+14nby3cmepq	AWS మీద managed PostgreSQL: extensions, S3 import/export, replication, CDC, zero-ETL
+wudptqebgk	SQL పని కోసం ChatGPT / Copilot / Amazon Q ని బాగా వాడటం
+25m97aeeuif	తప్పక తెలియాల్సిన patterns, dialect cheat sheet, scenario ప్రశ్నలు, rapid-fire Q&amp;A bank
+l3tk505fa6	మీ browser లో free-form PostgreSQL
+f24acngpyl	Course <i>SalesDB</i> PostgreSQL naming (snake_case) లో, ఇంకా చిన్న <i>MyDatabase</i> tables:
+3zpqd80br6	5 (' John' కి కావాలనే ముందు space ఉంది)
+olg63dxg0o	4 (ఒకటి లేని customer 6 ని చూపిస్తుంది)
+1tbkw2jhdcd	5 (self-referencing hierarchy)
+2fl4rhzft65	orders లాంటిదే (addresses లేవు) — కావాలనే duplicates ఉన్నాయి
+13brobhlnfc	Playground తెరవండి »
+t1xpex2wi90g	Changes ఉంచండి
+27dwx0hhdsc	DB reset
+toft6mntvkq	⌂ అన్ని courses
+21dazixj8iq	సులువైన మాటల్లో
+1uhacct1f74	Database data ని ఒక పద్ధతిగా store చేస్తుంది; దాన్ని ప్రశ్నలు అడగడానికి వాడే భాష SQL.
+2fvvqtlpyfh	Interview లో ఇలా చెప్పండి
+uuqs3zgb12	"SQL declarative: నాకు కావాల్సిన result ని నేను వివరిస్తాను, దాన్ని ఎలా తేవాలో optimizer నిర్ణయిస్తుంది. ఆ నిర్ణయాన్ని EXPLAIN తో check చేయగలను."
+rzstklksot	ప్రతిదీ data ని సృష్టిస్తుంది: మీ పేరు, మీ phone, మీ car, మీ bank statements. వ్యక్తులు personal data ని spreadsheets, text files లో ఉంచుతారు; companies దానికి మించిన data సృష్టిస్తాయి, కాబట్టి దాన్ని <b>database</b> లో store చేస్తాయి — data ని access, manage, search చేయడం సులువుగా ఉండేలా <i>పద్ధతిగా</i> store చేసే container.
+1rs0dhb7989	<b>SQL</b> (Structured Query Language, "S-Q-L" లేదా "sequel") అనేది <b>database తో మాట్లాడటానికి</b> వాడే భాష. మీరు SQL లో ప్రశ్న అడుగుతారు; database ఒక result తో answer ఇస్తుంది.
+6bzd88av99	Files బదులు databases ఎందుకు?
+1w5rvy63vc0	Files / spreadsheets
+16740x3npa5	"Total spending" కి answer చెప్పాలంటే ప్రతి file తెరిచి, చేత్తో వెతికి కలపాలి
+1qn0mstjagn	ఒక SQL ప్రశ్న అడగండి, ఒక answer పొందండి
+1izdg34t4ow	పెద్ద data తో పని చేయవు
+1v2dauhs7ga	Millions లేదా billions rows ని handle చేస్తాయి
+150e04hf0db	బలహీనమైన access control
+1z4g5spgdj7	Secure: ఎవరు దేన్ని access చేయాలో మీరు నియంత్రిస్తారు
+23oxrwdrhry	చాలా వాటికి ఒకేసారి database తో పని ఉంటుంది: SQL రాసే వ్యక్తులు, SQL పంపే applications, dashboards ద్వారా SQL generate చేసే BI tools (QuickSight, Power BI, Tableau).
+1b00t4z3zq2	అది ఏంటి
+1syrxbe30qc	AWS మీద
+273jtt7gnmz	Data ని store చేసే container
+10kvicg6j2k	RDS instance లోపల ఒక database
+1sc14f77pf4	Database తో మాట్లాడే భాష
+1ccak4wfyhh	Database ని manage చేసే software: requests ని execute చేసి priority ఇస్తుంది, security enforce చేస్తుంది
+90tzq1vt8n	Database ఉండే machine (లేదా managed service), 24/7 online
+chduj0ltk2	ఒక RDS instance, ఒక Redshift cluster / Serverless workgroup
+s3bhg1p56j	SQL ఎందుకు నేర్చుకోవాలి?
+1okz6kb98cu	<b>Data తో మాట్లాడండి</b> — company data ఎక్కువగా databases, warehouses లోనే ఉంటుంది.
+sdqzkn17c8	<b>ఎక్కువ demand</b> — దాదాపు ప్రతి data job description దీన్ని అడుగుతుంది.
+21v1smknfxl	<b>Industry standard</b> — Glue (Spark SQL), Athena, Redshift, EMR, QuickSight, dbt, Snowflake, Databricks అన్నీ SQL మాట్లాడతాయి.
+pn61uqnw7j	Interview: "SQL is declarative" — అంటే ఏంటి?
+1x62s4hc29w	మీకు <i>ఏ</i> result కావాలో వివరిస్తారు, దాన్ని <i>ఎలా</i> calculate చేయాలో కాదు. ఎలా అనేది (indexes, join algorithm, order) query planner/optimizer నిర్ణయిస్తుంది, ఆ నిర్ణయాన్ని <code>EXPLAIN</code> తో చూడొచ్చు.
+s1vv35djjb	Lesson పూర్తయింది అని mark చేయండి
+ugxm7d41qp	RDS, Aurora నిజమైన PostgreSQL run చేస్తాయి, Redshift analytics కోసం build చేసిన PostgreSQL వారసుడు, Athena S3 మీద Trino SQL మాట్లాడుతుంది.
+xnel3y9czd	"Default గా standard SQL రాస్తాను, అవసరమైనప్పుడే dialect features కి మారతాను: Redshift లో QUALIFY, Athena లో try_cast, PostgreSQL లో ON CONFLICT."
+1fkzp2uwdej	ఈ guide <b>PostgreSQL</b> నేర్పిస్తుంది, ఎందుకంటే AWS data engineer గా మీకు తగిలే SQL లో ఎక్కువ PostgreSQL లేదా దాని దగ్గరి బంధువే:
+1o721ghp7rb	మీ SQL కి దాని అర్థం
+x701p07wd9	నిజమైన PostgreSQL
+y4zctlnb78	ఈ guide లో ప్రతిదీ రాసినట్టే పని చేస్తుంది (OLTP sources, చిన్న marts)
+yahtxh56ix	PostgreSQL 8.0 నుంచి fork అయి, columnar MPP warehouse గా మళ్ళీ build చేశారు
+1ecpn5a4p37	చాలా SELECTs కి PostgreSQL syntax, warehouse-specific DDL (dist/sort keys), COPY/UNLOAD, indexes లేవు, constraints enforce అవ్వవు — <a href="#rs-overview">Redshift chapter</a> చూడండి
+bovjhevnv5	S3 + Glue Data Catalog మీద Trino (ఇదివరకు Presto)
+2ahv2g7d7x0	SELECTs కి PostgreSQL కి దగ్గరగా ఉండే ANSI SQL; date/JSON functions, Hive-style DDL వేరు — <a href="#ath-overview">Athena chapter</a> చూడండి
+nqnajm8t1a	అదే core SELECT, joins, windows; కొన్ని చోట్ల function names వేరు
+2g4uc7fkzk8	T-SQL ని కూడా అర్థం చేసుకునే PostgreSQL
+1re0beey1t1	Aurora కి migrate అవుతున్న SQL Server apps
+v53zpdwnvm	<b class="lbl">Interviews కి rule</b>Default గా standard SQL రాయండి — <code>COALESCE</code>, <code>CASE</code>, <code>LIMIT</code>, <code>||</code>, <code>CAST</code>, window functions, CTEs. ఇవి PostgreSQL, Redshift, Athena అన్నిట్లో run అవుతాయి. Dialect తేడా ముఖ్యమైనప్పుడే చెప్పండి.
+1hvlkr5it2a	Try చేయండి: మీరు నిజమైన PostgreSQL run చేస్తున్నారు
+t2caip0ybt6x	ఇక్కడ run అవుతుంది · PostgreSQL
+1hkl94ys72r	Access pattern ప్రకారం store ఎంచుకోండి: transactions కి relational, analytics కి columnar, fast lookups కి key-value, relationships కి graph.
+1xrneq5z1ej	"OLTP అంటే normalised tables మీద ఎన్నో చిన్న row-level writes; OLAP అంటే columnar, denormalised data మీద కొన్ని పెద్ద scans. ఒకదాని నుంచి మరొకదానికి data తరలించడమే నా పని."
+r7hslu49e6	దేనికి మంచిది
+8bkcaapia9	AWS examples
+286bqhikecp	Keys తో కలిపిన rows, columns tables
+13dx74npscq	Structured business data, transactions
+7rqik6zgoi	Caching, sessions, fast lookups
+25tous8dvpw	Row బదులు column వారీగా store
+po1d9r307s	భారీ data, analytics
+2c8tdo1d2hn	Nodes, relationships
+usp3seyfcj	Networks, fraud, recommendations
+17v4wvsna9o	JSON లాంటి documents, flexible structure
+1as2ypf2ngw	Key-value, column-family, graph, document stores ని కలిపి <b>NoSQL</b> అంటారు; relational databases <b>SQL databases</b>.
+4r80mvw8bd	Interview: OLTP vs OLAP?
+9jokgwr8ig	<b>OLTP</b> — application databases (RDS/Aurora PostgreSQL): ఎన్నో చిన్న reads/writes, normalized tables, row storage, B-tree indexes. <b>OLAP</b> — warehouses, lakes (Redshift, S3 మీద Athena): millions rows ని aggregate చేసే కొన్ని పెద్ద queries, denormalized star schemas, columnar storage. Data engineers OLTP నుంచి OLAP కి data తరలిస్తారు (DMS/CDC, Glue, zero-ETL).
+2fbcshlf9y	Interview: Analytics కి columnar formats ఎందుకు వేగం?
+1zp2wn6ay81	Query కి కావాల్సిన columns మాత్రమే చదువుతుంది; ఒకే column values చాలా బాగా compress అవుతాయి (ఒకేలాంటి data); engines min/max statistics తో blocks skip చేయగలవు (Redshift zone maps, Parquet row-group stats). తక్కువ I/O = వేగం, Athena లో చౌక కూడా (scan చేసిన data కి bill).
+2d9anni8j8k	Instance → database → schema → table → columns, rows. సరైన data type ఎంచుకోండి: అది correctness, storage, speed ని ప్రభావితం చేస్తుంది.
+220q5fnjhgk	"డబ్బుని NUMERIC గా, events ని UTC లో TIMESTAMPTZ గా, semi-structured data ని JSONB గా store చేస్తాను."

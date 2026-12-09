@@ -1,0 +1,159 @@
+tq2orlusbvt	Columns add, rename, retype, drop చేయడం
+289frc2p0mm	కొత్త columns ఎప్పుడూ చివరకే వెళ్తాయి; order మార్చాలంటే table ని మళ్ళీ create చేయాలి. PostgreSQL 11+ లో constant default తో column add చేయడం తక్షణం.
+13goteyd36a	INSERT rows ని VALUES నుంచి గానీ SELECT నుంచి గానీ కలుపుతుంది.
+1znsa6tcwdh	"Bulk data కోసం INSERTs ని loop చేయను: PostgreSQL లో COPY, Redshift లో S3 నుంచి COPY, Athena కి files ని S3 లో పెడితే చాలు."
+t20lmwl6bykl	ఇద్దరు కొత్త customers ని insert చేయండి — multi-row VALUES
+1xvc1ydlil	Column count, value count సరిపోవాలి; order ముఖ్యం — types, constraints సరిపోతే SQL గుడ్డిగా insert చేస్తుంది (country "Max" నుంచి "USA" అనే customer కూడా accept అవుతుంది).
+2g1vygc3gnr	Table order లో ప్రతి column ఇచ్చినప్పుడే column list optional — risky.
+17tt0at72yk	Nullable columns skip చేయొచ్చు; NOT NULL columns చేయలేరు.
+t26ugrz8q8bv	INSERT … SELECT: ఒక table నుంచి మరో table కి data తరలించండి
+tyrplhuabth	రెండో query లేకుండా generate అయిన లేదా మారిన values తిరిగి పొందండి
+vpckwezd06	<b class="lbl">Bulk loading</b>పెద్ద data కి row-by-row INSERTs slow. PostgreSQL files ని <code>COPY table FROM … CSV HEADER</code> తో load చేస్తుంది (psql <code>\copy</code> client-side; RDS లో <code>aws_s3</code> extension వాడండి); Redshift <code>COPY … FROM 's3://…'</code> వాడుతుంది; Athena S3 లో files ని నేరుగా చదువుతుంది.
+im1u9su7t1	UPDATE WHERE కి match అయిన rows లో values మారుస్తుంది. WHERE లేకపోతే ప్రతి row.
+23e1pkkyvjl	"ముందు WHERE ని SELECT గా run చేస్తాను, ఇంకో table నుంచి update చేయడానికి UPDATE … FROM వాడతాను."
+tzxac9qnq5n	ముందు WHERE ని SELECT తో test చేసి, తర్వాత update చేయండి
+1nwdelp8vhq	UPDATE … FROM (ఇంకో table వాడి update)
+t1l67bzxbex9	Join ద్వారా ప్రతి customer country ని staging table కి copy చేయండి
+i88j5i8wxk	<code>IS NULL</code> వాడండి, <code>= NULL</code> ఎప్పుడూ వద్దు. Redshift కూడా UPDATE … FROM support చేస్తుంది; Athena Iceberg tables మీదే UPDATE support చేస్తుంది.
+20dymc3f7mj	DELETE ఎంచుకున్న rows తీసేస్తుంది; TRUNCATE మొత్తం table ని వేగంగా ఖాళీ చేస్తుంది; DROP table ని తీసేస్తుంది.
+1vt9yyahvsd	"PostgreSQL లో DELETE VACUUM కోసం dead tuples వదులుతుంది. Redshift లో TRUNCATE వెంటనే commit అవుతుంది, rollback చేయలేం."
+tufehrb86z7	id > 5 ఉన్న customers ని delete చేయండి
+tnk05vizft4	DELETE … USING (ఇంకో table join చేసి delete) — German customers orders
+t1ex6ndjaxlr	Table ని వేగంగా ఖాళీ చేయండి
+1rspjlz6q3f	ఎంచుకున్న rows
+1zx2tgar8sw	అన్ని rows
+hhotz2txzg	పెద్ద tables మీద speed
+aifnry6fcl	Slow (row by row; VACUUM కోసం dead tuples వదులుతుంది)
+25cxj8nlif6	వేగం (కొత్త ఖాళీ files)
+qact2u2q9t	Table ఉంటుంది
+1bwpv67752x	PostgreSQL లో rollback
+2bujnmvfbap	అవును (transactional)
+h9ijtwwisk	Row triggers fire అవుతాయి
+zbcx6y4h3m	<b class="lbl">Redshift</b>TRUNCATE వెంటనే commit అవుతుంది (rollback చేయలేం), DELETE rows ని mark మాత్రమే చేస్తుంది — <code>VACUUM DELETE</code> తర్వాతే space తిరిగి వస్తుంది.
+1975ahv1gik	Upsert ఒకే step లో కొత్త rows insert చేసి ఉన్నవాటిని update చేస్తుంది.
+27654r6y2ws	"Staging లోకి load చేసి, dedupe చేసి, తర్వాత business key మీద MERGE లేదా INSERT … ON CONFLICT, IS DISTINCT FROM తో — అప్పుడు మళ్ళీ run చేసినా ఏమీ మారదు."
+cfr8kfpfah	Incremental loads కి <b>upsert</b> కావాలి: కొత్త rows insert, ఉన్నవి update.
+t23pycsacihe	Staging batch ని my_customers లోకి upsert చేయండి (unique/PK constraint కావాలి)
+a2216ph5ar	<code>ON CONFLICT DO NOTHING</code> duplicates ని skip చేస్తుంది — సులువైన idempotent insert.
+2c1g976zipj	MERGE / ON CONFLICT తో upsert
+1a0mrxk50i6	Target table, ఈరోజు staging batch.
+t2a0xuzqw6ji	MERGE తో SCD Type 1 sync
+t11o31iwiijz	Redshift MERGE (source లో target కి duplicate keys ఉండకూడదు)
+w4930io9dt	Interview: Idempotent incremental load ఎలా build చేస్తారు?
+ddg132bgjv	Deltas ని (<code>updated_at</code> మీద watermark, DMS / logical replication నుంచి CDC, లేదా EXCEPT/hash compare) staging table లోకి extract చేయండి; తర్వాత business key మీద upsert (MERGE / ON CONFLICT, లేదా ఒకే transaction లో key/partition వారీగా delete-then-insert). అదే batch ని మళ్ళీ run చేస్తే అదే result. Load commit అయిన తర్వాతే watermark record చేయండి.
+29ne6e1x1gt	Interview: IS DISTINCT FROM — ఎందుకు వాడాలి?
+lpesvehob9	ఏ వైపు NULL అయినా <code>a &lt;&gt; b</code> NULL (true కాదు), కాబట్టి NULL నుంచి/NULL కి మార్పులు miss అవుతాయి. <code>a IS DISTINCT FROM b</code> NULLs ని పోల్చగలిగే values గా చూస్తుంది — change detection లో తప్పనిసరి.
+bysyevftdb	Key మీద match: id 1 <b>MATCHED</b>, id 6 <b>NOT MATCHED</b>.
+21fpnddqet	నిజంగా ఏదైనా మారినప్పుడే update చేయండి (<code>IS DISTINCT FROM</code>), అనవసరమైన writes, dead tuples రావు.
+1dgpd5lng4k	కొత్త key ని insert చేయండి. అదే batch మళ్ళీ run చేస్తే ఏమీ మారదు: <b>idempotent</b> load. ముందు source ని dedupe చేయండి, ఎందుకంటే target row రెండు source rows కి match అయితే MERGE fail అవుతుంది.
+14iuap78xy4	1. UPDATE customers SET score = 0; (WHERE లేదు) ఏం చేస్తుంది?
+23af981n75f	NULLs మాత్రమే మారతాయి
+j658se7a4l	ప్రతి row మారుతుంది
+1u6ryhjn68b	2. PostgreSQL లో insert అయిన rows ని ఏ clause ఇస్తుంది?
+1sla4l9awph	3. ON CONFLICT … DO UPDATE లో వస్తున్న row ని ఎలా reference చేస్తారు…
+5tp6rprjk9	4. PostgreSQL లో ఏ statement ని rollback చేయొచ్చు?
+t8wxvuwylu	DELETE మాత్రమే
+1mn1gwyvh18	TRUNCATE, DROP కూడా (DDL transactional)
+1dzyhy9ds4m	BEGIN తర్వాత ఏదీ కాదు
+km0i9ge0s6	SELECT మాత్రమే
+9swtt2aunk	5. Change detection లో IS DISTINCT FROM ఎందుకు వాడాలి?
+27slm39lwa3	అది వేగం
+14dt5faqmt1	అది NULLs ని పోల్చగలిగే values గా చూస్తుంది
+80kwal8vc7	అది case పట్టించుకోదు
+vjt8ujn798	అది sort చేస్తుంది
+13unvnhjzj9	Comparison operators (=, &lt;&gt;, &gt;, &lt;, …) రెండు values ని పోల్చి TRUE, FALSE లేదా UNKNOWN ఇస్తాయి.
+iihc77f73b	"Change detection కి IS DISTINCT FROM వాడతాను, ఎందుకంటే ఏ వైపు NULL అయినా &lt;&gt; UNKNOWN ఇస్తుంది."
+2glkn8ad9py	Condition అంటే <i>expression · operator · expression</i>. ఏ వైపైనా column, value, function, expression లేదా subquery కావచ్చు:
+th7364mpn0u	Germany నుంచి కాని customers
+ty5nwjgh4y4	Score 500 లేదా అంతకంటే ఎక్కువ ఉన్న customers
+1hn8i35vmau	AND కి ప్రతి condition true కావాలి, OR కి ఒకటి చాలు, NOT ఒకదాన్ని తిప్పుతుంది. NULL condition ని UNKNOWN చేస్తుంది.
+jkcts8st2e	"NOT AND కంటే గట్టిగా, AND OR కంటే గట్టిగా bind అవుతాయి, కాబట్టి వాటిని కలిపినప్పుడు ఎప్పుడూ parentheses పెడతాను."
+odvka6zo83	<b>AND</b> — అన్ని conditions true. <b>OR</b> — కనీసం ఒకటి true. <b>NOT</b> — ఒక condition ని తిప్పుతుంది.
+t1jvu55jeaqi	Score 500 కంటే తక్కువ కాదు
+14n1hkkxgew	<b class="lbl">Precedence</b>ముందు NOT, తర్వాత AND, తర్వాత OR. <code>country='USA' OR country='UK' AND score&gt;500</code> అంటే USA OR (UK AND score&gt;500). Parentheses వాడండి.
+gqgcmq7pii	NULL rows WHERE నుంచి ఎందుకు మాయమవుతాయి
+1t71clc3r45	SQL లో మూడు truth values ఉన్నాయి. NULL తో ఏదైనా పోల్చితే TRUE గానీ FALSE గానీ కాదు, <b>UNKNOWN</b> వస్తుంది.
+1p9v4vz8l0p	<b class="lbl">Three-valued logic</b>NULL తో comparison <i>unknown</i>, WHERE <i>true</i> ని మాత్రమే ఉంచుతుంది. కాబట్టి <code>WHERE score &lt;&gt; 0</code> score NULL ఉన్న rows ని వదిలేస్తుంది.
+17jyi2pf1sd	Score 400 కంటే తక్కువ ఉన్న Germany customers ని కనుక్కోండి.
+w5ypznpubq	WHERE <b>TRUE</b> అయిన rows ని మాత్రమే ఉంచుతుంది. FALSE, UNKNOWN రెండూ పోతాయి.
+36gegw5hi6	ఆశ్చర్యం: వ్యతిరేక filter <i>కూడా</i> Anna ని వదిలేస్తుంది. NOT UNKNOWN ఇంకా UNKNOWN నే, కాబట్టి NULL row <b>రెండు</b> వైపులా మాయమవుతుంది.
+1gs93huhugv	NULL ని <code>IS NULL</code> లేదా <code>COALESCE(score, 0)</code> తో explicit గా handle చేయండి. అదే trap: <code>NOT IN (…, NULL)</code> ఏమీ ఇవ్వదు; NOT EXISTS వాడండి.
+2bmspbz1rfr	BETWEEN ఒక range ని check చేస్తుంది, రెండు చివర్లనీ కలుపుతుంది.
+2crvy9v13o2	"Timestamps కి half-open ranges (&gt;= start AND &lt; next day) వాడతాను, అప్పుడు చివరి రోజు ఏదీ పోదు, pruning కూడా పని చేస్తుంది."
+t3owupdaad1	Score 100, 500 మధ్య (రెండు boundaries inclusive)
+t2ei66tm3a5n	అదే explicit comparisons తో — inclusive అని కనిపిస్తుంది
+153z2vvcgn3	<b class="lbl">Timestamp trap</b><code>creation_time BETWEEN '2025-01-01' AND '2025-01-31'</code> 31వ తేదీ అర్ధరాత్రి తర్వాతి ప్రతిదీ miss చేస్తుంది. Half-open ranges వాడండి: <code>&gt;= '2025-01-01' AND &lt; '2025-02-01'</code>. ఇవి Redshift zone maps, Athena partition pruning పని చేసేలా కూడా చేస్తాయి.
+2695plo3ww5	IN ఒక value list లో ఉందో check చేస్తుంది; ఎన్నో ORs కి short form.
+1klf4dhe00x	"List లో NULL ఉంటే NOT IN ఏమీ ఇవ్వదు, కాబట్టి anti-joins కి NOT EXISTS వాడతాను."
+twadcbxn8s8	Germany లేదా USA నుంచి customers
+takkkphonz8	మిగతా అందరూ
+5x4ee1f52t	ఒకే column మీద OR chains ని IN replace చేస్తుంది — చిన్నది, పెంచడం సులువు. PostgreSQL లో <code>= ANY(array)</code> కూడా ఉంది: <code>WHERE country = ANY(ARRAY['Germany','USA'])</code>, parameters తో ఉపయోగకరం.
+1dvfcv6in9y	<b class="lbl">NULL trap</b><code>x NOT IN (1, 2, NULL)</code> <b>ఏ rows</b> ఇవ్వదు. NOT IN subquery NULLs ఇవ్వగలిగితే <code>NOT EXISTS</code> వాడండి.
+tmuju0cnh5m	రుజువు: NULL ఉన్న NOT IN ఏమీ ఇవ్వదు
+f4q17a2co8	LIKE text patterns ని match చేస్తుంది: % ఎన్ని characters అయినా, _ ఒకటి. ILIKE case పట్టించుకోదు; ~ regular expressions వాడుతుంది.
+jnp37qcvvw	"ముందు wildcard B-tree index వాడలేదు; PostgreSQL లో contains-search కి pg_trgm GIN index వాడతాను."
+ussj0qtocu	ఎన్ని characters అయినా (0+)
+mwpratwqm8	Maria, Ma, M — Emma కాదు
+51jpyr4cnf	Martin, Vin, in — Jasmine కాదు
+171ltyqcl8b	Maria, Peter, Ryan — Alice కాదు
+1kg0law2mxe	సరిగ్గా ఒక character
+4b16s76ben	Albert, Rob — Abel, An కాదు
+tjwsrhmc7i5	First name M తో మొదలవుతుంది
+t22zjcbveupq	మూడో position లో 'r'
+1xeij6mgicc	ILIKE — case-insensitive (PostgreSQL, Redshift)
+2a697fifcl7	Regular expressions
+tov2vybfm4z	Vowel తర్వాత 'r' ఉన్న names
+1zznkup2kgv	<b class="lbl">Performance</b>ముందు wildcard (<code>'%gold'</code>) B-tree index వాడలేదు. చివరి wildcards వాడగలవు (<code>text_pattern_ops</code> లేదా C collation తో). Contains-searches కి trigram GIN index (<code>pg_trgm</code>) వాడండి.
+1np26ckanue	first_name 'n' తో ముగిసే customers ని కనుక్కోండి (case-insensitive).
+1ghpv5pdbuy	Joins key వాడి columns ని పక్కపక్కనే కలుపుతాయి; set operators ఒకే shape ఉన్న queries rows ని ఒకదాని కింద ఒకటి పేరుస్తాయి.
+1cu77qydo2l	"ఏ rows నిలవాలో దాని ప్రకారం join ఎంచుకుంటాను: matches మాత్రమే (INNER), ఒక వైపు అన్నీ (LEFT), రెండు వైపులా అన్నీ (FULL)."
+4ynlxt904o	<b>Columns</b> పక్కపక్కనే — వెడల్పు పెరుగుతుంది
+13mhfx52fe2	<b>Rows</b> పేర్చబడతాయి — పొడవు పెరుగుతుంది
+1j6s6fw96v3	Match చేయడానికి key column(s)
+w5ous2w6sh	సమాన సంఖ్యలో columns, compatible types
+2buc61vcn87	ఎందుకు join?
+27l8m8gaei7	Tables లో చెల్లాచెదురుగా ఉన్న data ని ఒక పెద్ద చిత్రంగా <b>మళ్ళీ కలపడానికి</b>.
+26vk318whyl	Lookup/reference table నుంచి ఒక field తో master table ని <b>enrich</b> చేయడానికి.
+1fsv36vl1qh	<b>ఉనికి check</b> — ఒక table ని మరో దానితో filter చేయడం, దాని columns తీసుకోకుండా.
+putzg1jcg2	FROM లో ఉన్న table <b>left</b> table; JOIN లో ఉన్నది <b>right</b> table.
+2363ekco6od	ఒకే జంట tables, ప్రతి join type
+1yk3yijkflw	ప్రతి customer తో ప్రతి order
+11wqmq9y4jp	<code>c.id = o.customer_id</code> మీద join. Ids 1–3 match అవుతాయి. Customers 4, 5 కి orders లేవు; order 1004 లేని customer 6 ని చూపిస్తుంది.
+18ctaqz22xx	<b>INNER</b>: match అయిన జంటలు మాత్రమే. రెండు వైపులా unmatched rows మాయమవుతాయి.
+2ev4azftalr	<b>LEFT</b>: ప్రతి left row ఉంటుంది; match లేకపోతే → right వైపు NULLs.
+wuihnxm1nn	<b>RIGHT</b>: ప్రతి right row ఉంటుంది. చాలా teams దీన్ని tables మార్చి LEFT JOIN గా రాస్తాయి.
+2fz7cpo8e2n	<b>FULL</b>: రెండు వైపుల నుంచీ అన్నీ, జోడి లేని చోట NULLs.
+27zjotzs1pm	<b>Left anti join</b>: NULL-extended rows మాత్రమే ఉంచండి → ఎప్పుడూ order చేయని customers. <code>NOT EXISTS</code> అదే result ఇస్తుంది.
+rw186r80bb	<b>CROSS</b>: condition లేదు, ప్రతి combination. LEFT JOIN కి ముందు grids (products × months) build చేయడానికి ఉపయోగకరం.
+26utahpgnrj	INNER JOIN రెండు tables లో match ఉన్న rows ని మాత్రమే ఇస్తుంది.
+2av5hixjiof	"INNER default, సాధారణంగా అత్యంత చౌకైన join. Columns ని ఎప్పుడూ table aliases తో qualify చేస్తాను."
+2b7r29ozf4n	రెండు tables లో match అయిన rows మాత్రమే. Tables order ముఖ్యం కాదు. <code>JOIN</code> ఒక్కటే అంటే INNER — explicit గా రాయండి.
+tjreicrm7h9	Customers వాళ్ళ orders తో — order చేసిన customers మాత్రమే
+160le5fm059	Customers 4, 5 కి orders లేవు; order 1004 లేని customer ని చూపిస్తుంది — మూడూ మాయమవుతాయి.
+125ikpzly9m	<b class="lbl">Best practices</b>కావాల్సిన columns మాత్రమే select చేయండి; ప్రతి column ముందు table alias పెట్టండి (names clash అయితే తప్పనిసరి); చిన్న aliases వాడండి. రెండు keys కి ఒకే పేరు ఉంటే: <code>JOIN orders USING (customer_id)</code> (PostgreSQL, Redshift, Athena).
+1ptio6m11va	LEFT JOIN left table లో ప్రతి row ని ఉంచి, right వైపు match లేని చోట NULLs నింపుతుంది.
+884w3ngsys	"Right table మీద filter ON లోకి వెళ్ళాలి. WHERE లో పెడితే LEFT JOIN సైలెంట్ గా INNER JOIN అవుతుంది."
+qlqmo8snv9	Left table నుంచి అన్ని rows, right నుంచి matches; match లేకపోతే → right లో NULLs. Order ముఖ్యం.
+t20gntzrx8ev	అన్ని customers, orders లేనివాళ్ళతో సహా
+bl7ryardxd	Course author కి ఇష్టమైనది: analysis master table నుంచి మొదలుపెట్టి, ప్రతి supporting table ని LEFT JOIN చేసి, WHERE తో result ని నియంత్రించండి.
+1d3gmtlt748	RIGHT JOIN right table లో ప్రతి row ని ఉంచుతుంది. ఇది tables మార్చిన LEFT JOIN నే.
+1e7qwtdhi28	"RIGHT JOIN అరుదుగా రాస్తాను; tables మార్చి LEFT JOIN చేస్తే queries చదవడం సులువు."
+t1sfv5zwfd1d	అన్ని orders, customer లేని orders తో సహా
+tcamsdxfk1	Tables మార్చిన LEFT JOIN లాంటి result
+zf7buzk0ky	FULL JOIN రెండు tables నుంచి అన్ని rows ఉంచుతుంది, సాధ్యమైన చోట match చేసి.
+4am8oat1iw	"రెండు sources ని reconcile చేయడానికి FULL JOIN నా tool: ఏ వైపు unmatched rows అయినా NULLs గా కనిపిస్తాయి."
+t1310f6e6lx8	రెండు tables నుంచీ అన్నీ
+8pdmxwf84z	<b class="lbl">Redshift tip</b>Redshift లో FULL JOIN కి equality (hash/merge-joinable) condition కావాలి; non-equi FULL joins fail అవుతాయి.
+28ldhu9nj0u	Anti join మరో వైపు match లేని rows ని ఇస్తుంది.
+22fen3p8hiy	"LEFT JOIN … WHERE right.key IS NULL, NOT EXISTS రెండూ plan లో Anti Join అవుతాయి; NULLs తో NOT EXISTS అత్యంత safe."
+w7wd0l9io9	ANTI JOIN keyword లేదు: సాధారణ join చేసి, మరో వైపు key <code>IS NULL</code> ఉన్న rows ఉంచండి.
+t1q6dms8fd18	ఎప్పుడూ order చేయని customers
+fu4e7vkrul	సమానం, తరచుగా ఇంకా స్పష్టం: <code>WHERE NOT EXISTS (SELECT 1 FROM my_orders o WHERE o.customer_id = c.id)</code> — planner రెండిటినీ <i>Anti Join</i> node గా మారుస్తుంది.
+tue6nwfrtal	Customer లేని orders (LEFT JOIN గా రాసి)
+tkqxtg8fie7	రెండు వైపుల నుంచీ unmatched rows
+2evxmmss441	INNER JOIN లేకుండా inner join
+1pt5tyn30lj	ఎప్పుడూ order కాని products కనుక్కోండి (tables products, orders). అన్ని product columns ఇవ్వండి.
+2ai6z8ewium	CROSS JOIN ప్రతి row ని ప్రతి row తో జత చేస్తుంది (rows × rows).
+jzjuli592k	"Product × month లాంటి పూర్తి grids build చేయడానికి కావాలనే వాడతాను, తర్వాత facts ని LEFT JOIN చేస్తే missing combinations zero గా కనిపిస్తాయి."
+1wiiuiam5sx	ప్రతి row తో ప్రతి row (Cartesian product), ON condition లేదు: 5 × 4 = 20 rows.
+1qubzk8v4ld	నిజమైన వాడకం: facts ని LEFT JOIN చేసే ముందు పూర్తి grid build చేయండి, అప్పుడు missing combinations మాయమవ్వకుండా 0 గా కనిపిస్తాయి.

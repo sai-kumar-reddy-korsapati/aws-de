@@ -10,3 +10,9 @@ The SQL pages are rendered by JavaScript, so the toggle works on the rendered pa
 - `src/wb*.txt` – translations, one per line: `key<TAB>Telugu`.
 - `compile.py wb` → `te_wb/te.json`, which `workbook_build/build.py` embeds into `sql-interview/index.html`.
 - `mkwork.py wb` lists blocks that still have no translation.
+
+## SQL course (sql-de)
+
+- English blocks: `de_en.json` (crawl with `workbook_build/crawl_de.py`), translations `src/de01–de13.txt`, config `cfg_de.json`.
+- Rebuild: `python3 compile.py de && python3 de_build.py` (idempotent; re-injects the toggle into `sql-de/index.html`).
+- Leftovers: `mkdir -p work && python3 mkwork.py de 13000` lists untranslated blocks (remaining ones are code/identifiers kept in English on purpose).

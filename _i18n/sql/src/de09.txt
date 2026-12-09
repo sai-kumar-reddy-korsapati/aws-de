@@ -1,0 +1,160 @@
+3iiidho6ot	<code>CREATE EXTERNAL SCHEMA … FROM POSTGRES</code> ద్వారా live RDS/Aurora PostgreSQL &amp; MySQL ని query చేయండి
+u7vbjrpbr8	System views
+t1ninrnu4trz	అదే task, Redshift flavour
+t12hlnz5hma8	Spectrum: S3 data lake ని query చేసి warehouse tables తో join చేయండి
+2e9eioep406	1. అన్ని చోట్లా join అయ్యే చిన్న dimension table — distribution style?
+1s9w5tlmhhu	2. Redshift లో PRIMARY KEY constraints enforce అవుతాయా?
+1906p0eluhh	లేదు — informational మాత్రమే
+1jz5n9wm3z7	IDENTITY మీద మాత్రమే
+102dxx08iqm	ENCODE తో మాత్రమే
+nho8ibysym	3. S3 నుంచి files load చేయడానికి అత్యంత వేగమైన మార్గం?
+12881pa9636	4. Query results ని S3 కి export చేయడం?
+vacx95yzdf	5. EXPLAIN లో DS_BCAST_INNER అంటే…
+268v8jpbdcz	Inner table అన్ని nodes కి broadcast అవుతుంది
+c7o44pv3pe	Index వాడబడింది
+18p35etqyuf	Result cache అయింది
+1knbpy3hvci	6. string_agg కి Redshift replacement?
+1xkwkxydi33	7. Redshift నుంచి S3 files ని query చేయడం?
+1bifxcu820d	Glue job మాత్రమే
+1x8xem5hv4v	సాధ్యం కాదు
+e1jgolfj3j	Athena S3 లో files మీద నేరుగా Trino SQL run చేస్తుంది; tables Glue Data Catalog లో definitions, scan అయిన data కి డబ్బు కడతారు.
+8sybo8rj2w	"Athena లో cost, speed scan అయిన bytes నుంచి వస్తాయి: Parquet, partitions, కావాల్సిన columns మాత్రమే select చేయడం."
+2chntpmiejl	Athena అంటే <b>S3 లో files మీద serverless, interactive SQL</b>. Engine v3 <b>Trino</b> (ఇంతకుముందు PrestoSQL) ఆధారం, కాబట్టి దాని SQL ANSI/Trino — <b>PostgreSQL కాదు</b>. Table definitions <b>AWS Glue Data Catalog</b> లో ఉంటాయి (DDL Hive-style).
+2czo3lvz4ck	Amazon Athena: query run చేసినప్పుడు ఏం జరుగుతుంది
+1hdee9zfmh0	మీ SQL
+tkmlhbz8agd	CSV, partition filter లేదు
+t1a1fnd8hhr0	Parquet, filter లేదు
+t17y1ylsp8zp	+ 3 columns మాత్రమే
+g90wvklsd7	Scan అయిన TB కి $5 వద్ద ఉదాహరణ numbers. తక్కువ data scan అంటే వేగం, చౌక.
+u5z4vc0sif	Athena serverless: cluster లేదు. SQL ని <b>workgroup</b> లో submit చేస్తారు.
+pxbgtdxjtv	<b>Pricing</b>: scan అయిన data TB కి (~$5/TB, query కి కనీసం 10MB) — లేదా provisioned capacity (DPUs). తక్కువ data scan = చౌక, వేగం.
+mg7jhvo3ns	<b>Schema-on-read</b>: table metadata; data files (CSV, JSON, Parquet, ORC, Avro). External table drop చేస్తే S3 data delete అవ్వదు.
+1uegp1n5nb2	<b>Workgroups</b> users ని వేరు చేస్తాయి, result locations, per-query data limits, engine versions set చేస్తాయి.
+hgtky19zud	Results S3 output location కి రాయబడతాయి; <b>query result reuse</b> ఒకేలాంటి queries ని cache చేయగలదు.
+rtnk7hsu3j	Lambda connectors ద్వారా <b>federated queries</b> (RDS, DynamoDB, Redshift…); <b>Athena for Spark</b> notebooks.
+2ac9wfjqrt0	సాధారణ తప్పు (PostgreSQL అలవాటు)
+aovt88qs8n	<code>DATE '2025-01-01'</code> / <code>CAST(x AS DATE)</code> (<code>::</code> లేదు)
+29t75svc0j4	<code>array_join(array_agg(x), ',')</code> లేదా <code>listagg(x, ',') WITHIN GROUP (ORDER BY x)</code>
+2csmm2roojl	Fail అయ్యే cast → error
+1pt61gmylgo	Double-quoted strings
+2dg9ny4zqx4	Strings single quotes లో; identifiers double quotes లో (DDL backticks వాడుతుంది)
+y5nl2f5qta	ఏ table మీదైనా <code>UPDATE</code>/<code>DELETE</code>
+7j1yu9760b	<b>Iceberg</b> tables మీద మాత్రమే
+z1h0m5ek8i	Athena <b>Glue Data Catalog</b> లో table ని చూస్తుంది: columns, file format, S3 location, partitions. Table కేవలం metadata.
+11nq06j76fb	<b>Partition pruning</b>: <code>WHERE dt = '2025-01-15'</code> తో ఆ folder మాత్రమే list అవుతుంది. Parquet workers కావాల్సిన columns మాత్రమే చదివి, min/max stats వాడి row groups skip చేసేలా చేస్తుంది.
+yxqxiwldzo	Results workgroup S3 output location కి రాయబడి తిరిగి stream అవుతాయి.
+su5p89ecen	మీరు <b>scan అయిన data</b> కి డబ్బు కడతారు, కాబట్టి file format, partitioning, column selection speed controls తో పాటు cost controls కూడా.
+1hna6t4vb41	Athena tables S3 folders మీద metadata; partitions dt=2025-01-15/ లాంటి folder paths కి map అవుతాయి.
+n8pfcr03nd	"Date partitions కి MSCK REPAIR బదులు partition projection వాడతాను, Parquet రాయడానికి CTAS లేదా INSERT INTO."
+to7udsx1uxa	CSV files మీద external table
+tiug43qzhg4	Parquet table + partitions load చేయడం
+t4ij6imti2j	Partition projection — partition management అసలు అవసరం లేదు
+6ftvx8ciab	Partition columns <b>virtual</b> — అవి folder path నుంచి వస్తాయి. ఎప్పుడూ వాటి మీద filter చేయండి: <code>WHERE dt = '2025-01-15'</code>.
+1phjqilkxw1	Glue <b>crawlers</b> schemas ని ఊహించి partitions add చేయగలవు; pipelines లో explicit DDL / projection మంచిది.
+19t71n2iywd	Over-partitioning (ఉదా. చిన్న data మీద hour వారీగా) చిన్న files, slow planning తెస్తుంది.
+1rfhh8dowi	CTAS &amp; INSERT INTO — ETL workhorses
+t1td8g42ovze	Raw CSV ని partitioned, compressed Parquet గా మార్చండి
+1zabew80hl2	తెలుసుకోవాల్సిన limits: ఒక CTAS/INSERT query కి గరిష్టంగా <b>100 partitions</b> రాయగలదు (batches లో loop చేయండి); views support అవుతాయి (<code>CREATE VIEW</code>), plain Hive tables మీద materialized views కాదు.
+19rukib8vhr	Athena functions PostgreSQL నుంచి వేరు: date_add, date_diff, date_format, try_cast, approx_distinct, UNNEST.
+bsu24ls01h	"Messy lake data మీద try_cast, try() మీద ఆధారపడతాను, అప్పుడు ఒక చెడ్డ record మొత్తం query ని fail చేయదు."
+t190beae9tfq	Dates & times
+t1b85e83svwt	Strings, conditionals, safe casting
+tgcvtghasp6	Aggregations & windows (PostgreSQL లాగే + extras)
+t1ittvc2dk4n	Arrays, maps, rows generate చేయడం
+1mj48n2akcm	Iceberg tables S3 లో data కి ACID updates, deletes, MERGE, schema evolution, time travel కలుపుతాయి.
+19ney85nudq	"ప్రతి Iceberg write కొత్త snapshot commit చేస్తుంది. చిన్న files compact చేయడానికి OPTIMIZE, పాత snapshots expire చేయడానికి VACUUM run చేస్తాను."
+1w8eb9pfk9s	S3 లో plain Hive tables Athena దృష్టిలో append-only. <b>Apache Iceberg</b> tables ACID transactions, row-level DML, schema evolution, hidden partitioning, time travel కలుపుతాయి — AWS లో standard lakehouse table format.
+15jsd68q3n0	Iceberg tables: snapshots, row-level changes, time travel
+t27wo22uomht	data-5 (compact అయింది)
+6z5bcqom24	INSERT Parquet data files రాసి <b>snapshot S1</b> commit చేస్తుంది: table ఏ files తో తయారైందో సరిగ్గా list చేసే manifest.
+tft4eafozow	Iceberg table create చేసి మార్చండి
+t1363bngpqnj	Time travel, history, maintenance
+1q3zdm0dzuk	<b class="lbl">సంబంధిత</b>అవే Iceberg tables ని Glue (Spark), EMR, Redshift Spectrum, S3 Tables చదవగలవు/రాయగలవు. Hudi, Delta Lake tables ని కూడా Athena చదవగలదు.
+1s8ay6llpbk	UPDATE files ని ఎప్పుడూ అక్కడే rewrite చేయదు. కొత్త data తో పాటు పాత rows ని mark చేసే <b>delete file</b> కలిపి (merge-on-read), S2 ని atomic గా commit చేస్తుంది. Readers S1 లేదా S2 చూస్తారు, సగం write ఎప్పుడూ కాదు.
+270aybhlfnk	MERGE కూడా అదే చేస్తుంది: upserts, deletes కొత్త files, snapshot S3 అవుతాయి.
+n05zz9z4pj	<b>Time travel</b>: S1 నాటి table చదవండి. Audits, debugging, report ని మళ్ళీ తయారు చేయడానికి ఉపయోగకరం.
+1bhlc3m1aj9	<b>OPTIMIZE</b> ఎన్నో చిన్న/delete files ని తక్కువ పెద్దవిగా compact చేస్తుంది (S4). <b>VACUUM</b> పాత snapshots ని expire చేసి reference లేని files delete చేస్తుంది, దాంతో వాటికి time travel కూడా ముగుస్తుంది.
+pzag5paxl0	తక్కువ scan చేసి Athena ని వేగంగా, చౌకగా చేయండి: columnar files, partitions, పెద్ద files, తక్కువ columns.
+57gi0xqba7	"ఖరీదైన query కి: scan అయిన bytes check చేసి, CTAS తో partitioned Parquet గా మార్చి, చిన్న files compact చేసి, workgroup కి cap పెడతాను."
+2f8z4odarnw	<b>Columnar formats</b> — Parquet/ORC కావాల్సిన columns మాత్రమే చదువుతాయి; CSV/JSON కంటే తరచుగా 80–95% తక్కువ data scan.
+gmmaypvcxy	<b>Compression</b> — Snappy/ZSTD; splittable formats వాడండి.
+1xbne9mc088	సాధారణ filters (date) మీద <b>partition</b> చేసి ఎప్పుడూ partition column మీద filter చేయండి; ఎన్నో partitions కి <b>partition projection</b> వాడండి.
+1crf2zdrx83	<b>File sizes</b> — వేల చిన్న files వద్దు; ~128MB–1GB లక్ష్యం (CTAS/OPTIMIZE తో compact చేయండి).
+1ouom7rj3uo	<b>కావాల్సిన columns మాత్రమే select చేయండి</b>; <code>SELECT *</code> వద్దు.
+1ztn42ejujx	High-cardinality join/filter keys మీద <b>Bucketing</b>.
+2t9lky1c9c	<b>Joins</b> — పెద్ద table left లో, చిన్నది right లో (broadcast); join కి ముందు filter చేయండి.
+v8xtasvs0x	ఖచ్చితత్వం అవసరం లేని చోట <code>approx_distinct</code> / <code>approx_percentile</code> వాడండి.
+otnni2dsue	భారీ results మీద <code>ORDER BY</code> తో <code>LIMIT</code> → window + filter లేదా చిన్న sort వాడండి.
+2trjxnhhls	అదుపు తప్పే queries కి cap పెట్టడానికి workgroup <b>data usage limits</b>; <b>query result reuse</b> వాడండి.
+16har48rh9r	Interview: Athena query చాలా ఖర్చు అవుతోంది — మీరు ఏం చేస్తారు?
+29qxsnf4pwi	Scan అయిన bytes check చేయండి. CTAS తో Parquet గా మార్చండి, date ప్రకారం partition చేసి partition filters enforce చేయండి, తక్కువ columns select చేయండి, చిన్న files compact చేయండి, projection వాడండి, summary tables లోకి pre-aggregate చేయండి, workgroup limits తో cap పెట్టండి.
+1lve387q7vz	Interview: కొత్త load తర్వాత HIVE_PARTITION_SCHEMA_MISMATCH / zero rows?
+126sg6o0ppe	కొత్త partitions register కాలేదు (MSCK REPAIR / ALTER TABLE ADD PARTITION run చేయండి లేదా projection వాడండి), లేదా partition schema table schema కి వేరుగా ఉంది (types align చేయండి, crawler తో partition schema update చేయండి లేదా recreate చేయండి).
+1gpudvmw8k1	1. Athena engine v3 SQL దేని ఆధారం…
+177i5esgcpv	Hive మాత్రమే
+1thyqdw934v	2. Athena (on-demand) ఎలా bill అవుతుంది?
+25xf46ygpzb	గంటకి
+15pm0zg3xd7	Scan అయిన TB కి
+1xymffdajt5	ఇచ్చిన row కి
+2jtk1ovo97	Table కి
+dr16xgfz05	3. చెడ్డ data మీద NULL ఇచ్చే safe cast?
+bm1782q0dc	4. Athena లో ఏ tables UPDATE/DELETE/MERGE support చేస్తాయి?
+24gulbdlrtm	ఏ CSV table అయినా
+yf7z9ymbmq	Partitioned Hive tables
+6peexkmlu3	5. Athena లో date కి 7 రోజులు కలపడం?
+7pfyv2qkz5	6. వేల date partitions manage చేయకుండా ఉండటం?
+1rza3tcvipc	ప్రతిరోజూ MSCK REPAIR
+1801904qkqk	RDS, Aurora managed PostgreSQL; Aurora distributed storage, వేగమైన replicas, serverless scaling కలుపుతుంది.
+1jwmife2yb3	"ఒకే SQL, వేరే operations: ALTER SYSTEM బదులు parameter groups, pooling కి RDS Proxy, top SQL కి Performance Insights."
+71pfypjqjo	మీరు size చేసే EBS volumes (gp3/io2)
+1k31dhtqndw	Distributed, auto-growing storage (volume sizing లేదు), 3 AZs అంతటా 6 copies
+u1yk2zbxm4	Multi-AZ standby (sync); 2 readable standbys తో Multi-AZ cluster
+jmwzj1k758	15 వరకు low-lag readers, వేగమైన failover
+154942bw7km	Read scaling
+24ow91pdbm8	Read replicas (async)
+1f8r7ni7c7v	Reader endpoint replicas ని load-balance చేస్తుంది
+1zqqfttfyta	Serverless v2, Global Database, cloning, backtrack-లాంటి వేగమైన restores, I/O-Optimized
+9kll4dbqws	<b>నిజమైన PostgreSQL</b> — chapters 1–13 లో ప్రతిదీ అలాగే పని చేస్తుంది
+dc6l8vpx7f	Superuser లేదు: మీకు <code>rds_superuser</code> వస్తుంది; settings <code>ALTER SYSTEM</code> తో కాదు, <b>parameter groups</b> ద్వారా మారతాయి.
+2d7ikbvzka0	Endpoint ద్వారా connect అవ్వండి; connection pooling కి <b>RDS Proxy</b> (Lambda!), IAM database authentication, passwords కి Secrets Manager వాడండి.
+sukazqv1w7	Monitoring: <b>Performance Insights</b> / CloudWatch Database Insights (top SQL, wait events), Enhanced Monitoring, <code>pg_stat_statements</code>.
+1uwpk1yhtvj	Backups: automated snapshots + PITR (point-in-time recovery), manual snapshots, snapshot ని S3 కి Parquet గా export.
+t1w9ywoz4nxw	ఏ RDS/Aurora instance మీదైనా మీరు run చేసేవి
+22i9e1kt58q	COPY, aws_s3 extension, pg_dump, DMS లేదా zero-ETL తో RDS data load, export చేయండి.
+24735cusyoc	"S3 నుంచి RDS కి aws_s3.table_import_from_s3 వాడతాను; RDS నుంచి Redshift కి zero-ETL లేదా DMS."
+t2ay0z5uvfb2	COPY / \copy-style loading (psql / ఏ client అయినా)
+tif8xvbwy84	RDS/Aurora: aws_s3 extension తో నేరుగా S3 నుంచి import
+wxhzx3p2vz	DB instance కి S3 access ఉన్న IAM role attach చేయాలి. ఇతర మార్గాలు: migrations కి <code>pg_dump</code>/<code>pg_restore</code>, full load + ongoing replication కి <b>AWS DMS</b>, <b>Glue JDBC</b> jobs, <b>Redshift federated query</b> లేదా <b>zero-ETL integration</b> (Aurora/RDS PostgreSQL → Redshift, near real time, pipelines లేవు).
+1gxegliyk60	CDC WAL నుంచి ప్రతి insert, update, delete ని capture చేస్తుంది, అప్పుడు downstream copies sync లో ఉంటాయి.
+gi7npjmqlj	"Logical replication slot → DMS → S3 లేదా Redshift, తర్వాత key కి latest MERGE. Idle slot disk ని నింపుతుంది కాబట్టి slot lag monitor చేస్తాను."
+1qjwcew3guy	Change Data Capture options
+1jbpkkkfpuf	<b>Logical replication</b>: parameter group లో <code>rds.logical_replication = 1</code> → <code>CREATE PUBLICATION</code> / replication slots. DMS, Debezium (MSK Connect), zero-ETL వాడతాయి.
+c1rqhxnh5	<b>Watermark extraction</b>: <code>WHERE updated_at &gt; :last_watermark</code> — సులువు, hard deletes miss అవుతాయి (soft-delete flags వాడండి).
+54jcsz8u9n	<b>Trigger-based audit tables</b> (chapter 10) — సులువు, write overhead పెరుగుతుంది.
+tzy7c4v5ka6	Publication & watermark pattern
+xz91nufy14	<b class="lbl">Ops gotcha</b>Inactive replication slot WAL ని ఎప్పటికీ ఉంచి RDS instance disk ని నింపగలదు. <code>pg_replication_slots</code>, <code>OldestReplicationSlotLag</code> metric monitor చేయండి.
+13qvrqiadmy	RDS PostgreSQL నుంచి change data capture
+224ldxy8279	full load + ongoing CDC
+o540had6bx	key కి latest
+1zcxh1y3hyd	target లోకి
+94icka5lje	Aurora / RDS → Redshift, pipeline code లేదు
+x8s70ubkv1	Commit అయిన ప్రతి మార్పు PostgreSQL <b>write-ahead log (WAL)</b> లో రాయబడుతుంది.
+1v3i8bcxknl	తెలుసుకోదగ్గ extensions (RDS/Aurora లో support)
+1boeebinf3y	Time ప్రకారం top queries
+1tqdo6yyhgt	S3 import/export, SQL నుంచి Lambda invoke
+1bmae66wq2c	Partition automation, DB లో scheduled jobs
+po7c9q451g	ఇతర PostgreSQL databases ని query చేయడం
+1gfb8hgiwwr	Vector embeddings &amp; similarity search (RAG / GenAI)
+1c0j37wrfu4	Fuzzy search, వేగమైన <code>LIKE '%x%'</code>
+85cm7t47rn	Advanced logical replication
+t1xtgalfwbrc	ఒక్క శ్వాసలో pgvector (RDS/Aurora)
+1p76xqs5acb	SQL లో security
+t18nb205t6o3	Roles, least privilege, row-level security
+wlvxs2sy7r	<b>Logical replication slot</b> WAL ని row-level inserts, updates, deletes గా decode చేసి consumer confirm చేసే వరకు ఉంచుతుంది.
+1i0476pj2r7	<b>DMS</b> ఒకసారి full load చేసి, తర్వాత operation column తో changes ని S3 (లేదా Kinesis/Redshift) కి stream చేస్తుంది.
+109kbcwu0tv	Downstream లో key కి latest change ఉంచి (ROW_NUMBER) target లోకి <b>MERGE</b> చేయండి. Deletes DELETE లేదా soft-delete flag అవుతాయి.
+cy2iajlqqp	ప్రత్యామ్నాయం: <b>zero-ETL</b> Aurora/RDS tables ని near real time లో Redshift లోకి replicate చేస్తుంది. జాగ్రత్త: వాడని slot WAL ఉంచి disk ని నింపగలదు.
+1tbf5piss25	1. RDS PostgreSQL లో max_connections మార్చడం?
+1843lqro6bz	DB parameter group edit చేయండి
+2zwcac5jsh	SSH ద్వారా postgresql.conf
+p478v94yyq	2. S3 నుంచి CSV ని నేరుగా RDS PostgreSQL లోకి import చేయడం?

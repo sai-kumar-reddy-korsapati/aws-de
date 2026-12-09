@@ -1,0 +1,149 @@
+1mg0h4kw9p5	ఒక PostgreSQL <b>instance</b> (ఒక RDS instance) ఎన్నో <b>databases</b> ని host చేస్తుంది; query ఒకసారి ఒక database కి connect అవుతుంది.
+1fqe0u1wr0k	<b>Schema</b> — objects ని group చేసే logical container (<code>sales.orders</code>, <code>bronze.crm_cust_info</code>). Default <code>public</code>; qualify చేయని names కోసం ఏ schemas లో వెతకాలో <code>search_path</code> నిర్ణయిస్తుంది.
+1yr4biqude7	<b>Table</b> — columns (fields) ఏం store అవుతుందో నిర్ణయిస్తాయి, rows (records) data ని ఉంచుతాయి, ఒక cell ఒక value.
+22burwj5muv	<b>Primary key</b> — ప్రతి row ని ప్రత్యేకంగా గుర్తిస్తుంది; lookups, joins కి వాడతారు.
+111hcr6hkgd	తప్పక తెలియాల్సిన PostgreSQL data types
+tbad2eevjh	పూర్ణ సంఖ్యలు (2, 4, 8 bytes)
+s0nypihxwj	Event ids కి BIGINT వాడండి
+2159vpjs45d	Exact decimals
+1mn7uybyplg	డబ్బు. <code>REAL</code>/<code>DOUBLE PRECISION</code> approximate floats
+24eyv4y94zs	PostgreSQL లో TEXT, VARCHAR ఒకేలా perform చేస్తాయి; VARCHAR(n) length check మాత్రమే కలుపుతుంది. అన్నీ UTF-8 (NVARCHAR లేదు)
+1qnmxr52fhf	SQL Server BIT వాడుతుంది
+vr4kzpl8p6	Dates, times
+175jhfrtjms	Events ని TIMESTAMPTZ (UTC-aware) గా store చేయండి
+17il9luu8am	Semi-structured documents
+1t8s1hqfwep	JSONB binary, index చేయొచ్చు — దాన్నే వాడండి
+j76jkfcp11	Athena/Trino లో కూడా ARRAY ఉంది; Redshift SUPER వాడుతుంది
+t2g03jca3vqe	Literals, casting — PostgreSQL :: cast operator
+1rnst2oymip	Interview: TIMESTAMP vs TIMESTAMPTZ?
+zfvfc7mzlm	TIMESTAMP zone లేని wall-clock value ని store చేస్తుంది. TIMESTAMPTZ input ని UTC కి మార్చి session time zone లో చూపిస్తుంది — వేర్వేరు regions నుంచి వచ్చే events కి సరైన ఎంపిక. Pipelines UTC కి normalise చేయాలి.
+63ojtyjbnz	Interview: Primary key vs unique vs foreign key?
+1553i4aeeth	PK: unique + NOT NULL, table కి ఒకటి, unique B-tree index create చేస్తుంది. UNIQUE: duplicates ఉండవు, NULLs allowed (PG15+ లో <code>NULLS NOT DISTINCT</code> లేకపోతే ఎన్నో NULLs). FK: value referenced table లో ఉండాలి. గమనిక: Redshift, Athena వీటిలో దేన్నీ enforce <b>చేయవు</b>.
+1vrr6b7d6ay	DDL structure ని define చేస్తుంది, DML data ని మారుస్తుంది, DQL చదువుతుంది, DCL access ఇస్తుంది, TCL పనిని transactions గా group చేస్తుంది.
+212c7tshrov	"PostgreSQL లో DDL కూడా transactional, కాబట్టి table swap ని BEGIN … COMMIT లో wrap చేయగలను."
+28y9gnl57pk	Structure define చేయడం
+jr36fq4wlm	Data మార్చడం
+6j7f5qtsk8	Data చదవడం
+11260jmtnb1	అంతా లేదా ఏమీ లేని units
+t1dlbdy9o3v2	ఒక transaction: రెండు updates లేదా ఏదీ కాదు
+2aqzy2u9ze0	PostgreSQL లో DDL కూడా transactional: <code>BEGIN; CREATE TABLE …; ROLLBACK;</code> తర్వాత table మిగలదు (MySQL, Oracle, Redshift లో ప్రతి statement కి ఇది నిజం కాదు).
+27svn56deee	Interview: ACID అంటే ఏంటి?
+2coy3tnmsl	<b>Atomicity</b> — అంతా లేదా ఏమీ లేదు. <b>Consistency</b> — ముందు, తర్వాత constraints నిలుస్తాయి. <b>Isolation</b> — concurrent transactions ఒకదాని partial పని మరొకటి చూడవు (PostgreSQL MVCC వాడుతుంది). <b>Durability</b> — commit అయిన changes crashes తట్టుకుంటాయి (write-ahead log, WAL).
+2flhx50hjm2	1. ఏ AWS service PostgreSQL నుంచి fork అయి data ని columns లో store చేస్తుంది?
+x63ozjid88	2. Athena ఏ engine run చేస్తుంది?
+2ai0x3vxixq	3. PostgreSQL లో default schema?
+1zoc8nzzo6p	4. PostgreSQL లో '42'::INT అంటే…
+2codic2miyl	Integer కి cast
+20kqvmbkfud	5. GRANT ఏ statement family లో ఉంది?
+1l701q2wtir	నా answers check చేయండి
+84i0gmrm7z	SELECT columns ని, FROM table ని ఎంచుకుంటాయి. ఇది చదువుతుంది మాత్రమే; ఏదీ మారదు.
+2fo61bb55wg	"Pipelines లో SELECT * వాడను: Redshift, Athena లో ప్రతి అదనపు column కి I/O ఖర్చు, Athena లో డబ్బు ఖర్చు."
+1az7o5suaba	<b>Query</b> అంటే data చదివే <code>SELECT</code> statement; ఇది ఎప్పుడూ data ని మార్చదు. ప్రతి భాగం ఒక <b>clause</b>. అత్యంత సులువైన query: <code>SELECT</code> (ఏ columns), <code>FROM</code> (ఏ table). SQL ముందు FROM, తర్వాత SELECT execute చేస్తుంది.
+t1xvmvofd65m	అన్ని customer data తీసుకోండి
+t215zyiiapdp	ప్రతి customer పేరు, country, score తీసుకోండి
+1t47vngj8iy	<b class="lbl">సాధారణ error</b>చివరి column తర్వాత comma (FROM ముందు <code>score,</code>) syntax error.
+1mz6cj05wfg	Comments, ఎన్నో queries, static values
+1hg1hfdsr1b	<b class="lbl">PostgreSQL identifiers</b>Quotes లేని names lower case కి మారతాయి: <code>SELECT FirstName</code> <code>firstname</code> కోసం వెతుకుతుంది. snake_case వాడండి, తప్పనిసరి అయితే తప్ప quote చేయకండి ("Order Date"). Strings కి single quotes; double quotes identifiers కి మాత్రమే.
+1ngusry3tje	<b class="lbl">Best practice</b>Pipelines లో <code>SELECT *</code> వద్దు: Redshift, Athena (columnar) లో ప్రతి అదనపు column కి I/O ఖర్చు, Athena లో డబ్బు ఖర్చు.
+neo43jqqww	<b class="lbl">psql / DBeaver</b>psql లో database మార్చడానికి <code>\c dbname</code> (<code>USE</code> statement లేదు), tables list కి <code>\dt</code>, ఒక table describe కి <code>\d table</code>.
+16jved89m9b	my_orders లో ప్రతి order order_id, sales తీసుకోండి.
+puwkko8gf8	Answer check చేయండి
+92uio6m2d7	Solution చూపించండి
+1ez5yw65uzx	Condition TRUE అయిన rows ని మాత్రమే WHERE ఉంచుతుంది.
+1b39ccz0add	"WHERE GROUP BY, SELECT కంటే ముందు run అవుతుంది, కాబట్టి aggregates ని, column aliases ని వాడలేదు."
+hoabksrkdf	<code>WHERE</code> condition true అయిన rows ని మాత్రమే ఉంచుతుంది. FROM తర్వాత వెంటనే run అవుతుంది.
+t15lqahfw5uc	Score 0 కాని customers
+t9j7b304p8k	Germany నుంచి customers — text single quotes లో
+19idw6maxd5	PostgreSQL లో string comparison <b>case-sensitive</b>: <code>'germany' = 'Germany'</code> false. Case పట్టించుకోని matching కోసం <code>ILIKE</code> లేదా <code>LOWER()</code> వాడండి (SQL Server collation వల్ల సాధారణంగా case-insensitive — classic migration surprise).
+49crob6oj6	Score 500 కంటే ఎక్కువ ఉన్న customers first_name, score చూపించండి.
+193hkluvjy5	ORDER BY result ని sort చేస్తుంది; రెండో column మొదటిదాని ties ని మాత్రమే విడదీస్తుంది.
+23zuzcdktmt	"PostgreSQL లో NULLs ascending లో చివర, descending లో ముందు వస్తాయి. NULLS LAST తో explicit చేస్తాను."
+t6h2gry0ua0	ఎక్కువ score ఉన్న customers ముందు
+2a8nehselnj	Nested sorting
+nx5berl6m0	రెండో column మొదటిదాని ties ని మాత్రమే విడదీస్తుంది.
+t6ftd0ejvrs	Country ప్రకారం, తర్వాత ప్రతి country లో ఎక్కువ score ముందు
+2d2m0ykfc2o	PostgreSQL NULL ని ఏ value కంటే అయినా పెద్దదిగా చూస్తుంది: ASC లో NULLs <b>చివర</b>, DESC లో <b>ముందు</b> (SQL Server కి వ్యతిరేకం). దాన్ని explicit గా నియంత్రించండి:
+1mheckqrwgj	my_customers ని score తక్కువ నుంచి ఎక్కువకి sort చేసి list చేయండి.
+p3mjewsjqq	GROUP BY ఎన్నో rows ని group కి ఒక row గా మారుస్తుంది, aggregates ప్రతి group ని summarise చేస్తాయి.
+1f1vcil5uvi	"ఎంచుకున్న ప్రతి column GROUP BY లో గానీ aggregate లోపల గానీ ఉండాలి, ఎందుకంటే ప్రతి group ఒక row మాత్రమే ఇస్తుంది."
+1r1um6ckhap	<code>GROUP BY</code> ఒకే value పంచుకునే rows ని ఒక row గా కలిపి, group కి మరో column ని aggregate చేస్తుంది.
+1n60uk0s01w	GROUP BY rows ని group కి ఒక row గా కుదిస్తుంది
+fp3h1xvoci	Step-through animation
+14cgmxyujqx	GROUP BY country — rows buckets లోకి వెళ్తాయి
+1xens9md9wq	ఐదు detail rows.
+t1uaja5d7jeg	Country వారీగా total score, customers సంఖ్య
+1cyjz8xhmq9	<code>AS</code> ఈ query లో మాత్రమే ఉండే alias create చేస్తుంది.
+29ne2e1ua8n	<b class="lbl">GROUP BY rule</b>ప్రతి SELECT column aggregate అవ్వాలి లేదా GROUP BY లో ఉండాలి. Group చేయకుండా <code>first_name</code> ని SELECT లో కలిపితే fail అవుతుంది (<i>column must appear in the GROUP BY clause or be used in an aggregate function</i>). PostgreSQL లో exception: table primary key మీద group చేస్తే దాని ఇతర columns select చేయొచ్చు.
+8zmiey56e8	<b class="lbl">PostgreSQL shortcut</b>Position లేదా alias తో group చేయొచ్చు: <code>GROUP BY 1</code>, <code>GROUP BY country</code>. Redshift aliases, positions రెండూ accept చేస్తుంది; Athena positions accept చేస్తుంది కానీ aliases కాదు. ఉపయోగకరం, కానీ చదవడం కష్టం.
+13rt56qsse5	my_customers లో country వారీగా average score కనుక్కోండి (columns: country, avg_score).
+1j4l1l5o9ym	ఒకే country పంచుకునే rows ఒకే bucket లోకి వెళ్తాయి.
+26cbfoauzof	ప్రతి bucket <b>ఒక row</b> అవుతుంది. అందుకే ప్రతి SELECT column group లేదా aggregate అవ్వాలి: bucket కి first_name కి రెండు వేర్వేరు values ఉన్నాయి, PostgreSQL ఒకటి ఎంచుకోలేదు.
+1akzcjf5y5b	WHERE grouping కి ముందు rows ని filter చేస్తుంది; HAVING తర్వాత groups ని.
+1hmtd13lxi5	"Condition aggregate వాడితే HAVING లోకి; లేకపోతే WHERE లోకి, అది చౌక ఎందుకంటే rows ని ముందే తీసేస్తుంది."
+t5r5p07h7on	Country వారీగా average score, 0 scores వదిలేసి, 430 పైన averages ఉంచి
+j84ia6iyk5	GROUP BY ముందు
+1zp50l8ejsh	GROUP BY తర్వాత
+28whii0fggx	Aggregates allowed
+rwy8zyv0pe	PostgreSQL HAVING లో SELECT alias ని allow చేయదు (<code>HAVING avg_score &gt; 430</code> fail అవుతుంది) — expression ని మళ్ళీ రాయండి.
+wk69edhel5	Total score 800 కంటే ఎక్కువ ఉన్న countries చూపించండి (columns: country, total_score).
+16gdimanazp	DISTINCT duplicate rows తీసేస్తుంది; DISTINCT ON key కి మొదటి row ఉంచుతుంది (PostgreSQL మాత్రమే).
+1ob63z5v3cs	"DISTINCT కి sort లేదా hash ఖర్చు, కాబట్టి 'ఎందుకైనా మంచిది' అని add చేయను. Key కి latest row కోసం ROW_NUMBER వాడతాను, అది ప్రతి engine లో పని చేస్తుంది."
+t10ihzc5ktvo	Countries unique list
+266b3ibpng9	DISTINCT కి sort లేదా hash ఖర్చు. Already unique అయిన data మీద (id లాంటిది) "ఎందుకైనా మంచిది" అని add చేయకండి.
+1r9apz7pa3g	DISTINCT ON (PostgreSQL మాత్రమే)
+kx3jpem8oi	ORDER BY ప్రకారం <b>group కి మొదటి row</b> ఉంచుతుంది — "key కి latest row" కోసం compact మార్గం. Redshift, Athena లో లేదు; అక్కడ ROW_NUMBER వాడండి (<a href="#ranking">Ranking</a> చూడండి).
+t21rnw7p4jdm	Archive లో ప్రతి order latest version
+15koafaf208	LIMIT మొదటి N rows మాత్రమే ఇస్తుంది, కాబట్టి అర్థవంతమైన top-N కోసం దాన్ని ORDER BY తో కలపండి.
+d0xgv4v01a	"OFFSET paging ప్రతి page తో slow అవుతుంది; keyset pagination వాడతాను: WHERE id &gt; :last ORDER BY id LIMIT n."
+2xuw49fair	PostgreSQL, Redshift, Athena <code>LIMIT n</code> వాడతాయి (SQL Server <code>TOP n</code>). ANSI form <code>FETCH FIRST n ROWS ONLY</code> PostgreSQL లో కూడా పని చేస్తుంది.
+t2d35w9kav5m	Score ప్రకారం top 3 customers
+t1v773d6vim9	అదే, ANSI style, OFFSET తో paging కూడా
+tfwrruu8s5a	SQL Server equivalent
+k9yklw5vt9	LIMIT + ORDER BY Top-N, Bottom-N analysis ఇస్తుంది. పెద్ద tables explore చేసేటప్పుడు LIMIT వాడండి — ORDER BY full read ని బలవంతం చేయనప్పుడు Athena లో cost కూడా తగ్గిస్తుంది.
+1warqgrms4s	<b class="lbl">Ties</b><code>FETCH FIRST 3 ROWS WITH TIES</code> (PostgreSQL 13+) 3వ దానితో tie అయిన rows ని కూడా ఇస్తుంది.
+1oyzcl8fetv	Interview: పెద్ద tables మీద OFFSET pagination ఎందుకు slow?
+12350lnhix4	Database skip చేసిన అన్ని rows ని ఇంకా చదివి పారేస్తుంది. బదులుగా keyset pagination వాడండి: <code>WHERE id &gt; :last_seen_id ORDER BY id LIMIT 100</code>, అది index వాడుతుంది.
+1ezp098wy8j	my_customers నుంచి score ప్రకారం అతి తక్కువ 2 customers తీసుకోండి.
+bsa2newm8a	మీరు SELECT ముందు రాస్తారు, కానీ database FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT గా run చేస్తుంది.
+1w2inwk75xp	"ఆ order నే alias rules ని వివరిస్తుంది: alias ORDER BY లో పని చేస్తుంది కానీ WHERE లో కాదు, window functions ని బయటి query లో filter చేస్తారు."
+26448putkxo	PostgreSQL నిజంగా SELECT ని ఎలా run చేస్తుంది
+1wme76pzzqm	WHERE తర్వాత · 5 rows
+imio27r22a	aggregate, తర్వాత HAVING
+b1r020xtf	LIMIT 1 → final result
+22fcjbf7f5x	<b>FROM ముందు run అవుతుంది.</b> Engine source rows ని load చేస్తుంది. మీరు ముందు <i>రాసే</i> clause (SELECT) ముందు run అయ్యేది కాదు అని గమనించండి.
+s36pu7ibn4	SELECT WHERE తర్వాత run అవుతుంది కాబట్టి column alias ని WHERE లో వాడలేరు — కానీ ORDER BY లో వాడొచ్చు. Window functions step 5 లో calculate అవుతాయి, కాబట్టి వాటి మీద subquery/CTE తో filter చేస్తారు (లేదా Redshift <code>QUALIFY</code>).
+diirbeidwh	Position ప్రకారం rows
+1ebum1l8b25	Aggregation కి ముందు rows
+275ebel8wf0	Aggregation తర్వాత groups
+17q5gf55d5	<b>WHERE ఒక్కొక్క row ని filter చేస్తుంది</b>, ఏ grouping కంటే ముందే. 5 shipped orders పోతాయి. SELECT నుంచి column aliases ఇంకా ఉనికిలో లేవు, అందుకే వాటిని ఇక్కడ వాడలేరు.
+1j6bwi79po6	<b>GROUP BY</b> ఒకే customer_id ఉన్న rows ని ఒక bucket లో పెడుతుంది (group కి ఒక రంగు).
+1fxbmaknsex	ప్రతి bucket ఒక row గా కుదించబడి aggregates calculate అవుతాయి. <b>HAVING groups ని filter చేస్తుంది</b>: customer 2 (35) <code>&gt; 40</code> fail అవుతుంది.
+22b27agvsi8	<b>SELECT</b> ఇప్పుడు output columns ఎంచుకుని <code>total</code> alias create చేస్తుంది. Window functions కూడా ఇక్కడే calculate అవుతాయి.
+1x2214qn44c	<b>ORDER BY</b> SELECT తర్వాత run అవుతుంది, కాబట్టి alias ని వాడ<i>గలదు</i>. 50 దగ్గర tie ని customer_id విడదీస్తుంది — order ముఖ్యమైనప్పుడు ఎప్పుడూ tie-breaker add చేయండి.
+1xjs0gb53e4	<b>LIMIT</b> చివరిది. Interview line: <i>FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT</i>.
+2scvuvphx2	1. ఏ clause ముందు execute అవుతుంది?
+rph3utn55k	2. SQL Server TOP 5 కి PostgreSQL equivalent?
+xserlboz1g	3. PostgreSQL లో WHERE country = 'usa' 'USA' కి match అవుతుందా?
+1w7wselyjp8	లేదు — comparison case-sensitive
+2722eb09adt	Index ఉంటేనే
+k7i6iqdeh4	Redshift లో మాత్రమే
+1xp0do5lmj0	4. PostgreSQL లో ORDER BY score ASC లో NULLs ఎక్కడ వస్తాయి?
+uaie158ih1	5. DISTINCT ON ఎక్కడ ఉంది…
+l031m87pek	PostgreSQL లో మాత్రమే
+11e02nhmop2	అన్ని databases
+vwwtq4bvkk	SQL Server లో మాత్రమే
+1gtt24tbik7	CREATE TABLE columns, types, data ని కాపాడే rules (constraints) ని define చేస్తుంది.
+2cp6m7nb3rk	"Surrogate keys కి GENERATED ALWAYS AS IDENTITY వాడతాను, ids gap-free అని ఎప్పుడూ అనుకోను."
+t95nsyg4w85	Identity key, constraints తో table create చేయండి
+1hia4minxvj	Value తప్పనిసరి
+20vv9c2ueg6	Unique + not null (unique index create చేస్తుంది)
+f55ymczs94	Duplicates ఉండవు
+2evuayjwofj	Parent table లో ఉండాలి; <code>ON DELETE CASCADE</code> optional
+mxnafsqcyr	ఒక rule ని పాటించాలి
+1dpqkssbrcy	ఏదీ ఇవ్వనప్పుడు value
+1tjxt2zvmfp	Auto-number (SQL Server: IDENTITY(1,1); Redshift: IDENTITY(1,1))
+1fahcwaztmf	<b class="lbl">Tip</b>DDL అంతా Git లో ఉంచండి (లేదా migrations: Flyway, Liquibase, dbt). <code>pg_dump --schema-only</code> live database నుంచి CREATE scripts ని మళ్ళీ తయారు చేస్తుంది.
+166wdcb1ohy	Interview: SERIAL vs IDENTITY?
+3ed1maxteh	SERIAL ఒక sequence, default create చేసే shorthand; IDENTITY SQL-standard మార్గం (PostgreSQL 10+), sequence ని column కి కట్టేస్తుంది, GENERATED ALWAYS తో పొరపాటున manual inserts ని ఆపుతుంది. Rollbacks తర్వాత sequences కి gaps ఉంటాయి — consecutive ids అని ఎప్పుడూ అనుకోకండి.
+p5o0r5svfu	ALTER ఉన్న table ని మారుస్తుంది; DROP దాన్ని పూర్తిగా తీసేస్తుంది.
+10s5ma96c8l	"PostgreSQL 11+ లో nullable column లేదా constant default ఉన్న column add చేయడం తక్షణం; type changes మొత్తం table ని rewrite చేయొచ్చు, కాబట్టి వాటిని plan చేస్తాను."

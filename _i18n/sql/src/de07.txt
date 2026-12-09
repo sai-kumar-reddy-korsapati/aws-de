@@ -1,0 +1,167 @@
+1yqx8mwc7cq	=, &lt;, &gt;, BETWEEN, ORDER BY, LIKE 'abc%'
+63ys6d5qtq	Equality మాత్రమే
+1jxhzkvhvu1	Geometry (PostGIS), ranges, nearest-neighbour
+qskgya668j	సహజంగా time order లో ఉండే భారీ append-only tables — block ranges కి చిన్న index
+t2b09jrht5ps	ఎన్నో రకాలు create చేయండి
+qmjcizrtbj	Clustered vs non-clustered (course SQL Server concepts)
+18lpiv1iguw	SQL Server <b>clustered</b> index = key ప్రకారం physically sort అయిన table (table కి ఒకటి); <b>non-clustered</b> = pointers తో వేరే structure.
+z182z5kurx	PostgreSQL tables ఎప్పుడూ <b>heaps</b>; ప్రతి index "non-clustered". <code>CLUSTER table USING idx</code> ఒకసారి reorder చేస్తుంది (maintain చేయదు).
+1cr5pkkr2o6	<b>Columnstore</b> (SQL Server) ≈ Redshift native columnar storage; PostgreSQL row-store.
+7jb150nw6a	Composite index — leftmost prefix rule
+1xfx5rxcryc	<code>(a, b, c)</code> మీద index <code>a</code>, <code>a,b</code>, <code>a,b,c</code> మీద filters కి సహాయపడుతుంది — <code>b</code> ఒక్కదానికి కాదు. ఎక్కువగా filter చేసే (equality) column ని ముందు పెట్టండి.
+78hkdugzh8	Index వాడబడనప్పుడు
+29faok1b611	Expression index లేకుండా column మీద function (<code>WHERE lower(name)=…</code>); implicit casts.
+18su168qiuv	<code>LIKE '%abc'</code> (ముందు wildcard) — <code>pg_trgm</code> GIN వాడండి.
+dqfbfjmxti	తక్కువ selectivity — table లో చాలా భాగం చదవాలంటే seq scan చౌక.
+zjun9wbb3	పాత statistics.
+trhvie29ogf	Index usage monitor చేయండి — వాడని indexes కనుక్కోండి
+1shz76jn7mf	<b class="lbl">AWS లో</b>RDS/Aurora PostgreSQL: పైవన్నీ. <b>Redshift</b> లో <b>indexes లేవు</b> — sort keys, zone maps, distribution వాడుతుంది. <b>Athena</b> లో indexes లేవు — partitions, columnar formats, file pruning వాడుతుంది.
+16fb0np9r2d	<code>CREATE INDEX … (order_id)</code> తో: root నుంచి మొదలుపెట్టి 520 ఉన్న range ని follow చేయండి.
+1xplmyun52y	ప్రతి level range ని తగ్గిస్తుంది. బిలియన్ rows B-tree కూడా దాదాపు 4–5 levels లోతు మాత్రమే.
+e20q5d5vy9	Leaf సరిగ్గా heap page ని చూపిస్తుంది. మొత్తం table బదులు కొన్ని reads. ఖర్చులు: అదనపు storage, slow INSERT/UPDATE, ఎందుకంటే ప్రతి index maintain అవ్వాలి.
+1j3elxcyqq0	EXPLAIN optimizer ఎంచుకున్న plan చూపిస్తుంది; EXPLAIN ANALYZE దాన్ని run చేసి నిజమైన times, row counts చూపిస్తుంది.
+17l83b5d6z3	"Plans ని inside-out చదువుతాను, estimated, actual rows మధ్య పెద్ద gaps, selective filters మీద sequential scans, disk కి spill అయ్యే sorts కోసం చూస్తాను."
+t1rc72v7jqf6	Plan చదవండి
+t1gtm0cbso5g	EXPLAIN ANALYZE నిజంగా run చేసి real time & rows report చేస్తుంది
+1dblgl39939	<b class="lbl">ఈ playground గురించి</b>In-browser PostgreSQL (PGlite) చిన్న tables కి వింత costs (10000000000 లాంటివి) report చేస్తుంది; numbers కాదు, plan <i>shape</i> చదవండి.
+m84zfpyqgw	EXPLAIN plan చదవడం (inside-out)
+1oizv69h9lb	in-memory hash table
+g24delev3h	filter → 10 లో 5 rows
+8fcil0w4bd	ప్రతి order కి hash ని probe చేయండి
+2ajdp9yooiw	group &amp; sum
+6v7hr1qhqv	Plans ని <b>అత్యంత indent</b> అయిన node నుంచి బయటకి చదవండి. ముందు చిన్న table (customers) scan అయి in-memory <b>hash table</b> లోకి load అవుతుంది.
+8sftzexplv	తెలుసుకోవాల్సిన plan nodes
+2awm2vy8dhx	మొత్తం table చదువుతుంది (చిన్నవాటికి / చాలా rows కి సరే)
+1b6pxv5v61w	Index వాడుతుంది; index-only heap ని తాకదు (covering + visibility map)
+wifn2zfr0t	Index(es) నుంచి matches సేకరించి, తర్వాత pages ని order లో చదువుతుంది
+2147z192d8z	చిన్న outer × indexed inner
+qk7rumwoot	చిన్న వైపు hash build చేస్తుంది — పెద్ద unsorted equi-joins
+z77kk0zgp2	రెండు inputs sorted
+n1kfguszy	Red flags
+1degyifp0c2	Estimated rows ≫≠ actual rows → పాత stats → <code>ANALYZE</code>.
+1b9j8kwe10e	Sort disk కి spill అవ్వడం ("external merge") → <code>work_mem</code> పెంచండి లేదా index.
+2aycpu5yqdt	Selective filter కి పెద్ద table మీద seq scan → missing index.
+2abegd91pyl	భారీ outer side తో nested loop.
+t25eo5hdj7ez	Redshift EXPLAIN — data movement కోసం చూడండి
+tl2w12o2slf	Athena: EXPLAIN / EXPLAIN ANALYZE distributed plan చూపిస్తాయి; console scan అయిన data చూపిస్తుంది
+1no3ogqphww	తర్వాత పెద్ద table scan అవుతుంది. Scan సమయంలోనే WHERE apply అయిందని Filter line చూపిస్తుంది.
+1br1842ngex	<b>Hash Join</b>: ప్రతి orders row తన customer కోసం hash table ని probe చేస్తుంది. పెద్ద, unsorted equi-joins కి మంచిది.
+2fiweromocl	<b>HashAggregate</b> GROUP BY చేస్తుంది. <code>EXPLAIN ANALYZE</code> తో ప్రతి node దగ్గర estimated vs actual rows పోల్చండి. పెద్ద తేడా అంటే పాత statistics, కాబట్టి <code>ANALYZE</code> run చేయండి.
+11l30ldi278	PostgreSQL పాత row versions ఉంచుతుంది (MVCC); VACUUM వాటిని శుభ్రం చేస్తుంది, ANALYZE statistics refresh చేస్తుంది.
+de4ri1kn57	"Autovacuum bloat ని, transaction-ID wraparound ని నివారిస్తుంది. పెద్ద loads తర్వాత planner కి fresh stats ఉండేలా ANALYZE run చేస్తాను."
+jr2vzdkup8	PostgreSQL <b>MVCC</b> వాడుతుంది: UPDATE కొత్త row version రాస్తుంది, DELETE పాతదాన్ని dead గా mark చేస్తుంది. <b>VACUUM</b> తిరిగి తీసుకునే వరకు dead tuples ఉంటాయి.
+9hfwya99nn	MVCC: updates కొత్త row versions create చేస్తాయి
+lg3i61edxq	101 కి ముందు మొదలైన reader → 350 చూస్తాడు
+2bx261czj0b	101 తర్వాత మొదలైన reader → 400 చూస్తాడు
+popnkzd0vi	VACUUM తర్వాత heap page
+1si03d5ao29	VACUUM: dead tuples తిరిగి తీసుకోవడం
+bdwr3eykwr	ANALYZE: statistics refresh
+17nvjcs6v3w	Freezing XID wraparound ని నివారిస్తుంది
+1qhgc8rlqs1	Transaction 100 ఒక row ని INSERT చేస్తుంది. <code>xmin</code> = ఈ version create చేసిన transaction.
+1bzspp77lb7	<code>VACUUM</code> — dead tuples ని reuse కోసం తిరిగి తీసుకుంటుంది (reads/writes మీద lock లేదు). <code>VACUUM FULL</code> table ని rewrite చేస్తుంది (exclusive lock).
+n79bq0bx4d	<code>ANALYZE</code> — planner statistics refresh చేస్తుంది (row counts, value distribution). Bulk loads తర్వాత run చేయండి.
+ojskd3wmce	<b>Autovacuum</b> రెండూ automatic గా చేస్తుంది; hot tables కి table వారీగా tune చేయండి.
+2ftaasqq01t	<b>Transaction ID wraparound</b> — vacuum పాత rows ని freeze కూడా చేస్తుంది; పట్టించుకోకపోతే emergency shutdown తప్పదు. Classic RDS ops interview topic.
+1zjl19kwn4p	<b>Bloat</b> — dead tuples వల్ల live data కంటే పెద్దగా ఉండే tables/indexes.
+tifjgae6yxt	ఉపయోగకరమైన monitoring queries (RDS/Aurora మీద run చేయండి)
+t1cbua7fk8sb	Redshift maintenance
+280whbn7hjr	Transaction 101 score ని UPDATE చేస్తుంది. PostgreSQL overwrite <b>చేయదు</b>: v1 మీద <code>xmax</code> stamp వేసి కొత్త version v2 రాస్తుంది.
+dz6vqrp39k	ప్రతి query తన <b>snapshot</b> కి సరిపడే version చూస్తుంది, కాబట్టి readers writers ని ఎప్పుడూ block చేయరు, writers readers ని block చేయరు.
+2fco4zscj40	DELETE (transaction 102) <code>xmax</code> మాత్రమే set చేస్తుంది. ఇప్పుడు రెండు versions <b>dead tuples</b>: space ఇంకా వాడబడుతోంది, అదే bloat.
+ugdy9yawli	<b>VACUUM</b> (autovacuum) dead space ని reusable గా mark చేస్తుంది. Redshift లో అదే ఆలోచన: DELETE rows ని mark చేస్తుంది, VACUUM తిరిగి తీసుకుని re-sort చేస్తుంది.
+xswbyepm2k	Partitioning పెద్ద table ని key ప్రకారం ముక్కలుగా విభజిస్తుంది, అప్పుడు queries అనవసర ముక్కలని skip చేయగలవు.
+o9jakjw4f5	"Partition key ని function లో wrap చేయకుండా filter చేస్తేనే pruning పని చేస్తుంది; పాత partitions drop చేస్తే retention తక్షణం."
+1zd4gkzn242	ఒక పెద్ద table ని key (సాధారణంగా date) ప్రకారం చిన్న physical ముక్కలుగా విభజిస్తుంది. Key మీద filter చేసే queries అనవసర partitions ని skip చేస్తాయి (<b>partition pruning</b>); పాత data ని తక్షణం drop చేయొచ్చు.
+t1aunag4a43y	Declarative range partitioning (PostgreSQL 10+)
+14ew8rzjiia	Partition pruning
+tcnr4yb8ptc	scan అయిన partitions
+hca6anpmox	తక్షణం, DELETE లేదు, VACUUM లేదు
+1gbac6yl3yf	ఒక logical table, నెల వారీగా నాలుగు physical partitions. Filter లేదు, కాబట్టి ప్రతి partition చదవబడుతుంది.
+12it1uu7g8k	Types: <b>RANGE</b> (dates), <b>LIST</b> (country/region), <b>HASH</b> (సమానంగా పంచడం).
+qqhpnrn7pu	Retention: <code>ALTER TABLE orders_part DETACH PARTITION orders_2025_01; DROP TABLE orders_2025_01;</code> — భారీ DELETE తో పోలిస్తే తక్షణం.
+869i80t6dv	Partition creation ని <b>pg_partman</b> తో automate చేయండి (RDS లో ఉంది).
+1iawdukamqu	Primary keys/unique indexes లో partition key ఉండాలి.
+1evmdtu7mlo	Data ఎలా "partition" అవుతుంది
+km139mkbby	Declarative partitions (పైన)
+byqfueb8sa	Local tables కి partitions లేవు — <b>sort keys</b> + zone maps blocks ని prune చేస్తాయి; Spectrum external tables కి S3 partitions ఉంటాయి
+17vm0xzcjtq	Hive-style S3 folders <code>s3://…/year=2025/month=01/</code>, partition projection; Iceberg hidden partitioning
+241gblq451x	<b>Partition key</b> మీద సాధారణ range తో filter చేస్తే planner మిగతా partitions ని skip చేస్తుంది. EXPLAIN <code>orders_2025_02</code> మాత్రమే చూపిస్తుంది.
+1md6zxk1pd1	Key ని function లో wrap చేస్తే pruning పోతుంది: అన్ని partitions scan అవుతాయి. Redshift sort keys, Athena partitions కి కూడా ఇదే rule.
+2foltkht3vj	Retention metadata operation అవుతుంది: లక్షల rows delete చేయడం బదులు ఒక నెలని detach చేసి drop చేయండి.
+t6acqomxax	తక్కువ data చదవండి, ముందే filter చేయండి, keys మీద join చేయండి, filter చేసే columns మీద functions వద్దు, EXPLAIN తో కొలవండి.
+kehuwkuzdn	"Slow query కి నా మొదటి మూడు checks: కావాల్సిన columns మాత్రమే చదువుతోందా, filter sargable నా, statistics fresh గా ఉన్నాయా."
+2847vqc8bqz	Data fetch చేయడం
+1n9438ua6j3	కావాల్సిన columns మాత్రమే select చేయండి — <code>SELECT *</code> వద్దు (columnar Redshift/Athena లో చాలా ముఖ్యం: scan అయిన ప్రతి column కి డబ్బు కడతారు).
+1b2fdwvmbl9	అనవసర <code>DISTINCT</code>, <code>ORDER BY</code> వద్దు.
+c66lujuhlq	Explore చేసేటప్పుడు <code>LIMIT</code> వాడండి.
+1lke9iogx8s	తరచుగా filter చేసే columns కి index (RDS/Aurora); sort keys (Redshift); partition columns (Athena).
+29x0lb009o0	Filter చేసే columns ని functions లో wrap చేయకండి — <code>WHERE EXTRACT(YEAR FROM order_date) = 2025</code> బదులు <code>WHERE order_date &gt;= DATE '2025-01-01' AND order_date &lt; DATE '2026-01-01'</code> (sargable).
+1jnk6n6i97x	ముందు wildcards <code>LIKE '%x'</code> వద్దు.
+1p8qo2pqlwd	ఎన్నో <code>OR</code>s బదులు <code>IN</code> వాడండి.
+1g1vqavlhwu	Join types అర్థం చేసుకోండి; INNER సాధారణంగా అత్యంత చౌక.
+1amss668dau	WHERE లో comma joins కాదు, explicit ANSI joins వాడండి.
+1ufwk2gy3k3	Join keys కి index (లేదా DISTKEY).
+15lo5p4jlpy	పెద్ద tables join చేసే ముందు filter చేయండి (CTE/subquery లో) — rows ని ముందే తగ్గించండి.
+17p4qrzvspn	వీలైతే join కి ముందు aggregate చేయండి.
+rc447f7zpv	<code>NOT IN</code> కంటే, DISTINCT కావాల్సిన joins కంటే <code>EXISTS</code> / anti-joins మంచివి.
+qwhzfbxp5a	అనుకోని cross joins నివారించండి (join condition లేకపోతే = row explosion).
+1wkjr527isb	Set operations, aggregation, subqueries
+k64f0gajlx	Duplicates అసాధ్యమైనప్పుడు/ఫర్వాలేనప్పుడు <code>UNION</code> బదులు <code>UNION ALL</code>.
+h0h8xb1han	తరచుగా వచ్చే reports కోసం summary tables / materialized views లోకి pre-aggregate చేయండి.
+1ipikxwcvut	పెద్ద tables మీద correlated subqueries కంటే JOIN / EXISTS మంచివి.
+3h1wku9pc7	Readability కి CTEs; అదే CTE logic ని ఎన్నో queries లో repeat చేయకండి — view వాడండి.
+1vbppmtjh2n	DDL &amp; loading
+1a60if8fr22	సరైన data types (TEXT కాదు DATE, చిన్నదైతే BIGINT కాదు INT; డబ్బుకి fixed precision NUMERIC).
+pzkpd149kg	వీలైన చోట NOT NULL; PK/FK define చేయండి (enforce చేయకపోయినా Redshift వాటిని planner hints గా వాడుతుంది).
+2f6hr9htvz3	Row-by-row INSERTs కాదు, <code>COPY</code> తో bulk load చేయండి; batch commits.
+1akajjqx7ra	భారీ loads కి ముందు indexes &amp; triggers drop/disable చేయండి, తర్వాత rebuild; తర్వాత <code>ANALYZE</code>.
+1dddsvz5dqh	చాలా పెద్ద tables కి partitioning వాడండి; పాత data ని archive చేయండి.
+1ohtn852afk	Athena/Spectrum కి columnar formats (Parquet/ORC) + compression + partitioning; ఎన్నో చిన్న files వద్దు (~128MB–1GB లక్ష్యం).
+2c3p34tp7m9	Statistics fresh గా ఉంచండి (ANALYZE), autovacuum, bloat monitor చేయండి.
+2dfqrqavzmv	వాడని / duplicate indexes తీసేయండి (<code>pg_stat_user_indexes</code>).
+2fkvx1wvczy	Optimize చేసే ముందు <code>EXPLAIN ANALYZE</code> చదవండి; కొలవండి, ఊహించకండి.
+2807twkoz2d	ఎన్నో చిన్న connections కి connection pooling (RDS Proxy / PgBouncer) వాడండి.
+bpefx12skh	Reads ని replicas కి offload చేయండి (RDS read replicas, Aurora readers).
+or8ur46i8g	Rule పాటించండి: <b>ముందు readability</b>, నిజంగా slow అయిన queries ని optimize చేయండి.
+t20ea7dfsm1v	Sargable vs non-sargable filter (ఒకే result)
+1goqxdlytpn	1. JSONB containment query (@&gt;) కి best PostgreSQL index?
+1d8goletetl	2. Composite index (country, city) WHERE city = … కి సహాయపడుతుందా?
+1mc3y9lbwya	అవును ఎప్పుడూ
+1egdk5o7cfj	లేదు — leftmost column లేదు
+1ctncw6fdjh	LIKE తో మాత్రమే
+kiu78ho454	3. PostgreSQL లో dead tuples ని ఏది తిరిగి తీసుకుంటుంది?
+1zea0l6lon8	4. Pruning కోసం indexes కి Redshift equivalent?
+2ew9y5smtna	5. భారీ append-only time-series table, చౌక index?
+2cv80jphuv9	6. EXPLAIN ANALYZE లో estimated rows actual కి చాలా దూరం → మొదటి fix?
+sswzgsjrbj	Table ని ANALYZE చేయండి
+1fbmfk1gpqy	Indexes drop చేయండి
+1mboxulivvm	LIMIT కలపండి
+7i7e30p41b	JSONB JSON ని binary form లో store చేస్తుంది, దాన్ని SQL తో query, index, flatten చేయొచ్చు.
+24gvyyqi3g5	"-&gt;&gt; text తీస్తుంది, jsonb_array_elements arrays ని explode చేస్తుంది, GIN index containment (@&gt;) ని వేగం చేస్తుంది."
+fx6cvjqs3f	Data engineers APIs, Kafka/Kinesis, logs నుంచి నిరంతరం JSON land చేస్తారు. PostgreSQL లో <code>json</code> (text, formatting ఉంచుతుంది), <code>jsonb</code> (binary, indexed, deduplicated keys — దీన్నే వాడండి) ఉన్నాయి.
+2cdc81ki3pj	Field ని JSON గా పొందండి
+1w2w60ubo25	Field ని text గా పొందండి
+17tls3ms5qx	Path ని text గా
+5gaf1oqim3	Key ఉందా
+299w5vvezq	Array ని rows గా explode చేయండి
+1nkt1m7vrzw	Object ని explode చేయండి
+kv5zngjjy5	JSON build చేయండి
+t13cimddl5r3	Raw API events ని parse చేయండి
+t25q6a0qphy5	Nested arrays ని flatten చేయండి → item కి ఒక row (LATERAL)
+t1491110y9o7	jsonb_to_recordset తో typed extraction
+t91m3rhvqr7	Tables నుంచి JSON build చేయండి (API output / exporting)
+t1qdt31nbd6g	Containment + GIN index తో filter; JSON మార్చడం
+kghnqbpjth	JSON ని rows గా flatten చేయండి
+2b6ir8py4xi	item కి ఒక row
+p67xohjgz7	ఒక API event, JSONB గా store అయింది, nested object, array తో.
+1bi70lm9ii0	SQL/JSON path (PG12+): <code>jsonb_path_query(payload, '$.items[*] ? (@.qty &gt; 1).sku')</code>. PG16+ <code>IS JSON</code> కలుపుతుంది; PG17 <code>JSON_TABLE</code> కలుపుతుంది.
+1uw1j64plg0	Raw JSON '[{"n":"a","v":1},{"n":"b","v":5}]' నుంచి ప్రతి element కి n (text), v (int) columns తో ఒక row ఇవ్వండి.
+5zeejfyd2o	<code>-&gt;</code> JSON ఇస్తుంది, <code>-&gt;&gt;</code> text ఇస్తుంది, <code>#&gt;&gt;</code> path follow చేస్తుంది. సరైన type కి cast చేయండి: <code>(…)::INT</code>.
+2eg6c2vbamf	Array explode చేస్తే 1 row 2 అవుతుంది. Redshift: SUPER మీద <code>FROM t, t.payload.items AS item</code>. Athena: <code>CROSS JOIN UNNEST(items) AS t(item)</code>.
+1wtxgv9d0es	Arrays ఒక column లో ఎన్నో values ఉంచుతాయి; unnest వాటిని rows గా మారుస్తుంది, array_agg rows ని array లోకి సేకరిస్తుంది.
+h8cieswdv1	"Delimited column ని rows గా split చేయడం PostgreSQL లో unnest(string_to_array(col, ',')), Athena లో CROSS JOIN UNNEST(split(col, ','))."
+to70hw0s0xs	Array basics
+t1cp31qy8bsh	Delimited column ని rows గా explode చేయండి (చాలా సాధారణ cleanup)
+t1gx4uk90dh4	Rows ని తిరిగి array గా కుదించండి
+yvneyjz5md	Redshift JSON ని SUPER లో store చేసి PartiQL తో navigate చేస్తుంది; Athena ROW, ARRAY, MAP types తో పాటు JSON functions వాడుతుంది.
+1frbcwg65bc	"Redshift లో flexible staging కోసం JSON ని SUPER లోకి land చేసి, తర్వాత typed columns ని modelled tables లోకి project చేస్తాను."

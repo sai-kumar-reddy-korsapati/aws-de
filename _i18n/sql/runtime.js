@@ -11,7 +11,7 @@
   var SEL='h1,h2,h3,h4,h5,p,li,td,th,summary,dt,dd,figcaption,label,button,option,b,strong,small,em,i,caption,legend'+(CFG.extra?','+CFG.extra:'');
   var SKIP={PRE:1,CODE:1,SCRIPT:1,STYLE:1,TEXTAREA:1,TEMPLATE:1,svg:1,SVG:1,INPUT:1,KBD:1,NOSCRIPT:1};
   var NOT=CFG.not||'', SKS=CFG.skip||'';
-  var CTRL='button,input,select,textarea,[data-te-ctrl]';
+  var CTRL='button,input,select,textarea,pre,figure.anim,.ex,[data-te-ctrl]';
   function norm(s){return s.replace(/\s+/g,' ').trim();}
   function hash(str){var h1=0xdeadbeef,h2=0x41c6ce57;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
     h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);

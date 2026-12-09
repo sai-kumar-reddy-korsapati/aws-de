@@ -1,0 +1,61 @@
+{
+ "key": "sql-lang",
+ "extra": ".capt,.qt,.qo,.why,.tcap,.note-s,.bx small,.box,.eyebrow,.chip,.gl,.atag,.home-grid span",
+ "not": ".chap>button,.anim-cap,.exh,.side li",
+ "skip": ".acode,table.at,pre,.res,#schema,.prog,.snum,.dots,.acount,#pgSql",
+ "css": ":root{--body:\"IBM Plex Sans\",\"Noto Sans Telugu\",ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif;--display:\"Bricolage Grotesque\",\"Noto Sans Telugu\",ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",\"Noto Sans Telugu\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}@media (min-width:1000px){.lang-sw{left:max(12px,env(safe-area-inset-left,0px))}}",
+ "rx": [
+  [
+   "^(\\d+) rows?$",
+   "$1 rows"
+  ],
+  [
+   "^Score: (\\d+) / (\\d+)$",
+   "Score: $1 / $2"
+  ],
+  [
+   "^(\\d+)/(\\d+) done$",
+   "$1/$2 పూర్తి"
+  ],
+  [
+   "^✔ Correct — result matches\\.$",
+   "✔ సరైనది — result match అయింది."
+  ],
+  [
+   "^✘ Not yet — expected (\\d+) row\\(s\\) × (\\d+) column\\(s\\)\\.$",
+   "✘ ఇంకా కాదు — $1 row(s) × $2 column(s) రావాలి."
+  ],
+  [
+   "^Statement executed — (\\d+) row\\(s\\) affected\\. No rows returned\\.$",
+   "Statement run అయింది — $1 row(s) మారాయి. Rows ఏవీ return కాలేదు."
+  ],
+  [
+   "^Statement executed\\. No rows returned\\.$",
+   "Statement run అయింది. Rows ఏవీ return కాలేదు."
+  ],
+  [
+   "^Starting the PostgreSQL engine \\(first run takes a few seconds\\)…$",
+   "PostgreSQL engine start అవుతోంది (మొదటి run కి కొన్ని seconds పడుతుంది)…"
+  ],
+  [
+   "^Database reset to the original sample data\\.$",
+   "Database original sample data కి reset అయింది."
+  ],
+  [
+   "^Step (\\d+) of (\\d+)$",
+   "Step $1 / $2"
+  ],
+  [
+   "^❚❚ Pause$",
+   "❚❚ Pause"
+  ],
+  [
+   "^↺ Replay$",
+   "↺ మళ్ళీ"
+  ],
+  [
+   "^✔ Completed — undo$",
+   "✔ పూర్తయింది — undo"
+  ]
+ ]
+}

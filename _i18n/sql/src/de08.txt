@@ -1,0 +1,149 @@
+t1w5l24hsys7	JSON ని SUPER column లోకి load చేసి navigate చేయండి
+27mb8he42xg	Mixed-case JSON keys ఉంచడానికి <code>SET enable_case_sensitive_identifier TO true;</code>.
+1o6uba323v6	SUPER value కి 16MB వరకు handle చేస్తుంది; schema-on-read staging కి సరైనది.
+t4oaz2xp0xz	Nested types, UNNEST
+bqwnu4aj20	Field ని text గా
+1uy6gpppv7y	Array explode
+17k13y60o7q	Array length
+2g7d76djcsa	1. ఏ operator JSONB field ని text గా ఇస్తుంది?
+1nisnev2x9h	2. JSONB containment కి best index type?
+1a2slcho0ks	3. JSON కి Redshift column type?
+88tzkg9wa7	4. Athena: array column ని explode చేయడం
+tsw50drk47	Transaction అంటే అంతా లేదా ఏమీ లేదు: Atomicity, Consistency, Isolation, Durability.
+ik1b5h8zio	"PostgreSQL durability ని write-ahead log తో, isolation ని MVCC snapshots తో హామీ ఇస్తుంది."
+1w411bhpns8	<b>Atomicity</b> — అన్ని statements succeed అవుతాయి లేదా ఏదీ కాదు. <b>Consistency</b> — constraints నిలుస్తాయి. <b>Isolation</b> — concurrent transactions ఒకదాని partial పని మరొకటి చూడవు. <b>Durability</b> — commit అయిన data crashes తట్టుకుంటుంది (WAL).
+twoo7u3kwlk	SAVEPOINT తో atomic transfer
+1sl4qy90udg	<b class="lbl">PostgreSQL superpower</b>DDL transactional: <code>BEGIN; DROP TABLE x; CREATE TABLE x …; COMMIT;</code> atomic గా swap చేస్తుంది. Redshift కూడా transactional DDL support చేస్తుంది (implicit గా commit చేసే <code>TRUNCATE</code>, transaction లో run కాని <code>VACUUM</code> లాంటి కొన్ని commands తప్ప). Athena లో multi-statement transactions లేవు; Iceberg per-statement ACID ఇస్తుంది.
+3757rzulkg	ఒక transaction మరో దాని మార్పుల్లో ఏం చూడగలదో isolation levels నిర్ణయిస్తాయి.
+1lnk71izchs	"PostgreSQL default READ COMMITTED, Redshift default SERIALIZABLE, కాబట్టి అక్కడ concurrent writes fail అవ్వొచ్చు, retry చేయాలి."
+1suq1w8khdu	Read uncommitted (PG దీన్ని Read committed గా చూస్తుంది)
+24uoajm392b	PG లో లేదు
+12tiereo01s	<b>Read committed</b> (PG/RDS default)
+15wh4e2v1uq	Serializable (Redshift default; PG లో SSI)
+2cwxspiqnmi	లేదు — serialization error తో abort అవ్వొచ్చు, retry చేయండి
+ts2vnkdtsgc	Isolation check చేసి set చేయండి
+2d3ie98aieq	Non-repeatable read: READ COMMITTED vs REPEATABLE READ
+2ddew0j22lj	READ COMMITTED (PostgreSQL default)
+np77jn09f2	Redshift: SERIALIZABLE (default)
+1bezat4n4nt	SERIALIZABLE → error వస్తే retry
+1jpvpzfws92	Session A transaction మొదలుపెట్టి customer 1 score చదువుతుంది: 350.
+1t4fsw9xuob	<b>Redshift</b> default గా serializable isolation వాడుతుంది (కొత్త clusters SNAPSHOT ISOLATION allow చేస్తాయి); ఒకే table కి concurrent writes <i>Serializable isolation violation</i> తో fail అవ్వొచ్చు — table వారీగా ETL writes ని serialize చేయండి లేదా retry చేయండి.
+lr08qsp4yi	<b>Aurora PostgreSQL</b> readers కొద్దిపాటి replica lag తో read committed snapshots ఇస్తాయి.
+6tfk866ff3	Session B అదే row ని 900 కి update చేసి commit చేస్తుంది. A ఇంకా open గా ఉంది.
+1seuzasakmz	<b>READ COMMITTED</b> లో ప్రతి statement కొత్త snapshot తీసుకుంటుంది, కాబట్టి A ఇప్పుడు 900 చూస్తుంది. ఒకే transaction లో అదే query వేరే answer ఇచ్చింది: <b>non-repeatable read</b>.
+jl6ztda2xc	<b>REPEATABLE READ</b> లో మొత్తం transaction ఒకే snapshot వాడుతుంది, కాబట్టి A ఇంకా 350 చూస్తుంది. A ఆ row ని update చేయాలని ప్రయత్నిస్తే serialization error వస్తుంది, retry చేయాలి.
+1o1gc0ev1zo	Interview summary: anomalies (dirty, non-repeatable, phantom) తెలుసుకోండి, default level తెలుసుకోండి, "serialization failure వస్తే retry" అని చెప్పండి.
+kr1enrzf5x	Locks conflicting మార్పులని ఆపుతాయి; రెండు transactions ఒకదాని కోసం ఒకటి ఎదురుచూసినప్పుడు deadlocks వస్తాయి.
+10a66pxr0aw	"Transactions చిన్నగా ఉంచండి, ఒకే order లో lock చేయండి, job queues కి SKIP LOCKED వాడండి, ప్రతి load ని idempotent చేయండి."
+vhqwannu4p	Readers writers ని ఎప్పుడూ block చేయరు, writers readers ని block చేయరు (MVCC).
+o0jge93pv3	Row locks: <code>SELECT … FOR UPDATE</code> / <code>FOR SHARE</code>. Table locks: <code>ALTER TABLE</code> లాంటి DDL ACCESS EXCLUSIVE తీసుకుంటుంది — production RDS మీద జాగ్రత్త.
+1dhg6xjzz3n	<b>Deadlock</b> — T1 T2 కోసం, T2 T1 కోసం ఎదురుచూస్తాయి; PG గుర్తించి ఒకదాన్ని abort చేస్తుంది. ఒకే order లో lock చేసి, transactions చిన్నగా ఉంచితే నివారించవచ్చు.
+t1ajul5rbtsw	Job-queue pattern: workers ఒకరినొకరు block చేయకుండా tasks తీసుకుంటారు
+t1mcobvrzwc4	Live RDS table మీద non-blocking index build & safe DDL
+87a8qyh9ih	Loads ఎందుకు idempotent గా ఉండాలి
+2bowpwuxh8q	Timeout తర్వాత retry: మళ్ళీ INSERT
+1dshpsb537x	Retry: అవే statements
+16rsfc13wcj	Daily job ఆ రోజు total ని append చేస్తుంది.
+1t2i8rd339i	Idempotent loads (interview favourite)
+752vog9r1u	Retry అయ్యే pipeline step duplicates create చేయకూడదు. Patterns:
+wjxycqs67w	<b>Partition వారీగా delete-insert</b>: <code>BEGIN; DELETE FROM fact WHERE load_date = :d; INSERT … WHERE load_date = :d; COMMIT;</code>
+24657sgwpgl	<b>Staging + swap</b>: staging లోకి load చేసి, validate చేసి, transaction లోపల <code>ALTER TABLE … RENAME</code>.
+tsquixkunl	<b>చదివేటప్పుడు dedup</b>: business key, load timestamp మీద ROW_NUMBER.
+t29jfouz7m8f	Delete-insert reload రెండుసార్లు run చేసినా safe
+2esdpnipkjd	Scheduler retry చేస్తుంది, job మళ్ళీ append చేస్తుంది. ఇప్పుడు <b>duplicates</b> ఉన్నాయి, report 60 బదులు 120 చెబుతుంది.
+m711cys1zr	ఒకే transaction లో <b>partition వారీగా delete-insert</b>: మొదటి run 60 రాస్తుంది.
+cps4j58l0v	Retry: 60 delete, 60 insert, అదే result. <b>Idempotent</b>. Business key మీద MERGE / ON CONFLICT లేదా lake partition కి INSERT OVERWRITE అదే సాధిస్తాయి.
+25ogvhx5rxy	1. PostgreSQL default isolation level?
+dpz3r06ws	2. Redshift default isolation?
+1h9lpwkipkk	Snapshot మాత్రమే
+1s1lb7rhnbv	3. Redshift లో ఏ statement implicit గా commit అవుతుంది?
+2lrnpfxonh	4. Parallel workers వేర్వేరు queue rows తీసుకునేలా చేయడం?
+2dr2bcejeat	5. Daily load ని మళ్ళీ run చేయడానికి safe చేయడాన్ని ఏమంటారు…
+1s7676o76yp	Redshift columnar, massively parallel warehouse: leader node plan చేస్తుంది, compute-node slices పని చేస్తాయి.
+da9v9xprxl	"Redshift PostgreSQL లా కనిపిస్తుంది కానీ MPP column store లా ప్రవర్తిస్తుంది: indexes లేవు, constraints enforce అవ్వవు, row inserts బదులు bulk COPY."
+bd3rcwcfr2	Redshift ఒక <b>columnar MPP data warehouse</b>. దాని SQL dialect PostgreSQL 8.0.2 గా మొదలైంది, కాబట్టి ఈ guide లో చాలావరకు వర్తిస్తుంది — కానీ కింద engine చాలా వేరు.
+umlh2saq2x	Amazon Redshift: MPP cluster మీద ఒక query
+1hnf3k9eiwb	parse · plan · compile · coordinate
+1j9zjsmhwe9	S3 మీద columnar blocks (RA3 / Serverless)
+2g4sqqt1qxn	Client SQL ని cluster endpoint కి పంపుతుంది, అదే <b>leader node</b>.
+11l3vqlyyjm	<b>Leader node</b> parse, plan, coordinate చేస్తుంది; <b>compute nodes</b> <b>slices</b> గా విభజించబడతాయి, ప్రతి slice ప్రతి table లో కొంత భాగం కలిగి parallel గా పని చేస్తుంది.
+eb1x7cxf1k	Compression encodings (AZ64, ZSTD, LZO, RAW…) తో 1MB blocks లో <b>columnar storage</b>, blocks skip చేయడానికి <b>zone maps</b> (block కి min/max).
+19ahrvgke3z	<b>RA3</b> nodes compute ని storage నుంచి వేరు చేస్తాయి (S3 మీద Redshift Managed Storage); <b>Serverless</b> RPU-hours లో bill చేస్తుంది.
+1ljhlze69zu	<b>Concurrency scaling</b>, <b>WLM</b> queues / query priorities, <b>result cache</b>, clusters మధ్య <b>data sharing</b>, Aurora/RDS/DynamoDB నుంచి <b>zero-ETL</b>.
+1eu7j1yvgdi	OLTP, row store
+dynz82rv1y	OLAP, column store, MPP
+1bnj1xrtm7e	Indexes లేవు — sort keys, zone maps, dist keys
+h6gcwizr1r	PK/FK/UNIQUE enforce అవుతాయి
+1sm4frb10pg	Define చేయొచ్చు కానీ <b>enforce అవ్వవు</b> (NOT NULL మాత్రమే) — optimizer hints గా వాడబడతాయి; మీరే dedupe చేయాలి
+2c36df2l5b8	వేగమైన single-row INSERT/UPDATE
+16ydghlnper	Slow singleton DML; bulk <code>COPY</code>
+1m1fuiwo9jx	Sort keys; S3 మీద Spectrum partitions
+fa3akj63a3	Support లేదు
+1ureo7oxhkr	Leader plan ని parse, optimise చేసి code segments గా <b>compile</b> చేసి, ప్రతి compute node కి పంపుతుంది.
+2bevb1104k	ప్రతి <b>slice</b> ప్రతి table లో తన వాటా మీద parallel గా పని చేస్తుంది, కావాల్సిన columns మాత్రమే చదువుతుంది. Match అవ్వలేని blocks ని zone maps skip చేస్తాయి.
+25vn79oekd8	Slices partial results ఇస్తాయి; leader వాటిని merge చేసి (final sort/aggregate) reply ఇస్తుంది. Slices మధ్య data movement ప్రధాన ఖర్చు, అందుకే DISTKEY design ముఖ్యం.
+1cg6lxo4tp9	ప్రతి row ఏ slice లో store అవుతుందో DISTKEY నిర్ణయిస్తుంది; blocks skip చేయడానికి SORTKEY disk మీద data ని order చేస్తుంది.
+28nnr8yf54y	"పెద్ద fact, dimension tables ని common join key మీద distribute చేస్తాను, చిన్న dimensions ని ALL మీద పెడతాను, facts ని date ప్రకారం sort చేస్తాను."
+1otj105svq6	Distribution styles
+xops2tsbsq	Rows ఎలా ఉంచబడతాయి
+2et8jpr73er	DISTKEY column hash → ఒకే key ఒకే slice మీద
+1xa0s1wzgjr	ఆ key మీద join అయ్యే పెద్ద fact &amp; dimension (co-located joins)
+10ex3ty8bzg	ప్రతి node మీద full copy
+ju8h7kk6k6	చిన్న, నెమ్మదిగా మారే dimensions
+70bq059a4c	Join pattern లేని / staging tables
+1k8g51xf8ul	Redshift ఎంచుకుని మారుస్తుంది
+gd7jxabu3d	మొదలుపెట్టడానికి చాలా tables
+1qnbsch51gf	High cardinality, సమాన distribution ఉన్న (<b>skew</b> నివారించండి), joins లో వాడే DISTKEY ఎంచుకోండి. చెడ్డ key → ఒక slice అన్ని పని చేస్తుంది.
+23i9dppej98	DISTSTYLE: Redshift ప్రతి row ఎక్కడ పెడుతుంది
+rraayx6aff	fact_sales rows (రంగు = customer_key)
+2f9phjii24r	DISTKEY (customer_key) — key hash
+167mxyo9hsc	చెడ్డ DISTKEY: low-cardinality column (country)
+1aice8pvep3	DISTSTYLE ALL — ప్రతి node మీద full copy
+opxvrdgrm1	customer_key 1–4 తో ఎనిమిది fact rows. రెండు nodes మీద నాలుగు slices.
+wamejles8h	Sort keys
+3wg2l45giu	<b>Compound</b> (default): composite index లాగా order అవుతుంది — leading column(s) మీద filters కి చాలా బాగుంటుంది, ఉదా. date.
+19habqhq4gr	<b>Interleaved</b>: ప్రతి column కి సమాన బరువు; ఖరీదైన VACUUM REINDEX — ఇప్పుడు అరుదుగా సూచిస్తారు.
+1h6s8q0vwtf	<b>AUTO</b>: Redshift ఎంచుకుంటుంది.
+1jkohs88pm2	Sort keys + zone maps: blocks skip చేయడం
+qw9ouky97b	unsorted table — ప్రతి block Jan–Mar వరకు విస్తరించి ఉంది
+tr7imrbedby	చదివిన blocks
+4rjemci110	Redshift ప్రతి column కి ప్రతి 1 MB block <b>min, max</b> ఉంచుతుంది (zone map).
+tr6s8b8gnew	Redshift మీద star schema DDL
+7s5aro82e0	Interview: Redshift join slow గా ఉంది — మీరు ఏం check చేస్తారు?
+hipljbh2rs	DS_BCAST/DS_DIST_BOTH (redistribution) కోసం EXPLAIN → DISTKEYs align చేయండి లేదా చిన్న dims కి DISTSTYLE ALL; svv_table_info లో skew; unsorted %, stats_off → VACUUM/ANALYZE; sort key మీద filters; column encodings; SELECT *; SYS_QUERY_HISTORY / STL_WLM_QUERY లో WLM queue waits; SVL_QUERY_SUMMARY లో disk-based steps (is_diskbased).
+1h61e9sf9lv	<b>EVEN</b>: సరిగ్గా balance అవుతుంది, కానీ ఒక customer rows వేర్వేరు slices మీద పడతాయి, కాబట్టి customer_key మీద joins data ని తరలించాలి.
+kkh4trmjct	<b>KEY</b>: ఒకే key ఎప్పుడూ ఒకే slice మీద పడుతుంది. dim_customer కూడా customer_key మీద distribute అయితే, join <b>co-located</b> (DS_DIST_NONE), network shuffle లేదు.
+1akgfsh3twm	<b>Skew</b>: కొన్ని values మాత్రమే ఉన్న key రెండు slices ని నింపుతుంది, మిగతావి ఖాళీగా ఉంటాయి. Query అత్యంత busy slice అంత slow. SVV_TABLE_INFO లో <code>skew_rows</code> check చేయండి.
+1nlloq3fpxz	<b>ALL</b>: చిన్న dimensions ప్రతి node కి copy అవుతాయి, కాబట్టి వాటికి ఏ join అయినా local. Storage ఖర్చు, slow loads. <b>AUTO</b> Redshift style ఎంచుకుని మార్చేలా చేస్తుంది.
+ito27li11a	ప్రతి block range February ని overlap చేస్తుంది, కాబట్టి అన్నీ చదవాలి.
+qfec9ph6ix	Sort key తో blocks చక్కని, overlap కాని ranges కలిగి ఉంటాయి.
+1eh3gnrsehj	Blocks 1, 4 చదవకుండానే skip అవుతాయి. Tables ని sorted గా ఉంచండి (VACUUM SORT, లేదా automatic), sort key ని functions లో wrap చేయకుండా filter చేయండి.
+1d1bnpgzotl	COPY S3 నుంచి files ని parallel గా load చేస్తుంది; UNLOAD query results export చేస్తుంది; MERGE staging నుంచి upsert చేస్తుంది.
+1njswkigz28	"Input ని ఒకే size ఉన్న ఎన్నో compressed files గా split చేసి, staging లోకి COPY చేసి, dedupe చేసి, ఒకే transaction లో MERGE చేస్తాను."
+t10crztx1d4l	COPY — లోపలికి అత్యంత వేగమైన మార్గం (slices అంతటా parallel)
+28dhmkqgpgz	COPY files ని slices అంతటా parallel గా load చేస్తుంది
+1hbb5o5t85	1 file · 8 GB
+t14x08m0xtcs	busy slices
+253mroxskpe	table కి ఒక COPY, ఎన్నో INSERTs కాదు
+1rwznzj5wym	errors → sys_load_error_detail
+ahemmoi7z8	ఒక పెద్ద file ని ఒక slice చదువుతుంది, మిగతావి ఎదురుచూస్తాయి.
+2fq6ed5pkjx	Input ని ఎన్నో files గా split చేయండి (slices సంఖ్య కి multiple), compressed, ఒకే sizes.
+ewh9j5dkyk	ఖచ్చితమైన file list load చేయడానికి <b>manifest</b> వాడండి; S3 నుంచి auto-copy కి <code>COPY … JOB CREATE … AUTO ON</code>.
+15ahyeeyzde	<code>COMPUPDATE</code>/<code>STATUPDATE</code> encoding analysis, statistics ని నియంత్రిస్తాయి.
+tvobxbzzp8c	UNLOAD — query results ని S3 కి export చేయండి
+t4l0fjh4rxx	Upsert: staging table + MERGE (లేదా classic delete/insert)
+1pzizmv67fe	<code>ALTER TABLE target APPEND FROM staging</code> blocks ని తరలిస్తుంది (వేగం, staging ఖాళీ అవుతుంది). PK enforce అవ్వదు కాబట్టి, ముందు ROW_NUMBER తో stage ని dedupe చేయండి.
+2e8jmrgln9s	Input ని <b>slice count కి multiple</b> గా, ఒకే sizes, compressed గా split చేయండి. ప్రతి slice parallel గా load చేస్తుంది.
+1z1polo2rq	తర్వాత staging నుంచి target లోకి MERGE. Redshift లో single-row INSERTs వద్దు.
+yo310p149o	చాలా PostgreSQL SELECT syntax Redshift లో పని చేస్తుంది, తేడాలతో: LISTAGG, DATEADD, QUALIFY, explicit window frames, LATERAL లేదు.
+1e969p8uxvq	"నేను జాగ్రత్తగా చూసే gotchas: running totals కి explicit ROWS frame, string_agg బదులు LISTAGG, enforce కాని primary keys."
+249zk9vu1os	Window aggregates
+1pa1ozyao3g	ORDER BY ఉంటే explicit <code>ROWS</code> frame కావాలి; RANGE offsets/GROUPS లేవు
+2pyq4zw2dg	Window మీద filter
+1g7nz6is7vk	String aggregation
+6f8szpclkc	<code>LISTAGG(col, ',') WITHIN GROUP (ORDER BY …)</code> (string_agg లేదు)
+1n54meedlo2	Median / percentile
+1vn2oacr4ue	<code>IDENTITY(seed, step)</code> — values consecutive అని హామీ లేదు
+14vyzle372o	VARCHAR max 65535 bytes (length <b>bytes</b> లో), ARRAY/JSONB/ENUM/UUID types లేవు → SUPER, TIMESTAMPTZ ✓
+1b4we3yz5ly	Triggers, LATERAL (SUPER unnest తప్ప), DISTINCT ON, table inheritance, చాలా extensions, SELECT … FOR UPDATE, tables తో join అయ్యే generate_series
+mryi1zcgsu	<b>Spectrum</b>: <code>CREATE EXTERNAL SCHEMA spectrum FROM DATA CATALOG DATABASE 'db' IAM_ROLE …;</code> తర్వాత external + local tables join చేయండి

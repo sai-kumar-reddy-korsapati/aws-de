@@ -1,0 +1,129 @@
+1dniozeg8r2	డజను patterns చాలా SQL interview ప్రశ్నలని cover చేస్తాయి: top-N, dedup, Nth highest, running totals, gaps and islands, pivots, sessions.
+23oeqb5k1jr	"ముందు pattern గుర్తిస్తాను, తర్వాత tool ఎంచుకుంటాను: top-N, dedup కి ROW_NUMBER, మార్పుకి LAG, streaks కి date minus row_number."
+9f8gsrg6wt	చాలా data-engineering SQL rounds ఈ patterns నే మళ్ళీ వాడతాయి. ప్రతిదాన్ని PostgreSQL లో జ్ఞాపకం నుంచి రాయండి, తర్వాత Redshift/Athena twist తెలుసుకోండి.
+64inopst9w	1. Group కి Top-N
+t1z4fm6haqg2	Customer కి అత్యధిక sale order
+tsdklw7d5nr	PostgreSQL-only shortcut: DISTINCT ON
+bnwpfe3yj4	Redshift: <code>QUALIFY ROW_NUMBER() OVER (…) = 1</code>. Athena: పైలాంటి subquery, లేదా <code>max_by(order_id, sales)</code>.
+ivh12rjexp	2. Deduplicate, latest ఉంచండి
+t23paemvzces	Duplicates ని అక్కడే delete చేయండి (PostgreSQL, దాగి ఉన్న ctid వాడి)
+1jsqllx65av	Redshift లో ctid లేదు: <code>CREATE TABLE t_dedup AS SELECT … WHERE rn = 1;</code> తర్వాత names swap చేయండి (లేదా ఒకే transaction లో delete + distinct rows reinsert). Athena: CTAS, లేదా Iceberg <code>DELETE</code>/<code>MERGE</code>.
+1mj58rebqt	3. Nth highest
+t1mbupwtovgu	రెండో అత్యధిక salary (3 మార్గాలు)
+18hhdpnxkqu	4. Running total, month-over-month
+220zk1t8xxd	5. Gaps and islands (వరుస streaks)
+t95sf9xfx1m	User కి వరుస login రోజులు: streak లోపల date minus row_number స్థిరంగా ఉంటుంది
+aeh4z8wirn	Gaps &amp; islands: వరుస streaks కనుక్కోవడం
+btyxtlfft7	రోజు ప్రకారం order చేసి user కి ROW_NUMBER
+10vhylget5w	streak లోపల day − rn = స్థిరం
+21h3f0xwqnp	User 1 Jan 1–3, Jan 7–8 login అయ్యాడు: రెండు streaks ("islands").
+op9mubie7v	Redshift: <code>DATEADD(day, -ROW_NUMBER() OVER (…), d)</code>. Athena: <code>date_add('day', -ROW_NUMBER() OVER (…), d)</code>.
+sd8p9qrni2	6. Date spine తో missing dates (gaps) కనుక్కోవడం
+ti3agobp8fb	January లో orders లేని రోజులు
+2cvo5r11z3q	7. Pivot (rows → columns), unpivot
+t1bssbmh5xjl	FILTER తో pivot (PG) — Redshift/Athena లో SUM(CASE …) వాడండి
+t2al9wm9fyp9	VALUES lateral join తో unpivot
+1hgt63bq4p1	Redshift లో <code>PIVOT</code>/<code>UNPIVOT</code> operators ఉన్నాయి; Athena: conditional aggregation, unpivot కి <code>CROSS JOIN UNNEST(ARRAY[…], ARRAY[…])</code>.
+1h65a67fizs	Pivot: FILTER / CASE తో rows ని columns గా
+1i5lzskkhhl	category &amp; month వారీగా sales (long)
+1p70pmhvcae	Long format: category, month కి ఒక row. Clothing కి March row లేదు.
+oth6u42w69	8. X చేశారు కానీ Y ఎప్పుడూ చేయలేదు
+t1z8orx2wdtq	Shipped orders ఉండి delivered orders లేని customers
+12o10donlw8	9. Sessionization (30 min inactivity తర్వాత కొత్త session)
+1nk4o1pq6ku	Sessionization: 30 నిమిషాలు idle తర్వాత కొత్త session
+1v4qyn096o6	new_session = gap NULL లేదా &gt; 30 min
+cy0o9t3ufm	User కి raw click events.
+dpqlgdvuiq	10. Year-over-year &amp; group average తో పోల్చడం
+2bjeqkpzq61	11. Manager కంటే ఎక్కువ సంపాదించే employees (self join)
+vobq1heliq	12. Overlap అయ్యే date ranges
+tyk8k99b0tq	Overlap rule: A start B end కి ముందు, B start A end కి ముందు
+28on2mb682q	అత్యధిక total sales ఉన్న customer (customer_id, total_sales) కనుక్కోండి. ఒక row.
+1ny2wl2oy4r	ప్రతి category కి అత్యంత ఖరీదైన product ఇవ్వండి (columns: category, product, price).
+29kv7q7b6er	Running total తో నెలవారీ sales, month ప్రకారం order (columns: month DATE గా, sales, running_total).
+dwpspbs7ti	January, March 2025 రెండిటిలో orders పెట్టిన customers (column customer_id).
+ri0gh7bs1f	order_status కి orders percentage, 1 decimal కి round చేసి (columns: order_status, pct).
+13brrynhk1e	ప్రతి user రోజులకి 1, 2, 3, … numbers ఇవ్వండి
+lhlyr2khq4	వరుస dates 1 చొప్పున పెరుగుతాయి, rn కూడా, కాబట్టి streak లోపల <b>day − rn స్థిరంగా ఉంటుంది</b>, gap తర్వాత మారుతుంది.
+1d3xzq5yw1y	ఆ స్థిరం ప్రకారం group చేస్తే MIN, MAX, COUNT తో ప్రతి streak వస్తుంది. అదే trick వరుస నెలలు, outages, sessions కనుక్కుంటుంది.
+13hm01l40yj	Output column కి ఒక conditional aggregate. Missing month కి FILTER NULL ఇస్తుంది; CASE … ELSE 0 form 0 ఇస్తుంది. Redshift: CASE లేదా PIVOT. Athena: FILTER లేదా CASE.
+2cvcdd1hfin	User కి LAG ముందు click నుంచి సమయం ఇస్తుంది.
+bmnsbvoh08	Session మొదలైనప్పుడు 1 flag చేయండి: మొదటి click, లేదా 30 నిమిషాలకి పైబడిన gap.
+z8501ixj2q	Flags running SUM sessions కి numbers ఇస్తుంది. Flag-then-cumulative-sum గుర్తుపెట్టుకోదగ్గ pattern.
+25tscjfkr0	ఒకే task కి PostgreSQL, Redshift, Athena, SQL Server లో వేరే syntax.
+20k0lb575t4	"ముందు portable SQL రాస్తాను, ముఖ్యమైన కొన్ని dialect switches తెలుసు: dates, string aggregation, upserts, window filters."
+3wnnwg0zb1	ముందు రాత్రి review చేయాల్సిన ఒకే table. Course SQL Server syntax నేర్పింది; ఇది దాన్ని AWS engines కి map చేస్తుంది.
+viskjmv9ex	Rows limit చేయడం
+b8dm3u7j9h	NULL replace
+17nshktbcwk	Time కలపడం
+fcru83ut8y	Date truncate
+fus7ap7y09	Date లో భాగం
+12mnt9drhmi	Date format
+14ayjllkm6g	Date parse
+1wdwlj5v7bj	String length
+2ed4941monf	Position కనుక్కోవడం
+tsc00w0m23	Case-insensitive LIKE
+of4mip55do	Collation మీద ఆధారపడుతుంది
+1t4myzt2jk6	String agg
+1j852nbwq6h	Rows గా split
+2aw0r0p9lwm	— (uuid() / row_number వాడండి)
+1wujsoed1k2	Window filter
+n45krq1nep	<code>ROWS …</code> తప్పనిసరిగా కలపాలి
+a0845aa5r2	PG లాగే
+lz30hrp2j0	Table copy
+58jl48crfu	S3 లో files + DDL
+1brnlwznunn	Scenario ప్రశ్నలు design judgement ని test చేస్తాయి: services ఎంచుకోవడం, loads ని idempotent గా ఉంచడం, cost, quality నియంత్రించడం.
+1y8kps9f8ny	"Flow (source, ingest, store, transform, serve) తో answer ఇస్తాను, తర్వాత guarantees: idempotency, data quality, monitoring, cost."
+1ewjsr0v6z1	ఇవి SQL ని AWS design తో కలుపుతాయి — data-engineering loops లో సాధారణం.
+ctdu4z4s8x	RDS PostgreSQL నుంచి Redshift star schema కి daily pipeline design చేయండి.
+5zl5a5qx12	Options: zero-ETL integration (అత్యంత సులువు, near real time) లేదా S3/Redshift staging కి DMS (full load + CDC), లేదా <code>updated_at</code> watermark ద్వారా Glue JDBC incremental extract → S3 Parquet (bronze) → Glue/Athena cleansing (silver) → staging లోకి Redshift <code>COPY</code> → dims (SCD1/2), facts లోకి <code>MERGE</code> → data-quality SQL checks → Step Functions / MWAA తో orchestrate, SNS ద్వారా alerts. Load date ప్రకారం idempotent; main join key మీద DISTKEY, date మీద SORTKEY.
+29w6azjxpam	Athena vs Redshift vs Redshift Spectrum — ఎప్పుడు ఏది?
+ekmmbdgydu	Athena: lake మీద ad-hoc/serverless SQL, scan కి డబ్బు, అప్పుడప్పుడు వాడకం. Redshift: high-concurrency BI, complex joins, sub-second dashboards, ఊహించదగ్గ భారీ workload. Spectrum: lake data ని load చేయకుండా Redshift నుంచి query చేసి warehouse tables తో join చేయడం.
+1fqzsg8uht7	Analytics workload కి RDS vs Aurora vs Redshift?
+1akekogyt7a	RDS/Aurora OLTP row stores — చిన్న analytics కి సరే, read replicas reporting ని offload చేస్తాయి. పెద్ద scans/aggregations కి Redshift (columnar MPP) వాడండి. Aurora + zero-ETL → Redshift OLTP, analytics ని వేరుగా ఉంచుతుంది.
+1v7zctah8z0	Partitioned lake table లో ఆలస్యంగా వచ్చే data?
+nsyutz89dc	Event date ప్రకారం partition చేసి, sliding window (ఉదా. చివరి 3 రోజులు) ని INSERT OVERWRITE semantics / Iceberg MERGE తో idempotent గా reprocess చేయండి; లేదా ingestion date ప్రకారం partition చేసి downstream లో event date ప్రకారం filter చేయండి.
+1k7awz12rf9	Redshift PKs enforce చేయనప్పుడు duplicates handle చేయడం?
+90fhhmkicm	Business key, latest timestamp మీద ROW_NUMBER తో staging ని dedupe చేసి, ఒకే transaction లో MERGE (లేదా delete-insert) చేయండి; load తర్వాత DQ checks (GROUP BY key HAVING COUNT(*) &gt; 1) కలపండి.
+1zwxp6si1d6	S3 మీద small files సమస్య?
+23jx9jgj6bz	ఎన్నో చిన్న files Athena/Spectrum planning, reads ని slow చేస్తాయి. Writes ని batch/buffer చేయండి (Firehose buffering), CTAS/INSERT లేదా Iceberg OPTIMIZE తో compact చేయండి, Glue <code>groupFiles</code>, 128MB–1GB Parquet లక్ష్యం.
+1j7ru9f7sd2	Schema evolution — source లో కొత్త column వచ్చింది.
+1vcd6mzptom	Iceberg: <code>ALTER TABLE ADD COLUMNS</code> (safe). Parquet + Glue: catalog update చేయండి (crawler/DDL), పాత files కి కొత్త columns NULL గా చదవబడతాయి. Redshift: <code>ALTER TABLE ADD COLUMN</code>; flexible staging కి SUPER. Loads లో <code>SELECT *</code> వద్దు.
+klnkly6ikw	Redshift query నిమిషాలు queue లో ఉంది — ఎందుకు?
+17kkkzaer7q	WLM queue saturation (SYS_QUERY_HISTORY queue time / STV_WLM_QUERY_STATE check చేయండి), అదే queue లో long-running ETL, concurrency scaling లేదు, memory ఎక్కువ వాడే queries disk కి spill. Auto WLM priorities, వేరే queues/query groups, concurrency scaling, query monitoring rules, లేదా serverless తో fix చేయండి.
+t423uwvn5n	Warehouse లో PII ని కాపాడండి.
+1zg2mn2g4r3	Column-level grants, masked columns చూపించే views, Redshift dynamic data masking &amp; RLS, Athena కి Lake Formation column/row/cell filters, PostgreSQL RLS policies, KMS తో encryption, join keys కి hashing (<code>sha2</code>/<code>md5</code>).
+1jk8k1yqsee	మీ daily load రెండుసార్లు run అయింది. Data తప్పా?
+bcmwu5tdd3	Step idempotent కాకపోతేనే. Design: ఒకే transaction లో partition/date వారీగా delete-insert, business keys మీద MERGE, lake లో partitions INSERT OVERWRITE, లేదా read సమయంలో dedup తో job bookmarks.
+102e5huhwad	Interviewers ఎక్కువగా అడిగే ప్రశ్నలకి చిన్న, ఖచ్చితమైన answers.
+1fmv7mzjb6q	"ఒక వాక్యంలో answer చెప్పి, తర్వాత ఒక concrete example ఇవ్వండి. అది బట్టీ కాదు, అర్థం చేసుకున్నట్టు చూపిస్తుంది."
+a7kesn9cs2	ప్రతిదాన్ని open చేసి, ఒక నిమిషంలోపు గట్టిగా answer చెప్పి, తర్వాత పోల్చండి.
+1mmgh0mb6xp	SELECT logical execution order?
+1d41yh6cn2q	FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT (window functions) → DISTINCT → ORDER BY → LIMIT/OFFSET.
+1fb09t5qmoj	SELECT alias ని WHERE లో వాడగలరా? ORDER BY లో? GROUP BY లో?
+li5pmneqm0	WHERE: లేదు (అది SELECT కి ముందు run అవుతుంది). ORDER BY: అవును. GROUP BY: PostgreSQL, Redshift aliases, ordinal numbers (GROUP BY 1) allow చేస్తాయి; Athena/Trino ordinals allow చేస్తుంది కానీ SELECT aliases కాదు; SQL Server ఏదీ allow చేయదు.
+nsih192gft	WHERE vs HAVING?
+1j12pfjfmqq	WHERE aggregation కి ముందు rows ని filter చేస్తుంది; HAVING తర్వాత groups ని. Postgres లో aggregate కి FILTER (WHERE …) కూడా ఉంది.
+2dg50dtdxpo	DELETE vs TRUNCATE vs DROP?
+1we5xsohb8g	DELETE ఎంచుకున్న rows తీసేస్తుంది (MVCC, triggers fire అవుతాయి, VACUUM కావాలి). TRUNCATE తక్షణం ఖాళీ చేసి space తిరిగి తీసుకుంటుంది; PG లో transactional, Redshift లో వెంటనే commit అవుతుంది. DROP table ని తీసేస్తుంది.
+2dd516qphvc	UNION vs UNION ALL?
+1yqmbsyjfd4	UNION duplicates తీసేస్తుంది (sort/hash); UNION ALL అన్ని rows ఉంచుతుంది, వేగం.
+175bug3ovvl	INNER vs LEFT vs FULL vs CROSS join?
+cuxk9tq1wg	INNER: matches. LEFT: అన్ని left + matches. FULL: రెండిటి నుంచీ అన్నీ. CROSS: ప్రతి combination. Anti join: LEFT JOIN … WHERE right.key IS NULL లేదా NOT EXISTS.
+2q8q4r5p1e	LEFT JOIN ఊహించిన దానికంటే తక్కువ rows ఇస్తుంది — ఎందుకు?
+1s50pihgtu2	WHERE లో right table మీద filter (దాన్ని inner join చేస్తుంది). Condition ని ON లోకి తరలించండి.
+24lsnljsa99	Join ఊహించిన దానికంటే ఎక్కువ rows ఇస్తుంది — ఎందుకు?
+4w7m81d0z4	ఒక వైపు duplicate keys (one-to-many / many-to-many fan-out). Key uniqueness check చేయండి; join కి ముందు aggregate చేయండి.
+1b18zbnmy03	COUNT(*) vs COUNT(col) vs COUNT(DISTINCT col)?
+f6myar7i1c	అన్ని rows; non-NULL values; distinct non-NULL values.
+140n04ww3st	ROW_NUMBER vs RANK vs DENSE_RANK?
+1ig3u7160nd	Unique; ties gaps తో పంచుకుంటాయి (1,2,2,4); ties gaps లేకుండా పంచుకుంటాయి (1,2,2,3).
+1eowbl6ml6v	Default window frame?
+1bgyi10ayca	ORDER BY తో: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW (running total; peers కలిపి). ORDER BY లేకుండా: మొత్తం partition. Ordered aggregate windows కి Redshift explicit ROWS frames తప్పనిసరి చేస్తుంది.
+1jyuto6cmg4	LAST_VALUE ప్రస్తుత row ఎందుకు ఇస్తుంది?
+yx9crqlbay	Default frame ప్రస్తుత row దగ్గర ముగుస్తుంది. ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING వాడండి, లేదా reversed order తో FIRST_VALUE.
+12hwzzwrnmi	Correlated vs non-correlated subquery?
+1f7qyj3q00m	Non-correlated ఒకసారి run అవుతుంది; correlated outer row ని reference చేసి logically ప్రతి row కి run అవుతుంది (optimizer తరచుగా join గా rewrite చేస్తుంది).
+2fw0eujbfl0	EXISTS vs IN; NOT IN ఎందుకు ప్రమాదకరం?
+11mhluwk699	EXISTS మొదటి match దగ్గర ఆగుతుంది. Subquery NULL ఇస్తే NOT IN ఏ rows ఇవ్వదు. NOT EXISTS వాడండి.
+ddtsux627y	CTE vs subquery vs temp table vs view vs materialized view?
+1updkb9pt8g	Subquery/CTE: query కి (CTE readable, recursive). Temp table: session-scoped, index, ANALYZE చేయొచ్చు. View: stored query, ఎప్పుడూ fresh. Materialized view: stored result, refresh అవసరం (Redshift incremental గా/automatic గా refresh చేయగలదు).

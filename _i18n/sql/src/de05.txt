@@ -1,0 +1,183 @@
+1rrf2blrq9k	సమానమైతే NULL, లేకపోతే a
+rkh0yiidas	NULL కోసం test
+15ua39byx8j	NULL-safe comparison
+85f8d4jioe	PostgreSQL, Athena; Redshift: <code>NVL</code> ఆధారంగా లేదా <code>a = b OR (a IS NULL AND b IS NULL)</code>
+366k35d9gx	2-argument replacement
+rp2fwjnbw9	SQL Server / Redshift &amp; Oracle / MySQL — PostgreSQL కాదు
+t1xbfpuyn6ud	COALESCE: shipping address, లేకపోతే billing address, లేకపోతే 'N/A'
+29gbp9m32w3	వీటికి ముందు NULLs handle చేయండి…
+1ryng566s94	Aggregates NULLs ని పట్టించుకోవు (<code>COUNT(*)</code> తప్ప). Business కి NULL అంటే 0 అయితే, ముందు replace చేయండి:
+5rjpmtw7kt	2. Maths, concatenation
+d04fd0vhbs	3. Nullable keys మీద joins
+1wlw0nxgw9t	<code>NULL = NULL</code> true కాదు; <code>ON a.k IS NOT DISTINCT FROM b.k</code> లేదా <code>COALESCE(a.k,'') = COALESCE(b.k,'')</code> తో join చేయండి.
+t2a5hrg2odza	తక్కువ నుంచి ఎక్కువ score, NULLs చివర — PostgreSQL syntax
+219dojmwem1	NULLIF: divide-by-zero నివారించడం
+t17di9r9qa7u	Order 10 లో quantity 0
+tlyz27ncm2	NULL vs empty string vs blank
+11lg3v5pej4	తెలుసు, ఖాళీ
+2b5m7anjkfa	తెలుసు, ఒక space
+4llmagpxc9	Storage / speed
+21yzuaangi	<b class="lbl">Oracle note</b>Oracle '' ని NULL గా చూస్తుంది; PostgreSQL, Redshift, Athena చూడవు. CSV loads తరచుగా missing values ని '' గా మారుస్తాయి — మీ policy నిర్ణయించుకోండి.
+1kg9h21uf8s	Data policies
+t1k761mms6g2	Policy 1: trim · Policy 2: empty → NULL · Policy 3: → 'unknown'
+d5do9cjac2	Policy 2 (NULLs) తో store చేయండి, reports లో policy 3 తో చూపించండి.
+2bs5pzxr3lu	Interview: COUNT(*) vs COUNT(col) vs COUNT(DISTINCT col)?
+12zdn1dgg26	Rows; non-NULL values; distinct non-NULL values. COUNT(*), COUNT(col) మధ్య తేడా NULL count — త్వరిత data-quality check.
+peo7nufp33	order_id, ship_address చూపించండి, NULLs ని 'missing' తో replace చేసి (column ship).
+18601h1bo5d	CASE మొదటి true condition value ని ఇస్తుంది, SQL లో if/else లాగా.
+d8ybrnmtyi	"Categories, mappings, conditional aggregation (pivots) కి CASE వాడతాను, engine support చేసిన చోట FILTER clause తో."
+1hmnac5gv85	CASE conditions ని పై నుంచి కిందకి evaluate చేసి మొదటి true దాని value ఇస్తుంది. ELSE లేకపోతే match కాని rows కి NULL. అన్ని results కి compatible types కావాలి. ఏ clause లో అయినా వాడొచ్చు.
+t23v1rjfnxan	High / Medium / Low, తర్వాత category వారీగా total
+1v0wfsschgc	2. Values map చేయడం
+tm19ro4yh63	Full form, quick (simple) form
+1llcnumg00j	3. NULLs handle చేయడం
+1k6fgxx1nud	4. Conditional aggregation — FILTER clause
+tz7xxgyhe9d	రెండు మార్గాలు: SUM లోపల CASE, లేదా PostgreSQL FILTER
+1qfe4d3emcy	FILTER PostgreSQL, Athena/Trino లో పని చేస్తుంది; Redshift కి CASE form కావాలి. Athena లో <code>count_if(cond)</code> కూడా ఉంది; Redshift లో పాత-style simple CASE గా <code>DECODE</code> ఉంది.
+hr5ysf4rsm	Interview: Rows ని columns గా pivot చేయడం?
+143qvdhqw6g	Conditional aggregation: <code>SUM(sales) FILTER (WHERE month = 1) AS jan, … GROUP BY product</code>. Redshift లో <code>PIVOT</code> operator కూడా ఉంది; PostgreSQL లో tablefunc extension లో <code>crosstab()</code> ఉంది.
+a7iqzlbjg6	ప్రతి customer కి delivered, shipped orders లెక్కించండి (columns: customer_id, delivered, shipped).
+1xgm8ueojnk	1. COALESCE(NULL, NULL, 'x', 'y') ఇచ్చేది…
+1yzwpltkt6d	2. PostgreSQL లో రెండు DATE columns మధ్య రోజులు?
+9cduaxrkd7	AGE మాత్రమే
+2c9bko0ncb1	3. Athena లో అదే?
+1cfihss0chw	4. PostgreSQL లో 5/2 ఇచ్చేది…
+gffp0ue8j3	5. to_char(d, 'FMMonth') ఇచ్చేది…
+25jnt0mkrl4	6. PostgreSQL లో 'a' || NULL అంటే…
+2c2iye3nh8p	Aggregates ఎన్నో rows ని summarise చేస్తాయి: COUNT, SUM, AVG, MIN, MAX, ఇంకా string_agg, percentiles మొదలైనవి.
+183zmoq8yr3	"COUNT(*) rows లెక్కిస్తుంది, COUNT(col) non-NULLs లెక్కిస్తుంది, కాబట్టి వాటి తేడా త్వరిత NULL check."
+t1m2hrbkuwa2	Business పెద్ద numbers
+tjrbfs5svi1	Customer వారీగా విభజించి
+v267ir16w1	Data engineers వాడే మరిన్ని aggregates
+10xe6qstzjg	Strings కలపడం
+mjcs5dsekv	Approx distinct
+1628xe0d3ch	— (exact COUNT DISTINCT; HLL extension)
+2bajmbslr2q	Max దగ్గర value
+ez2w441oc2	window లేదా <code>DISTINCT ON</code>
+fzm81nvscb	ROLLUP, CUBE, GROUPING SETS ఒకే query లో ఎన్నో grouping levels (subtotals, totals) ఇస్తాయి.
+1ceo5x9umil	"Subtotal row ని నిజమైన NULL value నుంచి వేరు చేయడానికి GROUPING() వాడతాను."
+27bzwx9fklv	ఒకే pass లో ఎన్నో GROUP BY levels — reports కి subtotals, grand totals. PostgreSQL, Redshift, Athena లో support ఉంది.
+t1f83bw53pg7	Category, product వారీగా sales, category subtotals, grand total తో
+fl64tgw3cy	<code>ROLLUP (a, b)</code> = groups (a,b), (a), () — hierarchical subtotals.
+25lkll34m2j	<code>CUBE (a, b)</code> = ప్రతి combination: (a,b), (a), (b), ().
+zwedkvdi56	<code>GROUPING SETS ((a), (b), ())</code> = మీరు list చేసిన sets మాత్రమే.
+1pkqpqa4w62	<code>GROUPING(col)</code> నిజమైన NULL ని subtotal row నుంచి వేరు చేస్తుంది.
+1zpemaef3vn	Window function సంబంధిత rows మీద calculate చేస్తుంది కానీ GROUP BY లా కాకుండా ప్రతి row ఉంచుతుంది.
+sokzh8ef0y	"Window functions detail పోకుండా aggregate context ఇస్తాయి, ఉదా. ప్రతి order కి దాని product total లో వాటా."
+23wbalbkeku	<b>Window function</b> rows set మీద <b>వాటిని కుదించకుండా</b> calculate చేస్తుంది: ప్రతి row తన detail ఉంచుకుని పక్కన aggregate పొందుతుంది.
+1ag84fiuo3g	GROUP BY vs window function
+157nnzt1exn	GROUP BY · 4 rows
+eael341r5k	window · ఇంకా 10 rows
+1xyl5v5nqn0	పది orders, product ప్రకారం రంగు.
+t26p1jfgasdu	GROUP BY: product కి ఒక row — details పోతాయి
+t11xz3a6nbrg	Window: ప్రతి order తన details తో పాటు product total ఉంచుకుంటుంది
+9pi4ha0vzv	ఇచ్చే rows
+mlofiw2jto	Group కి ఒకటి
+1v93rzf3lh6	Aggregates + ranking + value (LAG/LEAD…)
+1jizssye1jd	దేనికి వాడాలి
+a03rapxqaw	సాధారణ aggregation
+xb4hq43yfa	Detail తో aggregation, advanced analytics
+11objn5lhsl	Function families
+1hswmr2xj2y	ఏ type అయినా
+wkokjfrsnc	ముఖ్యం (LAST_VALUE!)
+aefanwj3la	<b>GROUP BY</b> product కి ఒక row గా కుదిస్తుంది. Order details పోయాయి.
+1iktp09yxto	<b>Window function</b>: అదే total, కానీ ప్రతి row group value పక్కన నిలుస్తుంది. ఇప్పుడు <code>sales / total_by_product</code> ఒకే pass లో ప్రతి order వాటా ఇస్తుంది.
+20ofusjpnqb	OVER(PARTITION BY … ORDER BY … frame) function ఏ rows చూస్తుందో నిర్ణయిస్తుంది.
+jnsm4dtma0	"PARTITION BY విభజిస్తుంది, ORDER BY order చేస్తుంది, frame పరిమితం చేస్తుంది. ROWS frame ని explicit గా రాస్తాను: default RANGE, Redshift కి frame తప్పనిసరి."
+tw44cb5045m	ఒకే query లో మూడు granularities
+t2eiwzqbxapc	Ranking కి ORDER BY కావాలి
+qwkzwvsawx	Frame clause
+w5g03vlnes	<code>ROWS|RANGE|GROUPS BETWEEN &lt;lower&gt; AND &lt;upper&gt;</code>. Lower: CURRENT ROW, n PRECEDING, UNBOUNDED PRECEDING. Upper: CURRENT ROW, n FOLLOWING, UNBOUNDED FOLLOWING.
+132wp196a65	వాడిన rows
+1hpcgud7slh	ఇది + తర్వాతి 2
+b9q0v67v2b	ముందుది + ఇది
+1z4c8mguw61	మొదలు → ఇది (running total)
+3pz9dffgor	మొత్తం window
+tzchksn9pe	Value ప్రకారం చివరి 7 calendar రోజులు (PostgreSQL 11+)
+t9s7ffudyx8	ఈ row తో పాటు అదే status ఉన్న తర్వాతి రెండు orders
+2er3uajxrzq	<b class="lbl">దాగి ఉన్న default frame</b>ORDER BY ఉండి frame లేకపోతే, PostgreSQL <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> వాడుతుంది → running total; ORDER BY value లో ties కలిపి sum అవుతాయి.
+24xe67lepls	<b class="lbl">Redshift gotcha</b>ORDER BY ఉన్న aggregate window functions కి Redshift explicit <code>ROWS</code> frame <b>తప్పనిసరి</b> చేస్తుంది (<i>Aggregate window functions with an ORDER BY clause require a frame clause</i>), offsets తో RANGE frames support చేయదు. Portable running totals కోసం ఎప్పుడూ <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> రాయండి.
+1ig0c9bvd8o	Named windows
+t1x493pf43yo	WINDOW clause definition repeat అవ్వకుండా చేస్తుంది (PostgreSQL, Athena)
+1v9gabqtm0c	Window functions SELECT, ORDER BY లో మాత్రమే — WHERE, GROUP BY, HAVING లో కాదు. Outer query లో filter చేయండి (Redshift లో <code>QUALIFY</code> కూడా ఉంది).
+23pqdxb1mr2	వాటిని nest చేయలేం.
+12v01jedb9n	అవి WHERE / GROUP BY / HAVING తర్వాత run అవుతాయి.
+1l1nmw5dckw	అదే query లో GROUP BY ఉంటే, వాటి లోపల grouped columns లేదా aggregates మాత్రమే వాడండి.
+t2edtki7ob50	Aggregate మీద window: total sales ప్రకారం customers ని rank చేయండి
+t198wl6vixdl	Redshift QUALIFY — window result మీద నేరుగా filter
+agxwb0n86a	Interview: ROWS vs RANGE vs GROUPS?
+1f4el0ree60	ROWS physical rows లెక్కిస్తుంది. RANGE ORDER BY values వాడుతుంది — peers (సమాన values) కలిసి frame లో ఉంటాయి, offsets values/intervals కావచ్చు. GROUPS peer groups లెక్కిస్తుంది. Duplicate dates ఉంటే RANGE running total రెండు rows ఒకేసారి పెరుగుతుంది.
+wa7k8bmsmd	OVER() తో SUM, COUNT, AVG, MIN, MAX ప్రతి row పక్కన totals, counts, comparisons కలుపుతాయి.
+162h5rixklm	"COUNT(*) OVER (PARTITION BY key) &gt; 1 నా త్వరిత duplicate detector."
+tzgfwm8dg5s	ప్రతి order పక్కన customer కి orders సంఖ్య
+t1pyoqj7l77v	Data quality: ఎన్ని scores missing?
+148fwl1up70	Duplicate primary keys కనుక్కోండి
+ttqxfcnyid0	> 1 ఏదైనా duplicate
+1s8d1ds7kn5	SUM — total లో percentage (part-to-whole)
+lklfo99ea3	AVG — average తో పోల్చడం
+t27ynrru28el	మొత్తం average కంటే ఎక్కువ ఉన్న orders
+1u6npjkq28j	MIN / MAX — extremes, deviation
+t4h4yjai1um	అత్యధిక salary ఉన్న employees
+16397gxcirj	Running total మొదటి row నుంచి పెరుగుతుంది; rolling total జారే స్థిరమైన ఇటీవలి window ని cover చేస్తుంది.
+1ordrynbxis	"Running = ROWS UNBOUNDED PRECEDING; rolling 7 = ROWS 6 PRECEDING, dates కి gaps ఉంటే PostgreSQL లో RANGE INTERVAL '7 days'."
+vuw27x0z7g	<b>Running total</b> — మొదలు నుంచి ప్రస్తుత row వరకు; ఏదీ పోదు. Targets వైపు progress track చేస్తుంది.
+4dugkupy6t	<b>Rolling total</b> — స్థిరమైన window (చివరి 3 rows / 7 రోజులు); కొత్తది వచ్చినప్పుడు అత్యంత పాతది పోతుంది.
+13e8qz32nm2	Window frames: running total vs rolling total
+2cigynvpe9b	ప్రస్తుత row కి function చూసే rows set <b>frame</b> (dark orange). Row 1: రెండు frames లో అదొక్కటే → 10.
+t2db5iyg1qw9	Running vs rolling (3 orders) totals — explicit ROWS frames PostgreSQL, Redshift, Athena లో పని చేస్తాయి
+t1jz8d198o6e	RANGE + INTERVAL తో value ప్రకారం rolling 30 calendar రోజులు (PostgreSQL)
+tkznd20y56y	Product వారీగా moving average, ప్రస్తుత + తర్వాతి order average
+25y9dpkcqts	మొత్తం total
+1yf0vqihggf	Group కి total
+1qtsy4ueduy	order_id, order_date, sales, order_date ప్రకారం running sales total చూపించండి (column running_sales).
+1kdv2cyejos	Row 3: running frame (blue bar) rows 1–3 = 45. Rolling frame (orange) కూడా rows 1–3 = 45.
+1qmf10zikt0	Row 4: running పెరుగుతూనే ఉంది (1–4 = 105). Rolling <b>జారుతుంది</b>: rows 2–4 = 15 + 20 + 60 = 95. Row 1 బయటకు పోయింది.
+1lfkwxv2k1a	Row 6: running = 180, rolling = rows 4–6 = 60 + 25 + 50 = 135.
+1cax5ksmjia	పూర్తయింది. Running total = ఇప్పటివరకు progress; rolling = ఇటీవలి trend. ఎప్పుడూ <code>ROWS BETWEEN …</code> explicit గా రాయండి: default RANGE, Redshift కి frame clause తప్పనిసరి.
+nlvvdaqlyu	ROW_NUMBER rows కి unique numbers ఇస్తుంది; RANK, DENSE_RANK ties కి ఒకే number ఇస్తాయి.
+1tutx6codqc	"Key కి latest row అంటే ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC) = 1, deterministic గా ఉండేలా tie-breaker తో."
+e21zoqwsbq	Ties మీద ROW_NUMBER vs RANK vs DENSE_RANK
+1nkrqry8hna	రెండు ties: 60/60, 20/20 (highlight చేశాం).
+t20pe2w2e8xu	ROW_NUMBER vs RANK vs DENSE_RANK (60, 20 దగ్గర ties)
+no9dy6ok2a	Ties ఒకే number పంచుకుంటాయి
+2ga8y8lxrpd	లేదు (arbitrary order!)
+dpbfqw60ch	Ties తర్వాత gaps
+oyds8g9eka	<b class="lbl">Determinism</b>Tied values మీద ROW_NUMBER ఏదో ఒక winner ని ఎంచుకుంటుంది, అది runs మధ్య (Redshift slices మధ్య కూడా) మారొచ్చు. Tie-breaker కలపండి: <code>ORDER BY sales DESC, order_id</code>.
+1224a67cs8s	ROW_NUMBER use cases
+t1hudkidzo0o	Group కి Top-N: product కి అత్యధిక sale
+t9anc6ss941	Bottom-N: total sales ప్రకారం అతి తక్కువ 2 customers
+t2dgn312gd3o	Key లేని table కి surrogate ids generate చేయండి
+t1hjyxc61zlo	Deduplicate: ప్రతి order latest version ఉంచండి (ఎక్కువగా అడిగే DE SQL)
+2296qvw8fw9	Deduplicate: key కి latest row ఉంచండి
+r5z72mmwph	WHERE rn = 1 → 7 clean rows
+c0d291hsax	Order 4 రెండుసార్లు, order 6 మూడుసార్లు ఉన్నాయి. సాధారణ CDC లేదా re-delivered-file సమస్య.
+231biuhmolq	NTILE(n) — buckets
+6l72jgwjku	Bucket size = rows ÷ n; పెద్ద buckets ముందు (10 ని 3 గా → 4,3,3).
+t223qb57u914	Orders ని High / Medium / Low గా segment చేయండి
+2ctx8yia1q0	DE వాడకం: parallel export / load balancing కోసం పెద్ద table ని key ప్రకారం batches గా విభజించడం.
+1dvukyrjrb	CUME_DIST, PERCENT_RANK
+1tfp6z7kigv	Ties తీసుకునేది
+gs5htrr379	Tie చివరి position
+25n4fbhg64v	మొదటి position
+t142nlyp4kha	అత్యధిక 40% prices లో ఉన్న products
+1ztrr8v49dc	DENSE_RANK తో total sales ప్రకారం customers ని rank చేయండి, ఎక్కువది ముందు (columns: customer_id, total_sales, rnk).
+1wc1685ejw6	orders_archive నుంచి పాత duplicate rows మాత్రమే ఇవ్వండి (ప్రతి order_id కి latest creation_time తప్ప అన్నీ). Columns: order_id, creation_time.
+1eh7jffbuov	<b>ROW_NUMBER</b> ఎప్పుడూ repeat అవ్వదు. Ties కి arbitrary order లో వేర్వేరు numbers వస్తాయి, కాబట్టి tie-breaker కలపండి (<code>ORDER BY sales DESC, order_id</code>).
+9hn8vd0bo6	<b>RANK</b>: ties ఒకే rank పంచుకుంటాయి, తర్వాత <b>skip</b> అవుతుంది (2, 2, <b>4</b>), Olympic podium లాగా.
+2cfp3mm7noq	<b>DENSE_RANK</b>: ties పంచుకుంటాయి, gaps లేవు (2, 2, <b>3</b>). "Nth highest salary" కి దీన్ని వాడండి.
+25rh3jfwkfh	ప్రతి order_id తనదైన window, కొత్త version ముందు.
+1qqbqm6nkqb	ప్రతి window లోపల rows కి numbers ఇవ్వండి. rn = 1 latest version.
+t0c3fo1tdw	rn = 1 ఉంచండి. బదులుగా duplicates delete చేయాలంటే rn &gt; 1 ని target చేయండి (PostgreSQL లో <code>ctid</code> ద్వారా; Redshift లో CTAS తో rebuild).
+2ee66usft8e	LAG, LEAD ముందు లేదా తర్వాతి row చదువుతాయి; FIRST_VALUE, LAST_VALUE window అంచులు చదువుతాయి.
+17odmgclk3d	"LAST_VALUE కి ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING కావాలి, లేకపోతే అది ప్రస్తుత row ఇస్తుంది."
+t23fc2un62tf	తర్వాతి/ముందు నెల, 2 ముందు/వెనుక default 0 తో
+2d93f9fkhf5	Month-over-month analysis
+toy3vdqvvru	MoM మార్పు, %
+m01auj3qgx	LAG: ప్రతి నెలని ముందు నెలతో పోల్చడం
+1ljaeyvmtbc	నెలవారీ sales
+2fl9rvwfp6v	<code>date_trunc('month', order_date)</code> నుంచి నెలవారీ totals.
+7zczttdlfc	Customer retention: orders మధ్య average రోజులు
+tz70mw9xn6x	Loyalty ప్రకారం customers ని rank చేయండి (అతి తక్కువ average gap ముందు)
+n6fgeiysg6	Default frame తో LAST_VALUE ప్రస్తుత row ఇస్తుంది. Frame set చేయండి, లేదా sort తిప్పి FIRST_VALUE వాడండి.
+t142448nxo13	Product కి అతి తక్కువ, అత్యధిక sale
+s0vpg7jkh4	Interview: రెండో అత్యధిక salary?

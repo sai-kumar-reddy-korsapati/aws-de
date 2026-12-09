@@ -1,0 +1,147 @@
+t6cr5ek5to7	ప్రతి product × ప్రతి month, sales తో (లేనప్పుడు 0)
+wbxpw0f8tb	<b class="lbl">Dialects</b><code>generate_series</code> PostgreSQL ది. Athena: <code>UNNEST(sequence(DATE '2025-01-01', DATE '2025-03-01', INTERVAL '1' MONTH))</code>. Redshift: generate_series leader node మీదే run అవుతుంది — బదులుగా date/numbers table build చేయండి.
+23dt58b2x3y	నిజమైన queries ఎన్నో tables join చేస్తాయి; self joins table ని దానితోనే పోలుస్తాయి; LATERAL subquery కి ప్రస్తుత outer row కనిపించేలా చేస్తుంది.
+70o5goeju1	"Join ఊహించిన దానికంటే ఎక్కువ rows ఇస్తే, ఒక వైపు key duplicate అయింది. ముందు uniqueness check చేస్తాను లేదా aggregate చేస్తాను."
+tq2i9w0n4ha	ప్రతి order customer, product, salesperson తో
+962yd3mw3c	ER diagram లో join keys కనుక్కోండి (<code>sales_person_id</code> → <code>employee_id</code> — names వేరు).
+6bw75codih	ఏ order పోకుండా అన్నిటినీ main table కి join చేయండి.
+nnfbldioh6	Clash అయ్యే columns కి alias పెట్టండి.
+tb08bwt51de	Employees వాళ్ళ manager తో
+oq9hzdo4to	LATERAL — outer row ని చూడగలిగే subquery (PostgreSQL)
+t1enuihy4qv8	ప్రతి customer రెండు అతి పెద్ద orders
+3h6bq4liqr	Athena/Trino కూడా LATERAL support చేస్తుంది, arrays కి <code>CROSS JOIN UNNEST</code> కూడా. Redshift LATERAL support చేయదు — ROW_NUMBER వాడండి.
+1kfv08u4m1z	Join ఎంచుకోవడం
+6td7zutvaz	Match అయ్యే data మాత్రమే
+1m3b8llk2xo	అన్ని data, ఒక master side
+2dzhrkdecif	రెండిటి నుంచీ అన్ని data
+2d3kxukbhn9	Unmatched, ఒక వైపు
+egj9fdnolr	Unmatched, రెండు వైపులా
+1wv0ulcgjcx	అన్ని combinations
+mjugwxhzkd	ప్రతి outer row కి Top-N
+21l7w65f2uy	Interview: LEFT JOIN left table కంటే ఎక్కువ rows ఇచ్చింది. ఎందుకు?
+1lhwbz7feg	Right వైపు duplicate keys ఉన్నాయి (one-to-many), కాబట్టి left rows repeat అవుతాయి. ముందు right వైపు aggregate లేదా deduplicate చేయండి, లేదా key uniqueness verify చేయండి.
+167j62hv49w	Interview: LEFT JOIN కి ON లో filter vs WHERE లో?
+12at4n20xhn	ON లో right-table condition ఏం match అవుతుందో పరిమితం చేస్తుంది కానీ అన్ని left rows ఉంచుతుంది; WHERE లో అది NULL-extended rows తీసేసి LEFT JOIN ని సైలెంట్ గా INNER JOIN చేస్తుంది.
+26hyxlhnbu6	ప్రతి employee first name, manager first name చూపించండి (columns: employee, manager). Manager NULL ఉన్న top boss ని కూడా కలపండి.
+1p2qol0lt9p	Product name వారీగా total sales, orders లేని products ని 0 గా కలిపి (columns: product, total_sales).
+1k4mpzrjqb8	1. ఏ join FROM table లో అన్ని rows ఉంచుతుంది?
+11td6lvdble	2. Left anti join ఎలా రాస్తారు?
+1bvnd7kwww0	LEFT JOIN … WHERE right.key IS NULL (లేదా NOT EXISTS)
+l67c2z68ch	3. 5 rows CROSS JOIN 4 rows ఇచ్చేది…
+26knu43ylnv	4. LEFT JOIN తర్వాత right table మీద WHERE filter సాధారణంగా…
+zf9ru65fnh	ఏమీ చేయదు
+1ghq83dakww	దాన్ని inner join చేస్తుంది
+1eczofz081j	దాన్ని full join చేస్తుంది
+1r0zwbf6rwh	5. ఏ join subquery లోపల ముందు table columns ని reference చేయగలదు?
+g10lpgbc1t	Set operators కి సమాన సంఖ్యలో columns, compatible types, ఒకే column order కావాలి.
+1aluawjop7c	"Columns name ప్రకారం కాదు position ప్రకారం map అవుతాయి, కాబట్టి వాటిని explicit గా list చేస్తాను, UNION SELECT * ఎప్పుడూ వాడను."
+ytz2drhzre	ప్రతి query WHERE, JOIN, GROUP BY, HAVING వాడొచ్చు — ORDER BY చివర ఒక్కసారే.
+17fahqeeuzk	సమాన సంఖ్యలో columns.
+l0xporda1g	ప్రతి position కి compatible data types (PostgreSQL strict: text vs integer errors).
+20cf6jxegob	ఒకే column order — mapping name ప్రకారం కాదు, position ప్రకారం.
+1stbhsedr7k	మొదటి query output columns కి పేర్లు పెడుతుంది.
+ug8mpqn06j	సరైన information map చేయడం మీ బాధ్యత (first/last name మార్చినా ప్రతి rule pass అవుతుంది, కానీ చెత్త వస్తుంది).
+34xq9bxx2b	UNION results ని పేర్చి duplicates తీసేస్తుంది; UNION ALL అన్నీ ఉంచుతుంది.
+55a664j1q5	"Default గా UNION ALL వాడతాను ఎందుకంటే అది duplicate check skip చేస్తుంది; నిజంగా de-duplication కావాలంటేనే UNION."
+16ynxuxsehg	ఒకే shape ఉన్న రెండు queries. Kevin Brown, Mary (NULL last name) రెండిటిలో ఉన్నారు.
+t262xhwhrig5	Employees, customers, duplicates లేకుండా (8 మంది)
+tohatwno5af	Duplicates తో (10 మంది)
+wk9z80wkt9	<b class="lbl">Performance</b>UNION ALL duplicate check skip చేస్తుంది — వేగం. Dedup కావాలంటేనే UNION వాడండి. UNION NULLs ని ఒకదానికొకటి సమానంగా చూస్తుంది.
+6qlwyfrz2a	<b>UNION ALL</b> ప్రతి row ని పేరుస్తుంది. Duplicate check లేదు, కాబట్టి అత్యంత వేగం.
+1vlr21iks0d	<b>UNION</b> duplicates తీసేస్తుంది. Set operators కి NULLs సమానంగా లెక్క, కాబట్టి Mary/NULL కూడా duplicate.
+hwoizxoux0	<b>INTERSECT</b>: రెండు results లో ఉన్న rows.
+6xynyw6t04	<b>EXCEPT</b>: మొదటి query లో ఉండి రెండో దానిలో లేని rows. Queries మార్చితే answer మారుతుంది. రెండు tables ఒకేలా ఉన్నాయని నిరూపించడానికి రెండు వైపులా run చేయండి.
+1z452irgyw2	EXCEPT మొదటి query లో ఉండి రెండో దానిలో లేని rows ఇస్తుంది; INTERSECT రెండిటిలో ఉన్న rows ఇస్తుంది.
+i40i2vvjwj	"రెండు tables ఒకేలా ఉన్నాయని నిరూపించడానికి EXCEPT ని రెండు దిశల్లో run చేసి, ప్రతిసారి zero rows ఆశిస్తాను."
+1kjztvledro	<b>EXCEPT</b> (Oracle దీన్ని MINUS అంటుంది; Redshift రెండూ accept చేస్తుంది): మొదటి query లో ఉండి రెండో దానిలో లేని distinct rows — queries order ముఖ్యం. <b>INTERSECT</b>: రెండిటిలో ఉన్న rows.
+t19e13drhc23	Customers కాని employees
+t14ngv5ku9en	Customers కూడా అయిన employees
+mc9uy91rs8	Employees కాని customers ని list చేయండి (first_name, last_name).
+u8eyk8lb1x	Set operators yearly tables ని కలుపుతాయి, deltas గుర్తిస్తాయి, migrations validate చేస్తాయి.
+beido2cuhw	"Systems మధ్య నేరుగా EXCEPT చేయలేను, కాబట్టి partition వారీగా counts, aggregate fingerprints పోలుస్తాను."
+1zkq3nfgvkj	1. ఒకేలాంటి tables కలపడం
+t1tkyk1y7pie	Orders + archive, source column తో; columns explicit గా list చేయండి
+o10er6w7zp	Union లో <code>SELECT *</code> ఎప్పుడూ వద్దు — column order మారితే data సైలెంట్ గా కలిసిపోతుంది. Traceability కోసం source ని tag చేయండి. Athena లో yearly tables బదులు సాధారణంగా ఒక partitioned table ఉంటుంది.
+249c24kybh2	2. Delta detection
+1jsw5vpxh62	3. Migration completeness check
+2fh0p2v2a8z	Systems మధ్య (RDS → Redshift) నేరుగా EXCEPT చేయలేరు: రోజు లేదా partition వారీగా row counts, aggregate fingerprints (<code>COUNT(*), SUM(amount), MIN/MAX(updated_at), COUNT(DISTINCT id)</code>) పోల్చండి, లేదా federated query తో Redshift నుంచి RDS ని query చేయండి.
+2d5cfdf6rdr	Interview: UNION vs JOIN?
+1b0fsx8w5vh	JOIN key ఆధారంగా columns కలుపుతుంది; UNION ఒకే shape ఉన్న queries నుంచి rows కలుపుతుంది.
+1xgxr8btlwx	1. ఏది duplicates ఉంచుతుంది?
+1qafx939bl6	2. ఏ query output columns కి పేర్లు పెడుతుంది?
+1trgvq2jvlj	3. Queries order result ని మార్చేది…
+81eukbqymm	4. రెండు tables ఒకేలా ఉన్నాయని నిరూపించడానికి కావాల్సింది…
+1g4i8xjqgys	ఒకసారి UNION
+2fqmcemjhfz	రెండు దిశల్లో EXCEPT
+174pvkiugp8	Row-level functions ఒక్కో value ని మారుస్తాయి; aggregates ఎన్నో rows ని ఒక value గా మారుస్తాయి.
+100yb8m1erq	"Silver layer లో నా transformation logic చాలావరకు row-level functions: trim, cast, standardise, NULLs handle చేయడం."
+8ehjxq4efc	Input → output
+u8fr97umnc	ఒక value → ఒక value (<code>LOWER('Maria')</code>)
+12emj5uo1mv	ఎన్నో rows → ఒక value (<code>SUM</code>)
+19dw9j2msfo	String, numeric, date &amp; time, NULL functions, CASE
+6c8mdv1830	Aggregate, window functions
+ec8edbafz7	ఎక్కువగా వాడేది
+1uvidp311cz	<b>Data engineers</b> — cleaning, transforming
+4witu7rlsb	<b>Data analysts</b> — analysing
+28tguc7qfci	Functions nest అవుతాయి; అత్యంత లోపలిది ముందు run అవుతుంది:
+1be7slvp9t4	String functions text ని clean చేసి reshape చేస్తాయి: trim, case, replace, split, pad, concatenate.
+101m6mzz4hu	"NULL తో || NULL ఇస్తుంది, CONCAT NULLs ని skip చేస్తుంది. ఆ తేడా reports లో names miss అవ్వడానికి కారణం."
+day89p84ne	Spaces trim చేయడం
+2fh338z144u	మొదటి / చివరి n
+t69fswancpv	Course string tasks PostgreSQL లో
+1p2oc8t6r1u	దాగి ఉన్న spaces గుర్తించడం
+t1xkce0497tu	' John' కి ముందు space ఉంది
+2gew4ofcgw0	<b class="lbl">NULL, concatenation</b>PostgreSQL లో <code>'a' || NULL</code> NULL, కానీ <code>CONCAT('a', NULL)</code> 'a'. <code>||</code> కి Redshift, Athena కూడా ఇలాగే ప్రవర్తిస్తాయి.
+29a3h3lfwy2	ప్రతి customer first_name ని trim చేసి UPPER case లో ఇవ్వండి (name అనే ఒక column).
+22ov8zfebel	Numeric functions round, calculate చేస్తాయి. Integer ÷ integer decimals ని వదిలేస్తుంది.
+1umkfwx5182	"PostgreSQL, Redshift, Athena లో 5/2 = 2, కాబట్టి divide చేసే ముందు ఒక వైపు NUMERIC లేదా DOUBLE కి cast చేస్తాను."
+41q8f7xcxf	<b class="lbl">Integer division</b>PostgreSQL, Redshift, Athena లో <code>5 / 2 = 2</code>. ఒక వైపు cast చేయండి: <code>sales::NUMERIC / quantity</code> లేదా Athena లో <code>CAST(x AS DOUBLE)</code>. గమనిక: PostgreSQL లో <code>ROUND(double, n)</code> లేదు — NUMERIC values ని round చేయండి.
+lxcf6f0z4z	DATE, TIME, TIMESTAMP, TIMESTAMPTZ, INTERVAL సమయంలో points, durations ని cover చేస్తాయి.
+2us20ax8uy	"అన్నిటినీ TIMESTAMPTZ తో UTC కి normalise చేసి, చూపించడానికి మాత్రమే local time కి మారుస్తాను."
+15to9m05ys3	<b>DATE</b> — 2025-08-20 · <b>TIME</b> — 18:55:45 · <b>TIMESTAMP</b> — రెండూ · <b>TIMESTAMPTZ</b> — time zone తో · <b>INTERVAL</b> — ఒక duration.
+8gvog1v7xp	Query లో dates ఎక్కడి నుంచి: ఒక <b>column</b>, ఒక <b>literal</b> (<code>DATE '2025-08-20'</code>), clock: <code>CURRENT_DATE</code>, <code>now()</code> / <code>CURRENT_TIMESTAMP</code> (transaction మొదలైన సమయం), <code>clock_timestamp()</code> (అసలు సమయం).
+1orb35isslc	Databases dates ని ISO 8601 (<code>yyyy-mm-dd</code>) లో store చేస్తాయి. USA MM-DD-YYYY, Europe DD-MM-YYYY రాస్తాయి — load చేసేటప్పుడు ఎప్పుడూ ISO కి మార్చండి.
+18afrufxbuz	Function groups
+1sxckdwwlp4	Part extraction
+1w1mfzf8jk2	Format &amp; casting
+rjv6nhekf5	ISDATE లేదు — regex check, లేదా safe-cast function (కింద చూడండి)
+1lvozkhdcpf	EXTRACT ఒక number తీస్తుంది, date_trunc ఒక unit కి round down చేస్తుంది, to_char text గా format చేస్తుంది.
+8gnvc848d2	"date_trunc aggregation grain ని మారుస్తుంది; filters కి column మీద functions కాదు ranges వాడతాను, అప్పుడు pruning పని చేస్తుంది."
+txvw6j0160o	EXTRACT, date_trunc, to_char
+1up6qdnmnw6	date_trunc — hierarchy లో పైకి వెళ్ళడం
+1a9lsnitwnm	ఎంచుకున్న unit కింద ప్రతి part ని reset చేస్తుంది: <code>'minute'</code> seconds ని zero చేస్తుంది, <code>'day'</code> time ని zero చేస్తుంది, <code>'month'</code> day ని 01 చేస్తుంది, <code>'year'</code> Jan 01 చేస్తుంది. Aggregation granularity మార్చడానికి సరైనది.
+ts8vfhnacje	నెల వారీగా orders (zoom out); 'month' ని 'year' లేదా 'week' కి మార్చండి
+2532ri3pkm0	Year number
+1ac946ctsbp	Month పేరు
+2asbyv1kfrw	అదే, లేదా <code>DATE_PART(year, d)</code>
+7xyi6nj7ol	నెల చివరి రోజు
+jaezn33xs7	<b class="lbl">Filtering tip</b>Column మీద functions తో filter చేయకండి (<code>WHERE EXTRACT(MONTH FROM order_date)=2</code>) — అది PostgreSQL లో index use ని, Redshift లో zone-map pruning ని, Athena లో partition pruning ని ఆపుతుంది. Range వాడండి: <code>order_date &gt;= DATE '2025-02-01' AND order_date &lt; DATE '2025-03-01'</code>.
+1ijspmt61f0	February 2025 లో వచ్చిన అన్ని orders చూపించండి (అన్ని columns).
+161ymtt9hni	Formatting value ఎలా కనిపిస్తుందో మారుస్తుంది (text); casting దాని type ని మారుస్తుంది.
+de4b5wv1ed	"PostgreSQL లో ISDATE లేదు, కాబట్టి cast చేసే ముందు regex తో validate చేస్తాను. Athena లో try_cast fail అవ్వకుండా NULL ఇస్తుంది."
+ndtqdapkyn	<b>Formatting</b> value ఎలా <i>కనిపిస్తుందో</i> మారుస్తుంది (text ఇస్తుంది); <b>casting</b> దాని <i>type</i> ని మారుస్తుంది.
+t17eti46276p	Dates, numbers కి to_char, CAST, ::
+1hpdfpy3yc	Format codes
+n0oyvrxlia	Month number / abbreviation / పేరు
+b1b1auzoi4	Day / weekday abbreviation / పేరు
+12nr0a3k1mg	Time parts
+2dro3vzco5n	FM prefix
+44z7uw453o	Padding తీసేస్తుంది
+nshgor9uw9	Athena MySQL-style <code>date_format(ts, '%Y-%m-%d')</code>, <code>date_parse(str, '%d/%m/%Y')</code> వాడుతుంది.
+iigvm52vb	Safe casting (PostgreSQL లో ISDATE లేదు)
+t1brdzp7jmgc	Cast చేసే ముందు validate చేయండి: regex check (course ISDATE use case)
+7t0ocb4qv7	Athena లో <code>try_cast(raw AS DATE)</code> ఉంది (fail అయితే NULL) — dirty S3 data మీద చాలా ఉపయోగకరం. Redshift లో cast చేసే ముందు regex తో validate చేయండి (<code>col ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'</code>), లేదా ముందు VARCHAR staging column లోకి load చేయండి.
+26fks3lw8oi	<b class="lbl">DE use case</b>Sources వేర్వేరు date formats ఇస్తాయి (CSV, API, DB). Analysis కి ముందు silver layer లో వాటిని ఒకే type, format కి standardise చేయండి.
+je6dh35p0l	INTERVALs ని కలపండి లేదా తీసేయండి; DATE − DATE రోజులు ఇస్తుంది.
+1uekwze410m	"ఒకే task, మూడు dialects: PostgreSQL లో d + INTERVAL, Redshift లో DATEADD, Athena లో date_add."
+t27tbkc7bpbz	INTERVAL arithmetic, differences, age
+t1q70x8j5qdt	Employee వయస్సు సంవత్సరాల్లో
+tynw5aga7e3	నెల వారీగా average shipping రోజులు
+2cupgj7uqmk	3 నెలలు కలపండి
+25cd9lh1rtc	మధ్యలో రోజులు
+j85scpm4if	2026-01-01 నాటికి employee_id, first_name, పూర్తి సంవత్సరాల్లో వయస్సు చూపించండి (column age).
+1lli3ym3u3u	NULL అంటే తెలియదు. COALESCE దాన్ని replace చేస్తుంది, NULLIF దాన్ని create చేస్తుంది, IS NULL దాన్ని test చేస్తుంది.
+1gnwvlh54qb	"Aggregates NULLs ని skip చేస్తాయి, కాబట్టి average చేసే ముందు NULL అంటే zero నా కాదా నిర్ణయిస్తాను, divide-by-zero నివారించడానికి NULLIF వాడతాను."
+1sbrmalehhc	<b>NULL</b> = తెలియదు. Zero కాదు, '' కాదు, space కాదు. NULL తో comparisons unknown; NULL తో arithmetic NULL.
+20lv8ljhecq	మొదటి non-NULL value
+2azbgx9q5oz	అన్ని చోట్లా (దీన్నే వాడండి)
