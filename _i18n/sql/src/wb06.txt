@@ -1,0 +1,129 @@
+3elysxld32	FAILED islands, length ≥ 3
+i16yq6oo11	glue_orders 3 నుంచి 5 March వరకు fail అయింది. glue_customers ఒక్కసారే fail అయింది.
+13q2el5ydk	"రెండు row numbers తేడా — ఒకటి job కి, ఒకటి job, status కి — ఒకే value runs కోసం classic islands key. 'వరుసగా 3 failures తర్వాత నన్ను page చేయి' alert వెనుక ఉన్న SQL ఇదే."
+5m5zihl6pi	Job వారీగా అన్ని failures count చేస్తే అవి వరుసగా వచ్చాయో లేదో పట్టించుకోదు: ఒక నెలలో చెల్లాచెదురుగా వచ్చిన మూడు failures కి ఎవరినీ page చేయకూడదు.
+17lgevblgqm	Job వారీగా ఒకే status islands.
+241p5mfztkd	Job వారీ ROW_NUMBER నుంచి (job, status) వారీ ROW_NUMBER తీసేయండి.
+1n7gtge4mjc	HYD కి 4 March, 8 March missing. BLR కి gaps లేవు.
+h451805mgb	"Store వారీగా LEAD, తర్వాత compare. S3 లో లేదా landing table లో ఆలస్యమైన/missing daily partitions కోసం నేను ముందుగా వాడే check ఇదే."
+x2lsfxunxs	ఇది recorded days మధ్య gaps ని మాత్రమే కనుక్కుంటుంది; store కి మొదటి లేదా చివరి రోజు missing అయితే date spine కావాలి.
+g28af5uakf	Store వారీగా LEAD(sale_date).
+ek9xiz810w	next_date − sale_date &gt; 1 అయినప్పుడు gap ఉంది.
+23wvc8q4bid	Clickstream ప్రశ్నలు: inactivity ఆధారంగా events ని <b>sessions</b> గా విడదీయండి, <b>funnels</b> (view → cart → purchase) ని కొలవండి.
+27c5aemqcle	Sessionization = time మీద gaps and islands: ముందు event నుంచి gap N నిమిషాలు దాటితే (లేదా అది మొదటిది అయితే) event ని కొత్త session గా flag చేసి, flags ని running-SUM చేయండి.
+17t8rxa0agr	Funnels: ప్రతి step కి చేరిన distinct users ని count చేయండి. "Ordered funnel" అంటే step 2 step 1 <i>తర్వాత</i> జరిగింది, దానికి timestamps కావాలి (step కి MIN, తర్వాత compare).
+215ntryu7h7	Rolling distinct users (ఉదా. 7-day active users) కి Postgres లో COUNT(DISTINCT) OVER వాడలేరు; window లోని events కి date spine join చేయండి.
+15qemtobmq7	ప్రతి user కి ఒక <b>session number</b> ఇవ్వండి. User ముందు event నుంచి 30 నిమిషాల కంటే ఎక్కువ అయితే కొత్త session మొదలవుతుంది.
+2l2xkjppd2	Gap, flag
+1620d620bzf	u1 11:00 event 09:20 తర్వాత 1h40 కి వచ్చింది, కాబట్టి session 2 మొదలవుతుంది.
+bumu9gjql0	Running sum = session number
+1vek8xm59uh	u5 12:50 event 12:00 తర్వాత 50 నిమిషాలకి వచ్చింది, కాబట్టి session 2 తెరుస్తుంది.
+1apauy9gs4s	"Sessionization అంటే time మీద islands: మొదటి event ని, 30-minute gap తర్వాత వచ్చే ప్రతి event ని flag చేయండి, flags running sum నే session number. Global session id కోసం user, number ని కలుపుతాను."
+n1twmu729r	IS NULL branch మర్చిపోతే ప్రతి user మొదటి event session 0 లోకి వెళ్తుంది.
+hk0rzehkke	అదే pattern; streaming/batch కోసం Spark లో <code>session_window()</code> కూడా ఉంది.
+522sew6w40	User వారీగా LAG(event_time).
+5hwi2iy0yd	కొత్త sessions ని flag చేసి, flag running SUM.
+285czn3zg5t	30-minute sessions వాడి, ప్రతి session కి report ఇవ్వండి: start, end, నిమిషాల్లో duration, event count, అందులో purchase ఉందా.
+4cgt2xmwnb	ఒకే event ఉన్న sessions కి duration 0, చాలా analytics tools కూడా అలానే report చేస్తాయి.
+1gpy5rcoyt0	"Sessionize చేసి, session వారీగా aggregate చేస్తాను. ఒకే event session కి zero duration అని చెబుతాను, కొన్ని teams default add చేస్తాయి (ఉదా. చివరి page మీద ఎంత సేపు ఉన్నారో తెలియదు)."
+141t6nk3c34	Users అందరి మీద COUNT(DISTINCT session_no) తో sessions count చేయడం తప్పు: session numbers ప్రతి user కి మళ్ళీ మొదలవుతాయి.
+27p1zzq3v80	BOOL_OR ఉంది; minutes కోసం DATEDIFF.
+jusor2ct0x	bool_or ఉంది; date_diff.
+1cg0u06amxq	ముందు session numbers build చేయండి.
+8npn786p1p	తర్వాత user, session మీద GROUP BY; "purchase ఉందా" కోసం bool_or.
+m7j8u1i4j9	ప్రతి funnel step (view, cart, purchase) లో distinct users ని, ముందు step నుంచి, top నుంచి conversion ని count చేయండి.
+ds09p3cdwj	Step వారీ users (ఒక row)
+1719dtq9oen	5 view, 4 cart, 2 purchase.
+1tswxpr2ex5	Conversions తో funnel table
+1yota5y9ez4	Steps table funnel order ని కాపాడుతుంది, ఎవరూ చేరని step కి zero చూపిస్తుంది.
+3k41m8jf27	"Step వారీగా distinct users count చేస్తాను. తర్వాత funnel ordered గా ఉండాలా అని అడుగుతాను: ఈ version view చేయకుండా purchase చేసిన user ని కూడా count చేస్తుంది. Ordered version timestamps check చేస్తుంది."
+1mszlnsod5y	Step వారీగా COUNT(*) users ని కాదు, events ని count చేస్తుంది: u1 కి మూడు views ఉన్నాయి.
+16gjuhp8mbz	FILTER బదులు SUM(CASE…); COUNT(DISTINCT CASE WHEN … THEN user_id END).
+16ngif9h2su	FILTER పని చేస్తుంది.
+nc23p8ck9a	Step వారీగా COUNT(DISTINCT user_id) FILTER.
+1emnoqnpwao	LAG తో step-to-step conversion కోసం rows గా unpivot చేయండి.
+fr2vlxrlg	ప్రతి step ముందు step timestamp తర్వాత జరిగితేనే count అవుతుంది.
+cc91r3jqem	"Ordered funnel timestamps ని గొలుసుగా కలుపుతుంది: మొదటి view, ఆ view తర్వాత మొదటి cart, ఆ cart తర్వాత మొదటి purchase. Product teams తరచుగా time limit కూడా అడుగుతాయి, ఒకే session లో లేదా 24 గంటల్లో అని — ప్రతి join లో ఇంకొక condition."
+20emqkvn6tw	User వారీగా MIN(view) &lt; MIN(cart) &lt; MIN(purchase) పోల్చితే, మొదటి cart ఏ view కంటే ముందు వచ్చి తర్వాతి cart అలా రాని users miss అవుతారు.
+w7fa9myg0f	Same; లేదా user వారీగా sorted events list collect చేసి UDF తో check చేయండి.
+l2q8er0n8t	User వారీగా view MIN(time), తర్వాత దాని తర్వాత మొదటి cart, ఆ తర్వాత మొదటి purchase తీసుకోండి.
+k777x4xpef	FILTER తో conditional MIN, step by step.
+2clounr8s0k	Purchase చేసిన users కి, మొదటి view, మొదటి purchase మధ్య ఎన్ని నిమిషాలు గడిచాయి?
+40txzrc7qs	ఒకే pass, user కి ఒక row.
+29xs311xtyk	"ఒకే GROUP BY లో event type వారీగా conditional MIN, తర్వాత subtract. HAVING purchasers ని మాత్రమే ఉంచుతుంది."
+254ny3me0k4	Postgres లో రెండు timestamps తీసేస్తే INTERVAL వస్తుంది; EXTRACT(EPOCH) దాన్ని seconds గా మారుస్తుంది.
+1szf6o10lu3	User వారీగా ప్రతి type కి MIN(event_time) FILTER.
+15mntmayhx	1 నుంచి 8 March వరకు ప్రతి రోజుకి, ఆ రోజు లేదా ముందు 2 రోజుల్లో login అయిన distinct users ని count చేయండి.
+x7keeg20sm	ప్రతి రోజు మూడు రోజుల logins ని తెచ్చుకుంటుంది, COUNT(DISTINCT) repeats ని తీసేస్తుంది.
+2d6akig70n7	"Rolling distinct counts window function గా ఉండలేవు, కాబట్టి date range మీద facts కి calendar join చేసి calendar day వారీగా count distinct చేస్తాను. పెద్ద data మీద 7-day లేదా 28-day active users కోసం daily user sets ని precompute చేస్తాను లేదా HyperLogLog sketches వాడతాను."
+m7fogfbibh	3 రోజుల daily distinct users ని sum చేస్తే మూడు రోజులూ login అయిన user మూడుసార్లు count అవుతారు.
+nszq5ajxzg	Tables మీద generate_series లేదు; calendar table వాడండి.
+28gt41mkkip	Postgres లో COUNT(DISTINCT) OVER allowed కాదు.
+1hsnelusl2b	రోజులు generate చేసి, window [day−2, day] లో logins join చేసి, రోజు వారీగా COUNT DISTINCT.
+1ohs87c0cs5	ప్రతి pipeline లో duplicates ఉంటాయి: retries, at-least-once delivery, replay అయిన files, ఒక row కి ఎన్నో versions ఉన్న CDC streams. ఈ moves నోటికి రావాలి.
+6bjh3ozta8	<b>Key కి latest version</b>: <code>ROW_NUMBER() OVER (PARTITION BY key ORDER BY updated_at DESC, lsn DESC) = 1</code>. ఎప్పుడూ tie-breaker add చేయండి (log sequence number, file name, offset).
+16tl3ua83cq	<b>Exact duplicate rows</b>: <code>SELECT DISTINCT</code>, లేదా అన్ని columns మీద GROUP BY.
+vd2zrhath	<b>Duplicates ని అక్కడే delete చేయడం</b>: Postgres <code>ctid</code> వాడగలదు; Redshift, Athena సాధారణంగా rebuild చేస్తాయి (CTAS / INSERT OVERWRITE) లేదా Iceberg MERGE/DELETE వాడతాయి.
+217bgqk52x7	<b>CDC apply చేయడం</b>: key కి latest op తీసుకోండి; deletes key ని తీసేస్తాయి; inserts/updates దాన్ని upsert చేస్తాయి.
+yrnoowlq5z	<b>Idempotent loads</b>: load ని మళ్ళీ run చేస్తే data రెట్టింపు అవ్వకూడదు: anti-join, MERGE, లేదా partition ని delete-then-insert.
+2c6zyln3pz4	<code>stg_customer_cdc</code> లో customer కి ఎన్నో versions ఉన్నాయి. ప్రతి దాని latest version ఇవ్వండి. Customer 5 కి <b>ఒకే timestamp</b> తో రెండు versions ఉన్నాయి.
+2g7nl11nnec	Versions ని rank చేయండి
+1eqqqwlxuj6	Customer 5 కి lsn నిర్ణయిస్తుంది: 1003 (Chennai) కొత్తది.
+c7d7v3mcp5	rn = 1 ఉంచండి
+qcinikpd1p	నాలుగు keys, నాలుగు rows. Customer 9 latest op ఒక delete (D).
+111c6vpny22	"Business key తో partition చేసి, కొత్తది ముందు, log sequence number tie-breaker గా ఉన్న ROW_NUMBER — అప్పుడు result deterministic. అది లేకపోతే రెండు runs customer 5 కి వేర్వేరు versions ఎంచుకోవచ్చు."
+14ari18txx9	MAX(updated_at) + తిరిగి join customer 5 రెండు rows నీ ఇస్తుంది.
+1otdqformea	Subquery; లేదా <code>max_by(row(...), lsn)</code>.
+2vwhibu7h	Window + filter, లేదా <code>max_by(struct(...), lsn)</code>.
+eevd9991ty	updated_at DESC తో order చేసి customer వారీగా ROW_NUMBER.
+1kazwf8zpl8	Customer 5 tie ని ఏది విడదీస్తుంది? lsn వాడండి.
+2arfcwzw8hh	<code>stg_customer_cdc</code> లో <b>exact duplicates</b> (అన్ని columns సమానం) అయిన rows ని, ఎన్ని copies ఉన్నాయో కనుక్కోండి.
+nnou9ujp6n	Kavya insert రెండుసార్లు వచ్చింది: typical at-least-once delivery duplicate.
+1h6h68hfz1g	మొత్తం row ని hash చేయండి
+1vj4zzdtnwp	Wide tables కి, source vs target పోల్చడానికి row text ని hash చేయడం ఉపయోగకరం.
+2bv6n52l7ew	"అన్ని columns మీద GROUP BY, HAVING &gt; 1. Wide tables కి row ని hash చేస్తాను. తర్వాత duplicates ఎక్కడి నుంచి వస్తున్నాయో అడుగుతాను: retry అయిన Glue job, replay అయిన Kinesis shard, లేదా రెండుసార్లు land అయిన file."
+2b49222dfuz	GROUP BY NULLs ని సమానంగా చూస్తుంది, duplicates కి కావాల్సింది అదే, కానీ join లో = అలా చూడదు.
+1ml21me9oog	<code>MD5(col1 || '|' || col2 …)</code>; ROW(t.*) text లేదు.
+17rukz0rq4q	ప్రతి column మీద GROUP BY, HAVING COUNT(*) &gt; 1.
+23qcdwzxyd9	<code>logins</code> లో u2 కి 4 March నాడు duplicate row ఉంది. Duplicates delete చేసి ఒక copy ఉంచి, u2 rows చూపించండి.
+ra7wrxilx9	ctid తో delete చేసి check చేయండి
+12mbde5cvps	DELETE 1 row తీసేసింది. (ఇక్కడ ప్రతి run తర్వాత changes rollback అవుతాయి.)
+1duk0hlubxj	Table ని rebuild చేయండి (ఎక్కడైనా పని చేస్తుంది)
+10dy0kjy9ft	ఇది Redshift pattern (తరచుగా ఒకే transaction లో). Athena లో Iceberg మీద <code>INSERT OVERWRITE</code> లేదా MERGE కూడా వాడొచ్చు.
+1l9wwhwqsap	ROW_NUMBER + ctid
+bah47ulhss	అదే result; కొత్త copy ఉంచాలనుకుంటే మార్చడం సులువు.
+1ddvu5w6ltg	"Postgres లో ఒకేలాంటి rows ని వేరు చేయడానికి ctid వాడతాను. Redshift లో ctid లేదు, కాబట్టి అక్కడ SELECT DISTINCT లేదా ROW_NUMBER తో కొత్త table లోకి rebuild చేసి swap చేస్తాను. Athena లో Iceberg table అయితే ప్రభావితమైన partitions ని rewrite చేస్తాను."
+1vyrj340ikd	Redshift లో TRUNCATE వెంటనే commit అవుతుంది, కాబట్టి అక్కడ rebuild pattern transaction లోపల DELETE లేదా ALTER TABLE … RENAME swap వాడుతుంది.
+20t0pa1gnet	ctid లేదు. CTAS + swap, లేదా key column ఉంటే <code>DELETE … USING</code>.
+ilkmb9b04p	సాధారణ S3 tables DELETE చేయలేవు; Iceberg tables DELETE/MERGE support చేస్తాయి.
+1u2px92mf69	<code>dropDuplicates()</code> తర్వాత partition ని overwrite చేయండి.
+1d4yo35375c	Postgres rows కి physical id ఉంది, <code>ctid</code>.
+23rgv1d1t7g	తన group లో మొదటి ctid కాని ప్రతి row ని delete చేయండి.
+tzao24pw0q	<code>customers</code> (id, name, city) నుంచి మొదలుపెట్టి CDC batch apply చేయండి: key కి latest change గెలుస్తుంది, <b>D</b> key ని delete చేస్తుంది, I/U upsert. ప్రభావితమైన, ప్రభావితం కాని customers final rows ఇవ్వండి.
+l6eyrhgrgd	Key కి latest change
+2f13726khy8	3 → Pune, 5 → Chennai, 9 → delete, 11 → insert.
+597em4ace5	తాకని rows + upserts union
+1x3a4btr6wz	Indu (9) పోయారు, Kavya (11) కొత్త, Chetan, Esha city మారింది. ఇది "snapshot ని rebuild చేసే" మార్గం, MERGE లేని Athena tables కి వాడతారు.
+vsbp1yr8kf	"ముందు batch ని key కి ఒక row కి కుదిస్తాను, ఎందుకంటే versions ని ఒక్కొక్కటిగా apply చేయడం slow, order మీద ఆధారపడుతుంది. తర్వాత target లోకి MERGE, లేదా rebuild: తాకని rows + delete కాని latest rows. Iceberg tables MERGE ని నేరుగా తీసుకోగలవు."
+1jp8b517j2b	ముందు key కి ఒక row కి తగ్గించకుండా batch apply చేస్తే MERGE fail అవుతుంది ("multiple source rows matched") లేదా పాత version చివర apply అవుతుంది.
+9ak9hqb1cv	MERGE INTO support ఉంది; లేదా transaction లో DELETE … USING + INSERT.
+atcvnpt4h4	MERGE INTO Iceberg tables మీదే పని చేస్తుంది.
+28p3hr9hxgp	Delta/Iceberg MERGE INTO, లేదా overwrite తో union rebuild.
+234pg2autox	ముందు CDC ని key కి latest row కి తగ్గించండి.
+fjqkn03un	Final = (key CDC లో లేని current rows) UNION ALL (delete కాని latest CDC rows).
+7v2t8dv3qs	సాధ్యమైన duplicate payments ని flag చేయండి: ఒకే account, ఒకే amount, ముందు అదే amount transaction నుంచి <b>10 నిమిషాల్లో</b>.
+93sl86mfrs	A1 txn 3 (txn 2 తర్వాత 5 min), A3 txn 10 (txn 9 తర్వాత 3 min). A3 txn 11 24 నిమిషాల తర్వాత, కాబట్టి flag అవ్వదు.
+1xy0u0mr5il	Self join (window లోని ఏ ముందు match అయినా పట్టుకుంటుంది)
+uus0hxt34d	Self join window లోని ప్రతి జంటనీ కనుక్కుంటుంది, వెంటనే ముందున్న దాన్నే కాదు.
+1ntz6neqn6f	"Account, amount తో partition చేస్తే LAG ముందు ఒకేలాంటి payment ని చూడగలదు. ఇది exact duplicate కాదు, near-duplicate, కాబట్టి window ని business నిర్ణయిస్తుంది. Streaming data మీద ఇదే logic Flink లేదా Spark లో watermark తో run అవుతుంది."
+yabk8kvp8	Account తో మాత్రమే partition చేస్తే ఏ amount అయినా ముందు transaction తో పోలుస్తుంది.
+cgz6st17me	Same; exact keys కోసం streaming లో <code>dropDuplicatesWithinWatermark</code> (Spark 3.5).
+mt7neqs2k5	Account, amount రెండిటితో partition చేసి, time తో order చేయండి.
+ssjyu3flks	LAG(txn_ts) తో పోల్చండి.
+uzjbc0y1ll	<code>logins</code> నుంచి (user_id, login_date) కి ఒక row ని మూడు విధాలుగా ఇవ్వండి, ఒక్కొక్కటి ఎప్పుడు సరైన tool అవుతుందో చెప్పండి.
+zo3qng5kmt	ఎంచుకున్న columns మీద exact duplicates.
+1envlaefsnz	ROW_NUMBER మొత్తం rows ని ఉంచుతుంది
+92e4wv76vz	ఇతర columns వేరుగా ఉండి, ఏ row మిగలాలో rule (latest, highest priority) కావాల్సినప్పుడు ఇది వాడండి.
+1rv3p6s839p	"Exact duplicates కి DISTINCT, GROUP BY ఒకే plan ఇస్తాయి. Duplicates non-key columns లో వేరుగా ఉన్నప్పుడు, ఏ row గెలుస్తుందో explicit rule తో ROW_NUMBER కావాలి."
+kgbxlf127p	Columns subset మీద Spark dropDuplicates ఏదో ఒక row ఉంచుతుంది; ఎంపిక ముఖ్యమైతే window వాడండి.
+o70bda8epm	<code>distinct()</code>, <code>dropDuplicates(["k"])</code> (ఏదో ఒక row ఉంచుతుంది!), లేదా window.

@@ -1,0 +1,96 @@
+18q2b1nt9yd	<b>రెండు ranges overlap అవుతాయా?</b> <code>a.start &lt; b.end AND b.start &lt; a.end</code> (half-open). Postgres లో range types, <code>&amp;&amp;</code> కూడా ఉన్నాయి.
+273u1qkqdeb	<b>Overlap అయ్యే ranges merge చేయడం</b>: start తో sort చేయండి; start, ముందు rows running MAX(end) కంటే &gt; అయినప్పుడు కొత్త group మొదలవుతుంది. తర్వాత group వారీగా MIN/MAX.
+1ofg4qcu1db	<b>Peak concurrency</b>: ప్రతి range ని start దగ్గర +1, end దగ్గర −1 గా మార్చి, time మీద running SUM.
+hrd6890rgh	ప్రతి user overlap అయ్యే subscription periods ని continuous ranges గా merge చేయండి. తర్వాతి రోజుని తాకే ranges (u3: 20 Jan, 21 Jan) ని వేరుగా చూడండి.
+20hz044hg1d	ముందు max end, group
+2szdx10bou	u1 రెండో row మొదటిది ముగియకముందే మొదలవుతుంది, కాబట్టి group 1 లో చేరుతుంది.
+dabtuz193j	Merge చేసిన ranges
+1pfugretdk5	u1: 1 Jan–15 Feb, 1–31 Mar. తాకే ranges ని కూడా merge చేయాలంటే start_date &gt; prev_max_end + 1 అని test చేయండి.
+1kkunit5ovu	"ఇది merge-intervals coding ప్రశ్న SQL version. ముందు row end తో మాత్రమే కాకుండా, ముందు end dates running MAX తో పోల్చడం వల్ల, ఎన్నో చిన్న ranges ని మింగేసే పొడవైన range కూడా handle అవుతుంది."
+255iicjxn0e	ముందు వచ్చిన పొడవైన interval తర్వాతి చిన్నదాన్ని cover చేసినప్పుడు LAG(end_date) తో పోల్చడం fail అవుతుంది.
+1l60v8wmjy8	User వారీగా ముందు rows running MAX(end_date).
+1u1ew1mwirt	start_date &gt; ఆ max అయినప్పుడు కొత్త group.
+1dogplx85d2	ఒకేసారి run అవుతున్న <code>job_runs</code> గరిష్ట సంఖ్య ఎంత, అది ఎప్పుడు జరిగింది?
+vo4rkvomsz	Events, running count
+kfhba1n0e2	ఒకే క్షణంలో +1 కంటే ముందు −1 order చేయడం వల్ల 01:50 కి ముగిసే job, 01:50 కి మొదలయ్యే job overlap అవ్వవు.
+79ziu4q9eq	6 March 01:40 నుంచి మూడు runs overlap అయ్యాయి.
+2eo6rjqx4zc	"Sweep-line trick: starts +1, ends −1, running sum active ఉన్న సంఖ్య. 'Meeting rooms' coding problem లాంటిదే. Capacity planning (Glue DPUs, Redshift concurrency) కోసం ప్రతి run ని 1 బదులు దాని DPUs తో weight చేస్తాను."
+16ttwjkskug	Ties లో +1 ముందు order చేస్తే back-to-back runs overlap గా count అవుతాయి.
+1psa0jv821z	ప్రతి run start_ts దగ్గర +1, end_ts దగ్గర −1.
+1zq29nch00d	Time తో order చేసిన running SUM; ఒకే క్షణంలో +1 కంటే ముందు −1 process చేయండి.
+rytwt22m7s	Time ranges overlap అయిన <b>వేర్వేరు jobs</b> runs జంటలని, overlap నిమిషాల్లో list చేయండి.
+1olw8nqta4q	ఒకే cluster లేదా source database కోసం పోటీ పడే jobs ని కనుక్కోవడానికి ఇది వాడండి.
+23semzqerv7	"ఒకటి ముగియకముందే మరొకటి మొదలైతే రెండు ranges overlap అవుతాయి. Ends లో LEAST నుంచి starts లో GREATEST తీసేస్తే overlap length. Postgres లో tsrange(start, end) &amp;&amp; tsrange(...) కూడా వాడొచ్చు."
+siqzax92y2	Start time మీద మాత్రమే BETWEEN వాడితే, ముందే మొదలై ఇంకా run అవుతున్న run miss అవుతుంది.
+xy55adaxtv	Same (range join slow అవ్వొచ్చు; day వారీగా bucket చేయండి).
+21o15m5jrc7	Overlap test: a.start &lt; b.end AND b.start &lt; a.end.
+1acqwqaaxva	Overlap length = LEAST(ends) − GREATEST(starts).
+1301c7t7puf	Expand చేసి distinct days count చేయండి
+1ocnn1it0bg	u1: 46 days (1 Jan–15 Feb) + 31 days (March) = 77.
+12suf8rw0pm	"చిన్న ranges కి days గా expand చేసి distinct count చేయడం అత్యంత సులువు. పొడవైన ranges లేదా పెద్ద tables కి ముందు intervals merge చేసి వాటి lengths sum చేస్తాను, అప్పుడు millions of rows generate చేయాల్సిన అవసరం ఉండదు."
+1ooutjuj4o6	User వారీగా SUM(end − start + 1) overlap అయ్యే January రోజులని రెండుసార్లు count చేస్తుంది.
+xcm7geqydk	Range మీద calendar table కి join చేయండి.
+24lvifgwkj1	ముందు intervals merge చేయండి, లేదా days గా expand చేసి COUNT(DISTINCT).
+1lrv2nxkqe4	Concept <span>bank</span>
+jt6miabrji	5–8 సంవత్సరాల experience లో AWS data engineer interviews లో వచ్చే 104 theory, design ప్రశ్నలు. ముందు మీ answer పైకి చెప్పి, తర్వాత card తెరవండి. మీరు answer చెప్పగలిగినవి mark చేయండి.
+werwaa62i1	అన్ని topics
+t3qic66jfw9	తెలిసినవి దాచండి
+1qiglby7m67	అన్నీ తెరవండి
+47kwtjof8w	SELECT ఏ logical order లో process అవుతుంది?
+23wk1eas13x	<code>FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT (window functions ఇక్కడ) → DISTINCT → ORDER BY → LIMIT/OFFSET</code>.
+5wz2mcqrzo	పర్యవసానాలు: WHERE aggregates ని, SELECT aliases ని వాడలేదు; HAVING aggregates వాడగలదు; window functions ని WHERE లో filter చేయలేరు; ORDER BY aliases వాడగలదు. Planner steps ని physical గా మార్చవచ్చు, కానీ results ఈ logical order కి సరిపోవాలి.
+mf8pyig2ce	✓ దీనికి answer చెప్పగలను
+nsih192gft	WHERE vs HAVING?
+24ge0z6x51h	WHERE grouping కి ముందు <b>rows</b> ని filter చేస్తుంది; HAVING aggregation తర్వాత <b>groups</b> ని filter చేస్తుంది. Aggregate అవసరం లేని ప్రతి condition ని WHERE లో పెట్టండి: GROUP BY కి తక్కువ rows చేరతాయి, వేగం పెరుగుతుంది, Athena లో తక్కువ data process అవుతుంది.
+2dg50dtdxpo	DELETE vs TRUNCATE vs DROP?
+1kep9g2wgvc	<b>DELETE</b>: DML, ఎంచుకున్న rows తీసేస్తుంది, WHERE ఉండొచ్చు, row triggers fire అవుతాయి, row by row log అవుతుంది; Postgres/Redshift లో space ని తర్వాత VACUUM తిరిగి తీసుకుంటుంది.
+fr2eo0jtlg	<b>TRUNCATE</b>: storage ని deallocate చేసి అన్ని rows తీసేస్తుంది, చాలా వేగం, WHERE ఉండదు. Postgres లో transactional (rollback చేయొచ్చు); <b>Redshift లో TRUNCATE వెంటనే commit అవుతుంది</b>, transaction block లోపల ఉన్నా.
+z5sr12eb1	<b>DROP</b>: table definition, data రెండిటినీ, CASCADE తో dependent objects ని కూడా తీసేస్తుంది.
+2dd516qphvc	UNION vs UNION ALL?
+2dtmzsx4vlm	UNION duplicates తీసేస్తుంది (sort లేదా hash step); UNION ALL అన్నీ ఉంచుతుంది, చౌక. Distinct rows అవసరం లేకపోతే default గా UNION ALL వాడండి. రెండిటికీ position తో match అయ్యే compatible types ఉన్న సమాన సంఖ్యలో columns కావాలి, column names మొదటి query నుంచి వస్తాయి.
+11s6xga37cc	Comparisons, aggregates, GROUP BY, joins లో NULL ఎలా ప్రవర్తిస్తుంది?
+1k80pxdz8g1	NULL తో comparisons (=, &lt;&gt;, &lt;) <i>unknown</i>; WHERE true ని మాత్రమే ఉంచుతుంది. IS [NOT] NULL / IS [NOT] DISTINCT FROM వాడండి.
+1e9tqr038lz	Aggregates NULLs ని పట్టించుకోవు (COUNT(*) తప్ప). (10, NULL) AVG 10, 5 కాదు.
+1gh4q4g0rtc	GROUP BY, DISTINCT అన్ని NULLs ని ఒకే group గా చూస్తాయి.
+29057b233l4	Joins: = తో NULL ఎప్పుడూ NULL కి match అవ్వదు.
+15kfgqowgrg	<code>x NOT IN (…, NULL)</code> ఎప్పుడూ true కాదు.
+2ufrses45b	Sorting: Postgres/Redshift ASC లో NULLs ని చివర పెడతాయి; NULLS FIRST/LAST explicit గా చెప్పండి.
+1pgss0dt6ta	COUNT(*) vs COUNT(1) vs COUNT(col) vs COUNT(DISTINCT col)?
+vc6picb271	COUNT(*), COUNT(1) ఒకటే: rows count. COUNT(col) non-NULL values ని count చేస్తుంది. COUNT(DISTINCT col) distinct non-NULL values ని count చేస్తుంది, పెద్ద data మీద ఖరీదు (shuffle కావాలి); approximate versions (Athena లో <code>approx_distinct</code>, Redshift లో <code>APPROXIMATE COUNT(DISTINCT)</code>) దాదాపు 2% error తో HyperLogLog వాడతాయి.
+q8wok6iga1	Primary key vs unique key vs foreign key?
+2fnifdipejv	Primary key unique, NOT NULL, table కి ఒకటి. Unique constraint NULLs ని allow చేస్తుంది (Postgres లో <code>NULLS NOT DISTINCT</code>, PG15+ లేకపోతే ఎన్నో NULLs). Foreign key values parent table లో ఉన్నాయని enforce చేస్తుంది. Redshift, data-lake tables లో ఇవి <b>enforce అవ్వవు</b>: Redshift వాటిని optimizer hints గా మాత్రమే వాడుతుంది, కాబట్టి తప్పు constraints తప్పు results ఇవ్వొచ్చు.
+1o2kq4j9wxy	CTE vs subquery vs temp table vs view?
+1z9ha6rm3j	<b>CTE</b>: ఒక statement కోసం పేరున్న subquery; readability పెంచుతుంది; recursion కి అవసరం. Postgres 12 నుంచి ఒక్కసారి reference అయ్యే non-recursive CTE inline అవుతుంది; ఒక్కసారే compute అవ్వాలంటే <code>MATERIALIZED</code> వాడండి.
+umjgn1wwhb	<b>Subquery</b>: అదే శక్తి, inline గా nest అవుతుంది.
+17uv3xd4kin	<b>Temp table</b>: session కోసం materialise అవుతుంది; index/analyse చేయొచ్చు; పెద్ద intermediate result ని ఎన్నో statements reuse చేసినప్పుడు మంచిది.
+r0wxstanyb	<b>View</b>: store చేసిన query, data లేదు. <b>Materialized view</b>: store చేసిన result, refresh చేయాలి.
+12hwzzwrnmi	Correlated vs non-correlated subquery?
+mm61r34tm4	Non-correlated subquery స్వతంత్రంగా (ఒక్కసారి) run అవుతుంది. Correlated ఒకటి బయటి row ని reference చేస్తుంది (<code>WHERE x.dept = e.dept</code>), కాబట్టి logical గా బయటి row కి ఒకసారి run అవుతుంది. Modern optimizers తరచుగా correlated EXISTS/IN ని semi/anti joins గా rewrite చేస్తాయి, కానీ complex correlated scalar subqueries ఇంకా slow అవ్వొచ్చు; join లేదా window function గా rewrite చేయడమే సాధారణ fix.
+srw4mg43vw	"Match ఉన్న rows" కోసం EXISTS vs IN vs JOIN?
+47bdxm2yvp	EXISTS (semi-join) మొదటి match దగ్గర ఆగుతుంది, బయటి rows ని ఎప్పుడూ duplicate చేయదు. Positive matches కి subquery తో IN సమానం. Inner side లో ఎన్నో matches ఉంటే INNER JOIN బయటి rows ని duplicate చేయొచ్చు. "Match లేదు" కోసం NOT EXISTS వాడండి, nullable columns మీద NOT IN ఎప్పుడూ వద్దు.
+1n0izsorbvj	DDL, DML, DCL, TCL — examples ఇవ్వండి.
+2743bitbyff	DDL structure ని define చేస్తుంది (CREATE, ALTER, DROP, TRUNCATE). DML data ని మారుస్తుంది (INSERT, UPDATE, DELETE, MERGE). DQL అంటే SELECT. DCL access ని నియంత్రిస్తుంది (GRANT, REVOKE). TCL transactions ని నియంత్రిస్తుంది (BEGIN, COMMIT, ROLLBACK, SAVEPOINT).
+qfvyasozfh	ACID properties అంటే ఏంటి?
+2dvf077fz55	<b>Atomicity</b>: అంతా లేదా ఏమీ లేదు. <b>Consistency</b>: ముందు, తర్వాత constraints నిలుస్తాయి. <b>Isolation</b>: concurrent transactions ఒకదాని partial పని మరొకటి చూడవు (ఎంచుకున్న level వరకు). <b>Durability</b>: commit అయిన data crashes తట్టుకుంటుంది (Postgres లో WAL). Data lake మీద Iceberg లాంటి table formats S3 objects పైన ACID commits ని కలుపుతాయి.
+wy989n5q1o	OLTP vs OLAP? Row store vs column store?
+17fvopdv2ua	OLTP (RDS/Aurora Postgres): key తో ఎన్నో చిన్న reads/writes, normalised schemas, row storage, indexes. OLAP (Redshift, Parquet మీద Athena): కొన్ని columns మీద పెద్ద scans, aggregations, denormalised schemas, compression, zone maps/min-max stats తో columnar storage. Query ఎన్నో rows లో కొన్ని columns చదివినప్పుడు columnar గెలుస్తుంది; key తో whole rows ని fetch లేదా update చేయడానికి row storage గెలుస్తుంది.
+a55195nbby	Normalisation: 1NF, 2NF, 3NF ఒక్కో line లో — ఎప్పుడు denormalise చేస్తారు?
+12f41cqbfww	1NF: atomic values, repeating groups లేవు. 2NF: ఏ non-key column కూడా composite key లో ఒక భాగం మీద depend అవ్వదు. 3NF: ఏ non-key column కూడా మరో non-key column మీద depend అవ్వదు. Update anomalies రాకుండా OLTP normalise చేస్తుంది; query time లో joins తప్పించడానికి, data batches లో రాస్తారు కాబట్టి analytics denormalise చేస్తుంది (star schema, wide tables).
+vwzukuon32	View vs materialized view — ఒక్కొక్కటి ఎప్పుడు వాడతారు?
+wh334agwv8	View ఒక saved query, ఎప్పుడూ fresh, storage లేదు, ప్రతి read కి ఖర్చు. Materialized view result ని store చేస్తుంది, reads వేగం కానీ data చివరి refresh అంత fresh మాత్రమే. Postgres లో <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code> కి unique index కావాలి, reads ని block చేయదు. Redshift MVs incremental గా, automatic గా refresh అవ్వొచ్చు, automatic query rewrite వాటిని వాడుకోవచ్చు.
+1xp2y43pmbz	Postgres/Redshift లో function vs stored procedure?
+rqqt2wcje8	Function ఒక value లేదా set return చేస్తుంది, SELECT లోపల వాడొచ్చు; commit చేయలేదు. Procedure ని CALL తో పిలుస్తారు, ఏమీ return చేయదు (లేదా OUT params), transactions ని manage చేయగలదు (లోపల COMMIT, Postgres 11+). Redshift లో stored procedures (PL/pgSQL) ELT orchestration steps కోసం వాడతారు; scalar UDFs SQL, Python (phase out అవుతోంది) లేదా Lambda కావచ్చు.
+1agnr59eblw	Sargable predicate అంటే ఏంటి?
+1s5bpudug7t	Engine index లేదా data-skipping structure తో వాడుకోగలిగే predicate: constant తో పోల్చిన bare column (<code>order_date &gt;= '2025-02-01'</code>). Column ని function లో wrap చేస్తే (<code>EXTRACT(MONTH FROM order_date) = 2</code>, <code>LOWER(email) = …</code>) అది దాగిపోతుంది, expression index create చేస్తే తప్ప. అదే idea Athena/Spark లో partition pruning, Redshift లో zone-map skipping ఇస్తుంది.
+6aedb42fgg	Postgres, Redshift లో CHAR vs VARCHAR vs TEXT?
+1rnligweva4	Postgres లో performance తేడా లేదు; TEXT లేదా length లేని VARCHAR ఓకే, length ని constraint గా మాత్రమే వాడండి. Redshift లో VARCHAR(n) <b>bytes</b> లో ఉంటుంది (UTF-8 multibyte characters ఎక్కువ count అవుతాయి), max 65535, TEXT VARCHAR(256) అవుతుంది. అవసరానికి మించిన VARCHARs query processing లో memory వృథా చేస్తాయి, కాబట్టి సరిగ్గా size చేయండి.
+117y4rsbuy3	Window function vs GROUP BY?
+1siw7a2zty6	GROUP BY rows ని group కి ఒకటిగా కుదిస్తుంది. Window function సంబంధిత rows set మీద calculate చేస్తుంది కానీ <b>ప్రతి row ని ఉంచుతుంది</b>. Running totals, ranks, previous/next values, row detail పక్కన "% of total" కోసం windows వాడండి.
+140n04ww3st	ROW_NUMBER vs RANK vs DENSE_RANK?
+bzn05xp4kn	Values 300, 200, 200, 100 కి: ROW_NUMBER 1,2,3,4; RANK 1,2,2,4; DENSE_RANK 1,2,2,3. Dedupe/latest row కి ROW_NUMBER (tie-breaker తో), "Nth highest distinct value" కి DENSE_RANK, competition-style ranking కి RANK వాడండి.
+15to3igud3d	Window frame అంటే ఏంటి? ROWS vs RANGE?
+26izfg82h59	Aggregate window చూసే partition subset నే frame. ROWS physical rows ని count చేస్తుంది (<code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>). RANGE ORDER BY value మీద పని చేస్తుంది, కాబట్టి peers (ties) కలిసి వస్తాయి, <code>INTERVAL '7 days' PRECEDING</code> లాంటి value offsets వాడొచ్చు. ORDER BY ఉండి frame లేకపోతే default <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>. Ordered aggregate windows కి Redshift explicit ROWS frame అడుగుతుంది.
+nldkmu0741	LAST_VALUE తరచుగా current row ని ఎందుకు ఇస్తుంది?
+1hc91d2zjdu	ఎందుకంటే default frame CURRENT ROW దగ్గర ముగుస్తుంది. <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code>, లేదా order తిప్పి FIRST_VALUE, లేదా మీ ఉద్దేశం అదే అయితే MAX() వాడండి.
+2900gmd82p	Window function మీద filter చేయగలరా? QUALIFY అంటే ఏంటి?
+2d4hcztpsed	WHERE లో కాదు, ఎందుకంటే windows WHERE తర్వాత calculate అవుతాయి. Query ని CTE/subquery లో wrap చేసి బయట filter చేయండి. Redshift, Snowflake, BigQuery, Databricks <code>QUALIFY</code> ని support చేస్తాయి, అది window results మీద నేరుగా filter చేస్తుంది. Postgres, Athena చేయవు.

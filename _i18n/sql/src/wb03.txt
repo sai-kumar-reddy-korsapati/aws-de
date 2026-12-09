@@ -1,0 +1,147 @@
+iwxvrwoyn4	Normalise చేసి count చేయండి
+1njxxzzelp8	ESHA@mail.com, esha@mail.com ఒకే key అవుతాయి.
+utx7m35kc4	Duplicates మాత్రమే ఉంచి, వాళ్ళ పేర్లు list చేయండి
+15lrrdlmjdn	Esha, Hari ఒకే email వాడుతున్నారు.
+1xtmwtkjgq1	Window count తో full rows return చేయండి
+b2jz1xxbe7	Follow-up "keys మాత్రమే కాదు, duplicate rows చూపించండి" అయితే ఇది వాడండి.
+uh3swu0wyz	"Group చేసే ముందు normalise చేస్తాను. నిజమైన pipelines లో TRIM కూడా చేస్తాను, Gmail కి dots కూడా తీసేయొచ్చు. Keys బదులు rows కావాలంటే COUNT(*) OVER (PARTITION BY key) ప్రతి row ని ఉంచుతుంది."
+1o9x12pn18n	Raw email మీద group చేస్తే ESHA/esha జంట miss అవుతుంది.
+1uc6c2gaz00	<code>LISTAGG(name, ', ') WITHIN GROUP (ORDER BY customer_id)</code> వాడండి.
+1t1x9hh38qb	<code>array_join(array_agg(name ORDER BY customer_id), ', ')</code> వాడండి.
+1qo9asj7wf1	<code>concat_ws(', ', collect_list(name))</code>; order guarantee లేదు.
+y0sjw223h6	ముందు normalise చేయండి: <code>LOWER(TRIM(email))</code>.
+8f66df5ymg	Normalise చేసిన value మీద GROUP BY, HAVING COUNT(*) &gt; 1. string_agg పేర్లను list చేస్తుంది.
+1zvi9phxd67	ఏ customers <b>3 లేదా అంతకంటే ఎక్కువ వేర్వేరు categories</b> నుంచి products కొన్నారు (ఏ order status అయినా)? పేరు, categories సంఖ్య చూపించండి.
+2fbbcqcgdwc	Anil, Chetan ఇద్దరూ మూడు categories కి చేరారు.
+1xwxh5km4n7	"Join తర్వాత COUNT(DISTINCT). చాలా పెద్ద data మీద estimate సరిపోతే Athena లేదా Spark లో approx_count_distinct (HyperLogLog) గురించి చెబుతాను."
+289xhhtt75f	DISTINCT లేని COUNT(category) categories ని కాదు, line items ని count చేస్తుంది.
+22425igg8y8	Same. పెద్ద tables కోసం <code>APPROXIMATE COUNT(DISTINCT x)</code> ఉంది.
+23r5vg25yqh	చాలా పెద్ద tables మీద <code>approx_distinct(x)</code> చాలా చౌక.
+1qwqfohrvyc	Category వరకు చేరడానికి orders → items → products join చేయండి.
+1mncttk8gv6	Customer వారీగా COUNT(DISTINCT category).
+27yx05n7sen	Customer వారీగా కొన్న Electronics
+10nfv3d05cn	Anil, Chetan, Esha ముగ్గురికీ 3 ఉన్నాయి.
+1l7zu0mv6il	Set size తో పోల్చండి
+5x1stdmlbn	Subquery దీన్ని dynamic చేస్తుంది: నాలుగో Electronics product add చేస్తే answer అప్డేట్ అవుతుంది.
+1eth2ocoj5e	Double NOT EXISTS (classic division)
+2g4492g29h4	"ఈ customer కొనని Electronics product ఏదీ లేదు." సరైనదే కానీ చదవడం కష్టం; చాలా మంది interviewers COUNT version నే ఆశిస్తారు.
+bew6jk801j	"ఇది relational division. ప్రతి customer target set నుంచి కొన్న distinct products ని count చేసి, set size తో పోలుస్తాను — hard-code కాకుండా subquery తో."
+pqf2iakz25	<code>= 3</code> ని hard-code చేస్తే catalogue మారినప్పుడు తప్పవుతుంది. అలాగే DISTINCT లేకపోతే Headphones రెండుసార్లు కొన్న customer full set ఉన్నట్టు కనిపిస్తారు.
+1wcxyh5fhgg	Same. PySpark లో groupBy + countDistinct, set size తో join.
+1tj91htz1dh	ఇది "relational division": ఒక set లో అన్నీ ఉన్నాయా.
+u9qnnv92ml	Customer వారీగా distinct Electronics products count చేసి, మొత్తం Electronics products సంఖ్యతో పోల్చండి.
+15kfv066snr	Department వారీగా <b>median</b> salary ని average పక్కనే ఇవ్వండి (department లేని employees ని వదిలేయండి).
+bju2hexim8	Dept 30 లో 4 salaries (110k, 140k, 160k, 175k), కాబట్టి median అంటే 140k, 160k మధ్య = 150k.
+x3fl7io1sk	Percentile functions లేకుండా (window method)
+eafz7rn40m	n odd అయితే రెండు expressions ఒకే row ని చూపిస్తాయి; even అయితే మధ్యలో ఉన్న రెండు rows ని. Window functions ఉన్న ఏ engine లో అయినా పని చేస్తుంది.
+2d1tyqmm7v7	"Median అంటే percentile_cont(0.5). ఒక్క high earner వల్ల average పైకి వెళ్ళొచ్చు, అందుకే 'typical salary' కి median మంచిది. Engine లో అది లేకపోతే ROW_NUMBER, COUNT తో మధ్య rows ని ఎంచుకుంటాను."
+bdzbf0k2hr	Even counts కి window method decimal ఇస్తుందని గుర్తుంచుకోండి; అదే సరైనది.
+v9xdc6p7hz	<code>MEDIAN(salary)</code> లేదా <code>PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)</code>.
+1kjt5g5onjs	Exact median లేదు: <code>approx_percentile(salary, 0.5)</code>, లేదా exact value కోసం window method.
+qxdtrc5haw	<code>percentile_approx(salary, 0.5)</code>; Spark 3.4+ లో <code>median()</code> కూడా ఉంది.
+2dxumhzd8fz	Postgres లో ordered-set aggregates ఉన్నాయి: <code>percentile_cont(0.5) WITHIN GROUP (ORDER BY …)</code>.
+2dvom4b811y	percentile_cont interpolate చేస్తుంది; percentile_disc నిజంగా ఉన్న value ఇస్తుంది.
+1u0mkqc9pxh	<b>Month</b>, <b>category</b> వారీగా delivered revenue, month కి ఒక subtotal, ఒక grand total, అన్నీ ఒకే query లో.
+278udvjda8j	Category ALL ఉన్న rows month subtotals; చివరి row grand total.
+1qznyj08p93	"మూడు queries UNION ALL బదులు ROLLUP ఒకే scan లో subtotals hierarchy ఇస్తుంది. నిజమైన NULL category కూడా అలాగే కనిపిస్తుంది కాబట్టి subtotal rows కి label కోసం GROUPING() వాడతాను."
+bo8i4taz1l	Subtotals కనుక్కోవడానికి <code>category IS NULL</code> test చేస్తే, data లోనే NULL categories ఉన్నప్పుడు తప్పవుతుంది.
+1ff2t0ivfcf	ROLLUP, CUBE, GROUPING SETS (GROUPING() కూడా) support చేస్తుంది.
+23ohzm3tv4c	ROLLUP, CUBE, GROUPING SETS, grouping() support చేస్తుంది.
+1inls01e3qi	మూడూ support, ఇంకా <code>df.rollup()</code>/<code>df.cube()</code>.
+1e3k62gwwow	GROUP BY ROLLUP(month, category) detail rows, month వారీ subtotals, grand total ఇస్తుంది.
+2gdt9c4okjx	GROUPING(col) = 1 అంటే ఆ row ఆ column కి subtotal అని.
+jt072dieqn	Delivered orders నుంచి రెండు numbers calculate చేయండి: <b>average order value</b>, <b>customer కి average total spend</b>. అవి ఎందుకు వేరుగా ఉన్నాయో వివరించండి.
+1eodmgxq1ux	Customer వారీ total (inner level)
+118c9ctnpie	మొదటి step: customer కి ఒక row.
+bcp8yiyo32	రెండు levels aggregation
+1u3yexfrk4j	ఎక్కువ orders ఉన్న customers per-customer average ని పైకి లాగుతారు.
+b1k2kzkqqo	"Aggregates ని నేరుగా nest చేయలేం (Postgres లో AVG(SUM(x)) error), కాబట్టి CTE లో customer వారీగా aggregate చేసి దాని average తీసుకుంటాను. ఈ రెండు metrics వేర్వేరు business ప్రశ్నలకి answer ఇస్తాయి."
+1wlkcwmhvgz	రెండో number కి <code>SUM(amount)/COUNT(DISTINCT customer_id)</code> కూడా పని చేస్తుంది, కానీ ఏ customer కీ NULL id లేకపోతేనే.
+45zoahm71y	Same: రెండు groupBy steps.
+833i3r60vr	AVG(amount) orders ని average చేస్తుంది.
+1r0ezj5st3c	Customer కి spend కోసం ముందు customer వారీగా SUM చేసి, తర్వాత ఆ sums ని AVG చేయాలి.
+16w8d7zgk03	Join ప్రశ్నలు మీరు <b>row counts</b> predict చేయగలరా, unmatched rows ని కావాలనే ఉంచగలరా/తీసేయగలరా, <b>fan-out</b> నివారించగలరా అని test చేస్తాయి.
+2emhq0g5x25	INNER matches ని ఉంచుతుంది. LEFT ప్రతి left row ని ఉంచుతుంది (right missing అయితే NULLs). FULL రెండు వైపులా ఉంచుతుంది.
+26bipoyy3zr	Right table మీద condition ని <b>WHERE</b> లో పెడితే LEFT JOIN INNER JOIN అవుతుంది. Unmatched left rows ఉండాలంటే దాన్ని <b>ON</b> లో పెట్టండి.
+225wvsb6epf	Anti-join ("B లేని A"): <code>NOT EXISTS</code> (అత్యంత safe), లేదా <code>LEFT JOIN … WHERE b.key IS NULL</code>. Subquery NULL return చేయగలిగితే <code>NOT IN</code> వాడకండి.
+6ldh4tge85	రెండు one-to-many tables join చేస్తే rows గుణించబడతాయి (fan-out). ముందు ప్రతి వైపుని join grain కి aggregate చేయండి.
+1c3a2zu75b2	Duplicate keys గుణించబడతాయి: 2 matching rows × 3 matching rows = 6 output rows.
+d8ju00ws1n	SCD2 tables మీద point-in-time lookups చేసేది non-equi joins (<code>BETWEEN</code>, <code>&lt;</code>) తోనే.
+t15o5chup4	<b>ఒక్క order కూడా లేని</b> customers ని list చేయండి.
+1dbyni27brp	Jay కి మాత్రమే order rows లేవు. Right table key ని test చేయండి (match అయితే అది ఎప్పుడూ NULL కాదు).
+yydga2e36p	NOT EXISTS (ఇదే మంచిది)
+32zzfmhnjm	అదే answer. Planner దీన్ని hash anti-join గా మారుస్తుంది, ఇది NULL-safe.
+1gbfhex20hm	"నాకు NOT EXISTS ఇష్టం: ఉద్దేశం స్పష్టంగా చెబుతుంది, మొదటి match దగ్గర ఆగుతుంది, NOT IN లాగా NULLs వల్ల పాడవదు. Right table లో non-nullable column ని test చేస్తే LEFT JOIN … IS NULL కూడా సమానమే."
+24vabh8an77	Right side లో nullable column ని test చేస్తే (<code>o.amount IS NULL</code> లాంటిది) NULL amount ఉన్న order గల customers కూడా వస్తారు.
+2fp6do9schs	రెండు forms కూడా anti-join అవుతాయి.
+a2b3tyi3wk	రెండూ పని చేస్తాయి; Trino కూడా వాటిని anti-joins గా plan చేస్తుంది.
+1oy0lzyjfoj	<code>df.join(other, "k", "left_anti")</code>, లేదా Spark SQL లో NOT EXISTS.
+2fwb7dyuwcp	ఇది anti-join.
+158zn5xshom	LEFT JOIN చేసి right side NULL ఉన్న rows ఉంచండి, లేదా NOT EXISTS.
+ibtuh9p8yr	<b>Employees లేని</b> departments కనుక్కోండి. ముందు <code>NOT IN (SELECT dept_id FROM employees)</code> try చేయండి. అది ఎందుకు ఏమీ return చేయదు, ఎలా fix చేయాలి?
+1ji71zd0p1	Bug: zero rows
+r4ttxsqzg0	40 &lt;&gt; NULL unknown, కాబట్టి మొత్తం AND chain unknown అయి row పోతుంది.
+8j4nss6mn7	Fix: NOT EXISTS
+m5xpk6dp11	Security (40) కనిపిస్తుంది. NOT EXISTS ఎప్పుడూ NULL తో compare చేయదు.
+9h97zzq1iz	Fix: subquery లో NULLs ని filter చేయండి
+1rw806o39dw	పని చేస్తుంది, కానీ తర్వాతి developer ఆ filter తీసేయొచ్చు. NOT EXISTS safer.
+2e6bh5a6i36	"List లో ఒక్క NULL ఉన్నా NOT IN ఏ rows ఇవ్వదు, ఎందుకంటే x NOT IN (…, NULL) ఎప్పుడూ true కాదు. Anti-joins కి default గా NOT EXISTS వాడతాను."
+rrgnqcj44h	Clean data మీద tests pass అవుతాయి, ఒక్క NULL వచ్చిన రోజు production లో fail అవుతుంది. అందుకే interviewers కి ఇది చాలా ఇష్టం.
+161j3yah7wl	అదే NULL ప్రవర్తన.
+18yb7jo245u	Same; Spark NOT IN ని null-aware anti-join గా plan చేస్తుంది, అది కూడా ఏమీ ఇవ్వదు.
+27djwflkejy	Rahul కి dept_id NULL.
+2cn7h39nk5e	<code>40 NOT IN (10, 20, 30, NULL)</code> అంటే <code>40&lt;&gt;10 AND … AND 40&lt;&gt;NULL</code>. చివరి భాగం ఏంటి?
+1ota6fvsdcu	తమ manager కంటే salary ఎక్కువ ఉన్న employees ని list చేయండి. Employee, వాళ్ళ salary, manager, manager salary చూపించండి.
+1lxb07v9d5k	Sneha (175k) Vikram (140k) ని మించారు; Farhan (125k) Sanjay (120k) ని మించారు.
+1odotzrpipm	"రెండు aliases తో self join. Inner join manager_id NULL ఉన్న CEO ని కూడా తీసేస్తుంది, ఇక్కడ మనకి కావాల్సింది అదే."
+qto8iifyi	Join condition ని తిప్పితే (<code>e.emp_id = m.manager_id</code>) managers ని వాళ్ళ reports తో పోలుస్తుంది.
+uztpc6fr0r	Aliases తో self join: <code>e.alias("e").join(e.alias("m"), …)</code>.
+2aq6jyh1fpe	Table ని తనతోనే join చేయండి: employee కి ఒక alias, manager కి ఒకటి.
+35pwfvojca	<b>ప్రతి</b> customer ని వాళ్ళ delivered orders సంఖ్యతో చూపించండి, zero ఉన్నవాళ్ళతో సహా.
+19vwwq5yn40	Bug: WHERE లో filter
+e3tu4yj1f2	Hari, Jay మాయమవుతారు: వాళ్ళ right side NULL (లేదా cancelled), NULL = 'delivered' true కాదు.
+o8rbragkmo	Fix: ON లో filter
+2dfh5py3mx0	మొత్తం 10 customers. ఏదీ match కాకపోతే COUNT(o.order_id) 0 ఇస్తుంది; COUNT(*) తప్పుగా 1 ఇస్తుంది.
+1vc5oqh0nn2	"LEFT JOIN లో right table మీద WHERE condition NULL-extended rows ని తీసేస్తుంది, కాబట్టి అది inner join లాగా ప్రవర్తిస్తుంది. Right-table filters ON లోకి; left-table filters WHERE లో ఉండొచ్చు."
+1dmepz1pg64	COUNT(*) NULL-extended row ని కూడా count చేస్తుంది, కాబట్టి match లేని customers కి 0 బదులు 1 వస్తుంది.
+zvpnso48ff	Same; join కి ముందే right DataFrame ని filter చేయండి.
+202ll82zkmo	Status filter ని WHERE లో పెట్టి ఎవరు మాయమవుతారో చూడండి.
+5sedidc9gl	Filter ని ON clause లోకి మార్చండి, right table నుంచి ఒక column ని COUNT చేయండి.
+xmn4j4ipme	ఒక report <code>orders</code> ని <code>order_items</code> తో join చేసి customer వారీగా <code>orders.amount</code> sum చేస్తోంది. Anil revenue చాలా ఎక్కువగా కనిపిస్తోంది. Bug కనుక్కుని fix చేయండి.
+1risqbb7rmz	Bug: header amount item కి ఒకసారి repeat అవుతోంది
+tx81zk6szj	Order 101 (రెండు items) రెండుసార్లు count అయింది, 111 కూడా.
+1cq01komdx4	Fix: సరైన grain లో sum
+25obzvrly0x	Metric header మీదే ఉంటే header table ఒక్కటే వాడండి.
+jiwmhy38cz	రెండిటి నుంచీ columns కావాలంటే: ముందే aggregate చేయండి
+22zk44rdy56	ముందు child table ని order కి ఒక row కి తీసుకురండి, తర్వాత one-to-one join చేయండి.
+djfj6bea69	"Header ని దాని lines తో join చేస్తే header values repeat అవుతాయి. నేను ఎప్పుడూ grain check చేస్తాను: many side ని ముందు join key కి aggregate చేస్తాను, లేదా measure ని అతి చిన్న grain నుంచి తీసుకుంటాను. Join తర్వాత COUNT(*) vs COUNT(DISTINCT order_id) ఒక quick check."
+wjmapwji8z	SUM(DISTINCT o.amount) ఈ sample ని "fix" చేస్తుంది, కానీ రెండు orders కి ఒకే amount ఉన్నప్పుడు తప్పవుతుంది.
+djsy7eisib	Same; fan-out వల్ల network redistribution కూడా చాలా ఖర్చు.
+ze9gp0i89k	Same; Spark లో దీని వల్ల skew, భారీ shuffles కూడా వస్తాయి.
+2e4a4ztfm8t	దాని 2 items తో join చేసిన తర్వాత order 101 కి ఎన్ని rows ఉంటాయి?
+1dogqjilsog	Join కి ముందే సరైన grain కి aggregate చేయండి, లేదా item-level value ని sum చేయండి.
+23kz7u96gsc	ఈ ప్రశ్న query లోనే తన చిన్న dataset ని build చేసుకుంటుంది.
+gzv301vad5	ప్రతి join type ని count చేయండి
+1cd5el1cxtq	INNER = 2×3 = 6. LEFT, A నుంచి unmatched 2, NULL ని కలుపుతుంది → 8. RIGHT, B నుంచి 3, NULL ని కలుపుతుంది → 8. FULL నాలుగూ కలుపుతుంది → 10.
+x2cjdntzto	"Matches గుణించబడతాయి: రెండు 1s గుణించి మూడు 1s = ఆరు. తర్వాత ప్రతి outer join తన వైపు unmatched rows ని కలుపుతుంది, NULL = NULL true కాదు కాబట్టి NULL keys ఎప్పుడూ unmatched."
+1bbqp9y0zv4	చాలామంది INNER = 2 లేదా 3 అంటారు. Duplicates గుణించబడతాయి, de-duplicate అవ్వవు.
+2eqp0eer66j	Same. NULLs match అవ్వాలంటే Spark లో <code>&lt;=&gt;</code> ఉంది.
+wsha6wnozw	Key 1 2 × 3 సార్లు match అవుతుంది.
+7ryzz5g53l	NULL ఎప్పుడూ NULL కి సమానం కాదు, కాబట్టి NULL rows unmatched గానే కనిపిస్తాయి.
+14ksw0cqnyu	(a) ఏ order లోనూ కనిపించని products. (b) cancelled orders లో మాత్రమే కనిపించే products.
+1usqe8b5ssa	(a) ఎప్పుడూ అమ్ముడుపోలేదు
+1xq01muoef9	Desk Lamp ఎప్పుడూ order అవ్వలేదు.
+1gn2wekxb1g	(b) cancelled orders లో మాత్రమే
+15kfuxsh3mr	ఇక్కడ ఏ product qualify అవ్వదు: cancelled order లో ఉన్న ప్రతి product వేరే చోట అమ్ముడుపోయింది. Empty result కూడా సరైన answer కావచ్చు.
+6ih5w0k8f0	(b) GROUP BY + HAVING తో
+1go45p13b5e	ప్రతి row cancelled అయితేనే bool_and true. Redshift లో కూడా BOOL_AND ఉంది; ఇతర చోట్ల CASE మీద MIN/MAX వాడండి.
+24rtvv8g5vx	"(a) anti-join. (b) 'ఉంది, ఒక్క counter-example కూడా లేదు'. Empty result valid అని, match అవ్వాల్సిన ఒక row add చేసి ఎలా test చేస్తానో పైకి చెబుతాను."
+b6u6dztqc9	<code>status = 'cancelled'</code> తో inner join ఒక్కసారి cancel అయిన products ని కూడా ఇస్తుంది, అవి అమ్ముడుపోయినా సరే.
+1t66gpllprb	Same; BOOL_AND support ఉంది.
+10tdxun4woq	Trino లో <code>bool_and</code> ఉంది; <code>every()</code> కూడా.
+1smwvtmbqn0	Spark 3 లో <code>bool_and</code>/<code>every</code>.
+1nxxqw6m9op	(a) సాధారణ anti-join.
+1laprp9topk	(b): కనీసం ఒక్కసారి అమ్ముడుపోయింది, కానీ non-cancelled order లేదు. EXISTS + NOT EXISTS.
+71kx24irdn	ఒకే city లో ఉండే customers ప్రతి జంటని, జంటకి ఒక్కసారే list చేయండి.
+teu0xs953c	Hyderabad లో ముగ్గురు customers 3 జంటలు ఇస్తారు; Chennai, Mumbai ఒక్కొక్కటి. Jay (NULL city) ఎవరితోనూ జంట అవ్వరు.
+151h4umcz3t	"ప్రతి unordered జంట సరిగ్గా ఒక్కసారే రావాలని key మీద strict less-than తో self join. ఒక city లో n మంది ఉంటే n·(n−1)/2 జంటలు, కాబట్టి పెద్ద data మీద quadratic blow-up గురించి హెచ్చరిస్తాను."

@@ -1,0 +1,151 @@
+2d9esu4zwzx	COUNT(DISTINCT) ని window function గా వాడలేరు; అదే approach.
+ztagevv58	అదే approach.
+2bga5suv42m	Same; <code>size(collect_set()) over</code> పని చేస్తుంది కానీ memory ఎక్కువ తింటుంది.
+6fxc78p78s	Postgres లో COUNT(DISTINCT) ని window గా వాడలేరు.
+x6xisomaq2	ప్రతి customer మొదటి order month కనుక్కుని, month వారీగా count చేసి, తర్వాత running SUM.
+1i4h431vqsp	<code>transactions</code> నుంచి account వారీగా running balance calculate చేయండి. ప్రతి account కి, balance <b>1000 కంటే తగ్గిన</b> మొదటి transaction ఇవ్వండి.
+21hcb26hxa1	Running balance
+1fixhercrbm	ROWS UNBOUNDED PRECEDING అంటే "మొదటి row నుంచి ఈ row వరకు" కి short form.
+h46torvumd	Account వారీగా మొదటి breach
+l3b36apf5b	A1 ఎప్పుడూ 1000 కంటే తగ్గదు. A2 txn 6 తర్వాత 500 కి పడిపోతుంది. A3 700 తోనే మొదలవుతుంది, already కింద ఉంది.
+12or6d2tum7	"Balance కోసం running sum, తర్వాత filter చేసి account కి మొదటి row తీసుకుంటాను. రెండు transactions కి ఒకే timestamp ఉన్నప్పుడు txn_id tie-breaker ముఖ్యం."
+1dtot99htd1	Window కి ముందే balance &lt; 1000 filter చేస్తే, filter అయిన rows మీదే balance calculate అవుతుంది.
+13lq9y2a5xm	DISTINCT ON బదులు ROW_NUMBER వాడండి.
+1ntcd0dlgsh	ROW_NUMBER, లేదా <code>min_by(txn_id, txn_ts)</code>.
+12jdmrdfjg2	txn_ts తో order చేసిన running SUM (txn_id తో tie-break).
+1r3sfo7jtd7	తర్వాత account వారీగా balance &lt; 1000 ఉన్న అతి మొదటి row.
+11f3x22edae	Default frame vs ROWS
+26y83j2hbg3	Default RANGE frame తో 2 March రెండు rows 60 చూపిస్తాయి, ఎందుకంటే అవి peers. ROWS frame 30 → 60 గా వెళ్తుంది, కానీ రెండిట్లో ఏది ముందో arbitrary.
+1rvvpk3hec0	"Default frame RANGE UNBOUNDED PRECEDING, ఇది ORDER BY లో ties ని ఒకే step గా చూస్తుంది. Row-by-row running total కోసం ROWS ని specify చేసి, deterministic గా ఉండేలా unique tie-breaker add చేస్తాను."
+7mii87m9az	ROWS తో కూడా, tie-breaker లేకపోతే tied rows order guarantee లేదు.
+3qm3cy754j	Redshift frame రాయమని బలవంతం చేస్తుంది, కాబట్టి ఈ surprise రాదు.
+1stahlumxnn	Postgres లాంటి default.
+7nck1dfsjx	ORDER BY ఉండి frame లేకపోతే default RANGE … CURRENT ROW.
+2ez712crme5	RANGE అదే ORDER BY value ఉన్న అన్ని "peer" rows ని కలుపుతుంది.
+1h6ou2j2yv4	ప్రతి customer కి, LAST_VALUE తో ప్రతి order పక్కన ఆ customer <b>latest</b> order date చూపించండి. Naive version ఎందుకు fail అవుతుంది?
+183klobli8r	Bug, fix
+mf6shcvcs1	last_wrong row సొంత date కే సమానం: frame current row దగ్గర ఆగిపోతుంది.
+29ufnlga6x4	ఇంకా సులువు: MAX లేదా FIRST_VALUE DESC
+2ez6zduwc6p	Window లో ORDER BY లేదు → frame మొత్తం partition.
+1olxqndxqvu	"Default frame తో LAST_VALUE ఒక classic bug. Frame ని UNBOUNDED FOLLOWING వరకు పెంచుతాను, లేదా order తిప్పి FIRST_VALUE వాడతాను."
+1is4c0ahqmz	FIRST_VALUE కి ఈ problem లేదు, ఎందుకంటే frame ఎప్పుడూ partition start నుంచే మొదలవుతుంది.
+2gf2klbeiee	ఎలాగూ frame clause కావాలి.
+5zjptikc80	అదే trap.
+28l3mkpxn4p	Default frame CURRENT ROW దగ్గర ముగుస్తుంది.
+u4fb7r326f	దాన్ని UNBOUNDED FOLLOWING వరకు పెంచండి, లేదా MAX()/FIRST_VALUE DESC వాడండి.
+mr4vr3yr60	Window order లో <code>LAG(x, n, default)</code> ముందు row ని, <code>LEAD</code> తర్వాతి row ని చదువుతాయి. Growth, events మధ్య gaps, change detection కోసం వాడండి.
+15riu9tu8mi	Month-over-month: ముందు month కి aggregate చేసి, తర్వాత months మీద LAG.
+29jexhwik98	Change detection: <code>x IS DISTINCT FROM LAG(x)</code> value మారిన rows ని flag చేస్తుంది. చాలా gaps-and-islands answers లో ఇదే మొదటి step.
+1g88dv0xu7j	Events మధ్య సమయం: <code>ts - LAG(ts)</code>; ప్రతి partition మొదటి row కి NULL వస్తుంది.
+ee11rkdqd4	Missing periods LAG ని తప్పుదారి పట్టిస్తాయి: ఒక month కి row లేకపోతే LAG రెండు months వెనక్కి వెళ్తుంది. Periods missing అవ్వొచ్చంటే ముందు calendar build చేయండి.
+28m8u1vwrir	Month వారీ delivered revenue, ముందు month నుంచి % మార్పు.
+1u09rr84dfj	Monthly revenue
+2807q0cah1b	Month కి ఒక row.
+2bxlt51fg8s	LAG, growth add చేయండి
+1qnrmcemuvi	January కి ముందు month లేదు, కాబట్టి growth NULL.
+2dfzx6dlxxq	"Period grain కి aggregate చేసి, తర్వాత LAG. ఏ month missing కాకుండా చూసుకుంటాను, లేకపోతే LAG రెండు months వెనక్కి పోలుస్తుంది; calendar CTE దాన్ని fix చేస్తుంది."
+eyrwcy8n4z	Raw orders మీద LAG వాడితే months ని కాదు, orders ని పోలుస్తుంది.
+cfqd3syydj	ముందు month కి aggregate చేయండి.
+bisoyoudva	Monthly rows మీద LAG; division ని కాపాడండి.
+shmn71lna7	ప్రతి order కి, ఆ customer ముందు order నుంచి ఎన్ని రోజులు అయిందో చూపించండి. తర్వాత customer వారీగా average gap calculate చేయండి (2+ orders ఉన్న customers).
+2fnlaceadds	Order వారీ gap
+16ofatai0pb	రెండు DATEs తీసేస్తే integer రోజుల సంఖ్య వస్తుంది.
+qyctitryhp	Average gap
+1h4hpw2nbva	Anil ప్రతి ~19 రోజులకి ఒకసారి order చేస్తారు.
+195cvzw065q	"Customer వారీగా LAG, dates తీసేసి, తర్వాత average. AVG, COUNT(gap) మొదటి order NULL ని ఆటోమేటిక్ గా పట్టించుకోవు."
+foedr9g5zr	Average-of-gaps shortcut: (last − first) / (n − 1) ఒకే GROUP BY తో అదే number ఇస్తుంది.
+1ehwsmrsjoy	Postgres లో date − date = integer days.
+20h5tdklrhe	AVG మొదటి order NULL ని పట్టించుకోదు.
+kwk8e8ud7g	<code>account_status</code> నుంచి, account status ముందు రోజు నుంచి <b>మారిన</b> rows మాత్రమే ఇవ్వండి (ప్రతి account మొదటి row తో సహా).
+1kb1vus96ec	status, prev_status వేరుగా ఉన్న చోట చూడండి.
+17jz4u47tm9	మార్పు rows ని ఉంచండి
+pji11vxvgk	ఐదు change events. CDC "మార్పులు మాత్రమే పంపు" సరిగ్గా ఇలానే పని చేస్తుంది.
+15n0eylzm19	"Change detection అంటే x IS DISTINCT FROM LAG(x). &lt;&gt; వాడితే మొదటి row (ముందు NULL) పోతుంది. ఇది daily snapshot ని change log గా కుదిస్తుంది."
+10kel3hkvpd	<code>status &lt;&gt; prev_status</code> ప్రతి account మొదటి row ని కోల్పోతుంది.
+yf3t8704ad	IS DISTINCT FROM లేకపోతే <code>prev_status IS NULL OR status &lt;&gt; prev_status</code> అని రాయండి.
+220jrgiduit	IS DISTINCT FROM support ఉంది.
+17uvgl1hr82	<code>NOT (status &lt;=&gt; prev)</code> వాడండి.
+qk7vpp3s7	status ని LAG(status) తో పోల్చండి.
+262p9w5bt7s	IS DISTINCT FROM మొదటి row (LAG NULL) ని మార్పుగా చూస్తుంది.
+oisjt7qlaf	ముందు delivered order నుంచి <b>30 రోజుల్లో</b> మళ్ళీ delivered order పెట్టిన customers ని కనుక్కోండి. Order dates జంట చూపించండి.
+12zj2e97wc2	Anil చాలాసార్లు 30 రోజుల్లో మళ్ళీ order చేశారు; Chetan కూడా.
+nzvrx41fk0	Self join (తర్వాతి దాంతోనే కాదు, ఏ later order అయినా)
+13b5exeph7e	Customer list మాత్రమే కావాలంటే self join సహజంగా చదవొచ్చు. పెద్ద tables మీద LEAD చౌక.
+25zqngkj71p	"LEAD తర్వాతి order ని అదే row లో పెడుతుంది, కాబట్టి check ఒక simple subtraction. Self join కూడా పని చేస్తుంది కానీ అది range join, scale లో ఖర్చు ఎక్కువ."
+4h2qsr3tg6	Cancelled orders ని ముందు filter చేయకపోతే LEAD ఒక cancelled order ని చూపిస్తుంది.
+l776dnm1j	LEAD తర్వాతి order date ని అదే row లో ఇస్తుంది.
+23hqx0nhz4v	next_date − order_date &lt;= 30 ఉన్న చోట filter చేయండి.
+22121c4dtr5	Store HYD కి, ముందు <b>recorded</b> రోజు కంటే revenue ఎక్కువ ఉన్న రోజులు ఇవ్వండి.
+7ya62ylq5p	4 March missing కాబట్టి 5 March ని 3 March తో పోలుస్తారు. ఇది పైకి చెప్పండి.
+1d1m9pcg97r	"Date మీద LAG. ఇక్కడ 'ముందు రోజు' అంటే ముందు recorded రోజు అని చెబుతాను; calendar day అయితే ముందు date spine కి join చేస్తాను."
+ite44ho44j	ఇది classic "Rising Temperature" ప్రశ్న; self join <code>a.d = b.d + 1</code> calendar-day version కి answer.
+19puhx5xh0m	Date మీద LAG(revenue).
+183x05tco54	Orders ఉన్న ప్రతి customer కి మొదటి order amount, చివరి order amount, తేడా చూపించండి.
+rduyjwem1x	వ్యతిరేక orders తో రెండు FIRST_VALUEs.
+14pneutpiwx	Aggregate version (Postgres arrays)
+1c8o96wwm10	Postgres లో neat. Athena/Spark లో <code>min_by(amount, order_date)</code> / <code>max_by</code> వాడండి.
+19sjekaagvf	"Frame గుర్తుంచుకోవాల్సిన అవసరం లేకుండా LAST_VALUE బదులు ascending, descending order తో FIRST_VALUE వాడతాను. Athena లేదా Spark లో min_by/max_by అత్యంత clean."
+1u3rxxzeike	Window output మీద DISTINCT ఇక్కడ ఓకే కానీ అన్ని rows scan చేస్తుంది; aggregate version చౌక.
+fl4i6fs4z2	Window version; Redshift లో min_by లేదు.
+barde1y2ex	ASC order తో FIRST_VALUE, DESC order తో FIRST_VALUE (LAST_VALUE frame trap రాదు).
+1s5bquofl7u	తర్వాత customer కి ఒక row కోసం DISTINCT లేదా GROUP BY.
+1ebu7r1q80h	<code>job_runs</code> నుంచి, అదే job ముందు run <b>SUCCEEDED</b> అయినప్పుడు <b>FAILED</b> అయిన runs ని, ఆ success నుంచి ఎన్ని గంటలు అయిందో కనుక్కోండి.
+2e7817y5fhh	ఎవరినైనా page చేయాల్సిన runs ఇవే: ఆరోగ్యంగా ఉన్న job ఇప్పుడే break అయింది.
+z728kpqkum	"Status మీద LAG transition ని ఇస్తుంది. Alert storms రాకుండా monitoring సాధారణంగా ప్రతి failure మీద కాదు, success→failure edge మీద alert చేస్తుంది."
+af694t7n4k	EXTRACT(EPOCH FROM interval) seconds ఇస్తుంది; hours కోసం 3600 తో divide చేయండి.
+1sluwlv1gza	start_ts తో order చేసి job వారీగా LAG(status), LAG(end_ts).
+1f9w77n63ie	"వరుస రోజులు", "streaks", "ranges", "ఒకే status runs". ఇవన్నీ <b>gaps and islands</b>: ఒకదాని తర్వాత ఒకటి వచ్చే rows ని islands గా group చేసి, ప్రతి island ని aggregate చేయండి.
+12pg8tajh5e	రెండు standard tricks
+1s1i3b8e8fz	<b>Row-number difference</b> (sequences కోసం): వరుస dates run లో <code>date − ROW_NUMBER()</code> constant. ఆ constant మీద group చేయండి. ముందు dedupe చేయండి, లేకపోతే duplicates run ని విరగ్గొడతాయి.
+ncqwi79dia	<b>Change flag + running sum</b> (ఒకే value runs కోసం): value మారిన చోట 1 flag చేసి (<code>LAG</code>), running <code>SUM(flag)</code> ప్రతి run కి ఒక id ఇస్తుంది.
+esp8gan7wp	Gaps దీనికి వ్యతిరేకం: <code>LEAD(x) − x &gt; 1</code> gap ఎక్కడ మొదలవుతుందో చూపిస్తుంది, లేదా <code>generate_series</code> కి anti-join.
+mzdpamyd7i	కనీసం <b>3 వరుస రోజులు</b> login అయిన users ని కనుక్కోండి. u2 కి 4 March నాడు duplicate login ఉంది గమనించండి.
+1iqdjf0np7h	Dedupe + island key
+1upswgkq3qf	u1 కి 1–3 March grp 2025-02-28 పంచుకుంటాయి, 5–8 March grp 2025-03-01 పంచుకుంటాయి.
+229nfpk99az	Islands ని group చేసి, length ≥ 3 ఉంచండి
+1pcdz9a4cau	u1 కి qualify అయ్యే రెండు streaks; u3 కి ఐదు రోజుల streak ఒకటి.
+bak54e06uh	సరిగ్గా "వరుసగా 3" కోసం LAG/LEAD
+qb5u2klv3y	రెండు places వెనక row సరిగ్గా 2 రోజులు ముందుది అయితే, ఆ 3 rows వరుస. సులువు, కానీ yes/no కి మాత్రమే answer.
+1bk4fgzpwrv	"ఇది gaps and islands. Duplicates తీసేశాక date నుంచి row number తీసేస్తే run లో ప్రతి రోజుకీ ఒకే value వస్తుంది. User, ఆ key మీద group చేస్తే count streak length."
+1p9bys7hokx	DISTINCT లేకపోతే u2 duplicate 4 March row, row number ని జరిపి island ని విడగొడుతుంది.
+1mulspedow	ముందు duplicate (user, date) rows తీసేయండి.
+1tte5rtqrdh	వరుస dates run లోపల date − ROW_NUMBER() constant.
+1er058ghk51	ప్రతి user కి వరుస login రోజుల <b>longest</b> streak ఇవ్వండి (ఒక్క login ఉన్నవాళ్ళకి streak 1).
+5yr18rcrvp	u3 5 రోజులతో గెలుస్తారు.
+zvo32e1yn4	"అదే island trick, తర్వాత రెండో aggregation. ఇది 'longest consecutive sequence' coding ప్రశ్నకి SQL సమానం."
+2erox017pov	"Streak" weeks లేదా months లో అయితే ముందు period number కి మార్చండి (ఉదా. epoch నుంచి months).
+1wid3k16pqc	ముందు ప్రశ్నలో లాగా islands build చేయండి.
+1tp9kknwb92	తర్వాత user వారీగా MAX(length).
+90rnn3iurc	Ticket ids 1 నుంచి max id వరకు gaps లేకుండా ఉండాలి. ఏ ids missing?
+14pz6r5qvdm	generate_series anti-join
+shcvj6zsos	4, 7, 8, 12, 13, 14 missing.
+rl7fwih1h3	LEAD తో gap ranges (number generator లేకుండా)
+28fns0ruvme	Id కి ఒక row బదులు ranges (4–4, 7–8, 12–14) ఇస్తుంది. పూర్తి range generate చేయదు కాబట్టి billions వరకు scale అవుతుంది.
+1m6nzvb9pps	"Range చిన్నదైతే అన్ని ids generate చేసి anti-join చేస్తాను. చాలా పెద్ద table మీద ప్రతి number generate చేయడం వృథా, కాబట్టి gap ranges కోసం LEAD వాడతాను."
+jlcarnh4la	1..MAX generate చేస్తే చివర్లో (max తర్వాత) missing ids miss అవుతాయి — నిజమైన upper bound business కే తెలుసు.
+1v4iht87fj1	generate_series leader node మీదే run అవుతుంది; LEAD లేదా numbers table వాడండి.
+1ybv3cng49o	<code>spark.range(1, max+1)</code> లేదా <code>explode(sequence(1, max))</code>.
+1xuoqawbzm3	generate_series తో 1 నుంచి MAX వరకు ప్రతి id generate చేయండి.
+1bdcraa5d9m	Table కి anti-join చేయండి.
+13hqabhsylo	Ticket ids ని compact ranges string గా మార్చండి: <code>1-3, 5-6, 9-11, 15</code>.
+1hi7ksvuu51	ప్రతి run ఒకే grp value పంచుకుంటుంది.
+24prnbzg4fm	Format చేసి aggregate చేయండి
+dz0p8ihlcy	ఒక row, report కి సిద్ధం.
+158zvj81pp4	"Integers మీద classic islands. తర్వాత single values ని dash లేకుండా print చేయడానికి CASE, range start తో order చేసిన string_agg."
+23qoukdnqp4	Aggregate లోపల ORDER BY లేకపోతే ranges ఏ order లో అయినా రావచ్చు.
+277m74849ee	Sort చేసిన collect_list మీద concat_ws (structs తో sort_array).
+kbsgulb889	వరుస run లోపల id − ROW_NUMBER() constant.
+1ku5jyva5jm	ప్రతి island ని format చేసి, order లో string_agg.
+hxuzooksb4	<code>account_status</code> ని ఒకే status ఉన్న ప్రతి run కి ఒక row గా compress చేయండి: account, status, from, to, days.
+183j6qyv0fg	Change flag, run id
+uohir42ty2	ప్రతి మార్పు ఒక కొత్త run_id మొదలుపెడుతుంది.
+jcabjoimk7	Run మీద group చేయండి
+1px9xrkfm0m	A1 active, తర్వాత suspended, మళ్ళీ active: మూడు runs, రెండు కాదు.
+1svefkhg8uf	"Status మీద మాత్రమే group చేస్తే రెండు వేర్వేరు 'active' periods కలిసిపోతాయి. Change-flag running sum ప్రతి run కి సొంత id ఇస్తుంది. Daily snapshots ని SCD2-style history గా మార్చేది ఇలానే."
+10ncj7dnk7g	GROUP BY account_id, status A1 కి 1–6 March active అని ఇస్తుంది, అది తప్పు.
+2bxwmalhc2z	IS DISTINCT FROM బదులు explicit NULL check పెట్టండి.
+907quwtnyp	<code>F.sum("changed").over(w)</code> తో same.
+b62tl4p3tt	Status మారిన rows ని flag చేయండి (LAG).
+1puwrqdmcgg	Flag running SUM runs కి numbers ఇస్తుంది.
+2vepek7ouv	రెండు row numbers
+18imqyv41hq	Status మారనంత వరకు తేడా constant గా ఉంటుంది.

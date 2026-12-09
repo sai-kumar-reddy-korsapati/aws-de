@@ -1,0 +1,131 @@
+48lyveoy96	Redshift లో DATEDIFF(year, '2024-12-31', '2025-01-01') = 1, ఒక్క రోజే గడిచినా.
+240moda1e7v	<code>DATEDIFF(year, hire_date, as_of)</code> full years ని కాదు, దాటిన boundaries ని count చేస్తుంది. months/12 జాగ్రత్తగా వాడండి.
+sm9ntzear4	<code>date_diff('year', hire_date, as_of)</code> full years ని count చేస్తుంది.
+1epzjzhnj9g	age(as_of, hire_date) years, months ఉన్న interval ఇస్తుంది.
+17r3rnrmcsp	June anniversaries కోసం EXTRACT(MONTH FROM hire_date) = 6.
+qaklid2kjt	Pivot = rows నుంచి columns; unpivot = columns నుంచి rows. Postgres లో PIVOT keyword లేదు, కాబట్టి <b>conditional aggregation</b> తో రాస్తారు, అది ప్రతి engine లో పని చేస్తుంది.
+3grfyl3vmm	Pivot: <code>SUM(x) FILTER (WHERE k = 'a') AS a</code>, లేదా <code>SUM(CASE WHEN k='a' THEN x END)</code>.
+51e1ypxdk3	Unpivot: <code>CROSS JOIN LATERAL (VALUES ('q1', q1), ('q2', q2)) v(quarter, value)</code>, లేదా UNION ALL.
+13yfj6fc3np	Dynamic pivots (column list తెలియదు) కి dynamic SQL లేదా ఒక tool కావాలి; Spark లో <code>.pivot()</code> వాడండి.
+1lafsjkg98i	String aggregation: <code>string_agg</code> / <code>LISTAGG</code> / <code>array_join(array_agg())</code>; <code>string_to_array</code> + <code>unnest</code> తో తిరిగి split చేయండి.
+3z3hejmzmr	ఒకే scan, month కి ఒక row.
+29beokqwyfu	"Conditional aggregation ఒక portable pivot. Pivot చేసిన columns కలిపితే total వస్తుందో built-in check గా ఒక total column add చేస్తాను."
+2ci6wrswom	Spark .pivot() లో pivot values list చేయకపోతే, వాటిని కనుక్కోవడానికి ఒక అదనపు job run అవుతుంది.
+1iu22elyv9f	Redshift లో <code>PIVOT (COUNT(*) FOR status IN ('delivered', …))</code> ఉంది, లేదా SUM(CASE…) వాడండి.
+it5qztuj7m	PIVOT keyword లేదు; conditional aggregation లేదా <code>map_agg</code>.
+118g3ia1kxl	<code>df.groupBy("month").pivot("status", [...]).count()</code>; Spark SQL లో PIVOT కూడా ఉంది.
+17ofkgip2xb	Month మీద GROUP BY; status కి COUNT(*) FILTER.
+jxlw1k9fbc	<code>quarterly_sales</code> (region, q1..q4) ని (region, quarter, sales) rows గా మార్చండి, NULLs వదిలేసి.
+1n6717zabt7	10 rows (12 లో రెండు NULLs తీసేసి).
+a5vmv1p0m9	UNION ALL (ఎక్కడైనా పని చేస్తుంది)
+1ihmcpucjfl	చదవడానికి సులువు, కానీ table ని నాలుగుసార్లు scan చేస్తుంది.
+722yqgkhrm	WITH ORDINALITY position ఇస్తుంది, అదే quarter number అవుతుంది.
+4trgp4d16w	"LATERAL VALUES ఒకే scan లో unpivot చేస్తుంది. UNION ALL portable fallback. Spreadsheet-style files load చేసే ముందు wide-to-long సాధారణ step."
+1a6rva4xrf6	NULL filter మర్చిపోతే dashboard లో zero sales లాగా కనిపించే rows వస్తాయి.
+1jn2f7kad10	<code>UNPIVOT (sales FOR quarter IN (q1, q2, q3, q4))</code>; default గా NULLs వదిలేస్తుంది.
+1xqc9juui35	<code>stack(4, 'Q1', q1, …)</code> లేదా UNPIVOT clause (Spark 3.4+).
+20u9yiwpsuz	Customer city కి ఒక row, product category కి ఒక column తో delivered revenue, row total తో సహా.
+1qnwwmg8a5	Display కోసం COALESCE empty cells ని 0 గా మారుస్తుంది.
+1fn1uxt7o8j	"అదే conditional aggregation, కింద మూడు tables join అంతే. Categories తరచుగా మారితే data ని long గా ఉంచి BI tool కి pivot చేయనిస్తాను."
+1vj4lnv0o0t	Hard-coded columns కొత్త category ని సైలెంట్ గా miss చేస్తాయి; total column దాన్ని బయటపెడుతుంది.
+4mechz4eix	PIVOT clause లేదా SUM(CASE…).
+25ntbiknnqo	City, category కోసం join చేసి, FILTER తో categories ని pivot చేయండి.
+1tmj2om6r73	(a) మొదటి 5 orders లో ఒక్కొక్క దానికి product names ని alphabetical order లో ఒక comma-separated string గా list చేయండి. (b) అలాంటి string ని తిరిగి rows గా split చేయండి.
+1zucq5h2jut	Aggregate లోపల ORDER BY list order ని నియంత్రిస్తుంది.
+15zjezvlici	(b) తిరిగి split
+1jvefvl3n7r	trim ప్రతి comma తర్వాత space ని తీసేస్తుంది.
+qpguuk08km	"Stable list కోసం లోపల ORDER BY తో string_agg; split చేయడానికి string_to_array + unnest. Athena లో రెండు దిశలూ arrays ద్వారానే: array_agg/array_join, split/UNNEST."
+12j6tp9mk13	Redshift LISTAGG కి 64 KB result limit ఉంది; చాలా పొడవైన lists fail అవుతాయి.
+2476dat5kgc	<code>LISTAGG(name, ', ') WITHIN GROUP (ORDER BY name)</code>; <code>SPLIT_PART</code> + numbers table తో split.
+l79e24j4ik	Split కోసం string_to_array + unnest.
+1gqrk3941mj	ఒక config table <code>(job, key, value)</code> rows store చేస్తుంది. దాన్ని job కి ఒక row గా, <b>workers</b>, <b>worker_type</b>, <b>timeout_min</b> (integer గా) columns తో మార్చండి.
+1ukotqum3un	MAX ప్రతి key కి ఉన్న ఒక్క value ని ఎంచుకుంటుంది; missing keys NULL అవుతాయి.
+22p821azt8t	"EAV data key కి MAX(CASE…) తో pivot అవుతుంది. MAX text మీద పని చేస్తుంది, key కి ఒకే value ఉంది. Postgres లో jsonb_object_agg తో jsonb object build చేసి దాని నుంచి keys చదవొచ్చు కూడా."
+1cnefdyeqfb	Job కి ఒక key రెండుసార్లు వస్తే MAX ఆ conflict ని దాచేస్తుంది; ముందు COUNT తో check చేయండి.
+1cm8awa32or	<code>map_from_entries(collect_list(struct(key, value)))</code> లేదా pivot.
+1k738tu1drh	Job వారీగా MAX(value) FILTER (WHERE key = …).
+276urapjfnl	Pivot చేశాక cast చేయండి.
+2f4hpqmld1f	Recursive CTE కి ఒక <b>anchor</b> query (మొదటి rows), CTE కి తిరిగి join అయ్యే ఒక <b>recursive</b> query ఉంటాయి, కొత్త rows రానంత వరకు repeat అవుతుంది.
+2bfx4n10ysf	Org charts, bill of materials, folder trees, pipeline DAG dependencies, sequences generate చేయడానికి వాడండి.
+dy1zj1vd50	అదనపు columns ని వెంట తీసుకెళ్ళండి: <code>level + 1</code>, <code>path || '&gt;' || name</code>.
+20ixxcera5c	Cycles నుంచి రక్షించుకోండి: path ని track చేసి, node already అందులో ఉంటే ఆపండి (Postgres 14+ లో <code>CYCLE</code> clause కూడా ఉంది).
+td5juz3plg	UNION (UNION ALL కాదు) duplicate rows ని తీసేస్తుంది, simple cycles ని ఆపగలదు, కానీ ప్రతి step లో dedupe ఖర్చు.
+16fw7ircpe6	Ravi reporting tree లో ఉన్న ప్రతి employee ని, Ravi కింద వాళ్ళ level తో list చేయండి.
+158h189sdn4	Meena, Kiran direct గా report చేస్తారు; Arjun Meena కి report చేస్తారు, కాబట్టి level 2.
+1ly3nih7c3q	"Direct reports మీద anchor చేసి, manager already set లో ఉన్న employees ని మళ్ళీ మళ్ళీ join చేస్తాను. Level column depth చెబుతుంది. పెద్ద HR table మీద safety net గా depth limit add చేస్తాను."
+qnhthv7psr	Ravi మీదే anchor చేస్తే Ravi కూడా level 0 లో వస్తారు, అది కావాలో వద్దో.
+2425fm5qm1x	WITH RECURSIVE support ఉంది.
+1oh6tr9vxik	Trino లో WITH RECURSIVE support ఉంది (recursion depth limit తో, default 10).
+12vrifs5ble	Spark SQL లో 4.0 కి ముందు recursive CTE లేదు; PySpark లో loop లేదా GraphFrames వాడండి.
+8lmivslfhg	Anchor: Ravi direct reports.
+2897u0ofpf4	Recursive step: manager CTE లో ఉన్న employees.
+xe7ef815t2	ప్రతి employee ని వాళ్ళ level (CEO = 1), <code>Asha &gt; Ravi &gt; Meena</code> లాంటి full management path తో చూపించండి.
+pdld0k8lyv	Path తో sort చేస్తే tree depth-first order లో print అవుతుంది.
+1zuiqp2lq1s	"Recursion మొత్తం level, path ని వెంట తీసుకెళ్తాను. Path తో sort చేస్తే చదవగలిగే tree వస్తుంది. Anchor మీద text cast ముఖ్యం, లేకపోతే recursive column type match అవ్వదు."
+1g7xaej7eih	Anchor మీద ::text లేకపోతే, recursive term పొడవైన type ఇస్తుంది కాబట్టి Postgres error ఇస్తుంది.
+12alvc1k7hz	Support ఉంది; anchor path ని సరిపడా పెద్ద VARCHAR(n) కి cast చేయండి.
+1kgagqtb8kp	PySpark లో loop.
+a6n21mhmjm	Anchor: manager_id IS NULL.
+17isnz4v33n	Text path ని వెంట తీసుకెళ్ళి ప్రతి step లో పేరు జోడించండి.
+lk2o1hwsyi	Farhan నుంచి CEO వరకు <b>పైకి</b> నడిచి, ప్రతి manager ని ఎన్ని steps పైన ఉన్నారో తో list చేయండి.
+n839bp3gyi	Sanjay, తర్వాత Priya, తర్వాత Asha.
+1cd75ayb7ky	"అదే recursion, వ్యతిరేక దిశలో: m.emp_id = current.manager_id మీద join. CEO manager_id NULL అయినప్పుడు ఆగుతుంది."
+139oj2ynyp0	Data errors (తనకే manager అయిన employee) infinite loops కి కారణం; steps &lt; 20 guard add చేయండి.
+20c5demmptv	Recursive step current row manager ని join చేస్తుంది.
+2dfvweq6lnn	<code>pipeline_deps(job, depends_on)</code> ఒక DAG. <b>rpt_revenue</b> direct గా లేదా indirect గా depend అయ్యే ప్రతి job ని దాని distance తో list చేయండి.
+ynpm1gdtbo	DAG లో నడవండి
+1n4j4exwrfe	stg_customers కి fct_sales ద్వారా, dim_customer ద్వారా చేరొచ్చు; MIN ఒక row ఉంచుతుంది.
+1tgw4i46d6j	"DAG లో upstream కి నడవడం edge table మీద recursive CTE. Diamonds duplicates ఇస్తాయి, కాబట్టి చివర aggregate చేస్తాను. వ్యతిరేక దిశలో 'raw_customers ఆలస్యమైతే ఏం break అవుతుంది?' అనే ప్రశ్నకి ఇలానే answer ఇస్తారు."
+2ax80bbvlt4	Diamonds ఉన్న పెద్ద graphs లో UNION ALL విస్ఫోటనం అవ్వొచ్చు; UNION వాడండి లేదా visited nodes ని track చేయండి.
+19qqtzbtgr8	Support ఉంది (depth limit జాగ్రత్త).
+1nlqnsxtegw	GraphFrames లేదా loop.
+19rs0x16n0g	Anchor: rpt_revenue direct dependencies.
+1z5px20ucli	ఒక job కి రెండు paths ద్వారా చేరొచ్చు (stg_customers); అతి తక్కువ distance ఉంచండి.
+1if0kykd46s	ప్రతి job కి ఒక <b>level</b> ఇవ్వండి, అప్పుడు ప్రతి job దాని అన్ని dependencies తర్వాత run అవుతుంది: sources level 0, ఒక job level = 1 + దాని dependencies max level.
+1ff1udj6fun	ఒకే level లో ఉన్న jobs parallel గా run అవ్వొచ్చు. Airflow లేదా Step Functions Map వాడుకునేది అదే.
+3vpkifrye3	"Job level అంటే source నుంచి దాని longest path. Edges మీదుగా levels ని recursive గా కిందకి పంపి, job వారీగా MAX తీసుకోండి. సమాన levels parallel గా run అవ్వొచ్చు. పెద్ద graphs కి Python లో Kahn's algorithm తో చేస్తాను."
+29mjar8gqcs	MAX బదులు MIN వాడితే dim_customer అవ్వకముందే rpt_revenue schedule అవుతుంది.
+jemqm9htwr	అన్ని nodes collect చేయండి (రెండు columns).
+1rfzbgvnsil	Source నుంచి longest path ని recursive గా calculate చేయండి; level = paths మీద MAX.
+laf558cc98	Recursive CTE తో 1–7 March 2025 dates generate చేయండి (generate_series లేని చోట ఉపయోగకరం).
+2b6bdtdv2fe	Recursive భాగంలో WHERE నే stop condition.
+201skvlyn9	"Redshift లో generate_series leader node మీదే run అవుతుంది, కాబట్టి date spine కోసం recursive CTE లేదా permanent calendar table సాధారణ మార్గం."
+1334bh8ox7y	Stop condition మర్చిపోతే engine recursion limit వరకు loop అవుతుంది.
+11crcahpnfv	పని చేస్తుంది (WITH RECURSIVE); ఇంకా మంచిది, dim_date table ఉంచుకోండి.
+1mymd613qvn	బదులుగా sequence() వాడండి.
+1z5teuflptc	Anchor: మొదటి date.
+ludf2sthwd	End కి చేరే వరకు ఒక్కో రోజు add చేయండి.
+211syipszcz	Senior DE interviews ఎప్పుడూ "load సరిగ్గా ఉందని మీకు ఎలా తెలుసు?" అని అడుగుతాయి. Schedule చేయగలిగే SQL checks తో answer ఇవ్వండి.
+1ur5tip5i2c	<b>Source vs target</b>: row counts, key measures sums, FULL OUTER JOIN తో key-level diff (missing, extra, changed).
+1yqnmubia3k	రెండు వైపులా <b>EXCEPT</b> వేరుగా ఉన్న rows చూడటానికి అత్యంత వేగమైన మార్గం (ఇది NULLs ని సమానంగా చూస్తుంది).
+vsx5fdshjg	<b>Constraint-style checks</b>: not-null, unique, accepted values, referential integrity (orphans), ranges, freshness.
+22r0wadz9x9	<b>Anomaly checks</b>: trailing average తో row counts, zero-row "successes".
+2dd1a9r5cc0	Step Functions, Airflow లేదా Glue Data Quality pipeline ని gate చేయగలిగేలా check కి ఒక row, PASS/FAIL తో ఇవ్వండి.
+5mqmasj2st	<code>orders</code> (source) ని <code>tgt_orders</code> (target) తో పోల్చండి. Target లో missing, target లో extra, లేదా amount/status వేరుగా ఉన్న ప్రతి order_id ఇవ్వండి.
+2bh80bxkbmy	110 amount వేరు, 112 status వేరు, 124 ఎప్పుడూ రాలేదు, 125 ఉండకూడదు.
+1v2q9wleq3o	"Key మీద FULL OUTER JOIN ప్రతి తేడాని ఒకే pass లో classify చేస్తుంది. దానికి ముందు చౌకైన aggregate checks (రోజు వారీ counts, sums) run చేస్తాను; అవి వేరుగా ఉంటేనే key-level diff run చేస్తాను, ఎందుకంటే అది ఖర్చు ఎక్కువ."
+18o03fr68uv	<code>s.amount &lt;&gt; t.amount</code> పోల్చితే ఒక వైపు NULL ఉన్న rows miss అవుతాయి.
+i8dqkkigwz	Same (IS DISTINCT FROM లేకపోతే explicit NULL-safe comparisons వాడండి).
+wqj01ag2zd	Same; Iceberg tables కి time travel తో రెండు snapshots ని కూడా diff చేయొచ్చు.
+yzn99bqzk8	Full outer join, లేదా రెండు వైపులా <code>exceptAll</code>.
+2a91wsvn4lp	Key మీద FULL OUTER JOIN.
+2fvbznovsh4	IS DISTINCT FROM తో row comparison NULL-safe.
+unmj9e9ew0	EXCEPT వాడి, source లో ఉండి target లో లేని rows, target లో ఉండి source లో లేని rows చూపించండి.
+1ah5dwplkpx	మారిన row రెండు వైపులా కనిపిస్తుంది: ఒక వైపు పాత version, మరో వైపు కొత్తది.
+c4bh7et9w6	"EXCEPT ఒక quick whole-row diff, NULL-safe. ఏ column మారిందో చెప్పదు, కాబట్టి report కోసం తర్వాత FULL OUTER JOIN version run చేస్తాను. EXCEPT de-duplicate కూడా చేస్తుంది; EXCEPT ALL duplicate counts ఉంచుతుంది."
+22ge46gy1ue	Column order ముఖ్యం: EXCEPT పేరుతో కాదు, position తో match చేస్తుంది.
+4qjfli0jl	EXCEPT / MINUS support ఉంది.
+18cfn960k48	EXCEPT support ఉంది (కొత్త Trino లో EXCEPT ALL).
+vby77se8g	<code>subtract()</code> (distinct) లేదా <code>exceptAll()</code>.
+xjil2yedqz	EXCEPT మొత్తం rows ని పోల్చి NULLs ని సమానంగా చూస్తుంది.
+11ysbbxjt0z	ప్రతి వైపుకి ఒక label పెట్టి UNION ALL చేయండి.
+176m6ialpmt	<code>customers</code> మీద check కి ఒక row ఇచ్చే ఒకే query రాయండి: <b>null email</b>, <b>duplicate email</b>, <b>null city</b>, <b>future signup date</b> (2025-06-30 నాటికి), failing row counts, PASS/FAIL తో.
+1fr3z8xxvkg	ఒకే table scan, check కి ఒక row. ఏ row అయినా FAIL అంటే pipeline load ని fail చేయొచ్చు.
+2aqkjyi3hxl	"ప్రతి metric ని ఒకే pass లో calculate చేసి, check కి ఒక row గా unpivot చేస్తాను, అప్పుడు DQ results table లో store చేయడం, alert చేయడం సులువు. AWS లో వీటిని Glue Data Quality (DQDL) rules లేదా dbt tests గా పెట్టి, result మీద Step Functions state ని gate చేస్తాను."
+1hfkti5rrrh	COUNT(DISTINCT LOWER(email)) NULLs ని పట్టించుకోదు, కాబట్టి NULL count తీసేయండి, లేకపోతే duplicates ఎక్కువగా చూపిస్తుంది.
+it4573yury	FILTER బదులు SUM(CASE…); LATERAL VALUES బదులు UNION ALL.
+smlt9org99	FILTER పని చేస్తుంది; arrays UNNEST తో unpivot.
+2pbqb39m9d	Deequ / Glue DQ, లేదా అదే SQL.
+2c5ctr66uw9	FILTER / CASE తో ప్రతి count ని ఒకే scan లో calculate చేయండి.
+155qrtezcv2	LATERAL VALUES తో counts ని rows గా unpivot చేయండి.
+9zty5c5z3g	ప్రతి <code>order_items.order_id</code> <code>orders</code> లో ఉందో, ప్రతి <code>orders.customer_id</code> <code>customers</code> లో ఉందో check చేయండి. Check కి ఒక row, orphan count తో ఇవ్వండి.

@@ -1,0 +1,764 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>SQL Interview Workbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0a7560">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*__CSS__*/
+/* ---- SQL workbook additions ---- */
+.sx-k{color:var(--k);font-weight:600}.sx-s{color:var(--s)}.sx-n{color:var(--n)}.sx-c{color:var(--c);font-style:italic}.sx-f{color:var(--f)}
+.code{background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:8px;margin:10px 0;overflow:hidden}
+.code .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;font:600 .74rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface)}
+.code .lbl .acts{display:flex;gap:6px}
+.code .lbl button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:4px;font:600 .72rem var(--body);padding:3px 8px;cursor:pointer;text-transform:none;letter-spacing:0}
+.code .lbl button:hover{color:var(--accent);border-color:var(--accent)}
+.code pre{margin:0;padding:12px 14px;overflow-x:auto;font:400 .84rem/1.6 var(--mono);background:transparent;border:0}
+.code pre .ln{display:block;padding:0 6px;margin:0 -6px;border-radius:3px}
+.code pre .ln.new{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.rt-wrap{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table.rt{border-collapse:collapse;width:100%;font:400 .82rem/1.45 var(--mono);font-variant-numeric:tabular-nums}
+table.rt th{position:sticky;top:0;background:var(--code-bg);text-align:left;font:600 .76rem var(--mono);color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.rt td{padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:520px;overflow:hidden;text-overflow:ellipsis}
+table.rt tr:last-child td{border-bottom:0}
+table.rt td.num{text-align:right}
+table.rt .nul{color:var(--c);font-style:italic}
+table.rt th.newc{color:var(--accent);background:var(--accent-soft)}
+table.rt td.newc{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+table.rt.anim tbody tr{animation:rowin .35s ease both;animation-delay:calc(var(--i)*45ms)}
+@keyframes rowin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.rt-meta{font:500 .75rem var(--mono);color:var(--muted);margin:2px 2px 0}
+.qhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px}
+.qhead a{font-size:.85rem}
+.panel{display:none}.panel.on{display:block;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.ask{font-size:1.04rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 11px;font:600 .8rem var(--mono);cursor:pointer}
+.chip:hover,.chip.on{border-color:var(--teal);color:var(--teal)}
+.chip.plain{cursor:default;font-family:var(--body)}
+.editor{width:100%;min-height:190px;resize:vertical;font:400 .88rem/1.55 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);color:var(--code-ink);tab-size:2}
+.editor:focus{outline:2px solid var(--accent);outline-offset:1px}
+.trybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.trybar .sp{flex:1}
+.trybar .muted{font-size:.8rem}
+.status{font:500 .82rem var(--mono);color:var(--muted);margin:6px 0}
+.verdict{border-radius:8px;padding:10px 14px;margin:10px 0;font-weight:600}
+.verdict.ok{background:var(--easy-soft);color:var(--easy)}
+.verdict.no{background:var(--hard-soft);color:var(--hard)}
+.verdict small{display:block;font-weight:400;color:var(--ink);margin-top:3px}
+.err{background:var(--hard-soft);color:var(--hard);border-radius:8px;padding:10px 14px;font:500 .84rem var(--mono);white-space:pre-wrap}
+.hintbox{border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--surface)}
+.hintbox ol{margin:.3em 0 .2em 1.1em;padding:0}
+.player{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:12px 0}
+.player-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.stepdots{display:flex;gap:6px;align-items:center}
+.stepdots button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);font:700 .78rem var(--mono);color:var(--muted);cursor:pointer}
+.stepdots button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stepdots button.done{border-color:var(--teal);color:var(--teal)}
+.steptitle{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:10px 0 2px}
+.stepnote{background:var(--teal-soft);border-left:4px solid var(--teal);border-radius:0 6px 6px 0;padding:8px 12px;margin:8px 0;font-size:.95rem}
+.ctrls{display:flex;gap:6px}
+.dial{width:100%;border-collapse:collapse;margin:.6em 0}
+.dial td,.dial th{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+.dial th{width:120px;font:600 .82rem var(--body);color:var(--muted)}
+.hubrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;margin:6px 0}
+.hubrow:hover{border-color:var(--accent)}
+.hubrow .num{font:700 .8rem var(--mono);color:var(--muted);text-align:center}
+.hubrow b{font-weight:600}
+.hubrow small{display:block;color:var(--muted);font-size:.8rem}
+.hubrow .rgt{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.hubrow.solved .num{color:var(--teal)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.filters select,.filters input[type=search]{font:inherit;font-size:.9rem;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.filters label{display:flex;gap:6px;align-items:center;font-size:.88rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink);padding:6px 11px;font:600 .82rem var(--body);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.ptile .bar{grid-column:2;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.ptile .bar i{display:block;height:100%;background:var(--teal);width:var(--w,0%)}
+.ptile small{color:var(--muted);font-size:.78rem}
+.ptile .pico{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 1.05rem var(--mono)}
+.kcard{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0;overflow:hidden}
+.kcard summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.kcard summary::-webkit-details-marker{display:none}
+.kcard summary .kn{font:700 .75rem var(--mono);color:var(--muted);min-width:2.4em;padding-top:3px}
+.kcard summary .kq{flex:1}
+.kcard[open] summary{border-bottom:1px solid var(--line);background:var(--bg)}
+.kcard .ka{padding:4px 16px 10px}
+.kcard .ka p,.kcard .ka li{max-width:72ch}
+.kcard .kact{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 12px}
+.kcard.known summary .kn{color:var(--teal)}
+.mini{font-size:.8rem;padding:5px 10px}
+.drillq{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface);margin:12px 0}
+.drillopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.drillopts button{text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 .9rem var(--body);cursor:pointer}
+.drillopts button.right{border-color:var(--easy);background:var(--easy-soft)}
+.drillopts button.wrong{border-color:var(--hard);background:var(--hard-soft)}
+.tblcard{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:10px 0;overflow:hidden}
+.tblcard summary{cursor:pointer;padding:10px 14px;font:600 .95rem var(--mono);display:flex;justify-content:space-between;gap:10px}
+.tblcard summary small{font:400 .78rem var(--body);color:var(--muted)}
+.tblcard .rt-wrap{margin:0 10px 10px}
+.timer{font:700 .95rem var(--mono);padding:5px 10px;border-radius:6px;background:var(--code-bg)}
+.timer.late{background:var(--hard-soft);color:var(--hard)}
+.fc-b .ka{font-size:.95rem}
+.fc-b p{margin:.3em 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px}
+.box h3{margin:.1em 0 .4em}
+kbd{font:600 .75rem var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--surface)}
+.side a .lvl{font:700 .62rem var(--mono);margin-left:auto;color:var(--muted)}
+.side a.on .lvl{color:inherit}
+.side details>summary{list-style:none;cursor:pointer;font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:16px 8px 6px;display:flex;justify-content:space-between}
+.side details>summary::-webkit-details-marker{display:none}
+.side details>summary::after{content:"▸"}
+.side details[open]>summary::after{content:"▾"}
+@media (max-width:620px){.hubrow{grid-template-columns:34px minmax(0,1fr)}.hubrow .rgt{grid-column:2;justify-content:flex-start}}
+</style>
+</head><body>
+<header class="top">
+  <button class="menu-btn" id="menuBtn" aria-controls="side" aria-expanded="false" aria-label="Open lesson menu">☰</button>
+  <a class="brand" href="#start">SQL <b>Interview</b> <span class="brand-sub">Workbook</span></a>
+  <nav class="topnav" aria-label="Main"><a href="#practice">Practice</a><a href="#concepts">Concepts</a><a href="#picker">Pattern picker</a><a href="#play">Playground</a><a href="#mock">Mock</a></nav>
+  <div class="meta" id="progress"></div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Lessons">
+  <input id="filter" type="search" placeholder="Search questions & lessons…" aria-label="Search questions and lessons">
+  <div class="quick"><a href="#practice">▦ Practice hub</a><a href="#concepts">? Concepts</a><a href="#picker">⌖ Pattern picker</a><a href="#play">▶ Playground</a></div>
+  <div id="navList"></div>
+</nav>
+<main id="main"><div class="lesson" id="view"></div></main>
+</div>
+<a href="../" aria-label="All courses" style="position:fixed;z-index:60;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#0a7560;color:#fff;font:700 13px system-ui,'Noto Sans Telugu',sans-serif;text-decoration:none;padding:9px 13px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.25)">&#8962; All courses</a>
+
+<template id="tpl-method">
+<p class="hero-k">The method</p>
+<h1>How to answer <span>a SQL round</span></h1>
+<p class="lede">At 6 years, interviewers expect correct SQL fast, but they score the conversation around it just as much: how you pin down the grain, which edge cases you raise, and what you say about scale and cost on AWS.</p>
+<h2>What gets scored</h2>
+<div class="tw"><table>
+<tr><th>Signal</th><th>What a strong 6-year candidate shows</th></tr>
+<tr><td><b>Understanding</b></td><td>Asks about grain, duplicates, NULLs, ties and time zones before typing.</td></tr>
+<tr><td><b>Correct SQL</b></td><td>Builds the answer in CTE steps that can each be checked; names things well.</td></tr>
+<tr><td><b>Edge cases</b></td><td>Checks NULLs, ties, empty groups, duplicates and missing periods without being asked.</td></tr>
+<tr><td><b>Engine knowledge</b></td><td>Knows what changes on Redshift, Athena and Spark SQL (DISTINCT ON, QUALIFY, FILTER, date functions).</td></tr>
+<tr><td><b>Scale & cost</b></td><td>Says how it behaves on a billion rows: partition pruning, distribution, skew, scanned bytes.</td></tr>
+<tr><td><b>Communication</b></td><td>Thinks out loud, checks in, takes hints calmly.</td></tr>
+</table></div>
+<h2>The 6 steps</h2>
+<ol>
+<li><b>Restate and pin the grain.</b> "One row per customer per month, is that right?" Ask what a duplicate, a NULL and a tie should do.</li>
+<li><b>Sketch the expected output.</b> Two or three rows by hand. It catches misunderstandings before you write SQL.</li>
+<li><b>Name the pattern.</b> Top-N, gaps and islands, anti-join… Use the <a href="#picker">pattern picker</a> clues.</li>
+<li><b>Build in CTEs.</b> One idea per CTE: clean → aggregate → rank → filter. Run each step mentally on the sample.</li>
+<li><b>Check edge cases out loud.</b> NULL keys, ties (ROW_NUMBER vs DENSE_RANK), empty results, integer division, duplicate rows, missing dates.</li>
+<li><b>Close with scale and dialect.</b> "On Redshift I'd use QUALIFY; on Athena I'd make sure we filter the dt partition; at a billion rows the window needs a shuffle on customer_id."</li>
+</ol>
+<div class="note iv"><b>The senior extra</b><p>Finish every answer with one sentence on <b>where this runs</b> and <b>what it costs</b>. That is the difference between a 4-year and a 6-year answer.</p></div>
+<h2>Edge-case checklist</h2>
+<div class="grid2">
+<div class="box"><h3>NULLs</h3><ul><li><code>= NULL</code>, <code>NOT IN</code> with NULL</li><li>COUNT(col) vs COUNT(*)</li><li>LEFT JOIN filters in WHERE</li></ul></div>
+<div class="box"><h3>Duplicates & ties</h3><ul><li>ROW_NUMBER needs a tie-breaker</li><li>Fan-out after joins</li><li>DENSE_RANK for "Nth distinct"</li></ul></div>
+<div class="box"><h3>Time</h3><ul><li>Half-open ranges <code>&gt;= … &lt;</code></li><li>Missing days break LAG / ROWS frames</li><li>Time zones and late data</li></ul></div>
+<div class="box"><h3>Maths</h3><ul><li>Integer division</li><li>Divide by zero → NULLIF</li><li>AVG ignores NULLs</li></ul></div>
+</div>
+<h2>A 2-week plan</h2>
+<div class="tw"><table>
+<tr><th>Days</th><th>Do this</th></tr>
+<tr><td>1–2</td><td>Read this page. Do every <span class="pill core">★ Core</span> question in Filter/NULL, Aggregate and Joins.</td></tr>
+<tr><td>3–5</td><td>Top-N, Running windows, LAG/LEAD. Then Gaps &amp; islands and Sessions (the most-asked "hard" patterns).</td></tr>
+<tr><td>6–7</td><td>Dedupe/CDC, SCD &amp; MERGE, Reconciliation. These are the data-engineer-specific rounds.</td></tr>
+<tr><td>8–9</td><td>Dates, Pivot, Recursive, Metrics, JSON, Intervals.</td></tr>
+<tr><td>10–11</td><td>Concept bank: Redshift, Athena/Iceberg, Postgres internals, modelling. Use flashcards.</td></tr>
+<tr><td>12–14</td><td>Two timed <a href="#mock">mock interviews</a> a day. Redo anything you failed. Read the <a href="#cheat">cheat sheet</a> the night before.</td></tr>
+</table></div>
+<h2>How to use each question</h2>
+<div class="tabsdemo"><span><b>1</b>Understand</span><span><b>2</b>Try it (real Postgres + answer check)</span><span><b>3</b>Watch it run</span><span><b>4</b>Solutions</span><span><b>5</b>Interview script</span></div>
+<p>Write your query in <b>Try it</b> and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <b>Check answer</b> compares your result with the expected output (column names don't matter; row order only matters when the question asks for an order). <b>Watch it run</b> shows the solution built step by step with the real intermediate result after each step. Use <kbd>←</kbd> <kbd>→</kbd> to step.</p>
+</template>
+
+<template id="tpl-dialects">
+<p class="hero-k">Revise</p>
+<h1>Dialect <span>cheat sheet</span></h1>
+<p class="lede">The same task in PostgreSQL (this workbook), Amazon Redshift, Amazon Athena (Trino) and Spark SQL (Glue / EMR). Interviewers often say "now write it for Redshift" or "how would this look in Spark?".</p>
+<div class="tw"><table>
+<tr><th>Task</th><th>PostgreSQL</th><th>Redshift</th><th>Athena (Trino)</th><th>Spark SQL</th></tr>
+<tr><td>Top row per group</td><td><code>DISTINCT ON</code> or ROW_NUMBER</td><td>ROW_NUMBER + <code>QUALIFY</code></td><td>ROW_NUMBER in subquery; <code>max_by</code></td><td>ROW_NUMBER; <code>QUALIFY</code> (Databricks); <code>max_by</code></td></tr>
+<tr><td>Conditional count</td><td><code>COUNT(*) FILTER (WHERE …)</code></td><td><code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code></td><td>FILTER or <code>count_if(…)</code></td><td>FILTER or <code>count_if</code></td></tr>
+<tr><td>String aggregation</td><td><code>string_agg(x, ',' ORDER BY x)</code></td><td><code>LISTAGG(x, ',') WITHIN GROUP (ORDER BY x)</code></td><td><code>array_join(array_agg(x ORDER BY x), ',')</code></td><td><code>concat_ws(',', collect_list(x))</code></td></tr>
+<tr><td>Date difference (days)</td><td><code>d2 - d1</code></td><td><code>DATEDIFF(day, d1, d2)</code></td><td><code>date_diff('day', d1, d2)</code></td><td><code>datediff(d2, d1)</code></td></tr>
+<tr><td>Add interval</td><td><code>d + INTERVAL '7 days'</code></td><td><code>DATEADD(day, 7, d)</code></td><td><code>date_add('day', 7, d)</code></td><td><code>date_add(d, 7)</code></td></tr>
+<tr><td>Truncate to month</td><td><code>date_trunc('month', d)</code></td><td><code>DATE_TRUNC('month', d)</code></td><td><code>date_trunc('month', d)</code></td><td><code>date_trunc('MM', d)</code> / <code>trunc(d,'MM')</code></td></tr>
+<tr><td>Date series</td><td><code>generate_series(a, b, '1 day')</code></td><td>calendar table (generate_series is leader-only)</td><td><code>UNNEST(sequence(a, b, INTERVAL '1' DAY))</code></td><td><code>explode(sequence(a, b))</code></td></tr>
+<tr><td>Upsert</td><td><code>ON CONFLICT … DO UPDATE</code>, MERGE (15+)</td><td>MERGE, or DELETE USING + INSERT</td><td>MERGE INTO (Iceberg only)</td><td>MERGE INTO (Iceberg / Delta)</td></tr>
+<tr><td>Median</td><td><code>percentile_cont(0.5) WITHIN GROUP (ORDER BY x)</code></td><td><code>MEDIAN(x)</code></td><td><code>approx_percentile(x, 0.5)</code></td><td><code>percentile_approx(x, 0.5)</code>, <code>median(x)</code></td></tr>
+<tr><td>Approx distinct</td><td>(extension: hll)</td><td><code>APPROXIMATE COUNT(DISTINCT x)</code></td><td><code>approx_distinct(x)</code></td><td><code>approx_count_distinct(x)</code></td></tr>
+<tr><td>JSON field</td><td><code>j-&gt;'a'-&gt;&gt;'b'</code></td><td>SUPER <code>j.a.b</code>; <code>JSON_EXTRACT_PATH_TEXT</code></td><td><code>json_extract_scalar(j, '$.a.b')</code></td><td><code>get_json_object(j, '$.a.b')</code></td></tr>
+<tr><td>Explode array</td><td><code>CROSS JOIN LATERAL jsonb_array_elements(…)</code> / <code>unnest</code></td><td><code>FROM t, t.arr AS a</code> (SUPER)</td><td><code>CROSS JOIN UNNEST(arr) AS u(a)</code></td><td><code>LATERAL VIEW explode(arr)</code> / <code>explode()</code></td></tr>
+<tr><td>Regex extract</td><td><code>substring(s FROM 're')</code></td><td><code>REGEXP_SUBSTR(s, 're')</code></td><td><code>regexp_extract(s, 're', 1)</code></td><td><code>regexp_extract(s, 're', 1)</code></td></tr>
+<tr><td>Split part</td><td><code>split_part(s, '/', 2)</code></td><td><code>SPLIT_PART(s, '/', 2)</code></td><td><code>split_part(s, '/', 2)</code></td><td><code>split(s, '/')[1]</code> (0-based)</td></tr>
+<tr><td>Pivot</td><td>FILTER / CASE</td><td><code>PIVOT (…)</code> or CASE</td><td>CASE or <code>map_agg</code></td><td><code>PIVOT</code> clause / <code>.pivot()</code></td></tr>
+<tr><td>Unpivot</td><td><code>LATERAL (VALUES …)</code></td><td><code>UNPIVOT (…)</code></td><td><code>UNNEST(ARRAY[…], ARRAY[…])</code></td><td><code>stack()</code> / <code>UNPIVOT</code> (3.4+)</td></tr>
+<tr><td>Window frame with ORDER BY</td><td>default RANGE … CURRENT ROW</td><td>ROWS frame <b>required</b></td><td>same as Postgres</td><td>same as Postgres</td></tr>
+<tr><td>RANGE frame by interval</td><td>yes (11+)</td><td>no</td><td>recent Trino versions</td><td><code>rangeBetween</code> on numeric</td></tr>
+<tr><td>IGNORE NULLS (last value)</td><td>no (use COUNT-group trick)</td><td><code>LAST_VALUE(x IGNORE NULLS)</code></td><td><code>last_value(x) IGNORE NULLS</code></td><td><code>last(x, true)</code></td></tr>
+<tr><td>Recursive CTE</td><td>yes</td><td>yes</td><td>yes (depth limit)</td><td>no before Spark 4</td></tr>
+<tr><td>Integer ÷ integer</td><td>integer</td><td>integer</td><td>integer</td><td>double (<code>div</code> for integer)</td></tr>
+<tr><td>NULL-safe equals</td><td><code>IS NOT DISTINCT FROM</code></td><td>explicit NULL checks</td><td><code>IS NOT DISTINCT FROM</code></td><td><code>&lt;=&gt;</code></td></tr>
+<tr><td>Delete duplicates in place</td><td><code>ctid</code></td><td>rebuild (CTAS + swap)</td><td>Iceberg DELETE / rewrite</td><td><code>dropDuplicates</code> + overwrite</td></tr>
+<tr><td>Constraints</td><td>enforced</td><td>informational only</td><td>none</td><td>none</td></tr>
+</table></div>
+<div class="note warn"><b>Check before the interview</b><p>Engines change fast. If a feature matters in your answer, say "in recent versions" or "if it isn't available I'd write it as …", and give the portable form (CASE, ROW_NUMBER in a subquery, a calendar table).</p></div>
+</template>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const PATS=D.patterns, QS=D.questions, KS=D.concepts;
+const PM={}; PATS.forEach(p=>PM[p.id]=p);
+const QM={}; QS.forEach((q,i)=>{q.n=i+1;QM[q.id]=q;});
+KS.forEach((k,i)=>k.n=i+1);
+const LV={E:'Easy',M:'Medium',H:'Hard'}, LC={E:'d-easy',M:'d-medium',H:'d-hard'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------- storage (best effort) ---------- */
+const KEY='sqlwb:v1';
+let ST={solved:{},known:{},drafts:{}};
+try{const r=localStorage.getItem(KEY); if(r) ST=Object.assign(ST,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+
+/* ---------- SQL highlighter ---------- */
+const KW=new Set(('select from where and or not in is null as on join left right full outer inner cross lateral group by order having limit offset with recursive union all except intersect distinct case when then else end over partition rows range between unbounded preceding following current row asc desc nulls first last insert into values update set delete merge using matched create table temp temporary view materialized drop alter truncate index primary key returning conflict do nothing exists any true false interval date timestamp timestamptz filter within window begin commit rollback cast int integer text numeric boolean bigint varchar like ilike similar to escape qualify if replace').split(' '));
+function hl(sql){
+  const re=/(--[^\n]*)|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(\s*\()?|([\s\S])/g;
+  let out='',m;
+  while((m=re.exec(sql))){
+    if(m[1]) out+='<span class="sx-c">'+esc(m[1])+'</span>';
+    else if(m[2]) out+='<span class="sx-s">'+esc(m[2])+'</span>';
+    else if(m[3]) out+='<span class="sx-n">'+m[3]+'</span>';
+    else if(m[4]){const w=m[4],lw=w.toLowerCase();
+      if(KW.has(lw)) out+='<span class="sx-k">'+esc(w)+'</span>'+(m[5]?esc(m[5]):'');
+      else if(m[5]) out+='<span class="sx-f">'+esc(w)+'</span>'+esc(m[5]);
+      else out+=esc(w);}
+    else out+=esc(m[6]);
+  }
+  return out;
+}
+function codeBlock(sql,label,opts){
+  opts=opts||{};
+  const lines=hl(sql).split('\n');
+  const prev=opts.prev?new Set(opts.prev.split('\n').map(s=>s.trim())):null;
+  const raw=sql.split('\n');
+  const body=lines.map((l,i)=>'<span class="ln'+(prev&&raw[i].trim()&&!prev.has(raw[i].trim())?' new':'')+'">'+(l||' ')+'</span>').join('');
+  return '<div class="code"><div class="lbl"><span>'+esc(label||'SQL')+'</span><span class="acts">'+
+    (opts.load?'<button data-load="'+esc(opts.load)+'">Open in editor</button>':'')+
+    '<button data-copy>Copy</button></span></div><pre data-sql="'+esc(sql)+'">'+body+'</pre></div>';
+}
+
+/* ---------- result tables ---------- */
+const isNum=v=>typeof v==='number'||(typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v));
+function rtable(out,opts){
+  opts=opts||{};
+  if(!out) return '<p class="muted">No output.</p>';
+  if(!out.cols||!out.cols.length) return '<p class="rt-meta">'+esc(out.note||'Statement ran; no rows returned.')+'</p>';
+  const nc=new Set(opts.newCols||[]);
+  let h='<div class="rt-wrap"><table class="rt'+(opts.anim?' anim':'')+'"><thead><tr>'+out.cols.map(c=>'<th class="'+(nc.has(c)?'newc':'')+'">'+esc(c)+'</th>').join('')+'</tr></thead><tbody>';
+  const max=opts.max||200;
+  out.rows.slice(0,max).forEach((r,i)=>{h+='<tr style="--i:'+i+'">'+r.map((v,j)=>{const cls=[];if(nc.has(out.cols[j]))cls.push('newc');if(isNum(v))cls.push('num');
+    return '<td class="'+cls.join(' ')+'">'+(v===null?'<span class="nul">NULL</span>':esc(v))+'</td>';}).join('')+'</tr>';});
+  h+='</tbody></table></div><div class="rt-meta">'+out.rows.length+' row'+(out.rows.length===1?'':'s')+(out.rows.length>max?' (showing '+max+')':'')+'</div>';
+  if(!out.rows.length) h=h.replace('<tbody></tbody>','<tbody><tr><td colspan="'+out.cols.length+'" class="nul">(0 rows)</td></tr></tbody>');
+  return h;
+}
+
+/* ---------- PostgreSQL engine (PGlite, embedded) ---------- */
+let engP=null;
+function b64ToBytes(b64){const bin=atob(b64);const o=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i);return o;}
+async function gunzipEl(id){const el=document.getElementById(id);if(!el||el.textContent.length<100)throw new Error('engine bundle missing');
+  const st=new Blob([b64ToBytes(el.textContent.trim())]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(st).arrayBuffer();}
+function fmtVal(v){
+  if(v===null||v===undefined) return null;
+  if(v instanceof Date){const iso=v.toISOString();return iso.slice(11,19)==='00:00:00'&&iso.slice(20,23)==='000'?iso.slice(0,10):iso.slice(0,19).replace('T',' ');}
+  if(Array.isArray(v)) return '{'+v.map(x=>x===null?'NULL':typeof x==='object'?JSON.stringify(x):String(x)).join(',')+'}';
+  if(typeof v==='object') return JSON.stringify(v);
+  if(typeof v==='boolean') return v?'true':'false';
+  return v;
+}
+function setEng(t){$$('.engstate').forEach(e=>e.textContent=t);}
+function engine(){
+  if(engP) return engP;
+  engP=(async()=>{
+    setEng('Starting PostgreSQL in your browser…');
+    if(typeof DecompressionStream==='undefined') throw new Error('This browser cannot start the engine (no DecompressionStream). Try a recent Chrome, Edge, Safari or Firefox.');
+    const [w,d]=await Promise.all([gunzipEl('pgwasm'),gunzipEl('pgdata')]);
+    const wasmModule=await WebAssembly.compile(w);
+    const mod=await import('https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.2.17/dist/index.js');
+    const db=await mod.PGlite.create({wasmModule,fsBundle:new Blob([d])});
+    await db.exec(D.seed);
+    const v=(await db.query("select current_setting('server_version') v")).rows[0].v;
+    setEng('PostgreSQL '+v.split(' ')[0]+' · running in your browser');
+    return {
+      async run(sql,keep){
+        let res=null,err=null;
+        if(!keep) await db.exec('BEGIN');
+        try{res=await db.exec(sql,{rowMode:'array'});}catch(e){err=e;}
+        try{ if(!keep||err) await db.exec('ROLLBACK'); }catch(e){}
+        if(err) throw new Error(err.message||String(err));
+        const sets=res.filter(r=>r.fields&&r.fields.length);
+        const last=sets[sets.length-1];
+        if(!last){const l=res[res.length-1];return {cols:[],rows:[],note:'Statement ran.'+(l&&l.affectedRows!=null?' Rows affected: '+l.affectedRows+'.':'')};}
+        return {cols:last.fields.map(f=>f.name),rows:last.rows.map(r=>r.map(fmtVal))};
+      },
+      async reset(){await db.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');await db.exec(D.seed);}
+    };
+  })();
+  engP.catch(e=>{setEng('Engine failed: '+e.message);engP=null;});
+  return engP;
+}
+
+/* ---------- answer check ---------- */
+function norm(v){if(v===null)return '∅';if(isNum(v)){const n=Number(v);return String(Math.round(n*100)/100);}return String(v).trim();}
+const W=(en,te)=>(window.TE_lang&&TE_lang()==='te')?te:en;
+function compare(got,exp,ordered){
+  if(!got.cols.length) return {ok:false,why:W('Your statement returned no result set. End with a SELECT.','మీ statement ఏ result set నీ return చేయలేదు. చివర ఒక SELECT రాయండి.')};
+  if(got.cols.length!==exp.cols.length) return {ok:false,why:W('Expected '+exp.cols.length+' columns ('+exp.cols.join(', ')+'), you returned '+got.cols.length+'.',exp.cols.length+' columns ('+exp.cols.join(', ')+') రావాలి, మీ query '+got.cols.length+' columns ఇచ్చింది.')};
+  if(got.rows.length!==exp.rows.length) return {ok:false,why:W('Expected '+exp.rows.length+' rows, you returned '+got.rows.length+'.',exp.rows.length+' rows రావాలి, మీ query '+got.rows.length+' rows ఇచ్చింది.')};
+  const a=got.rows.map(r=>r.map(norm).join('\u0001')), b=exp.rows.map(r=>r.map(norm).join('\u0001'));
+  if(!ordered){a.sort();b.sort();}
+  for(let i=0;i<a.length;i++) if(a[i]!==b[i]){const e=b[i].split('\u0001').join(', '),g=a[i].split('\u0001').join(', ');
+    return {ok:false,why:W((ordered?'Row '+(i+1)+' differs':'Some rows differ')+': expected ('+e+'), got ('+g+').',(ordered?'Row '+(i+1)+' తేడాగా ఉంది':'కొన్ని rows తేడాగా ఉన్నాయి')+': రావాల్సింది ('+e+'), వచ్చింది ('+g+').')};}
+  return {ok:true,why:ordered?'Same rows in the same order.':'Same rows (order ignored for this question).'};
+}
+
+/* ---------- navigation ---------- */
+const START=[['start','Welcome: your path'],['practice','Practice hub: all '+QS.length+' questions'],['method','How to answer a SQL round'],['picker','Pattern picker & drill'],['db','The sample database'],['play','SQL playground']];
+const REVISE=[['concepts','Concept bank: '+KS.length+' Q&As'],['flashcards','Flashcards'],['mock','Mock interview'],['cheat','Pattern cheat sheet'],['dialects','Dialect cheat sheet']];
+const ORDER=[]; START.forEach(x=>ORDER.push(x[0])); PATS.forEach(p=>{ORDER.push('p-'+p.id);QS.filter(q=>q.p===p.id).forEach(q=>ORDER.push('q-'+q.id));}); REVISE.forEach(x=>ORDER.push(x[0]));
+const TITLES={}; START.concat(REVISE).forEach(x=>TITLES[x[0]]=x[1]); PATS.forEach(p=>TITLES['p-'+p.id]=p.name+' — lesson'); QS.forEach(q=>TITLES['q-'+q.id]=q.t);
+function buildNav(){
+  let h='<h4>Start here</h4>'+START.map(x=>'<a href="#'+x[0]+'" data-r="'+x[0]+'">'+esc(x[1])+'</a>').join('');
+  PATS.forEach((p,i)=>{
+    const qs=QS.filter(q=>q.p===p.id);
+    h+='<details class="navgrp" data-pat="'+p.id+'"><summary><span>'+(i+1)+'. <span>'+esc(p.name)+'</span></span></summary>';
+    h+='<a href="#p-'+p.id+'" data-r="p-'+p.id+'"><span class="n">'+esc(p.icon)+'</span>Lesson &amp; template</a>';
+    h+=qs.map(q=>'<a href="#q-'+q.id+'" data-r="q-'+q.id+'"><span class="n">'+q.n+'</span>'+esc(q.t)+'<span class="tick">'+(ST.solved[q.id]?'✓':'')+'</span></a>').join('');
+    h+='</details>';
+  });
+  h+='<h4>Concepts &amp; revision</h4>'+REVISE.map(x=>'<a href="#'+x[0]+'" data-r="'+x[0]+'">'+esc(x[1])+'</a>').join('');
+  $('#navList').innerHTML=h;
+}
+function markNav(r){
+  $$('#navList a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+  const a=$('#navList a[data-r="'+r+'"]');
+  if(a){const d=a.closest('details');if(d)d.open=true; a.scrollIntoView({block:'nearest'});}
+}
+function updateTicks(){ $$('#navList a[data-r^="q-"]').forEach(a=>{const t=a.querySelector('.tick');if(t)t.textContent=ST.solved[a.dataset.r.slice(2)]?'✓':'';}); progress(); }
+function progress(){const n=QS.filter(q=>ST.solved[q.id]).length;$('#progress').textContent=n+' / '+QS.length+' solved';}
+$('#filter').addEventListener('input',e=>{
+  const w=e.target.value.toLowerCase().trim();
+  $$('#navList a').forEach(a=>{a.hidden=!!w&&!a.textContent.toLowerCase().includes(w)&&!(a.dataset.r.startsWith('q-')&&(QM[a.dataset.r.slice(2)].ask||'').toLowerCase().includes(w));});
+  $$('#navList details').forEach(d=>{const vis=[...d.querySelectorAll('a')].some(a=>!a.hidden);d.hidden=!vis;if(w&&vis)d.open=true;});
+});
+$('#menuBtn').addEventListener('click',()=>{const o=document.body.classList.toggle('nav-open');$('#menuBtn').setAttribute('aria-expanded',o);});
+
+function pager(r){
+  const i=ORDER.indexOf(r), p=ORDER[i-1], n=ORDER[i+1];
+  return '<div class="pager bottom">'+(p?'<a class="btn ghost" href="#'+p+'">← <span>'+esc(TITLES[p])+'</span></a>':'<span></span>')+(n?'<a class="btn" href="#'+n+'"><span>'+esc(TITLES[n])+'</span> →</a>':'<span></span>')+'</div>';
+}
+
+/* ---------- pages ---------- */
+const V=$('#view');
+let cleanup=[];
+function route(){
+  cleanup.forEach(f=>{try{f();}catch(e){}}); cleanup=[];
+  let r=(location.hash||'#start').slice(1)||'start';
+  if(!TITLES[r]) r='start';
+  document.body.classList.remove('nav-open');
+  markNav(r);
+  if(r.startsWith('q-')) pageQ(QM[r.slice(2)]);
+  else if(r.startsWith('p-')) pagePat(PM[r.slice(2)]);
+  else ({start:pageStart,practice:pageHub,method:()=>pageTpl('tpl-method','method'),picker:pagePicker,db:pageDb,play:pagePlay,concepts:pageConcepts,flashcards:pageFlash,mock:pageMock,cheat:pageCheat,dialects:()=>pageTpl('tpl-dialects','dialects')}[r])();
+  window.scrollTo(0,0);
+  document.title=TITLES[r]+' · SQL Interview Workbook';
+}
+window.addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const pre=c.closest('.code').querySelector('pre');const t=pre.dataset.sql;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1200);}).catch(()=>{c.textContent='Select & copy';});}
+});
+
+function countFor(pid){const qs=QS.filter(q=>q.p===pid);return [qs.filter(q=>ST.solved[q.id]).length,qs.length];}
+function patTiles(){
+  return '<div class="pmap">'+PATS.map(p=>{const [a,b]=countFor(p.id);return '<a class="ptile" href="#p-'+p.id+'"><span class="pico">'+esc(p.icon)+'</span><b>'+esc(p.name)+'</b><span class="bar" style="--w:'+(100*a/b)+'%"><i></i></span><small style="grid-column:2">'+a+' / '+b+' solved</small></a>';}).join('')+'</div>';
+}
+function pageStart(){
+  const n=QS.filter(q=>ST.solved[q.id]).length, pct=Math.round(100*n/QS.length), core=QS.filter(q=>q.core).length;
+  V.innerHTML=`<p class="hero-k">SQL · AWS Data Engineer · 6 years</p>
+<h1>Answer <span>any SQL question</span> in the interview</h1>
+<p class="lede">${QS.length} coding questions in ${PATS.length} patterns, all running on a real PostgreSQL engine in your browser, plus ${KS.length} concept questions on PostgreSQL internals, Redshift, Athena and Iceberg, data modelling and system design. Every coding question has hints, a step-by-step run with real intermediate results, alternative solutions, an interview script and Redshift / Athena / Spark notes.</p>
+<div class="stat-strip"><div class="ring" style="--p:${pct}"><span>${pct}%</span></div><div><b>${n} of ${QS.length} questions solved</b><br><span class="muted">Mark a question solved at the bottom of its page, or pass its answer check.</span></div></div>
+<h2>Your path</h2>
+<div class="path">
+<a href="#method"><span class="pn">1</span><b>Learn the method</b><small>The 6 steps and the edge-case checklist.</small></a>
+<a href="#p-${PATS[0].id}"><span class="pn">2</span><b>Learn a pattern</b><small>Idea, template and clue words.</small></a>
+<a href="#practice"><span class="pn">3</span><b>Practise its questions</b><small>Try in real Postgres, check, then watch it run.</small></a>
+<a href="#concepts"><span class="pn">4</span><b>Theory &amp; mocks</b><small>Concept bank, flashcards, timed mocks.</small></a>
+</div>
+<h2>The ${PATS.length} patterns</h2>
+<p>Almost every SQL interview question is one of these. Click one for its lesson and questions.</p>
+${patTiles()}
+<h2>Not sure where to start?</h2>
+<ul>
+<li><b>Interview this week:</b> filter the <a href="#practice">Practice hub</a> to <span class="pill core">★ Core</span> (${core} questions), then do one <a href="#mock">mock interview</a> a day.</li>
+<li><b>Can't tell which pattern a question needs:</b> read the <a href="#picker">Pattern picker</a> and play its drill until you score 8/10.</li>
+<li><b>Theory round with Redshift / Athena questions:</b> go to the <a href="#concepts">Concept bank</a> and use <a href="#flashcards">Flashcards</a>.</li>
+<li><b>Asked for Redshift or Spark syntax:</b> every question has a dialect section, and the <a href="#dialects">dialect cheat sheet</a> puts them side by side.</li>
+</ul>
+<h2>SQL patterns ↔ your daily AWS work</h2>
+<div class="tw"><table>
+<tr><th>Pattern</th><th>Where it shows up in data engineering</th></tr>
+<tr><td>Dedupe &amp; latest record</td><td>CDC from DMS, at-least-once Kinesis/Firehose delivery, retried Glue jobs</td></tr>
+<tr><td>SCD &amp; MERGE</td><td>Dimension loads in Redshift, Iceberg MERGE from Glue or Athena</td></tr>
+<tr><td>Reconciliation &amp; DQ</td><td>Source vs target checks, Glue Data Quality, Step Functions gates</td></tr>
+<tr><td>Gaps &amp; islands</td><td>Consecutive job failures, missing daily partitions, user streaks</td></tr>
+<tr><td>Date spines</td><td>Dashboards that must show zero days, SLA and freshness reports</td></tr>
+<tr><td>JSON &amp; strings</td><td>API payloads, S3 keys and partitions, SUPER in Redshift, Athena on raw JSON</td></tr>
+<tr><td>Intervals</td><td>Overlapping job runs, cluster concurrency, subscriptions, SCD2 validity</td></tr>
+</table></div>
+<h2>About the engine</h2>
+<p>The editor runs <b>PostgreSQL 16</b> compiled to WebAssembly, inside this page. It starts the first time you press Run (a few seconds). Every run is rolled back, so you can't break the sample data. The expected outputs shown on each page were produced by the same engine.</p>
+${pager('start')}`;
+}
+function pageTpl(id,r){V.innerHTML=document.getElementById(id).innerHTML+pager(r);}
+
+function qRow(q){
+  return '<a class="hubrow'+(ST.solved[q.id]?' solved':'')+'" href="#q-'+q.id+'"><span class="num">'+(ST.solved[q.id]?'✓':q.n)+'</span><span><b>'+esc(q.t)+'</b><small>'+esc(PM[q.p].name)+'</small></span><span class="rgt">'+(q.core?'<span class="pill core">★ Core</span>':'')+'<span class="pill '+LC[q.l]+'">'+LV[q.l]+'</span></span></a>';
+}
+function pageHub(){
+  const f=ST.hub||{pat:'',lvl:'',core:false,open:false,q:''};
+  V.innerHTML=`<h1>Practice <span>Hub</span></h1>
+<p class="lede">Every coding question in one list. Filter by pattern, difficulty or the Core set, hide what you've solved, or let the hub pick a random question for you.</p>
+${patTiles()}
+<div class="filters">
+<select id="hp"><option value="">All patterns</option>${PATS.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')}</select>
+<span class="seg" id="hl"><button data-v="">All</button><button data-v="E">Easy</button><button data-v="M">Medium</button><button data-v="H">Hard</button></span>
+<label><input type="checkbox" id="hc"> ★ Core only</label>
+<label><input type="checkbox" id="ho"> Unsolved only</label>
+<input type="search" id="hq" placeholder="Search…">
+<button class="btn" id="hr">🎲 Random</button>
+</div>
+<div class="status" id="hn"></div>
+<div id="hlist"></div>${pager('practice')}`;
+  $('#hp').value=f.pat;$('#hc').checked=f.core;$('#ho').checked=f.open;$('#hq').value=f.q;
+  function list(){
+    f.pat=$('#hp').value;f.core=$('#hc').checked;f.open=$('#ho').checked;f.q=$('#hq').value.toLowerCase();ST.hub=f;save();
+    $$('#hl button').forEach(b=>b.classList.toggle('on',b.dataset.v===f.lvl));
+    const qs=QS.filter(q=>(!f.pat||q.p===f.pat)&&(!f.lvl||q.l===f.lvl)&&(!f.core||q.core)&&(!f.open||!ST.solved[q.id])&&(!f.q||(q.t+' '+q.ask).toLowerCase().includes(f.q)));
+    $('#hn').textContent=qs.length+' question'+(qs.length===1?'':'s');
+    $('#hlist').innerHTML=qs.map(qRow).join('')||'<p class="muted">Nothing matches. Clear a filter.</p>';
+    return qs;
+  }
+  ['#hp','#hc','#ho'].forEach(s=>$(s).addEventListener('change',list));
+  $('#hq').addEventListener('input',list);
+  $$('#hl button').forEach(b=>b.addEventListener('click',()=>{f.lvl=b.dataset.v;list();}));
+  $('#hr').addEventListener('click',()=>{const qs=list();if(qs.length)location.hash='q-'+qs[Math.floor(Math.random()*qs.length)].id;});
+  list();
+}
+
+function pagePat(p){
+  const qs=QS.filter(q=>q.p===p.id), i=PATS.indexOf(p);
+  V.innerHTML=`<p class="hero-k">Pattern ${i+1} of ${PATS.length}</p>
+<h1>${esc(p.name)}</h1>
+${p.learn}
+<h2>Template</h2>
+${codeBlock(p.template,'Template',{load:'tpl:'+p.id})}
+<h2>Clue words in the question</h2>
+<div class="chips">${p.clues.map(c=>'<span class="chip plain">'+esc(c)+'</span>').join('')}</div>
+<h2>Questions (${qs.length})</h2>
+${qs.map(qRow).join('')}
+${pager('p-'+p.id)}`;
+  hookLoads();
+}
+function hookLoads(){
+  $$('[data-load]').forEach(b=>{if(b._h)return;b._h=1;b.addEventListener('click',()=>{
+    const k=b.dataset.load;let sql;
+    if(k.startsWith('tpl:')) sql=PM[k.slice(4)].template; else sql=b.closest('.code').querySelector('pre').dataset.sql;
+    ST.playSql=sql;save();
+    const ed=$('#ed');
+    if(ed&&k!=='tpl'&&!k.startsWith('tpl:')){ed.value=sql;showTab(2);ed.focus();}
+    else location.hash='play';
+  });});
+}
+
+/* ---------- question page ---------- */
+let curTab=1;
+function showTab(n){curTab=n;$$('.ptabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===n));$$('.panel').forEach(p=>p.classList.toggle('on',+p.dataset.t===n));}
+function pageQ(q){
+  const p=PM[q.p], fin=q.steps[q.steps.length-1];
+  const tbls=(q.tables||[]).map(t=>'<button class="chip" data-tbl="'+t+'">'+t+'</button>').join('');
+  const dial=q.dial||{};
+  V.innerHTML=`<div class="qhead"><a href="#p-${p.id}">${esc(p.icon)} <span>${esc(p.name)}</span></a><span class="muted">·</span><span class="pill">#${q.n}</span><span class="pill ${LC[q.l]}">${LV[q.l]}</span>${q.core?'<span class="pill core">★ Core</span>':''}${ST.solved[q.id]?'<span class="pill hi">✓ Solved</span>':''}</div>
+<h1>${esc(q.t)}</h1>
+<div class="ptabs" role="tablist"><button data-t="1"><span>1</span>Understand</button><button data-t="2"><span>2</span>Try it</button><button data-t="3"><span>3</span>Watch it run</button><button data-t="4"><span>4</span>Solutions</button><button data-t="5"><span>5</span>Interview</button></div>
+
+<div class="panel" data-t="1">
+<p class="ask">${q.ask}</p>
+${tbls?'<h3>Tables used</h3><div class="chips">'+tbls+'</div><div id="tblprev"></div>':'<p class="muted">This question builds its own small dataset inside the query.</p>'}
+<details class="tblcard"><summary>Expected output <small>${fin.out?fin.out.rows.length+' rows':''}${q.ord?' · order matters':' · any order'}</small></summary>${rtable(fin.out)}</details>
+<div class="trybar"><button class="btn" data-go="2">Try it →</button><button class="btn ghost" data-go="3">Watch it run</button></div>
+</div>
+
+<div class="panel" data-t="2">
+<p class="ask" style="font-size:.95rem">${q.ask}</p>
+<textarea class="editor" id="ed" spellcheck="false" aria-label="SQL editor"></textarea>
+<div class="trybar"><button class="btn" id="run">▶ Run</button><button class="btn ghost" id="chk">✓ Check answer</button><button class="btn ghost" id="hint">💡 Hint 0/${q.hints.length}</button><span class="sp"></span><span class="timer" id="tmr" title="Mock timer">15:00</span><button class="btn ghost mini" id="tgo">Start timer</button></div>
+<div class="status"><span class="engstate">Engine starts when you press Run.</span> · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs</div>
+<div class="hintbox" id="hints" hidden><ol></ol></div>
+<div id="res"></div>
+</div>
+
+<div class="panel" data-t="3"><div id="player"></div></div>
+
+<div class="panel" data-t="4">
+<h3>Answer</h3>
+<div class="ansl">${fin.label!=='Answer'?'<b class="slbl">'+esc(fin.label)+'</b>'+(fin.note?' — ':''):''}${fin.note?'<span class="snote">'+fin.note+'</span>':''}</div>
+${codeBlock(fin.sql,'Final answer',{load:'q'})}
+${rtable(fin.out)}
+${(q.alts||[]).map(a=>'<h3>'+esc(a.label)+'</h3><p>'+a.note+'</p>'+codeBlock(a.sql,'Alternative',{load:'q'})+rtable(a.out)).join('')}
+</div>
+
+<div class="panel" data-t="5">
+<div class="note iv"><b>Say this</b><p>${q.say}</p></div>
+${q.trap?'<div class="note warn"><b>Trap</b><p>'+q.trap+'</p></div>':''}
+<h3>Other engines</h3>
+<table class="dial"><tr><th>PostgreSQL</th><td>The solution on this page (PostgreSQL 16).</td></tr>
+<tr><th>Redshift</th><td>${dial.rs||'Same.'}</td></tr><tr><th>Athena</th><td>${dial.ath||'Same.'}</td></tr><tr><th>Spark SQL</th><td>${dial.sp||'Same.'}</td></tr></table>
+<h3>Hints, in order</h3><ol>${q.hints.map(h=>'<li>'+h+'</li>').join('')}</ol>
+</div>
+
+<div class="done-row"><button class="btn ${ST.solved[q.id]?'ghost':''}" id="solve">${ST.solved[q.id]?'✓ Solved — mark as not solved':'Mark as solved'}</button></div>
+${pager('q-'+q.id)}`;
+  $$('.ptabs button').forEach(b=>b.addEventListener('click',()=>showTab(+b.dataset.t)));
+  $$('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(+b.dataset.go)));
+  showTab(1);
+  // table previews
+  $$('[data-tbl]').forEach(b=>b.addEventListener('click',()=>{
+    const on=b.classList.toggle('on');$$('[data-tbl]').forEach(x=>{if(x!==b)x.classList.remove('on');});
+    $('#tblprev').innerHTML=on?rtable(D.tables[b.dataset.tbl]):'';
+  }));
+  // editor
+  const ed=$('#ed');
+  ed.value=ST.drafts[q.id]||'-- Write your query here, then press Run (Ctrl+Enter)\n';
+  ed.addEventListener('input',()=>{ST.drafts[q.id]=ed.value;save();});
+  ed.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doRun(false);}
+    if(e.key==='Tab'){e.preventDefault();const s=ed.selectionStart;ed.setRangeText('  ',s,ed.selectionEnd,'end');}
+  });
+  async function doRun(check){
+    const box=$('#res');box.innerHTML='<p class="status">Running…</p>';
+    try{
+      const db=await engine();const t0=performance.now();
+      const out=await db.run(ed.value,false);
+      const ms=Math.round(performance.now()-t0);
+      let h='';
+      if(check){const c=compare(out,fin.out,!!q.ord);
+        h+='<div class="verdict '+(c.ok?'ok':'no')+'">'+(c.ok?'✓ Correct':'✗ Not yet')+'<small>'+esc(c.why)+'</small></div>';
+        if(c.ok&&!ST.solved[q.id]){ST.solved[q.id]=1;save();updateTicks();$('#solve').textContent='✓ Solved — mark as not solved';$('#solve').classList.add('ghost');}}
+      box.innerHTML=h+rtable(out,{anim:true})+'<div class="rt-meta">'+ms+' ms</div>';
+    }catch(e){box.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+  }
+  $('#run').addEventListener('click',()=>doRun(false));
+  $('#chk').addEventListener('click',()=>doRun(true));
+  let hn=0;
+  $('#hint').addEventListener('click',()=>{if(hn<q.hints.length){hn++;$('#hint').textContent='💡 Hint '+hn+'/'+q.hints.length;const hb=$('#hints');hb.hidden=false;hb.querySelector('ol').innerHTML=q.hints.slice(0,hn).map(h=>'<li>'+h+'</li>').join('');}});
+  // timer
+  let left=15*60,ti=null;
+  const tm=$('#tmr');const draw=()=>{const m=Math.floor(Math.abs(left)/60),s=Math.abs(left)%60;tm.textContent=(left<0?'-':'')+m+':'+String(s).padStart(2,'0');tm.classList.toggle('late',left<0);};
+  $('#tgo').addEventListener('click',()=>{if(ti){clearInterval(ti);ti=null;$('#tgo').textContent='Start timer';}else{ti=setInterval(()=>{left--;draw();},1000);$('#tgo').textContent='Pause';}});
+  cleanup.push(()=>ti&&clearInterval(ti));
+  // solved
+  $('#solve').addEventListener('click',()=>{if(ST.solved[q.id])delete ST.solved[q.id];else ST.solved[q.id]=1;save();updateTicks();
+    const b=$('#solve');b.textContent=ST.solved[q.id]?'✓ Solved — mark as not solved':'Mark as solved';b.classList.toggle('ghost',!!ST.solved[q.id]);});
+  player(q);
+  hookLoads();
+}
+
+function player(q){
+  let i=0,timer=null;const N=q.steps.length;
+  const el=$('#player');
+  function draw(anim){
+    const s=q.steps[i], prev=i?q.steps[i-1]:null;
+    const prevCols=prev&&prev.out?prev.out.cols:[];
+    const newCols=prev&&s.out?s.out.cols.filter(c=>!prevCols.includes(c)):[];
+    el.innerHTML='<div class="player"><div class="player-top"><div class="stepdots">'+q.steps.map((_,k)=>'<button data-k="'+k+'" class="'+(k===i?'on':k<i?'done':'')+'" aria-label="Step '+(k+1)+'">'+(k+1)+'</button>').join('')+'</div>'+
+      '<div class="ctrls"><button class="btn ghost mini" data-a="prev" '+(i?'':'disabled')+'>← Prev</button><button class="btn ghost mini" data-a="play">'+(timer?'❚❚ Pause':'▶ Play')+'</button><button class="btn mini" data-a="next" '+(i<N-1?'':'disabled')+'>Next →</button></div></div>'+
+      '<div class="steptitle"><span>Step '+(i+1)+' of '+N+'</span> · <span class="slbl">'+esc(s.label)+'</span></div>'+
+      codeBlock(s.sql,i===N-1?'Final query':'Query at this step',{prev:prev?prev.sql:null,load:'q'})+
+      (s.note?'<div class="stepnote">'+s.note+'</div>':'')+
+      rtable(s.out,{anim:anim,newCols:newCols})+
+      (newCols.length?'<div class="rt-meta">Highlighted columns are new in this step. Highlighted code lines changed from the previous step.</div>':(prev?'<div class="rt-meta">Highlighted code lines changed from the previous step.</div>':''))+
+      '</div>'+(N===1?'<p class="muted">This answer is a single step. Compare it with the alternatives in the Solutions tab.</p>':'');
+    el.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{i=+b.dataset.k;stop();draw(true);}));
+    el.querySelector('[data-a="prev"]').addEventListener('click',()=>{if(i){i--;stop();draw(true);}});
+    el.querySelector('[data-a="next"]').addEventListener('click',()=>{if(i<N-1){i++;stop();draw(true);}});
+    el.querySelector('[data-a="play"]').addEventListener('click',()=>{if(timer){stop();draw(false);}else{if(i===N-1)i=0;timer=setInterval(()=>{if(i<N-1){i++;draw(true);}else{stop();draw(false);}},3200);draw(true);}});
+    hookLoads();
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  const key=e=>{if(curTab!==3||/input|textarea|select/i.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'&&i<N-1){i++;stop();draw(true);}if(e.key==='ArrowLeft'&&i>0){i--;stop();draw(true);}};
+  document.addEventListener('keydown',key);
+  cleanup.push(()=>{stop();document.removeEventListener('keydown',key);});
+  draw(false);
+}
+
+/* ---------- picker + drill ---------- */
+function pagePicker(){
+  V.innerHTML=`<p class="hero-k">Start here</p><h1>Pattern <span>picker</span></h1>
+<p class="lede">Read the question, spot the clue words, name the pattern out loud. Naming it in the first minute is the fastest signal of seniority.</p>
+<div class="tw"><table><tr><th>If the question says…</th><th>Reach for</th></tr>
+${PATS.map(p=>'<tr><td data-te-skip>'+p.clues.map(c=>'<span class="chip plain" style="margin:2px">'+esc(c)+'</span>').join(' ')+'</td><td><a href="#p-'+p.id+'"><b>'+esc(p.icon)+' '+esc(p.name)+'</b></a></td></tr>').join('')}
+</table></div>
+<h2>Pattern drill</h2>
+<p>A random question from the workbook. Pick its pattern. Aim for 8 out of 10.</p>
+<div id="drill"></div>${pager('picker')}`;
+  let score=0,asked=0,used=new Set();
+  function next(){
+    if(asked===10){$('#drill').innerHTML='<div class="drillq"><h3>Score: '+score+' / 10</h3><p>'+(score>=8?'Great — you can spot patterns quickly.':'Read the pattern lessons for the ones you missed, then try again.')+'</p><button class="btn" id="again">Play again</button></div>';$('#again').addEventListener('click',()=>{score=0;asked=0;used.clear();next();});return;}
+    let q;do{q=QS[Math.floor(Math.random()*QS.length)];}while(used.has(q.id));used.add(q.id);
+    const opts=[q.p];while(opts.length<4){const o=PATS[Math.floor(Math.random()*PATS.length)].id;if(!opts.includes(o))opts.push(o);}
+    opts.sort(()=>Math.random()-.5);
+    $('#drill').innerHTML='<div class="drillq"><div class="status">Question '+(asked+1)+' of 10 · score '+score+'</div><p class="ask">'+q.ask+'</p><div class="drillopts">'+opts.map(o=>'<button data-o="'+o+'">'+esc(PM[o].icon)+' <span>'+esc(PM[o].name)+'</span></button>').join('')+'</div><div id="dfb"></div></div>';
+    $$('.drillopts button').forEach(b=>b.addEventListener('click',()=>{
+      if($('.drillopts button[disabled]'))return;
+      asked++;const ok=b.dataset.o===q.p;if(ok)score++;
+      $$('.drillopts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q.p)x.classList.add('right');});
+      if(!ok)b.classList.add('wrong');
+      $('#dfb').innerHTML='<p class="dfb">'+(ok?'✓ ':'✗ ')+'<b>'+esc(PM[q.p].icon)+' '+esc(PM[q.p].name)+'</b> · <a href="#q-'+q.id+'">“<span>'+esc(q.t)+'</span>”</a></p><button class="btn" id="dn">Next →</button>';
+      $('#dn').addEventListener('click',next);
+    }));
+  }
+  next();
+}
+
+/* ---------- db + playground ---------- */
+function pageDb(){
+  V.innerHTML=`<p class="hero-k">Start here</p><h1>The sample <span>database</span></h1>
+<p class="lede">${D.schema.length} small tables shaped like real data-engineering work: an online shop, clickstream events, Glue job runs, a CDC feed, an SCD2 dimension, S3 object listings and raw JSON from an API. They are small on purpose so you can check every answer by eye.</p>
+${D.schema.map(t=>'<details class="tblcard"><summary>'+esc(t.table_name)+'<small>'+D.tables[t.table_name].rows.length+' rows</small></summary><p class="rt-meta" style="margin:0 14px 6px">'+esc(t.cols)+'</p>'+rtable(D.tables[t.table_name])+'</details>').join('')}
+<h2>Full setup script</h2>
+<p>Run it in any PostgreSQL 15+ database (local Docker, RDS, Aurora) to practise outside the browser.</p>
+${codeBlock(D.seed,'seed.sql')}
+${pager('db')}`;
+}
+function pagePlay(){
+  V.innerHTML=`<p class="hero-k">Start here</p><h1>SQL <span>playground</span></h1>
+<p class="lede">Free-form PostgreSQL 16 on the sample database. Tick <b>Keep changes</b> to let INSERT/UPDATE/CREATE persist between runs; <b>Reset</b> restores the original data.</p>
+<div class="chips">${D.schema.map(t=>'<button class="chip" data-t="'+t.table_name+'">'+t.table_name+'</button>').join('')}</div>
+<textarea class="editor" id="ped" spellcheck="false" style="min-height:240px" aria-label="SQL editor"></textarea>
+<div class="trybar"><button class="btn" id="prun">▶ Run</button><label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="keep"> Keep changes</label><button class="btn ghost" id="preset">Reset database</button></div>
+<div class="status"><span class="engstate">Engine starts when you press Run.</span> · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs</div>
+<div id="pres"></div>${pager('play')}`;
+  const ed=$('#ped');ed.value=ST.playSql||"SELECT d.dept_name, COUNT(*) AS headcount\nFROM employees e\nJOIN departments d USING (dept_id)\nGROUP BY d.dept_name\nORDER BY headcount DESC;";
+  ed.addEventListener('input',()=>{ST.playSql=ed.value;save();});
+  async function run(){const box=$('#pres');box.innerHTML='<p class="status">Running…</p>';
+    try{const db=await engine();const t0=performance.now();const out=await db.run(ed.value,$('#keep').checked);box.innerHTML=rtable(out,{anim:true})+'<div class="rt-meta">'+Math.round(performance.now()-t0)+' ms</div>';}
+    catch(e){box.innerHTML='<div class="err">'+esc(e.message)+'</div>';}}
+  $('#prun').addEventListener('click',run);
+  ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}if(e.key==='Tab'){e.preventDefault();ed.setRangeText('  ',ed.selectionStart,ed.selectionEnd,'end');}});
+  $('#preset').addEventListener('click',async()=>{try{const db=await engine();await db.reset();$('#pres').innerHTML='<p class="status">Database reset to the original sample data.</p>';}catch(e){$('#pres').innerHTML='<div class="err">'+esc(e.message)+'</div>';}});
+  $$('[data-t]').forEach(b=>b.addEventListener('click',()=>{ed.value='SELECT * FROM '+b.dataset.t+' LIMIT 50;';ST.playSql=ed.value;save();run();}));
+}
+
+/* ---------- concepts ---------- */
+const GROUPS=[...new Set(KS.map(k=>k.group))];
+function kcard(k){
+  return '<details class="kcard'+(ST.known[k.n]?' known':'')+'" data-k="'+k.n+'"><summary><span class="kn">'+(ST.known[k.n]?'✓':'Q'+k.n)+'</span><span class="kq">'+esc(k.q)+'</span><span>'+(k.core?'<span class="pill core">★</span>':'')+'<span class="pill '+LC[k.l||'M']+'">'+LV[k.l||'M']+'</span></span></summary><div class="ka">'+k.a+'</div><div class="kact"><button class="btn ghost mini" data-known="'+k.n+'">'+(ST.known[k.n]?'Mark as not known':'✓ I can answer this')+'</button></div></details>';
+}
+function pageConcepts(){
+  const f=ST.kf||{g:'',core:false,q:'',open:false};
+  V.innerHTML=`<p class="hero-k">Concepts &amp; revision</p><h1>Concept <span>bank</span></h1>
+<p class="lede">${KS.length} theory and design questions that come up in AWS data engineer interviews at 5–8 years. Say your answer out loud first, then open the card. Mark the ones you can answer.</p>
+<div class="filters"><select id="kg"><option value="">All topics</option>${GROUPS.map(g=>'<option>'+esc(g)+'</option>').join('')}</select>
+<label><input type="checkbox" id="kc"> ★ Core only</label><label><input type="checkbox" id="ko"> Hide known</label><input type="search" id="kq" placeholder="Search…"><button class="btn ghost mini" id="kx">Expand all</button></div>
+<div class="status" id="kn"></div><div id="klist"></div>${pager('concepts')}`;
+  $('#kg').value=f.g;$('#kc').checked=f.core;$('#ko').checked=f.open;$('#kq').value=f.q;
+  function list(){
+    f.g=$('#kg').value;f.core=$('#kc').checked;f.open=$('#ko').checked;f.q=$('#kq').value.toLowerCase();ST.kf=f;save();
+    const ks=KS.filter(k=>(!f.g||k.group===f.g)&&(!f.core||k.core)&&(!f.open||!ST.known[k.n])&&(!f.q||(k.q+' '+k.a).toLowerCase().includes(f.q)));
+    $('#kn').textContent=ks.length+' questions · '+KS.filter(k=>ST.known[k.n]).length+' of '+KS.length+' marked known';
+    let h='',g='';ks.forEach(k=>{if(k.group!==g){g=k.group;h+='<h2>'+esc(g)+'</h2>';}h+=kcard(k);});
+    $('#klist').innerHTML=h||'<p class="muted">Nothing matches.</p>';
+    $$('[data-known]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.known;if(ST.known[n])delete ST.known[n];else ST.known[n]=1;save();list();}));
+  }
+  ['#kg','#kc','#ko'].forEach(s=>$(s).addEventListener('change',list));$('#kq').addEventListener('input',list);
+  let kOpen=false;
+  $('#kx').addEventListener('click',()=>{kOpen=!kOpen;$$('.kcard').forEach(d=>d.open=kOpen);$('#kx').textContent=kOpen?'Collapse all':'Expand all';});
+  list();
+}
+function pageFlash(){
+  V.innerHTML=`<p class="hero-k">Concepts &amp; revision</p><h1>Flash<span>cards</span></h1>
+<p class="lede">Concept questions on the front, answers on the back. Tap the card to flip. Use <kbd>←</kbd> <kbd>→</kbd> to move and <kbd>Space</kbd> to flip.</p>
+<div class="filters"><select id="fg"><option value="">All topics</option>${GROUPS.map(g=>'<option>'+esc(g)+'</option>').join('')}</select><label><input type="checkbox" id="fu"> Skip known</label><button class="btn ghost mini" id="fs">Shuffle</button><span class="status" id="fn"></span></div>
+<div class="fc" id="card"><div class="fc-in"><div class="fc-f"></div><div class="fc-b"></div></div></div>
+<div class="pager"><button class="btn ghost" id="fp">← Prev</button><button class="btn ghost" id="fk">✓ I knew it</button><button class="btn" id="fx">Next →</button></div>${pager('flashcards')}`;
+  let deck=[],i=0;
+  function build(){const g=$('#fg').value,u=$('#fu').checked;deck=KS.filter(k=>(!g||k.group===g)&&(!u||!ST.known[k.n]));i=0;draw();}
+  function draw(){const c=$('#card');c.classList.remove('flip');
+    if(!deck.length){c.querySelector('.fc-f').innerHTML='<p class="fc-hook">No cards left. Untick "Skip known".</p>';c.querySelector('.fc-b').innerHTML='';$('#fn').textContent='';return;}
+    const k=deck[i];
+    c.querySelector('.fc-f').innerHTML='<span class="fc-k">'+esc(k.group)+' · Q'+k.n+(ST.known[k.n]?' · ✓ known':'')+'</span><p class="fc-hook">'+esc(k.q)+'</p><span class="fc-tap">Tap to see the answer</span>';
+    c.querySelector('.fc-b').innerHTML='<span class="fc-k">Answer</span><div class="ka">'+k.a+'</div>';
+    $('#fn').textContent=(i+1)+' / '+deck.length;
+    const h=Math.max(c.querySelector('.fc-f').scrollHeight,c.querySelector('.fc-b').scrollHeight,300);c.querySelector('.fc-in').style.minHeight=h+'px';
+  }
+  $('#card').addEventListener('click',()=>$('#card').classList.toggle('flip'));
+  $('#fp').addEventListener('click',()=>{if(i>0){i--;draw();}});
+  $('#fx').addEventListener('click',()=>{if(i<deck.length-1){i++;draw();}});
+  $('#fk').addEventListener('click',()=>{if(deck[i]){ST.known[deck[i].n]=1;save();if(i<deck.length-1)i++;draw();}});
+  $('#fs').addEventListener('click',()=>{deck.sort(()=>Math.random()-.5);i=0;draw();});
+  $('#fg').addEventListener('change',build);$('#fu').addEventListener('change',build);
+  const key=e=>{if(/input|textarea|select/i.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')$('#fx').click();if(e.key==='ArrowLeft')$('#fp').click();if(e.key===' '){e.preventDefault();$('#card').classList.toggle('flip');}};
+  document.addEventListener('keydown',key);cleanup.push(()=>document.removeEventListener('keydown',key));
+  build();
+}
+function pageMock(){
+  V.innerHTML=`<p class="hero-k">Concepts &amp; revision</p><h1>Mock <span>interview</span></h1>
+<p class="lede">A 60-minute set like a real AWS DE SQL round: four coding questions (easy → hard) and six theory questions. Unsolved questions are picked first. Talk out loud as if someone is listening.</p>
+<div class="trybar"><button class="btn" id="mnew">New mock</button><span class="timer" id="mt">60:00</span><button class="btn ghost" id="mgo">Start 60-minute timer</button></div>
+<div id="mset"></div>${pager('mock')}`;
+  function pick(arr,n){const a=arr.filter(q=>!ST.solved[q.id]);const pool=(a.length>=n?a:arr).slice().sort(()=>Math.random()-.5);return pool.slice(0,n);}
+  function gen(){
+    const c=[...pick(QS.filter(q=>q.l==='E'&&q.core),1),...pick(QS.filter(q=>q.l==='M'),2),...pick(QS.filter(q=>q.l==='H'),1)];
+    const k=KS.filter(x=>x.core).sort(()=>Math.random()-.5).slice(0,6);
+    $('#mset').innerHTML='<h2>Coding (≈ 40 min)</h2>'+c.map(qRow).join('')+'<h2>Theory (≈ 20 min)</h2>'+k.map(kcard).join('')+
+      '<div class="note dots"><b>Score yourself</b><p>For each coding question: correct result, edge cases named, one line on scale/dialect. For each theory question: a clear definition, a trade-off, and an AWS example.</p></div>';
+    $$('[data-known]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.known;if(ST.known[n])delete ST.known[n];else ST.known[n]=1;save();b.textContent=ST.known[n]?'Mark as not known':'✓ I can answer this';}));
+  }
+  let left=3600,ti=null;const tm=$('#mt');
+  const draw=()=>{const m=Math.floor(Math.abs(left)/60),s=Math.abs(left)%60;tm.textContent=(left<0?'-':'')+m+':'+String(s).padStart(2,'0');tm.classList.toggle('late',left<0);};
+  $('#mgo').addEventListener('click',()=>{if(ti){clearInterval(ti);ti=null;$('#mgo').textContent='Resume timer';}else{ti=setInterval(()=>{left--;draw();},1000);$('#mgo').textContent='Pause';}});
+  cleanup.push(()=>ti&&clearInterval(ti));
+  $('#mnew').addEventListener('click',()=>{gen();left=3600;draw();});
+  gen();
+}
+function pageCheat(){
+  const traps=QS.filter(q=>q.core&&q.trap).slice(0,24);
+  V.innerHTML=`<p class="hero-k">Concepts &amp; revision</p><h1>Pattern <span>cheat sheet</span></h1>
+<p class="lede">Every pattern's template on one page, and the traps from the Core questions. Read it the night before.</p>
+${PATS.map((p,i)=>'<h2>'+(i+1)+'. '+esc(p.name)+'</h2><div class="chips">'+p.clues.map(c=>'<span class="chip plain">'+esc(c)+'</span>').join('')+'</div>'+codeBlock(p.template,p.name)).join('')}
+<h2>Traps interviewers love</h2>
+<div class="tw"><table><tr><th>Question</th><th>Trap</th></tr>${traps.map(q=>'<tr><td><a href="#q-'+q.id+'">'+esc(q.t)+'</a></td><td>'+q.trap+'</td></tr>').join('')}</table></div>
+${pager('cheat')}`;
+}
+
+buildNav();progress();route();
+})();
+</script>
+__ENGINE__
+</body></html>

@@ -1,0 +1,214 @@
+t1zpydv6jxwv	▦ Practice hub
+t2dvgf95gu7y	Welcome: మీ దారి
+t1djhtdevx8	Practice hub: మొత్తం 111 ప్రశ్నలు
+tnk8jm05zp4	SQL round కి ఎలా answer చేయాలి
+t172iwky8rnf	Pattern picker & drill
+t6lbowzh4ro	Sample database
+tj121ijiht2	Filter, NULL & CASE
+t1monj23xb41	Lesson & template
+te16mz18xik	City లేదా email లేని customers
+ty35fiyvh1l	CASE తో salary bands
+t2g4lzm0ca53	Range filter తో February orders
+t844i7pv1fz	Integer division లేకుండా cancellation rate
+tvp3y4qud2l	NULLs చివర వచ్చేలా custom sort order
+t1m98wf7pxiq	City వారీగా customers count, unknown లకు label
+t1xce2c6m2w7	Aggregate & HAVING
+t2agnqhp1utv	Average salary 130,000 కంటే ఎక్కువ ఉన్న departments
+t25g2ym4vvz2	ఒకే pass లో customer వారీగా status వారీ orders
+t28tuhn287d1	Duplicate emails, case పట్టించుకోకుండా
+t1dumeht47qc	కనీసం 3 categories నుంచి కొన్న customers
+tn9jx8zj2oj	ప్రతి Electronics product కొన్న customers
+t2yswzyiien	Department వారీగా median salary
+tr7n9fdhsmx	Month, category వారీ revenue, subtotals తో
+t2bg5ohs25zg	Average customer spend vs average order value
+t29x16y4j7rp	Joins & anti-joins
+tkvlisfwhcp	ఒక్క order కూడా పెట్టని customers
+t1qxhkfo9m4e	NOT IN + NULL trap
+t1e8ozd5mls4	తమ manager కంటే ఎక్కువ సంపాదించే employees
+t29m4qa4iyj1	సైలెంట్ గా INNER గా మారిపోయిన LEFT JOIN
+t1ux0in3idcm	Fan-out: revenue రెండుసార్లు count అయింది
+tm6753hz21y	Duplicates, NULLs ఉన్నప్పుడు join row counts ని predict చేయండి
+tpdmlec5dfk	ఎప్పుడూ అమ్ముడుపోని products, cancelled orders లో మాత్రమే ఉన్న products
+ti41n1u3o7l	ఒకే city లో ఉన్న customers జంటలు
+t23rtx4x8d0w	SCD2 dimension కి point-in-time join
+tjm0fm1pr2a	Top-N & ranking
+ti4xhzbt1b4	Second-highest salary (ties, result లేని case handle చేయండి)
+t274j57mv2z9	ప్రతి department లో top 2 salaries, ties తో సహా
+t1jalcfygxyd	ROW_NUMBER vs RANK vs DENSE_RANK పక్కపక్కనే
+tmr355zgqc5	ప్రతి category లో best-selling product
+t20r2owcl4s4	ప్రతి customer మొదటి order
+th055j8rnmj	LATERAL తో customer వారీగా చివరి రెండు orders
+thgwfwx919y	ప్రతి month లో spend ప్రకారం top customer
+t24gb382f7vm	NTILE, PERCENT_RANK తో top 25% earners
+t6hefbr06l3	ప్రతి department లో ఎక్కువ salary వచ్చే employee(s)
+t2cp7dp0k3yl	Running & moving windows
+twkjx5g2l3i	Store వారీగా running revenue
+t24rio2a33f	Days missing అయినప్పుడు 3-day moving average
+tnb93n4w2z	ప్రతి category కి revenue లో వాటా
+t12xclxylzjy	కాలక్రమంలో cumulative unique customers
+tycp0p0sntj	Account balance మొదటిసారి 1000 కంటే తగ్గిన సమయం
+thcud90hzxr	Duplicate dates దగ్గర running total ఒక్కసారిగా దూకుతుంది (ROWS vs RANGE)
+tubo0kr1zs7	LAST_VALUE current row నే return చేస్తుంది
+ty3erp7jpoi	LAG/LEAD & period-over-period
+t1hz8ezpjjdg	Month-over-month revenue growth
+t1h2mhq34do7	Customer వారీగా వరుస orders మధ్య రోజులు
+t1k6nhj2256z	Status మార్పులను detect చేయండి
+t24eiwcz3es2	30 రోజుల్లో మళ్ళీ order చేసిన customers
+t1dbz8epty84	ముందు రోజు కంటే revenue ఎక్కువ వచ్చిన రోజులు
+t24r4k41wn6h	మొదటి, చివరి order amount ఒకే row లో
+t25kir8mbipx	Success తర్వాత వెంటనే fail అయిన jobs
+t1dbcyir1x6a	Gaps & islands
+tp06qnu30np	3+ వరుస రోజులు login అయిన users
+t1xeawzlf92j	User వారీగా longest login streak
+t2dfj2tbrcg3	Missing ticket numbers కనుక్కోండి
+t2q7pq4zihi	Ids ని "1-3, 5-6" లాంటి ranges గా compress చేయండి
+t971mak487x	Daily status ని runs గా compress చేయండి
+t293jxpwrvfd	వరుసగా 3 సార్లు fail అయిన jobs
+t8rbh98cvla	Store వారీగా missing sales days
+t1rtv4olfgr9	Sessions & funnels
+t6964s66fes	30-minute timeout తో events ని sessionize చేయండి
+tqg7b3y49yo	Session duration, session కి events
+t84n1x4szmj	View → cart → purchase funnel
+t1tjxh5yn2vr	Ordered funnel: view తర్వాత cart, cart తర్వాత purchase
+tf99nc98jbz	మొదటి view నుంచి మొదటి purchase వరకు సమయం
+trr1larcxhb	Rolling 3-day active users
+tpc1qp0d3gj	Dedupe & latest record (CDC)
+t1zyfe1o097b	CDC feed నుంచి ప్రతి record latest version
+t1rt7f7ee2d6	Exact duplicate rows కనుక్కుని count చేయండి
+tvmv1ev6skz	Duplicates delete చేసి, ఒక row ఉంచండి
+t2bq2fbc0wa0	CDC batch apply చేసి final customer list పొందండి
+t2tl7ec1023	10 నిమిషాల్లో duplicate payments
+t22jb0xzvgly	మూడు విధాలుగా dedupe: DISTINCT, GROUP BY, ROW_NUMBER
+t23uik6o8ao2	మళ్ళీ run చేసినా safe అయిన load: కొత్త rows మాత్రమే insert
+tjaoyfbfh8	SCD, MERGE & incremental loads
+t1kulvsddnmn	ON CONFLICT తో upsert
+tbfnybgskj7	CDC batch ని target లోకి MERGE చేయండి
+t13uackyl0m9	SCD Type 2: మారిన customers ని expire చేసి insert చేయండి
+t11qf7z5icsa	Change log నుంచి SCD2 validity ranges build చేయండి
+tbnsnaksjgg	High watermark తో incremental load
+t1oj6rlmr4t9	New, changed, unchanged rows detect చేయండి (hash compare)
+t28usg88yipv	Date spines & missing data
+ts7g0l10bo9	Missing days కి zero తో daily revenue
+tzfxb4tt558	Forward-fill: చివరిగా తెలిసిన value ని ముందుకు తీసుకెళ్ళండి
+t1ni6rzmjc7s	Customer వారీ, month వారీ revenue, zeros తో సహా
+t2mezqc503a	Weekday వారీ revenue, weekend vs weekday
+tgcu24uxbtv	Order, delivery SLA మధ్య business days
+t1129rtqnsla	ఒక fixed date నాటికి employee tenure
+tovl7i7om9k	Pivot & unpivot
+twlf9nkxoov	Status కి ఒక column తో month వారీ orders
+t16jgo7k1wvm	Quarterly columns ని rows గా unpivot చేయండి
+tz6win0gblc	Revenue matrix: city × category
+t1rrdxrgqo53	Order కి comma-separated product list (మళ్ళీ వెనక్కి కూడా)
+t9ior8g94bi	Key-value (EAV) rows ని columns గా
+t2mg6afuizc	Recursive CTEs & hierarchies
+t1gjguogfron	Ravi కి report చేసే అందరూ (direct గా లేదా indirect గా)
+t1yin3lzljv1	CEO నుంచి level, path తో full org chart
+t2cyh496ynf0	Farhan పైన ఉన్న managers chain
+t1pdk33cherk	Pipeline job కి ఉన్న అన్ని upstream dependencies
+tl84ow0b1bg	Run order: pipeline కి topological levels
+t1eefvl500ru	generate_series లేకుండా date series generate చేయండి
+tckomccvzet	Reconciliation & data quality
+tlbuz3eslsa	Source vs target: missing, extra, changed rows
+tf4gazo4q0w	EXCEPT రెండు వైపులా: quick diff
+t1w3yf96dxr0	ఒకే query, ఎన్నో data-quality checks
+t1qeasxzasc1	Referential integrity: PASS/FAIL return చేసే orphan check
+t1cd3eve8tcw	Trailing average తో పోల్చి row-count anomaly
+ti4m2mre2x4	Dataset వారీ latest partition, freshness
+to3ozco4f6o	Retention, cohorts & metrics
+t1o41o6t5kip	Monthly cohort retention table
+tfyi78exyy3	Month వారీ new vs returning customers
+t23m865c5a0	Repeat purchase rate
+t262hozn3hue	తరచుగా కలిపి కొనే products
+t18xgjd1hl0p	Revenue లో 80% ఇచ్చే customers
+tsul2uxhver	Churn అయిన, మళ్ళీ active అయిన customers
+t1lk89dgdhfn	JSON, arrays & strings
+t1ypk157e4ip	JSON payload నుంచి fields ని flatten చేయండి
+t1jwgy1vxgp	JSON array ని explode చేసి aggregate చేయండి
+tpk491z8a71	S3 keys ని dataset, partition, format గా parse చేయండి
+t11hnt7vyq06	Compact చేయాల్సిన small-file partitions కనుక్కోండి
+t290prz6780v	Emails ని normalise చేసి validate చేయండి
+tzx9s5mj2bw	Customer కి ఒక nested JSON document build చేయండి
+t20zdaxy7po0	Intervals & overlaps
+tzex0i50p2i	Overlap అయ్యే subscription periods ని merge చేయండి
+t1x65lqlgkph	ఒకేసారి నడిచిన job runs గరిష్ట సంఖ్య
+t9oxcq5it26	Overlap అయిన runs జంటలు
+t29afc10dkl9	Double counting లేకుండా మొత్తం subscribed days
+t254zxtqpc5a	Concept bank: 104 Q&As
+tefivfentgr	Mock interview
+t1czt6hvxsnn	Pattern cheat sheet
+t28jfwxbnssh	Dialect cheat sheet
+8w6jalyfue	SQL · AWS Data Engineer · 6 సంవత్సరాలు
+2fzbdwx4fdo	Interview లో <span>ఏ SQL ప్రశ్నకైనా</span> answer చెప్పండి
+1s2r4gwrkn9	17 patterns లో 111 coding ప్రశ్నలు, అన్నీ మీ browser లో నడిచే నిజమైన PostgreSQL engine మీద run అవుతాయి. వీటితో పాటు PostgreSQL internals, Redshift, Athena, Iceberg, data modelling, system design మీద 104 concept ప్రశ్నలు. ప్రతి coding ప్రశ్నకి hints, నిజమైన intermediate results తో step-by-step run, alternative solutions, interview script, Redshift / Athena / Spark notes ఉంటాయి.
+25ni6j511p1	111 లో 0 ప్రశ్నలు solve చేశారు
+t1goak6gxqbj	ప్రశ్న page కింద ఉన్న button తో solved అని mark చేయండి, లేదా దాని answer check pass అవ్వండి.
+v0esl5fho5	Method నేర్చుకోండి
+2b0x1dkv1wb	6 steps, edge-case checklist.
+hrn2tpg8w3	ఒక pattern నేర్చుకోండి
+fipq39qerw	Idea, template, clue words.
+14kbigrznxk	దాని ప్రశ్నలు practice చేయండి
+27kxppt3f36	నిజమైన Postgres లో try చేసి, check చేసి, తర్వాత run అవ్వడం చూడండి.
+9ccaypy9d9	Concept bank, flashcards, timed mocks.
+2b8le8g5jnh	17 patterns
+vlkxeyzz25	దాదాపు ప్రతి SQL interview ప్రశ్న వీటిలో ఒకటే. దాని lesson, ప్రశ్నల కోసం ఒకదాన్ని click చేయండి.
+zxiarytqh1	ఎక్కడ మొదలుపెట్టాలో తెలియడం లేదా?
+1vwqpd99w1k	<b>ఈ వారమే interview ఉంటే:</b> <a href="#practice">Practice hub</a> ని <span class="pill core">★ Core</span> (64 ప్రశ్నలు) కి filter చేయండి, తర్వాత రోజుకి ఒక <a href="#mock">mock interview</a> చేయండి.
+cgac8rrdqy	<b>ఏ ప్రశ్నకి ఏ pattern కావాలో తెలియకపోతే:</b> <a href="#picker">Pattern picker</a> చదివి, 8/10 score వచ్చే వరకు దాని drill ఆడండి.
+1ymllgdf0k9	<b>Redshift / Athena ప్రశ్నలతో theory round ఉంటే:</b> <a href="#concepts">Concept bank</a> కి వెళ్ళి <a href="#flashcards">Flashcards</a> వాడండి.
+2c9blpau7qn	<b>Redshift లేదా Spark syntax అడిగితే:</b> ప్రతి ప్రశ్నలో dialect section ఉంది, <a href="#dialects">dialect cheat sheet</a> వాటిని పక్కపక్కనే చూపిస్తుంది.
+1wj94l7g247	SQL patterns ↔ మీ రోజువారీ AWS పని
+s0kbldil9m	Data engineering లో ఎక్కడ కనిపిస్తుంది
+28r5rg3yl2u	DMS నుంచి CDC, at-least-once Kinesis/Firehose delivery, retry అయిన Glue jobs
+dc1v0str3z	Redshift లో dimension loads, Glue లేదా Athena నుంచి Iceberg MERGE
+2dof1lymquh	Source vs target checks, Glue Data Quality, Step Functions gates
+an0gziab0o	వరుస job failures, missing daily partitions, user streaks
+2c44fz5w2x2	Zero రోజులు కూడా చూపించాల్సిన dashboards, SLA, freshness reports
+1fy3gpbetsc	API payloads, S3 keys, partitions, Redshift లో SUPER, raw JSON మీద Athena
+287dvhafmbg	Overlap అయ్యే job runs, cluster concurrency, subscriptions, SCD2 validity
+1b45dpn9797	Engine గురించి
+989u2pvpl4	Editor ఈ page లోనే WebAssembly గా compile అయిన <b>PostgreSQL 16</b> ని run చేస్తుంది. మీరు మొదటిసారి Run నొక్కినప్పుడు start అవుతుంది (కొన్ని seconds). ప్రతి run rollback అవుతుంది, కాబట్టి sample data ని పాడు చేయలేరు. ప్రతి page లో చూపించే expected outputs కూడా ఇదే engine తో వచ్చినవే.
+toft6mntvkq	⌂ అన్ని courses
+2gbf0dwtjko	ప్రతి coding ప్రశ్న ఒకే list లో. Pattern, difficulty లేదా Core set తో filter చేయండి, solve చేసినవి దాచండి, లేదా hub నే ఒక random ప్రశ్న ఎంచుకోనివ్వండి.
+t20moodqpwam	★ Core మాత్రమే
+ttwtk9fv3qr	Solve చేయనివి మాత్రమే
+208co0eg91c	<span>SQL round కి</span> ఎలా answer చేయాలి
+hcmns2vuwz	6 సంవత్సరాల experience లో, interviewers correct SQL ని వేగంగా ఆశిస్తారు, కానీ దాని చుట్టూ జరిగే conversation కి కూడా అంతే marks వేస్తారు: grain ని ఎలా fix చేస్తారు, ఏ edge cases బయటకు చెబుతారు, AWS మీద scale, cost గురించి ఏం చెబుతారు.
+x90yrs4nss	దేనికి marks వస్తాయి
+1ry93x90lkg	బలమైన 6-year candidate ఏం చూపిస్తారు
+jq1xrmd01o	Type చేసే ముందే grain, duplicates, NULLs, ties, time zones గురించి అడుగుతారు.
+arz5xj2e4a	ప్రతి step check చేయగలిగేలా answer ని CTE steps లో build చేస్తారు; పేర్లు బాగా పెడతారు.
+1dtybo772lj	ఎవరూ అడగకుండానే NULLs, ties, empty groups, duplicates, missing periods check చేస్తారు.
+1a3k7wdp3bo	Redshift, Athena, Spark SQL లో ఏం మారుతుందో తెలుసు (DISTINCT ON, QUALIFY, FILTER, date functions).
+evdu7xrw01	Billion rows మీద ఎలా ప్రవర్తిస్తుందో చెబుతారు: partition pruning, distribution, skew, scanned bytes.
+1vqre7loowq	పైకి ఆలోచిస్తారు, మధ్యలో confirm చేసుకుంటారు, hints ని ప్రశాంతంగా తీసుకుంటారు.
+l9hf1ni8d	6 steps
+24jny8phcv6	<b>ప్రశ్నని మళ్ళీ చెప్పి grain fix చేయండి.</b> "Customer కి, month కి ఒక row, అంతేనా?" Duplicate, NULL, tie వస్తే ఏం చేయాలో అడగండి.
+1nu23x8x6fp	<b>Expected output sketch చేయండి.</b> చేత్తో రెండు మూడు rows. SQL రాసే ముందే అపార్థాలు బయటపడతాయి.
+7yemcbhz8t	<b>Pattern పేరు చెప్పండి.</b> Top-N, gaps and islands, anti-join… <a href="#picker">Pattern picker</a> clues వాడండి.
+nk1dz8gfh	<b>CTEs లో build చేయండి.</b> ఒక CTE కి ఒక idea: clean → aggregate → rank → filter. ప్రతి step ని sample మీద మనసులో run చేయండి.
+nhmwienn1e	<b>Edge cases ని పైకి చెప్పి check చేయండి.</b> NULL keys, ties (ROW_NUMBER vs DENSE_RANK), empty results, integer division, duplicate rows, missing dates.
+acwvowtfj4	<b>Scale, dialect తో ముగించండి.</b> "Redshift లో QUALIFY వాడతాను; Athena లో dt partition filter అయ్యేలా చూసుకుంటాను; billion rows దగ్గర ఈ window కి customer_id మీద shuffle అవసరం."
+bla2djvzit	Senior extra
+i0oai4ql8	ప్రతి answer ని <b>ఇది ఎక్కడ run అవుతుంది</b>, <b>ఎంత ఖర్చవుతుంది</b> అనే ఒక వాక్యంతో ముగించండి. 4-year answer కి, 6-year answer కి తేడా అదే.
+9111czbdmr	<code>= NULL</code>, NULL ఉన్న <code>NOT IN</code>
+12cabehh5i3	LEFT JOIN filters ని WHERE లో పెట్టడం
+svs6fwrqmq	ROW_NUMBER కి tie-breaker అవసరం
+qoodqah67k	Joins తర్వాత fan-out
+77csvb6j3b	"Nth distinct" కోసం DENSE_RANK
+17jpc8w7y7e	Half-open ranges <code>&gt;= … &lt;</code>
+w06fjq6tlm	Missing days వల్ల LAG / ROWS frames తప్పుతాయి
+dmha3cc7nn	Time zones, ఆలస్యంగా వచ్చే data
+2gncje6pe3z	Zero తో divide → NULLIF
+1etff8kpb2c	AVG NULLs ని పట్టించుకోదు
+136e66j2c9y	2 వారాల plan
+115yvjaulde	ఈ page చదవండి. Filter/NULL, Aggregate, Joins లో ప్రతి <span class="pill core">★ Core</span> ప్రశ్న చేయండి.
+1m3t4j2q5xg	Top-N, Running windows, LAG/LEAD. తర్వాత Gaps &amp; islands, Sessions (ఎక్కువగా అడిగే "hard" patterns).
+19tkfrqnveg	Dedupe/CDC, SCD &amp; MERGE, Reconciliation. ఇవి data engineer కి ప్రత్యేకమైన rounds.
+mtu1tbu2mc	Dates, Pivot, Recursive, Metrics, JSON, Intervals.
+xv7preqcfd	Concept bank: Redshift, Athena/Iceberg, Postgres internals, modelling. Flashcards వాడండి.
+fo0ohu6uka	రోజుకి రెండు timed <a href="#mock">mock interviews</a>. Fail అయినవి మళ్ళీ చేయండి. ముందు రోజు రాత్రి <a href="#cheat">cheat sheet</a> చదవండి.
+x72ci7hzgb	ప్రతి ప్రశ్నని ఎలా వాడాలి
+tkpz69d9a6s	Try it (నిజమైన Postgres + answer check)
+t1ncxm84wzwx	Interview script
+1wzxi90g12c	<b>Try it</b> లో మీ query రాసి <kbd>Ctrl</kbd>+<kbd>Enter</kbd> నొక్కండి. <b>Check answer</b> మీ result ని expected output తో పోలుస్తుంది (column names ముఖ్యం కాదు; ప్రశ్న order అడిగినప్పుడే row order ముఖ్యం). <b>Watch it run</b> solution ని step by step build చేసి, ప్రతి step తర్వాత నిజమైన intermediate result చూపిస్తుంది. Step చేయడానికి <kbd>←</kbd> <kbd>→</kbd> వాడండి.
+jy9puaeye1	ప్రశ్న చదవండి, clue words గుర్తించండి, pattern పేరు పైకి చెప్పండి. మొదటి నిమిషంలోనే పేరు చెప్పడం seniority కి అత్యంత వేగమైన సంకేతం.

@@ -1,0 +1,81 @@
+5srh9fampr	Workload management memory, concurrency ని queues గా విభజిస్తుంది. <b>Automatic WLM</b> query <b>priorities</b> తో concurrency, memory ని dynamic గా size చేస్తుంది; manual WLM fixed slots వాడుతుంది. <b>Short query acceleration</b> చిన్నవిగా predict చేసిన queries ని fast lane లో run చేస్తుంది. <b>Concurrency scaling</b> reads bursts (కొన్ని writes కూడా) కోసం తాత్కాలిక clusters ని కలుపుతుంది. Query monitoring rules అదుపు తప్పిన queries ని log, hop లేదా abort చేయగలవు.
+11und4aaod7	Redshift Spectrum అంటే ఏంటి?
+j9fbve2f8x	Redshift నుంచి external tables (Glue Data Catalog లో define చేసినవి) ద్వారా S3 లో data ని query చేయడం, local tables తో join చేయడం. Spectrum nodes S3 ని scan చేసి filters, aggregations ని push down చేస్తాయి; scan చేసిన TB కి చెల్లిస్తారు. Partitions, Parquet వాడండి. Cold/historical data కి, lakehouse pattern కి మంచిది.
+dafn567whk	Redshift లో materialized views?
+qg78xmv3hz	ముందే calculate చేసిన results, ఎన్నో query shapes కి <b>incremental గా refresh</b> (మారిన data మాత్రమే) అవ్వగలవు, base tables మారినప్పుడు <b>auto-refresh</b> అవుతాయి, query MV పేరు చెప్పకపోయినా <b>automatic query rewriting</b> వాటిని వాడుకోగలదు. External (Spectrum) tables మీద, streaming ingestion sources మీద కూడా define చేయొచ్చు.
+28ll18edii4	Redshift లో upsert ఎలా చేస్తారు?
+qrg50e5ry3	COPY తో staging table లోకి load చేసి, తర్వాత <b>MERGE INTO</b> target USING staging (2023 నుంచి support), లేదా ఒకే transaction లో classic pattern: <code>DELETE FROM target USING staging WHERE target.id = staging.id; INSERT INTO target SELECT * FROM staging;</code>. ప్రతి key ఒక్కసారే రావాలని ముందు staging ని dedupe చేయండి.
+1rxe4ntafif	SUPER data type అంటే ఏంటి?
+2flwyh7br89	Semi-structured data (JSON, nested Parquet/ORC) కోసం schemaless type. దాన్ని PartiQL తో query చేస్తారు: dot notation (<code>payload.user.id</code>), FROM clause లో array navigation, unnesting (<code>FROM t, t.payload.items AS i</code>). <code>JSON_PARSE</code> JSON text ని SUPER గా మారుస్తుంది.
+15q6ge8nlie	ఏ compression encodings వాడాలి?
+d0pnt8kzkh	Redshift ని ఎంచుకోనివ్వండి: <code>ENCODE AUTO</code> (default) లేదా మొదటి load లో COMPUPDATE తో COPY. సాధారణ ఎంపికలు: numbers, dates కి AZ64, strings కి ZSTD లేదా LZO. మొదటి sort key column ని RAW గా లేదా తేలికగా encode చేసి ఉంచండి, దాని మీద heavy compression range-restricted scans ప్రభావాన్ని తగ్గించవచ్చు.
+q09ufhw3xi	Redshift నుంచి data ని ఎలా unload చేస్తారు?
+1c288s38vak	<code>UNLOAD ('select …') TO 's3://…' IAM_ROLE … FORMAT PARQUET PARTITION BY (dt)</code>. PARALLEL OFF చెప్పకపోతే parallel గా రాస్తుంది (slice కి ఒకటి లేదా ఎక్కువ files). Lake కి export చేయడానికి, Athena లేదా Spark కి data ఇవ్వడానికి, archive చేయడానికి ఉపయోగకరం.
+29euupsx6vp	Late-binding views అంటే ఏంటి, ఎందుకు వాడతారు?
+bvb66ztmkb	<code>CREATE VIEW … WITH NO SCHEMA BINDING</code>: view కింద ఉన్న objects కి bind అవ్వదు, కాబట్టి view ని drop చేయకుండానే tables ని drop చేసి మళ్ళీ create చేయొచ్చు (ఉదా. reload సమయంలో table swap). Spectrum external tables మీద views కి ఇది తప్పనిసరి.
+18r6u0vbmni	Redshift clusters లేదా accounts మధ్య data ఎలా share చేస్తారు?
+zoqyju361a	<b>Data sharing</b>: ఒక producer datashare create చేస్తారు, consumers copy లేకుండా live data ని query చేస్తారు, clusters, Serverless workgroups, accounts, regions మధ్య (cross-region కి transfer ఖర్చు ఉంది). ETL cluster రాసి BI clusters చదివే hub-and-spoke designs ని ఇది సాధ్యం చేస్తుంది.
+70xr28e1m8	Redshift లో sensitive columns ని ఎలా secure చేస్తారు?
+1swdg7deizd	Column-level GRANTs, <b>row-level security</b> policies, roles కి attach చేసిన <b>dynamic data masking</b> policies, role-based access control, encryption at rest (KMS), in transit, Spectrum/data-share tables కి Lake Formation. System tables తో లేదా S3/CloudWatch కి audit logging తో audit చేయండి.
+10n6a692buo	తరచుగా తగిలే Redshift SQL, Postgres తేడాలు?
+2doz4tghphm	DISTINCT ON లేదు, ON CONFLICT లేదు, FILTER clause లేదు, arrays లేవు (SUPER వాడండి), intervals తో RANGE frames లేవు.
+1u7mfntlk4w	generate_series, కొన్ని catalog functions leader node మీదే run అవుతాయి, user tables మీద కాదు.
+28chi53hlr3	ORDER BY ఉన్న aggregate windows కి explicit ROWS frame కావాలి.
+ov3hmy9bhl	string_agg బదులు LISTAGG; DATEDIFF/DATEADD; QUALIFY support ఉంది; MERGE support ఉంది.
+knuh91ep3u	Constraints enforce అవ్వవు; TRUNCATE వెంటనే commit అవుతుంది.
+1vhwzei9q22	Provisioned vs Serverless Redshift — ఎలా ఎంచుకుంటారు?
+albk0h30y4	Serverless: cluster sizing లేదు, ఆటోమేటిక్ గా scale అవుతుంది, queries run అవుతున్నంత సేపు RPU-second కి చెల్లిస్తారు; హఠాత్తుగా పెరిగే, అప్పుడప్పుడు వచ్చే, కొత్త workloads కి అద్భుతం. Provisioned (RA3): reserved instances చౌకగా ఉండే predictable steady workloads, WLM, node count మీద పూర్తి control. రెండూ managed storage వాడతాయి, data sharing support చేస్తాయి.
+12x9s1parmo	Athena ఎలా పని చేస్తుంది, pricing ఎలా?
+w2im0o1cy8	Athena S3 లో data మీద serverless SQL (Trino-based engine), table definitions Glue Data Catalog లో. On-demand pricing scan చేసిన TB కి (చాలా regions లో దాదాపు $5/TB, query కి కనీసం 10 MB); steady workloads కి provisioned capacity (DPUs) ప్రత్యామ్నాయం. కాబట్టి cost, speed రెండూ <b>తక్కువ data scan చేయడం</b> మీదే ఆధారపడతాయి.
+1z0fephvzgr	Athena cost తగ్గించి queries ని ఎలా వేగం చేస్తారు?
+1xj72wkf4g	Columnar formats: Snappy/ZSTD తో Parquet/ORC (కావాల్సిన columns మాత్రమే చదువుతుంది).
+2369020muq9	మీరు filter చేసే దాని మీద partition చేయండి (సాధారణంగా date), partition columns మీద literals తో filter చేయండి.
+1kbjab2267c	ఎక్కువ partitions కి <b>Partition projection</b>, అప్పుడు Athena catalog ని list చేయకుండా వాటిని calculate చేస్తుంది.
+oo81n0ml2e	Files సరైన size లో ఉంచండి: వేల చిన్న files వద్దు; ~128 MB+ లక్ష్యం.
+sky5z3kirf	కావాల్సిన columns మాత్రమే SELECT చేయండి; full scans కి LIMIT scan చేసిన bytes ని తగ్గించదు.
+8yodvvls7t	CTAS తో pre-aggregate; approx_distinct వాడండి; workgroup data-scanned limits; query result reuse.
+1vbgyb26ddp	MSCK REPAIR TABLE vs ALTER TABLE ADD PARTITION vs partition projection?
+1nlisdnk16a	MSCK REPAIR Hive-style folders (<code>dt=…</code>) కోసం S3 ని scan చేసి missing partitions add చేస్తుంది; partitions ఎక్కువైతే slow అవుతుంది. ALTER TABLE ADD PARTITION నిర్దిష్ట partitions ని register చేస్తుంది (వేగం, సాధారణంగా loader చేస్తుంది). <b>Partition projection</b> table properties లో rules తో partition values ని define చేస్తుంది, కాబట్టి catalog updates అసలు అవసరం లేదు; high cardinality ఉన్న date/hour partitions కి best option.
+2f56emvqvdh	Apache Iceberg అంటే ఏంటి, AWS మీద ఎందుకు వాడతారు?
+2gf1djtxnhq	Parquet files మీద metadata layer (snapshots, manifests) కలిపే open table format. S3 మీద ACID commits, <b>row-level UPDATE/DELETE/MERGE</b>, <b>time travel</b>, column id తో schema evolution, <b>hidden partitioning</b> (వేరే column లేకుండా days(ts) తో partition), partition evolution ఇస్తుంది. Athena, Glue/EMR Spark, Redshift (read), Firehose support చేస్తాయి; S3 Tables automatic compaction తో managed Iceberg tables ఇస్తుంది.
+rrcjmhnjpx	Athena లో Iceberg మీద MERGE, time travel, maintenance ఎలా run చేస్తారు?
+d1ygovzcun	Time travel: <code>SELECT … FROM t FOR TIMESTAMP AS OF TIMESTAMP '2025-03-01 00:00:00 UTC'</code> లేదా <code>FOR VERSION AS OF &lt;snapshot_id&gt;</code>.
+21zrsjxa0wi	<code>OPTIMIZE t REWRITE DATA USING BIN_PACK</code> చిన్న files ని compact చేసి delete files ని apply చేస్తుంది.
+1tp5wrd820m	<code>VACUUM t</code> పాత snapshots ని expire చేసి orphan files ని తీసేస్తుంది.
+23lycsohlzk	Iceberg లో copy-on-write vs merge-on-read?
+24m1uqonv8d	<b>Copy-on-write</b>: update ప్రభావితమైన data files ని rewrite చేస్తుంది; reads వేగం, writes భారం. <b>Merge-on-read</b>: చిన్న delete files (position లేదా equality deletes) రాస్తుంది, readers వాటిని merge చేస్తారు; writes వేగం, compaction వరకు reads slow అవుతాయి. Athena merge-on-read deletes రాస్తుంది; reads వేగంగా ఉండాలంటే OPTIMIZE schedule చేయండి. తరచుగా వచ్చే చిన్న CDC merges కి MOR + regular compaction మంచిది.
+2brttfl18mp	Glue Data Catalog అంటే ఏంటి, crawlers ఏం చేస్తాయి?
+uec8i9rr2h	Catalog అనేది Athena, Glue, EMR, Redshift Spectrum, Lake Formation వాడే databases, tables, schemas, partitions యొక్క Hive-compatible metastore. Crawlers S3 నుంచి schemas, partitions infer చేసి tables update చేస్తాయి. Production లో, ఊహించని schema changes రాకుండా చాలా teams tables ని explicit గా define చేయడానికి (DDL, CloudFormation/Terraform, లేదా job లోనే) ఇష్టపడతాయి, crawlers ని discovery కోసమే వాడతాయి.
+cpo97l3sbs	Athena లో CTAS, INSERT INTO — ఎప్పుడు వాడతారు?
+w4818g1kvn	CTAS query result ని Parquet/ORC లో కొత్త table గా రాస్తుంది (optional గా partitioned, bucketed): CSV/JSON ని Parquet కి మార్చడానికి, aggregates build చేయడానికి, one-off transforms కి మంచిది. INSERT INTO ఉన్న table కి append చేస్తుంది. ప్రతి query గరిష్టంగా 100 partitions రాయగలదు, కాబట్టి పెద్ద backfills ని ఎన్నో INSERT INTO statements గా విభజిస్తారు.
+i541udh5rr	Data lake లో schema evolution ని ఎలా handle చేస్తారు?
+29k8i08841g	Athena లో Parquet tables default గా columns ని పేరుతో చదువుతాయి, కాబట్టి columns add చేయడం safe; rename లేదా types మార్చడం పాత files ని పాడు చేస్తుంది. Iceberg columns ని id తో track చేస్తుంది, కాబట్టి add, drop, rename, types widen, reorder అన్నీ safe metadata changes. Upstream లో contracts enforce చేయండి (streams కి Glue Schema Registry), breaking changes ని కొత్త columns లేదా tables గా version చేయండి.
+2agrnr7ccai	S3 data lake లో GDPR "right to be forgotten" delete ఎలా implement చేస్తారు?
+1m3o01fe4n	Plain Parquet మీద ఆ వ్యక్తి rows ఉన్న ప్రతి file ని rewrite చేయాలి. Iceberg తో: <code>DELETE FROM t WHERE user_id = …</code>, తర్వాత OPTIMIZE (rewrite కోసం), snapshots expire/VACUUM చేయండి, అప్పుడు data ఉన్న పాత files physical గా తీసివేయబడతాయి. Personal data ఎక్కడ ఉందో lookup ఉంచుకోండి, PII ని tokenise చేయడం గురించి ఆలోచించండి, అప్పుడు delete అంటే ఒక key ని తీసేయడమే.
+4eov540kzy	Athena workgroups దేనికి?
+1s3ynpbhx30	Teams లేదా workloads ని వేరు చేయడానికి: వాళ్ళ సొంత query result location, encryption, per-query, per-workgroup data-scanned limits, CloudWatch metrics, engine version, IAM-controlled access. Cost-control కి ఇవే ప్రధాన సాధనం.
+s9f6ykve3u	Athena query చేసే tables ని Lake Formation ఎలా secure చేస్తుంది?
+14f57jstu1q	Lake Formation catalog databases, tables మీద permissions ని కేంద్రీకరిస్తుంది, <b>column-level</b>, <b>row-level</b>, <b>cell-level</b> filters, tag-based access control (LF-Tags) తో సహా. Athena, Redshift Spectrum, Glue, EMR ఈ grants ని enforce చేస్తాయి, కాబట్టి team కి S3 bucket policies manage చేయాల్సిన అవసరం లేదు.
+27wqmxmt7fs	తెలుసుకోవాల్సిన Athena (Trino) SQL తేడాలు?
+jt8m66s4bc	Strings కి single quotes; identifiers కి double quotes (DDL లో backticks).
+zm2uu5n12m	Arrays/maps: <code>UNNEST</code>, <code>array_agg</code>, <code>sequence</code>, <code>transform</code>, <code>filter</code>, <code>map_agg</code>.
+10de529wvkv	JSON: <code>json_extract_scalar</code>, <code>json_parse</code>, ARRAY/MAP/ROW కి CAST.
+1p46xpbobsd	ఉపయోగకరమైన aggregates: <code>approx_distinct</code>, <code>approx_percentile</code>, <code>min_by/max_by</code>, <code>count_if</code>.
+9jwd5awstx	QUALIFY లేదు; UPDATE/DELETE/MERGE Iceberg tables మీదే.
+196x0m2w5ou	Bucketing vs partitioning?
+1vom8o44yqc	Partitioning low/medium-cardinality column (date) తో data ని folders గా విభజిస్తుంది, pruning సాధ్యం చేస్తుంది. Bucketing high-cardinality column (user_id) ని partition కి fixed సంఖ్యలో files లోకి hash చేస్తుంది, ఆ column మీద point lookups, joins కి సహాయపడుతుంది. Over-partitioning (ఉదా. user_id తో) millions చిన్న files సృష్టించి అంతా slow చేస్తుంది.
+f5jdzonqqf	Star schema vs snowflake schema?
+22s6757ij4x	Star: denormalised dimensions కి నేరుగా join అయ్యే fact table; తక్కువ joins, BI కి సులువు, Redshift లో సాధారణ ఎంపిక. Snowflake: dimensions sub-dimensions గా normalise అవుతాయి; తక్కువ redundancy, ఎక్కువ joins. Storage చౌక, columnar compression repetition ని బాగా handle చేస్తుంది, కాబట్టి analytics కి సాధారణంగా star schemas గెలుస్తాయి.
+1p25tqfv7o7	Fact table grain అంటే ఏంటి, దాన్ని ముందు ఎందుకు నిర్ణయించాలి?
+1yumy0zdwtu	ఒక row దేన్ని సూచిస్తుందో అదే grain ("ఒక order line", "రోజుకి ఒక customer"). ప్రతి measure, dimension ఆ grain లో నిజం కావాలి. దాన్ని ముందు నిర్ణయిస్తే fan-out, double counting రావు, table ఏ ప్రశ్నలకి answer ఇవ్వగలదో అది నిర్ణయిస్తుంది.
+kyra5hzxmt	Fact tables రకాలు?
+2a7usebey71	<b>Transaction</b> (event కి ఒక row, ఉదా. order line); <b>periodic snapshot</b> (నిర్ణీత intervals లో state, ఉదా. daily account balance); <b>accumulating snapshot</b> (process instance కి ఒక row, milestones జరిగేకొద్దీ update అవుతుంది, ఉదా. order placed/shipped/delivered dates); <b>factless</b> (measures లేని events, ఉదా. attendance, లేదా coverage tables).
+1eava4fuph4	SCD types 0, 1, 2, 3, 4, 6 ని వివరించండి.
+me4va6bz5t	<b>0</b>: ఎప్పుడూ మారదు (original value ఉంటుంది).
+waje8ur1wh	<b>1</b>: overwrite, history లేదు.
+11c9xbni2fu	<b>2</b>: మార్పుకి ఒక కొత్త row, valid_from/valid_to/is_current, కొత్త surrogate key తో; పూర్తి history.
+1teitteiod6	<b>3</b>: ఒక "previous value" column; పరిమిత history.
+kksxox5zdq	<b>4</b>: current table + వేరే history table.
+1sf4y5ocbdo	<b>6</b>: 1+2+3 hybrid: current value ని కూడా మోసే SCD2 rows.
+274e35c3ykc	Surrogate key vs natural (business) key?
+takrp012l3	Natural key source నుంచి వస్తుంది (customer_id, email). Surrogate key warehouse generate చేసే id (identity, sequence లేదా hash). SCD2 కి surrogates కావాలి (natural key కి ఎన్నో rows), source key changes నుంచి warehouse ని కాపాడతాయి, ఎన్నో sources నుంచి వచ్చే keys ని కలుపుతాయి. Hash keys (natural key md5) deterministic, కాబట్టి parallel loads కి central sequence అవసరం లేదు.

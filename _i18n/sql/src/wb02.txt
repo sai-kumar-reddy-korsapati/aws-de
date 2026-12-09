@@ -1,0 +1,146 @@
+18rwqd2skjh	ఇక్కడ మొదలుపెట్టండి
+q7gx1y3hgo	Concepts &amp; revision
+2dn2sl7f6y5	మీ దారి
+2bdyk1q5c5i	Theory &amp; mocks
+w2kqv6gjt	Practice <span>Hub</span>
+1wuhucpx277	అన్ని patterns
+1kgsfq0xxcb	Method
+zfpwiramj0	<b>సరైన SQL</b>
+1tn3w1sh1lw	<b>Engine గురించి అవగాహన</b>
+21rblb71bnu	Edge-case checklist
+2mvig1tjwi	ఇది చేయండి
+t256uwbe87xo	Run అవ్వడం చూడండి
+sdlz659btd	ప్రశ్నలో ఇలా ఉంటే…
+1l9nqho794u	ఇది వాడండి
+47ec1s6xlw	Workbook నుంచి ఒక random ప్రశ్న. దాని pattern ఎంచుకోండి. 10 లో 8 లక్ష్యం.
+h6lgv1im1s	<b>Electronics</b> category లో ఉన్న <b>ప్రతి</b> product (Kindle, Headphones, Charger) కొన్న customers ని కనుక్కోండి.
+ol6rcmjrg6	కేవలం <b>date</b> ప్రకారం sort చేసిన orders మీద running total రెండు rows లో ఒకే value చూపిస్తోంది. ఒక date రెండుసార్లు ఉన్న చిన్న dataset తో ఎందుకో వివరించండి.
+1iq3zib0u7	<b>వరుసగా 3 లేదా అంతకంటే ఎక్కువ FAILED runs</b> ఉన్న jobs కనుక్కోండి. Job, మొదటి, చివరి failed run, count చూపించండి.
+21bni92qe5w	<b>view</b> చేసి, తమ మొదటి view తర్వాత <b>cart</b> చేసి, ఆ cart తర్వాత <b>purchase</b> చేసిన users ని count చేయండి.
+14u9ura6umn	ప్రతి user కి, ఏదో ఒక subscription కవర్ చేసిన <b>distinct days</b> ఎన్నో count చేయండి (overlap అయిన రోజులు ఒక్కసారే).
+14ogtuue909	Table A లో keys <code>1, 1, 2, NULL</code>. Table B లో keys <code>1, 1, 1, 3, NULL</code>. <code>a.k = b.k</code> మీద INNER, LEFT, RIGHT, FULL joins ఒక్కొక్కటి ఎన్ని rows ఇస్తాయి?
+1n80wm4edi9	Customers 1, 2 కోసం, ఒక్కొక్కరికి customer name, వాళ్ళ orders array (id, date, amount, కొత్తవి ముందు) తో ఒక JSON document build చేయండి. API export లో ఇది సాధారణం.
+1a4k9q1r69h	ప్రతి store కి <code>daily_sales</code> లో gaps చూపించండి: రెండు recorded days మధ్య మొదటి, చివరి missing date.
+1ubqnxac2ib	ప్రతి <b>successful</b> job run కి, rows_written ని ఆ job యొక్క ముందు 3 successful runs average తో పోల్చండి. ఆ average లో 50% కంటే తక్కువ ఉన్నా, 0 rows రాసినా flag చేయండి.
+uxgz9emcg0	Month కి ఒక row, delivered, shipped, returned, cancelled order counts కి columns తో.
+uw4a30bs1v	మిస్ అయిన వాటి pattern lessons చదివి, మళ్ళీ try చేయండి.
+1dyf8d7ysu6	మళ్ళీ ఆడండి
+1db4515he4r	Sample <span>database</span>
+kg2rhy9soi	నిజమైన data-engineering పనిలాగా ఉండే 21 చిన్న tables: online shop, clickstream events, Glue job runs, CDC feed, SCD2 dimension, S3 object listings, API నుంచి వచ్చిన raw JSON. ప్రతి answer ని కళ్ళతోనే check చేయగలిగేలా కావాలనే చిన్నవిగా ఉంచాం.
+189kv30hjb7	పూర్తి setup script
+2ehazl14ox5	Browser బయట practice చేయడానికి ఏ PostgreSQL 15+ database లో అయినా (local Docker, RDS, Aurora) దీన్ని run చేయండి.
+1y7u64p96i8	SQL <span>playground</span>
+rmtnbvj3z5	Sample database మీద free-form PostgreSQL 16. Runs మధ్య INSERT/UPDATE/CREATE నిలిచి ఉండాలంటే <b>Keep changes</b> tick చేయండి; <b>Reset</b> original data ని తిరిగి తెస్తుంది.
+t1xpex2wi90g	Changes ఉంచండి
+o4nep5tj2w	Database reset చేయండి
+ts5rl96328f	మీరు Run నొక్కినప్పుడు engine start అవుతుంది.
+1azbmjibvsq	చాలా "easy" ప్రశ్నలు నిజానికి మూడు విషయాల గురించే: <b>NULL</b> ప్రవర్తన, <b>CASE</b> logic, engine వాడుకోగలిగే filters రాయడం.
+22zfcm4xigy	గుర్తుంచుకోవాల్సిన rules
+r5a83jd4oq	NULL తో ఏ comparison చేసినా <b>unknown</b> వస్తుంది, WHERE మాత్రం <b>true</b> ఉన్న rows నే ఉంచుతుంది. అందుకే <code>city = NULL</code>, <code>city &lt;&gt; 'Pune'</code> రెండూ NULL rows ని వదిలేస్తాయి. <code>IS NULL</code> / <code>IS DISTINCT FROM</code> వాడండి.
+1zr23x58ki7	<code>COALESCE(a,b,…)</code> మొదటి non-NULL value ఇస్తుంది. <code>NULLIF(x,0)</code> zero ని NULL గా మారుస్తుంది, divide చేయడానికి ఇదే safe మార్గం.
+1rb13kyh1l0	CASE పై నుంచి కిందకి check అవుతుంది, మొదటి true branch దగ్గర ఆగిపోతుంది. అత్యంత narrow condition ని ముందు పెట్టండి.
+1ync52c72b6	Postgres, Redshift లో integer ÷ integer = integer: <code>1/4 = 0</code>. ముందుగా <code>100.0</code> తో గుణించండి లేదా cast చేయండి.
+i39ynlxnff	Raw column మీదే filter చేయండి (<code>order_date &gt;= '2025-02-01' AND order_date &lt; '2025-03-01'</code>), దాని మీద function మీద కాదు. అప్పుడే Postgres లో index, Redshift లో sort-key zone maps, Athena లో partition pruning పని చేస్తాయి.
+1wacpruc641	ప్రశ్నలో clue words
+i6yrf9iv93	<code>customers</code> నుంచి <b>city</b> లేదా <b>email</b> missing ఉన్న ప్రతి customer ని list చేయండి. <code>customer_id, name, city, email</code> చూపించండి.
+201mvdda168	వాడిన tables
+t1ry0nz2q4c8	Expected output
+21um4ueh54w	✓ Answer check చేయండి
+wm7ee3ujz	Timer start చేయండి
+89ziqrhgzi	Trap: = NULL ఏమీ return చేయదు
+1pgkoezpi5q	Zero rows. <code>NULL = NULL</code> unknown, true కాదు, కాబట్టి WHERE ప్రతి row ని వదిలేస్తుంది.
+1lewo0tdhzw	సరైనది: IS NULL
+irocddojrh	Gita కి email లేదు, Jay కి city లేదు.
+12yhjf79wel	ఇలా చెప్పండి
+tk6fph04g5	"NULL అంటే unknown, కాబట్టి NULL తో equality ఎప్పుడూ true కాదు. నేను IS NULL వాడతాను. Blanks కూడా రావచ్చంటే <code>NULLIF(TRIM(city),'') IS NULL</code> కూడా add చేస్తాను, ఎందుకంటే S3 నుంచి వచ్చే files లో తరచుగా NULLs బదులు empty strings ఉంటాయి."
+llfhzz66be	<code>WHERE city &lt;&gt; 'Pune'</code> కూడా NULL cities ని సైలెంట్ గా వదిలేస్తుంది. NULLs ఉండాలంటే <code>city IS DISTINCT FROM 'Pune'</code> వాడండి.
+d81lx8g9kc	ఇతర engines
+19x1yiti5tv	ఈ page లో ఉన్న solution (PostgreSQL 16).
+ug66dkzc8k	Same. Athena లో CSV tables కి missing values తరచుగా NULL కాకుండా empty strings గా ఉంటాయి; రెండూ check చేయండి.
+18dvwvxz6k7	Same; Spark లో NULL-safe operator <code>&lt;=&gt;</code> కూడా ఉంది.
+1ke7x8chew	Hints, వరుసగా
+1zo5vmrjid9	NULL city కి <code>city = NULL</code> ఏం return చేస్తుంది?
+gfx9t936gq	<code>IS NULL</code> వాడండి, ఇంకా conditions add చేస్తే AND/OR precedence గుర్తుంచుకోండి.
+1losvn6ypey	Solved అని mark చేయండి
+10h32pb98eo	ప్రతి employee salary కి label పెట్టండి: <b>Senior</b> (≥ 160000), <b>Mid</b> (≥ 110000), మిగిలినవి <b>Junior</b>. తర్వాత band వారీగా employees count చేయండి, పెద్ద band ముందు.
+1tbuemzyhbk	ప్రతి row కి label
+9afdiwk7th	ప్రతి row కి సరిగ్గా ఒక band వస్తుంది: match అయిన మొదటి branch.
+2f04w26vseo	Band వారీ count, custom order
+1qan28yfl17	Alphabetical order అయితే Junior ముందు వస్తుంది, అందుకే ORDER BY లో రెండో CASE వాడాం.
+1ly4k1jr6aj	"CASE మొదటి match దగ్గర ఆగిపోతుంది కాబట్టి నేను ఎక్కువ threshold నుంచి కిందకి రాస్తాను. Order కోసం ORDER BY లో CASE వాడతాను, లేదా ఆ order ని business own చేస్తే ఒక చిన్న mapping table."
+20y21rlhtxy	<code>WHEN salary &gt;= 110000</code> ని ముందు రాస్తే ప్రతి Senior కూడా Mid లోకి వెళ్ళిపోతారు.
+20krh9uvd5m	Same, లేదా DataFrame API లో <code>F.when().otherwise()</code>.
+6y5e3ryvwe	CASE మొదటి true branch దగ్గర ఆగుతుంది, కాబట్టి thresholds ని ఎక్కువ నుంచి తక్కువకి order చేయండి.
+2fnp4w35rfb	CASE expression మీద group by చేయండి (లేదా CTE లో wrap చేయండి), custom order తో sort చేయండి.
+27u9vhomjxn	<b>February 2025</b> లో పెట్టిన అన్ని orders ఇవ్వండి. <code>order_date</code> మీద index లేదా sort key వాడుకోగలిగేలా రాయండి.
+3bkzg5lct7	పని చేస్తుంది, కానీ sargable కాదు
+11okyoizyon	Rows సరైనవే, కానీ engine ప్రతి row కి EXTRACT calculate చేయాలి.
+sjigzhdmir	Sargable half-open range
+296n5ieisyx	అవే rows. ఇప్పుడు date మీద ఉన్న B-tree index, Redshift sort key, లేదా Athena partition data ని skip చేయగలవు.
+2cnp10xtvsu	"Raw column మీద half-open range తో filter చేస్తాను. ఇది timestamps ని కూడా handle చేస్తుంది (23:59:59 bugs ఉండవు), Postgres index వాడుకోవచ్చు, Redshift zone maps తో blocks skip చేయొచ్చు, Athena partitions prune చేయొచ్చు."
+ueigs3fbpt	Column timestamp అయితే <code>BETWEEN '2025-02-01' AND '2025-02-28'</code> 28 Feb మధ్యాహ్నం తర్వాతి rows ని miss చేస్తుంది.
+ftqh1hnr0w	Leading sort key మీద range filters zone maps తో 1 MB blocks ని skip చేస్తాయి.
+ux7c4fa427	Partition column మీదే (ఉదా. <code>dt</code>) literals తో filter చేయండి, లేకపోతే Athena ప్రతి partition scan చేస్తుంది.
+h1seiybzmn	అదే idea: partition pruning కి partition column మీదే నేరుగా filter కావాలి.
+yrg9qdq68	Column మీద function (<code>EXTRACT(MONTH FROM order_date)</code>) దాన్ని indexes కి కనిపించకుండా చేస్తుంది.
+2shp24juzg	Half-open range వాడండి: <code>&gt;= first day AND &lt; first day of next month</code>.
+1voth3yz35p	Orders లో ఎంత శాతం <b>cancelled</b> అయ్యాయి? 2 decimals కి round చేయండి.
+1tq0gi0d1j3	Integer division bug
+184211y4dkm	Integer maths లో 200 / 24 = 8. Decimals పోయాయి.
+x3qkgtfox	100.0 వల్ల expression numeric అవుతుంది. Empty table మీద divide-by-zero రాకుండా NULLIF కాపాడుతుంది.
+o6yva78amw	Portable: SUM(CASE…)
+1qh7u5awp6r	ప్రతి engine లో పని చేస్తుంది. FILTER అనేది Postgres (Athena/Trino కూడా) syntax.
+80lcpb9gxq	Boolean ని number గా చేసి AVG
+101i490971y	0/1 flag యొక్క average నే rate. చిన్నగా, చదవడానికి సులువుగా.
+192p00zn7jm	"Counts integers, కాబట్టి divide చేసే ముందు 100.0 తో గుణించి, denominator ని NULLIF లో wrap చేస్తాను. Rate రాయడానికి AVG-of-a-flag trick అత్యంత చిన్న మార్గం."
+25grzmrb84w	100 తో గుణించే ముందే round చేస్తే precision పోతుంది: చివరి value నే round చేయండి.
+193l6qij39p	Postgres లాగానే integer division truncate అవుతుంది. FILTER clause లేదు: SUM(CASE…) వాడండి.
+yh4ds2ieg4	Trino కూడా integer division ని truncate చేస్తుంది. FILTER (WHERE …) support ఉంది. లేదా <code>count_if(status = 'cancelled')</code> వాడండి.
+4sbrqewysf	Spark లో <code>/</code> ఎప్పుడూ double ఇస్తుంది, కాబట్టి ఈ bug రాదు; <code>div</code> integer division.
+2w5oi3m5zw	COUNT integer ఇస్తుంది. Integer maths లో 2/24 ఎంత?
+1dcs4wfqort	ముందు 100.0 తో గుణించండి, denominator ని NULLIF తో కాపాడండి.
+gv2jj4ffr0	Orders ని business order <b>shipped, delivered, returned, cancelled</b> ప్రకారం status తో sort చేసి, ప్రతి status లో కొత్తవి ముందు వచ్చేలా list చేయండి. తర్వాత customers ని city ప్రకారం, NULL cities చివర వచ్చేలా list చేయండి.
+2dcsjnl1x1s	CASE తో business order
+1roi2cr69ig	CASE ప్రతి status ని ఒక sort number కి map చేస్తుంది.
+128bv7wt2q8	NULLs చివర, explicit గా
+26cjj0zm7o9	NULLS LAST లేకపోతే DESC వల్ల Jay (NULL city) ముందు వస్తారు.
+204ntole64v	"Engine default NULL ordering మీద నేను ఎప్పుడూ ఆధారపడను, ఎందుకంటే అది మారుతుంది: Postgres, Redshift, Oracle NULL ని అతి పెద్దదిగా, SQL Server, MySQL అతి చిన్నదిగా చూస్తాయి. NULLS FIRST/LAST దాన్ని explicit చేస్తుంది."
+240okunf29v	Text status తో sort చేస్తే alphabetical order వస్తుంది, business ఉద్దేశం అది చాలా అరుదు.
+v6ufbiag33	NULLS FIRST/LAST support ఉంది.
+jortl9xnmn	NULLS FIRST/LAST support ఉంది. Trino లో ASC, DESC రెండిటికీ default NULLS LAST.
+catsi0x3n2	NULLS FIRST/LAST support ఉంది. Default: ASC కి NULLS FIRST.
+6qzoun61uu	ORDER BY లో CASE expression లేదా <code>array_position</code> వాడొచ్చు.
+2batse2y775	Postgres default గా ASC లో NULLs ని <b>చివర</b>, DESC లో ముందు పెడుతుంది. <code>NULLS LAST</code> తో explicit గా చెప్పండి.
+167uxoto2er	City వారీగా customers count చేయండి. Missing cities ని <b>'Unknown'</b> గా చూపించి, count descending, తర్వాత city ప్రకారం sort చేయండి.
+1ykk5kl9plb	Hyderabad లో 3. Jay Unknown లోకి వస్తారు.
+sugrlrc37z	ఈ answer ఒకే step. Solutions tab లో alternatives తో పోల్చి చూడండి.
+kyxmjlquul	"GROUP BY అన్ని NULLs ని ఒకే group లో పెడుతుంది, అది ఓకే, కానీ dashboard లో Unknown అని ఉండాలి. GROUP BY లో కూడా COALESCE చేస్తాను, కాబట్టి నిజంగా 'Unknown' అనే city ఉంటే అది merge అవుతుంది — ఆ caveat ని చెబుతాను."
+uk3amda959	<code>COUNT(city)</code> Unknown group కి 0 ఇస్తుంది, ఎందుకంటే COUNT(col) NULLs ని skip చేస్తుంది. COUNT(*) వాడండి.
+wcmerwhu09	Same. <code>NVL</code> కూడా పని చేస్తుంది.
+27ejjoe6pjf	GROUP BY అన్ని NULLs ని ఒకే group గా చూస్తుంది.
+11x9qxooh61	SELECT, GROUP BY రెండిట్లో COALESCE (లేదా position తో group by).
+25a0irjbr35	GROUP BY rows ని group కి ఒక row గా కుదిస్తుంది. <b>WHERE vs HAVING</b>, <b>COUNT</b> NULLs ని ఎలా చూస్తుంది, conditional aggregation, two-level aggregation మీకు తెలుసో లేదో ప్రశ్నలు test చేస్తాయి.
+255g3uws3y6	Logical order: <code>FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT</code>. WHERE grouping కి ముందు rows ని filter చేస్తుంది; HAVING తర్వాత groups ని filter చేస్తుంది.
+1h615ok9owu	<code>COUNT(*)</code> rows ని, <code>COUNT(col)</code> non-NULL values ని, <code>COUNT(DISTINCT col)</code> distinct non-NULL values ని count చేస్తాయి.
+u7o7tx5o63	Conditional aggregation (<code>SUM(CASE…)</code> లేదా <code>FILTER</code>) "ఒక్కో రకం ఎన్ని" అనే ప్రశ్నకి ఒకే scan లో answer ఇస్తుంది.
+gjy9ho6nev	"Average of totals" కి రెండు levels కావాలి: ముందు ప్రతి entity కి aggregate, తర్వాత ఆ results ని aggregate.
+1zh8wq27cg6	"X లో అన్నీ ఉన్నాయా" (relational division) = group చేసి, <code>COUNT(DISTINCT …)</code> ని X size తో పోల్చండి.
+17vm9h3m2ga	Average salary <b>130000 కంటే ఎక్కువ</b> ఉన్న departments కి department name, headcount, average salary (rounded) చూపించండి. Department లేని employees ని పట్టించుకోవద్దు.
+1xdiaydgdbl	Analytics average 133750, అది ఉంటుంది. మూడు teams qualify అవుతాయి; Security లో employees లేరు కాబట్టి అది కనిపించదు.
+6u96jpndnx	"WHERE grouping కి ముందే run అవుతుంది, కాబట్టి దానికి AVG కనిపించదు. Aggregates మీద conditions HAVING లో పెట్టాలి. Standard SQL లో SELECT alias HAVING లో కనిపించదు కాబట్టి expression ని మళ్ళీ రాస్తాను."
+1zolf082bl8	Postgres <code>HAVING avg_salary &gt; 130000</code> (alias) ని allow చేయదు. Redshift, Spark accept చేస్తాయి; portable answer లో దాని మీద ఆధారపడకండి.
+10zr64r9om0	Same. Spark SQL లో HAVING లో SELECT alias వాడొచ్చు.
+5mi45bbigd	పేరు కోసం join చేయండి. Inner join already Rahul (department లేదు) ని తీసేస్తుంది.
+akoh1dhkbd	Average condition HAVING లోకి వెళ్తుంది, WHERE లోకి కాదు.
+271dvf93c2n	Orders ఉన్న ప్రతి customer కి total orders, delivered orders, cancelled orders, delivered revenue చూపించండి. Customer కి ఒక row.
+23fgmof83zm	Orders మీద ఒకే scan ప్రతి metric ఇస్తుంది. Hari కి cancelled order మాత్రమే ఉంది, కాబట్టి COALESCE తర్వాత delivered revenue 0.
+22pozeu76ue	Portable SUM(CASE…)
+1ib7prkw584	Redshift తో సహా ప్రతి engine లో అదే result.
+rq55myctz1	"ప్రతి status కి ఒక query బదులు, ఒక్కసారి scan చేసి conditional aggregation వాడతాను. ఇది pivot idea నే, ప్రతి scan కి ఖర్చయ్యే Redshift లేదా Athena లో చాలా చౌక."
+20qgw5dppez	ELSE 0 లేని SUM(CASE … THEN amount END) match లేని customers కి NULL ఇస్తుంది.
+2afufd97bfo	FILTER clause లేదు: SUM(CASE…) వాడండి.
+299howowkgc	FILTER పని చేస్తుంది; <code>count_if()</code> కూడా ఉంది.
+1vxlsoyjnaf	Spark 3 FILTER ని support చేస్తుంది; లేదా <code>F.sum(F.when(...))</code>.
+mwxjtn4gy8	ఒకే rows నుంచి వేర్వేరు conditions తో ఎన్నో counts కావాలి.
+21xqjz25i2u	<code>COUNT(*) FILTER (WHERE …)</code> లేదా <code>SUM(CASE WHEN … THEN 1 ELSE 0 END)</code>.
+1erxauqipmi	Upper/lower case పట్టించుకోకుండా, ఒకరి కంటే ఎక్కువ customers వాడుతున్న email addresses కనుక్కోండి. Email (lower case), దాన్ని వాడే customers సంఖ్య, వాళ్ళ పేర్లు చూపించండి.

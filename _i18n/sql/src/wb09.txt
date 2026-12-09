@@ -1,0 +1,118 @@
+1onp7kcrblg	రెండూ zero: data consistent. Empty result ఒక PASS, కాబట్టి rows బదులు counts return చేయండి.
+i3bsenz3yo	"Redshift PRIMARY KEY, FOREIGN KEY definitions accept చేస్తుంది కానీ enforce చేయదు; planner వాటిని నమ్ముతుంది కూడా. అందుకే ప్రతి load తర్వాత orphan, uniqueness checks run చేస్తాను, లేకపోతే తప్పు constraints తప్పు query results ఇవ్వొచ్చు."
+1e9lw3eaz95	Counts బదులు orphan rows return చేస్తే pass అయిన check "output లేదు" లాగా కనిపిస్తుంది, తప్పుగా అర్థం చేసుకోవడం సులువు.
+6ic9erzsq6	Constraints కేవలం informational. Checks తప్పనిసరి.
+255ghl4rsny	S3 tables మీద అసలు constraints లేవు.
+1qtq1gkq7m3	Constraints లేవు; checks వాడండి.
+1yev0oelzu1	ప్రతి child ని దాని parent కి anti-join చేయండి.
+isi8xy9zgf	Analytic warehouses (Redshift) foreign keys ని enforce చేయవు, కాబట్టి ఈ check ముఖ్యం.
+15cxvz0utum	7 March నాడు glue_customers 0 rows తో "succeed" అయింది. ముఖ్యమైన alert అదే.
+1envuz6yid6	"Status codes అబద్ధం చెబుతాయి: job succeed అయి ఏమీ రాయకపోవచ్చు. ముందు మంచి runs trailing window తో volume పోలుస్తాను, current run ని average నుంచి తీసేసి. Thresholds history నుంచి వస్తాయి, బహుశా 30 రోజుల మీద z-score."
+1k0fg04m4ir	Current row ని average లో కలిపితే మీరు పట్టుకోవాలనుకుంటున్న drop నే తగ్గించేస్తుంది.
+1y2qt352dmc	Same (ఎలాగూ explicit frame కావాలి).
+vmnw8c47oy	ముందు SUCCEEDED కి filter చేసి, తర్వాత ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING మీద AVG.
+2euz67r6mjw	Zero-row success అత్యంత ప్రమాదకరమైన failure.
+2usd64s5fm	<code>s3_objects</code> నుంచి ప్రతి dataset latest <code>dt=</code> partition, దాని newest file time, <b>2025-03-02 06:00</b> నాటికి అది ఎన్ని గంటల పాతదో కనుక్కోండి. 4 గంటల కంటే పాతవి flag చేయండి.
+dq1h37l74s	మూడూ check కి 4 గంటల్లోపే land అయ్యాయి. customers 06:31 కి STALE అవుతుంది.
+1a3y7ufrtp6	"Freshness అంటే SLA తో MAX(timestamp). AWS లో ఇదే query Athena లో S3 Inventory మీద run అవ్వొచ్చు, లేదా loader నుంచి CloudWatch కి metric పంపి దాని మీద alarm పెడతాను."
+4yigrcefdt	Partition date మాత్రమే వాడితే, ఉండి కూడా files రావడం ఆగిపోయిన partition miss అవుతుంది.
+2fuj346hgz4	<code>split_part</code>, <code>regexp_extract(key, 'dt=([0-9-]+)', 1)</code>; లేదా table మీద hidden <code>"$path"</code> column.
+dnmlmevry	Dataset = path లో రెండో segment: split_part(key, '/', 2).
+1vyjk72g56h	substring, regex తో dt ని extract చేయండి.
+e32klkta0b	Product, business metrics: cohorts, retention, new vs returning, repeat rate, basket analysis, Pareto. చాలావరకు activity కి తిరిగి join అయ్యే <b>first-event CTE</b> నే.
+1uikmhh89xz	Cohort = user మొదటి event జరిగిన period (signup లేదా మొదటి order).
+13afnz3c3k1	Start నుంచి months: <code>(EXTRACT(YEAR FROM age(m, c)) * 12 + EXTRACT(MONTH FROM age(m, c)))</code>, లేదా <code>(year*12+month)</code> తేడాలు.
+11hfl2nzlr7	Retention % = month N లో cohort లో active users / cohort size.
+xwspxa29m9	Basket pairs: ఒకే order మీద order items ని <code>a.product_id &lt; b.product_id</code> తో self join.
+1j1s0loxwo	Cohort = customer మొదటి order month. ప్రతి cohort కి cohort size, మొదటి month తర్వాత month 1, 2, 3 లో మళ్ళీ order చేసిన customers ఎంత మందో చూపించండి (ఏ status అయినా).
+1st5qn24qw7	Cohort, month number
+1cl4aj0n6zu	January cohort, active month కి ఒక row.
+vfffy0xk99	Retention table గా pivot చేయండి
+1hnhpltg0ic	January లో ఉన్న 4 customers February లో తిరిగి వచ్చారు; 3 మంది months 2, 3 లో కూడా order చేస్తూనే ఉన్నారు.
+tx3lwea7k1	"మూడు steps: ప్రతి customer cohort, distinct active months, month offset. తర్వాత offsets ని columns గా pivot. Percentages BI layer లో చూపించి, table లో long format ఉంచుతాను."
+qi52lv6lwn	Month వారీగా distinct customers బదులు orders count చేస్తే retention ఎక్కువగా కనిపిస్తుంది.
+1cn8t773nxh	Customer వారీగా మొదటి order month.
+bot3za15zc	Distinct (customer, active month) జంటలు; month_n calculate చేయండి; month_n 0..3 ని pivot చేయండి.
+2c3klbp1nv0	ప్రతి month కి, మొదటిసారి order చేసిన customers (<b>new</b>), ముందు order చేసిన వాళ్ళు (<b>returning</b>) count చేయండి.
+jmppmtnl4k	March: 2 new (Gita, Hari), 5 returning.
+11ii6jrq197	"Distinct customer-months కి తగ్గించి, ప్రతి customer మొదటి month కనుక్కుని, తర్వాత classify చేస్తాను. LAG తో ముందు month కూడా check చేస్తే ఇదే shape reactivated customers ని ఇస్తుంది."
+1tyate9217d	మొదటి order బదులు signup_date తో పోల్చితే, ఎప్పుడూ కొనని sign-ups తర్వాత "returning" గా count అవుతారు.
+12e2vedzuz8	ప్రతి active month ని customer మొదటి month తో పోల్చండి.
+19i4gu6awhm	కనీసం ఒక delivered order ఉన్న customers లో ఎంత శాతానికి <b>రెండు లేదా అంతకంటే ఎక్కువ</b> delivered orders ఉన్నాయి?
+sfqb9g5nmq	8 మంది buyers లో 6 మంది తిరిగి వచ్చారు.
+62xec0z6pp	"రెండు levels: customer కి orders, తర్వాత రెండు లేదా ఎక్కువ ఉన్నవాళ్ళ వాటా. Definition confirm చేసుకుంటాను: delivered మాత్రమేనా, ఏ time window."
+1son1b3va0o	అన్ని orders మీద COUNT(DISTINCT customer_id) వాడితే, ఒక్క order cancel అయిన customers కూడా కలుస్తారు.
+246a2axl5w3	Customer వారీగా orders count చేసి, ఒక flag ని average చేయండి.
+s4pjiycjhi	ఒకే order లో కనిపించే product జంటలు, రెండూ ఉన్న orders ఎన్నో కనుక్కోండి. Top జంటలు ముందు.
+ci0g1smlld	Headphones + Charger 5 orders లో కలిసి కనిపిస్తాయి.
+mjcbur13iz	"జంటలు చేయడానికి order మీద self join, duplicates, self-pairs రాకుండా less-than తో. నిజమైన data మీద జంటల సంఖ్య basket size square తో పెరుగుతుంది, కాబట్టి ముందు frequent items కి filter చేస్తాను లేదా Spark FP-Growth వాడతాను."
+14i4ojkyzi9	a.product_id &lt; b.product_id లేకపోతే (A,B), (B,A), (A,A) వస్తాయి.
+1vm26zv8rs2	Same, లేదా <code>pyspark.ml.fpm.FPGrowth</code>.
+75ue12v2i5	order_id మీద order_items self join.
+29dahng48bp	a.product_id &lt; b.product_id ప్రతి జంటని ఒక్కసారే ఇస్తుంది.
+1p0aq81zbcl	Delivered revenue ప్రకారం customers ని rank చేసి, cumulative share <b>80%</b> కి చేరే అతి చిన్న top customers set ఇవ్వండి.
+mwn3oskg8z	Gita running share ని 80% దాటిస్తారు, కాబట్టి set నలుగురు customers.
+12tox4tdax0	"Revenue running share, descending sort తో. Trick ఏంటంటే line దాటే customer ని కూడా చేర్చడం: ముందు వాటా 80% కంటే తక్కువ ఉన్న rows ఉంచండి."
+15yce7k2wx5	cum_share &lt;= 0.8 తో filter చేస్తే 80% దాటే customer పోతారు, set తక్కువవుతుంది.
+1q34x1mhpic	Revenue DESC మీద running SUM ని total తో divide చేయండి.
+1r38s6p6ho7	తమ <i>ముందు</i> cumulative share 80% కంటే తక్కువ ఉన్న rows ఉంచండి.
+2cn226js49b	<b>February</b> లో order చేసి <b>March</b> లో చేయని customers (March లో churn), March skip చేసి <b>April</b> లో తిరిగి వచ్చిన customers (reactivated).
+nhdhr9qn16	March లో churn
+1kg7gckjqxb	Deepa (4) Feb లో order చేశారు కానీ March లో చేయలేదు.
+1nhk796z9cf	April లో reactivate
+1qfe0r89td4	March ముందు active, March లో లేరు, April లో తిరిగి వచ్చారు. Deepa March లో churn అయి April లో తిరిగి వచ్చారు. Indu (9) April లో కొత్త, reactivated కాదు, EXISTS check అది handle చేస్తుంది.
+2bb32bve3jb	"Set operations month-to-month movement ని సులువు చేస్తాయి: churn కి EXCEPT, reactivation కి EXISTS/NOT EXISTS. పూర్తి చిత్రం కోసం LAG తో monthly status table (new, retained, churned, reactivated) build చేస్తాను."
+3s6k9uq9v7	NULL అవ్వగలిగే column మీద NOT IN వాడితే churn query పాడవుతుంది.
+gm0gci7ggz	Month వారీగా customers set build చేయండి.
+jv9dyqlq42	Months మధ్య EXCEPT / NOT EXISTS.
+46pvpjnv6q	Data engineers raw API payloads, S3 keys, గజిబిజి text చదువుతారు. Postgres operators, వాటి Redshift/Athena/Spark equivalents తెలుసుకోండి.
+13n5fw885ae	ఒక field తీసుకోండి
+1uy6gpppv7y	Array ని explode చేయండి
+182lhvutl1o	String split
+tylzvmatgu	Regex extract
+14pq0xesq4y	<code>-&gt;</code> JSON ఇస్తుంది, <code>-&gt;&gt;</code> text ఇస్తుంది. Extract చేశాక cast చేయండి: <code>(j-&gt;&gt;'qty')::int</code>.
+1fw2f5tjner	<code>api_events.payload</code> నుంచి user id, country (default <b>'UNKNOWN'</b>), event, timestamp (timestamptz గా), items సంఖ్య, coupon extract చేయండి.
+2885lyaypzx	Missing keys error కాదు, NULL ఇస్తాయి.
+1dvs58jvrly	"-&gt; JSON ని ఉంచుతుంది కాబట్టి navigate చేస్తూ ఉండొచ్చు; -&gt;&gt; text ఇస్తుంది, దాన్ని cast చేస్తాను. Missing keys NULL గా వస్తాయి, కాబట్టి business default కోరిన చోట COALESCE చేస్తాను. Redshift లో దీన్ని SUPER column లోకి load చేసి dot notation వాడతాను."
+a6buf542z1	payload-&gt;'user'-&gt;'id' (చివర single arrow) "u1" ని quotes తో, JSON గా ఇస్తుంది.
+spnn8sm6eq	SUPER: <code>payload.user.id</code>, VARCHAR JSON కోసం <code>JSON_EXTRACT_PATH_TEXT(payload_varchar, 'user', 'id')</code>.
+20ynxalru5a	<code>get_json_object</code>, లేదా schema తో <code>from_json</code>, తర్వాత <code>col("user.id")</code>.
+1c8kcjwzqxt	-&gt; navigate చేస్తుంది, -&gt;&gt; text ఇస్తుంది.
+nsv7488wtx	Item count కోసం jsonb_array_length.
+2r36kvxpbi	ప్రతి purchase <code>items</code> array ని item కి ఒక row గా explode చేసి, SKU వారీగా revenue calculate చేయండి.
+28zbohjqs0t	Item కి ఒక row
+22vputfxky0	Event 3 (empty items) ఏ rows ఇవ్వదు.
+9v27519xh4	SKU వారీ revenue
+ac498thk72	P3 900 తో ముందుంది.
+2ggkvf4p38u	"Explode చేయడం అంటే set-returning function కి lateral join. CROSS JOIN empty arrays ఉన్న parents ని తీసేస్తుందని చెబుతాను; వాళ్ళు ఉండాలంటే (counts కోసం) LEFT JOIN LATERAL … ON true వాడండి."
+cj4f2rt22b	Spark explode() empty లేదా NULL arrays ఉన్న rows ని తీసేస్తుంది; explode_outer వాటిని ఉంచుతుంది.
+1j8wf5ofpzq	<code>explode(from_json(...))</code>; <code>explode_outer</code> empty arrays ని ఉంచుతుంది.
+1q8y2xh6pbd	LATERAL join లో jsonb_array_elements.
+2g1mb2by7w9	Event 3 కి empty array ఉంది: CROSS JOIN దాన్ని తీసేస్తుంది, LEFT JOIN LATERAL ఉంచుతుంది.
+2exrj6dpsq8	<code>s3_objects.key</code> నుంచి zone (raw), dataset, <code>dt</code> partition ని date గా, optional hour, file name, format extract చేయండి. <code>_SUCCESS</code> markers ని వదిలేయండి.
+194ytikgvnp	Optional hr= segment ని regexes handle చేస్తాయి, fixed positions చేయలేవు.
+1fry4az8bza	"Fixed segments కి split_part, optional లేదా named వాటికి regex. Athena లో తరచుగా parse చేయకుండా table partition columns, "$path" pseudo-column నుంచే ఇదే తీసుకుంటాను."
+1gknzev47yd	LIKE లో _ ఒక wildcard; literal underscore match చేయడానికి escape (\_) చేయండి.
+2em5git8311	Fixed positions కోసం split_part(key, '/', n).
+1bgmiead38x	hr optional కాబట్టి dt=, hr= కోసం regex.
+39ox1p38ul	ప్రతి dataset partition (dataset + dt) కి data files, వాటి average size count చేయండి. ఒకటి కంటే ఎక్కువ files ఉండి average <b>64 MB</b> కంటే తక్కువ ఉన్న partitions ని compaction candidates గా flag చేయండి.
+gmspgb0jg	1 March customers (దాదాపు 1 MB ఉన్న మూడు files), 2 March events compaction candidates.
+22f6xjiuol6	"చాలా చిన్న files Athena, Spark ని slow చేస్తాయి, ఎందుకంటే ప్రతి file కి ఒక request, ఒక task ఖర్చు. S3 Inventory నుంచి ఇలాంటి query తో వాటిని కనుక్కుని, Iceberg rewrite_data_files లేదా Athena లో OPTIMIZE తో, లేదా ~128–512 MB files గా coalesce చేసే Glue job తో compact చేస్తాను."
+1b629dkd4n7	_SUCCESS marker ని file గా count చేస్తే average తగ్గి అసలు problem దాగిపోతుంది.
+1igdcr76y4g	Managed storage కి సాధారణంగా ఇది issue కాదు; Spectrum tables మీద ప్రభావం ఉంటుంది.
+1aotx1m7vd9	S3 Inventory ని query చేయండి; Iceberg: <code>OPTIMIZE t REWRITE DATA USING BIN_PACK</code>.
+hj3xdq5vfl	Zero-byte markers ని పట్టించుకోవద్దు.
+23br7h6ooe9	Dataset, partition మీద group by.
+mu5t4j9l3g	Customer emails ని normalise చేసి (trim, lower case), domain extract చేసి, simple regex తో invalid లేదా missing వాటిని flag చేయండి.
+qzapeqkox6	నిజమైన validation ఏ regex కంటే కష్టం; ఇది స్పష్టమైన junk ని పట్టుకుంటుంది.
+410r6bp571	"ముందు normalise, తర్వాత simple pattern తో validate. Normalised value ని silver layer లో store చేసి, audit కోసం raw value ఉంచుతాను."
+25b4rxmnjl1	Emails ని case-sensitive గా పోల్చితే ESHA@, esha@ వేర్వేరు వ్యక్తులుగా కనిపిస్తారు.
+18q6efi334f	<code>REGEXP_INSTR</code> లేదా <code>~</code> (Redshift POSIX ~ ని support చేస్తుంది).
+27b6ob5plio	~ Postgres regex match; domain కోసం split_part(email, '@', 2).
+1lk3omxj37i	GROUP BY orders ని array లోకి కుదిస్తుంది.
+1tl7nsue7re	"jsonb_agg ఒకే query లో children ని parent కింద nest చేస్తుంది. పెద్ద exports కి database లో భారీ documents build చేయకుండా UNLOAD (Redshift) లేదా Glue job తో NDJSON files రాస్తాను."
+gsw17abwak	jsonb object keys order మారుస్తుంది; key order ముఖ్యమైతే json_build_object వాడండి.
+yq6hwnh115	<code>OBJECT(…)</code> / <code>ARRAY(…)</code> SUPER constructors, లేదా UNLOAD … FORMAT JSON.
+1xdh4upqt18	<code>CAST(MAP(…) AS JSON)</code> లేదా <code>json_format</code>; JSON format తో CTAS.
+3wym2bo7sb	Objects కి jsonb_build_object, array కి jsonb_agg (ORDER BY తో).
+1xqfpsg9m18	Time ranges: subscriptions, job runs, bookings, SCD rows. మూడు ప్రశ్నలు మళ్ళీ మళ్ళీ వస్తాయి.

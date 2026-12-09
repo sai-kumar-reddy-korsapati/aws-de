@@ -1,0 +1,85 @@
+1quonme9bx5	Degenerate, junk, role-playing dimensions?
+2d7294lzfmj	<b>Degenerate</b>: dimension table లేని dimension key, fact మీదే store అవుతుంది (order number). <b>Junk</b>: fact ని సన్నగా ఉంచడానికి low-cardinality flags (is_gift, payment_type) ని కలిపే ఒక చిన్న dimension. <b>Role-playing</b>: వేర్వేరు అర్థాలతో ఎన్నోసార్లు వాడే ఒకే dimension (order_date, ship_date, delivery_date గా dim_date).
+35b8qa7iv5	Conformed dimension అంటే ఏంటి?
+1qqj088pg9q	ఎన్నో fact tables లేదా data marts మధ్య అవే keys, attributes తో పంచుకునే dimension (dim_date, dim_customer), అప్పుడు వేర్వేరు processes metrics ని పోల్చి drill across చేయొచ్చు. ఇది Kimball bus architecture కి వెన్నెముక.
+2dic3pmnsx2	Star schema లో many-to-many relationship ని ఎలా handle చేస్తారు?
+w1v8i1eqvh	Fact, dimension మధ్య <b>bridge table</b> (ఉదా. account ↔ customer) తో, double counting లేకుండా measures ని పంచడానికి తరచుగా weighting factor తో. లేదా, relationship one-to-many అయ్యేలా ఇంకా చిన్న grain లో model చేయండి.
+9m7q4pj81u	Kimball vs Inmon vs Data Vault vs Medallion?
+ef6qoz743x	<b>Kimball</b>: conformed dimensions తో bottom-up dimensional marts. <b>Inmon</b>: ముందు normalised enterprise warehouse, దాని నుంచి marts. <b>Data Vault</b>: ఎన్నో sources ని audit చేయగలిగేలా, insert-only గా కలపడానికి hubs (keys), links (relationships), satellites (history). <b>Medallion</b>: lakehouse లో bronze (raw), silver (cleaned, conformed), gold (business-ready) layers. ఇవి కలిసి వాడతారు: ఉదా. S3/Iceberg మీద medallion layers, gold/Redshift లో Kimball star.
+2hv6ifljeu	ఆలస్యంగా వచ్చే dimensions, ఆలస్యంగా వచ్చే facts ని ఎలా handle చేస్తారు?
+2fietjc6mc	<b>Late dimension</b> (customer ఉనికిలోకి రాకముందే fact వస్తుంది): fact కి surrogate key రావడానికి ఒక <i>inferred member</i> (natural key తో placeholder dimension row) insert చేసి, నిజమైన record వచ్చినప్పుడు update చేయండి. <b>Late fact</b> (పాత event ఈరోజు వస్తుంది): <i>event</i> time నాడు valid అయిన dimension version ని చూసి (point-in-time join), సరైన partition లోకి load చేయండి; lookback window ని reprocess చేసేలా loads design చేయండి.
+21z62gkz8tl	One big table (OBT) vs star schema?
+1cg3js74ciy	OBT అన్నిటినీ ముందే ఒక wide table గా join చేస్తుంది: analysts కి సులువు, columnar engines మీద వేగం, కానీ dimension data duplicate అవుతుంది, SCD changes apply చేయడం ఖరీదు, tables మధ్య తేడాలు రావచ్చు. సాధారణ రాజీ: silver/gold లో star model చేసి, నిర్దిష్ట dashboards కోసం OBT views లేదా tables publish చేయండి.
+15mcmm1t5ds	Accumulating snapshot అంటే ఏంటి, దాన్ని ఎలా load చేస్తారు?
+23yszw7qysw	Process instance (ఒక order) కి ఒక row, process ముందుకు వెళ్ళేకొద్దీ update అయ్యే milestone dates, durations తో. Loads process key మీద MERGE/upserts, కొత్త milestone columns నింపుతూ. "Order నుంచి delivery time" లాంటి lag metrics కి ఉపయోగకరం.
+2bwv4jkkh4w	2 నిమిషాల్లో run అయిన query ఇప్పుడు 40 తీసుకుంటోంది. ఎలా investigate చేస్తారు?
+1ye4mj2ga4p	ఇది query problem ఆ, system problem ఆ? Concurrency, queueing, locks, ఇటీవలి deploys check చేయండి.
+tbypwf6tqn	Data మారిందా? Row counts, skew, చాలా చిన్న files ఉన్న కొత్త partition, హఠాత్తుగా చాలా duplicates వచ్చిన join key (fan-out).
+motg5mtj77	Plan మారిందా? ఇప్పటి EXPLAIN ని ముందుదాంతో పోల్చండి; పాత statistics (ANALYZE), drop అయిన index, మారిన sort/dist key.
+1prlkezv1m3	కారణాన్ని fix చేయండి (stats, compaction, dedupe, rewrite), తర్వాత guard add చేయండి: runtime alarms, join output మీద row-count check.
+5ben1jdpmn	RDS PostgreSQL నుంచి Redshift కి incremental pipeline design చేయండి.
+1woj2cahg43	<b>Capture</b>: S3 కి Parquet గా AWS DMS full load + CDC (logical replication), లేదా నేరుగా Redshift లోకి Aurora zero-ETL, లేదా simple cases కి watermark column తో Glue JDBC job.
+ipw87i1hea	<b>Land</b>: load date తో partition చేసిన S3 raw zone; lake లో MERGE కావాలంటే Iceberg.
+1kbm03m84dc	<b>Transform</b>: key కి latest change కి dedupe (commit timestamp/LSN తో ROW_NUMBER), deletes apply చేయండి.
+1cr0qslhv5p	<b>Load</b>: staging table కి COPY, target లోకి MERGE, అన్నీ ఒకే transaction లో; commit తర్వాత watermark update.
+1bp8ocyhst5	<b>Operate</b>: Step Functions లేదా MWAA, idempotent retries, DQ checks (source తో counts, sums), CloudWatch alarms.
+b6gzn98iao	Pipeline ని idempotent గా ఎలా చేస్తారు?
+28afw8ot06p	అదే input తో ఏ step ని మళ్ళీ run చేసినా అదే result రావాలి. Techniques: append బదులు whole partitions ని overwrite చేయడం (delete-then-insert లేదా INSERT OVERWRITE); keys మీద MERGE; deterministic tie-breakers తో dedupe; process చేసిన files ని track చేయడం (Glue bookmarks, manifest table); side effects (emails, API calls) ని state మీద ఆధారపడేలా చేయడం. అప్పుడు Step Functions/Airflow లో retries safe.
+22zvuaovroq	Production ని పాడు చేయకుండా రెండు సంవత్సరాల data ని ఎలా backfill చేస్తారు?
+134w5iwegkm	Job ని date range తో parameterise చేయండి; overwrite semantics తో అవే partitions లోకి chunks గా (ఒకసారి ఒక month) process చేయండి; తక్కువ priority తో వేరే queue/workgroup లో లేదా off-peak లో run చేయండి; ప్రతి chunk ని source తో counts, sums తో validate చేయండి; Iceberg కి branch లేదా staging table కి రాసి, verify అయ్యాక swap లేదా fast-forward చేయండి; current data కోసం daily job నడుస్తూనే ఉండనివ్వండి.
+vi4q73c88m	Athena vs Redshift — ఏది ఎప్పుడు వాడతారు?
+ehxdozmil9	<b>Athena</b>: lake మీద ad-hoc, exploratory queries, అప్పుడప్పుడు వచ్చే workloads, pay-per-scan, infrastructure లేదు. <b>Redshift</b>: high-concurrency BI dashboards, modelled data మీద complex joins, స్థిరమైన తక్కువ latency, భారీ repeated workloads, workload management. చాలా architectures రెండూ వాడతాయి: lake (S3 + Iceberg + Glue Catalog) source of truth గా, gold/serving layer కి Redshift, మధ్యలో Spectrum లేదా data sharing.
+ziypse2trw	SQL transformations ని ఎలా test చేస్తారు?
+18y3wo64g6u	Expected outputs ఉన్న చిన్న fixture tables మీద logic ని unit-test చేయండి (dbt unit tests, local Postgres లేదా DuckDB మీద pytest); నిజమైన outputs మీద data tests (not null, unique, accepted values, relationships, row-count deltas); source తో reconciliation; switch చేసే ముందు కొత్త version output ని పాతదాంతో పోల్చండి (EXCEPT diff); ఇదంతా ప్రతి pull request మీద CI లో run చేయండి.
+y894nxx55i	2-billion-row fact ని 50-million-row dimension తో efficient గా ఎలా join చేస్తారు?
+14xtkgwkhfv	Redshift: రెండిటినీ join key మీద distribute చేయండి (co-located join), filter column మీద sort, ముందే filter చేసి కావాల్సిన columns మాత్రమే తీసుకోండి, EXPLAIN లో DS_DIST_NONE check చేయండి. Spark/Glue: ముందు filter, select; filter తర్వాత dimension చిన్నదైతే broadcast చేయండి; లేకపోతే రెండు వైపులా key మీద partitioned/bucketed గా ఉండేలా చూసి skew ని handle చేయండి (AQE skew join, hot keys ని salt చేయడం). Athena: fact మీద partitions filter చేసి పెద్ద table ని left లో పెట్టండి.
+3vihb97mzh	Retry తర్వాత Redshift fact table లో duplicates వచ్చాయి. ఏం జరిగింది, ఎలా fix చేసి నివారిస్తారు?
+mti7nw2dl7	Load అదే batch ని రెండుసార్లు append చేసింది (మొదటి attempt commit అయింది కానీ orchestrator కి timeout కనిపించింది). Fix: business key తో duplicates గుర్తించి (ROW_NUMBER) ప్రభావితమైన partitions ని rebuild చేయండి లేదా transaction లో అదనపు rows delete చేయండి. నివారణ: batch/partition వారీగా MERGE లేదా delete-then-insert, uniqueness check తో batch id column, duplicate keys మీద run ని fail చేసే DQ check.
+sdn7u5cxvv	Full reload సమయంలో zero downtime తో Redshift table ని ఎలా swap చేస్తారు?
+1jns78u70wi	<code>t_new</code> లోకి load చేసి validate చేసి, ఒకే transaction లో: <code>ALTER TABLE t RENAME TO t_old; ALTER TABLE t_new RENAME TO t;</code>, t_old ని తర్వాత drop చేయండి. Dependent views break కాకుండా పైన late-binding views వాడండి. లేదా table ని ఉంచి ఒకే transaction లో DELETE + INSERT చేయండి (commit వరకు readers పాత snapshot చూస్తారు).
+26yki526uus	Lakehouse కి data quality checks ని ఎలా design చేస్తారు?
+1jdp4jusywy	Layered checks: ingestion దగ్గర schema/contract checks (Glue Schema Registry, bronze మీద Glue DQ), silver లో constraint checks (not null, unique keys, referential integrity, accepted values), gold లో business checks (totals source తో reconcile, metric ranges, freshness, volume anomalies). Results ని table లో store చేసి, చెడ్డ batches ని fail లేదా quarantine చేయండి (quarantine prefix కి రాయండి), SNS తో alert, dashboard లో trends చూపించండి.
+1vzrduktqkb	Daily partitioned table లో ఆలస్యంగా వచ్చే events ని ఎలా handle చేస్తారో వివరించండి.
+ojyzoak794	Load date తో కాదు, event date తో partition చేసి, ప్రతి run లో overwrite/MERGE semantics తో lookback window (ఉదా. చివరి 3 రోజులు) ని reprocess చేయండి; లేదా event_date, ingest_date రెండూ ఉంచి reports ని event_date వాడనివ్వండి. Downstream aggregates కూడా ప్రభావితమైన రోజులని మళ్ళీ calculate చేయాలి. Streaming లో data ఎంత ఆలస్యం కావచ్చో watermarks తో హద్దు పెట్టండి.
+17d2tvwysfv	SQL Server / Oracle workloads ని Redshift కి ఎలా migrate చేస్తారు?
+16i8l266psg	DDL, code conversion కి AWS Schema Conversion Tool (SCT) తో assess చేయండి; DMS (full load + CDC) తో data తరలించండి లేదా S3 కి extract చేసి COPY చేయండి; lift-and-shift కాకుండా redesign చేయండి: dist/sort keys, row-by-row procedures బదులు set-based ELT, cursors, temp-table chains ని మార్చండి; table వారీగా counts, sums reconcile చేసి, report outputs పోల్చి validate చేయండి; cut-over ముందు parallel గా run చేయండి.
+o7ryp2nbyy	మీ pipelines లో PII ని ఎలా కాపాడతారు?
+q76se77v21	Columns ని classify చేయండి (S3 discovery కి Macie); ingest చేసేదాన్ని తగ్గించండి; KMS తో encrypt; silver/gold లో PII ని mask లేదా tokenise చేయండి (salt తో hash, లేదా vault table); Lake Formation column/row filters, Redshift masking policies తో access పరిమితం చేయండి; PII ని ఎప్పుడూ logs లో రాయకండి; retention rules ప్రకారం delete చేయండి (Iceberg deletes + snapshot expiry).
+1w6q5jmor79	Daily Glue job వేల చిన్న Parquet files రాస్తోంది. అది ఎందుకు చెడ్డది, ఎలా fix చేస్తారు?
+10ee2rrosku	ప్రతి file S3 request, planning overhead ని పెంచుతుంది, కాబట్టి Athena, Spectrum, Spark slow అయి ఖర్చు పెరుగుతుంది. కారణాలు: మరీ ఎక్కువ partitions × మరీ ఎక్కువ Spark tasks, లేదా streaming micro-batches. Fix: రాసే ముందు partition column తో <code>coalesce</code>/<code>repartition</code>, 128–512 MB files లక్ష్యం, reads కి Glue groupFiles enable చేయండి, Iceberg tables కి compaction schedule చేయండి (rewrite_data_files / Athena OPTIMIZE) లేదా S3 Tables automatic compaction వాడండి.
+rmeqktbdi1	Flash<span>cards</span>
+1c4ppiac1t1	ముందు వైపు concept ప్రశ్నలు, వెనుక answers. Flip చేయడానికి card ని tap చేయండి. ముందుకి వెనక్కి వెళ్ళడానికి <kbd>←</kbd> <kbd>→</kbd>, flip కి <kbd>Space</kbd> వాడండి.
+t126nuve26lg	తెలిసినవి skip చేయండి
+t2ax2wcm2w9j	Answer చూడటానికి tap చేయండి
+18bsy3v74vt	✓ నాకు తెలుసు
+q90w0tdrux	Mock <span>interview</span>
+16xou0pu80p	నిజమైన AWS DE SQL round లాంటి 60 నిమిషాల set: నాలుగు coding ప్రశ్నలు (easy → hard), ఆరు theory ప్రశ్నలు. Solve చేయని ప్రశ్నలు ముందు ఎంపికవుతాయి. ఎవరో వింటున్నట్టు పైకి మాట్లాడండి.
+2er354pzj6x	కొత్త mock
+f87vyil74r	60 నిమిషాల timer start చేయండి
+2ax7sci5qr4	Coding (≈ 40 నిమిషాలు)
+1ajzx1xpg26	Theory (≈ 20 నిమిషాలు)
+1bkkh0u4ksr	మీకు మీరే score ఇవ్వండి
+24ops4xvoiw	ప్రతి coding ప్రశ్నకి: సరైన result, చెప్పిన edge cases, scale/dialect మీద ఒక line. ప్రతి theory ప్రశ్నకి: స్పష్టమైన definition, ఒక trade-off, ఒక AWS example.
+2bj18ys8k3a	Pattern <span>cheat sheet</span>
+24wnww5w3mb	ప్రతి pattern template ఒకే page లో, Core ప్రశ్నల traps తో. ముందు రోజు రాత్రి చదవండి.
+10ncnck4vd7	Interviewers కి ఇష్టమైన traps
+1puvgjeyv3c	Dialect <span>cheat sheet</span>
+12v4pzkib7a	ఒకే task PostgreSQL (ఈ workbook), Amazon Redshift, Amazon Athena (Trino), Spark SQL (Glue / EMR) లో. Interviewers తరచుగా "ఇప్పుడు Redshift కి రాయండి" లేదా "Spark లో ఇది ఎలా ఉంటుంది?" అంటారు.
+wrpz751yma	Group కి top row
+16i58ywtnc9	Conditional count
+1npxa44cbgr	Date తేడా (days)
+1395xxg562v	Interval add చేయడం
+gafdp9hp3t	Month కి truncate
+nj41jymr67	calendar table (generate_series leader-only)
+2do4v06kmro	MERGE INTO (Iceberg మాత్రమే)
+1gw7qfxv8m7	ROWS frame <b>తప్పనిసరి</b>
+2cfkjdsvlwo	Postgres లాగానే
+1c5ylo830p7	Interval తో RANGE frame
+mnur1eihah	recent Trino versions
+2d8wgdc6k5r	లేదు (COUNT-group trick వాడండి)
+284dpylxlzp	Spark 4 కి ముందు లేదు
+1tqvi265cid	explicit NULL checks
+px0u0o57zh	Duplicates ని అక్కడే delete చేయడం
+atfbb6vx7l	informational మాత్రమే
+lwctc7r4tc	Interview కి ముందు check చేయండి
+eu3jq0ulc1	Engines వేగంగా మారుతాయి. మీ answer లో ఒక feature ముఖ్యమైతే "recent versions లో" లేదా "అది లేకపోతే ఇలా రాస్తాను …" అని చెప్పి, portable form ఇవ్వండి (CASE, subquery లో ROW_NUMBER, calendar table).

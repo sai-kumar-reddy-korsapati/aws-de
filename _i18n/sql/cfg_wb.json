@@ -1,0 +1,129 @@
+{
+ "key": "sql-lang",
+ "extra": ".lede,.ask,.stepnote,.slbl,.kq,.fc-hook,.note>b,.box h3,.snote",
+ "not": ".kcard summary,.ptabs button,.side details>summary,.drillopts button,.dfb,.tblcard summary,.ansl",
+ "rx": [
+  [
+   "^(\\d+) rows?$",
+   "$1 rows"
+  ],
+  [
+   "^Step (\\d+) of (\\d+)$",
+   "Step $1 / $2"
+  ],
+  [
+   "^(\\d+) / (\\d+) solved$",
+   "$1 / $2 solved"
+  ],
+  [
+   "^(\\d+) questions?$",
+   "$1 ప్రశ్నలు"
+  ],
+  [
+   "^(\\d+) questions · (\\d+) of (\\d+) marked known$",
+   "$1 ప్రశ్నలు · $3 లో $2 తెలుసు అని mark చేశారు"
+  ],
+  [
+   "^Question (\\d+) of 10 · score (\\d+)$",
+   "ప్రశ్న $1 / 10 · score $2"
+  ],
+  [
+   "^PostgreSQL ([0-9.]+) · running in your browser$",
+   "PostgreSQL $1 · మీ browser లోనే run అవుతోంది"
+  ],
+  [
+   "^(\\d+) of (\\d+) questions solved$",
+   "$2 లో $1 ప్రశ్నలు solve చేశారు"
+  ],
+  [
+   "^(\\d+) ms$",
+   "$1 ms"
+  ],
+  [
+   "^(\\d+) rows · any order$",
+   "$1 rows · ఏ order అయినా"
+  ],
+  [
+   "^(\\d+) rows · order matters$",
+   "$1 rows · order ముఖ్యం"
+  ],
+  [
+   "^(.+) — lesson$",
+   "$1 — పాఠం"
+  ],
+  [
+   "^Pattern (\\d+) of (\\d+)$",
+   "Pattern $1 / $2"
+  ],
+  [
+   "^✓ Correct$",
+   "✓ సరైనది"
+  ],
+  [
+   "^✗ Not yet$",
+   "✗ ఇంకా కాదు"
+  ],
+  [
+   "^Same rows in the same order\\.$",
+   "అవే rows, అదే order లో."
+  ],
+  [
+   "^Same rows \\(order ignored for this question\\)\\.$",
+   "అవే rows (ఈ ప్రశ్నకి order పట్టించుకోలేదు)."
+  ],
+  [
+   "^Running…$",
+   "Run అవుతోంది…"
+  ],
+  [
+   "^Starting PostgreSQL in your browser…$",
+   "మీ browser లో PostgreSQL start అవుతోంది…"
+  ],
+  [
+   "^✓ Solved — mark as not solved$",
+   "✓ Solved — not solved గా మార్చండి"
+  ],
+  [
+   "^Collapse all$",
+   "అన్నీ మూసేయండి"
+  ],
+  [
+   "^Mark as not known$",
+   "తెలియదు అని మార్చండి"
+  ],
+  [
+   "^Play again$",
+   "మళ్ళీ ఆడండి"
+  ],
+  [
+   "^Score: (\\d+) / 10$",
+   "Score: $1 / 10"
+  ],
+  [
+   "^Great — you can spot patterns quickly\\.$",
+   "అద్భుతం — మీరు patterns ని వేగంగా గుర్తించగలరు."
+  ],
+  [
+   "^No cards left\\. Untick \"Skip known\"\\.$",
+   "Cards అయిపోయాయి. \"తెలిసినవి skip చేయండి\" untick చేయండి."
+  ],
+  [
+   "^Nothing matches\\. Clear a filter\\.$",
+   "ఏదీ match కాలేదు. ఒక filter తీసేయండి."
+  ],
+  [
+   "^Nothing matches\\.$",
+   "ఏదీ match కాలేదు."
+  ],
+  [
+   "^Database reset to the original sample data\\.$",
+   "Database original sample data కి reset అయింది."
+  ],
+  [
+   "^Engine failed: (.*)$",
+   "Engine fail అయింది: $1"
+  ]
+ ],
+ "skip": ".rt-wrap,.rt-meta,.code,.timer,.stepdots,#progress,.chips,.chip.plain",
+ "css": ":root{--body:\"IBM Plex Sans\",\"Noto Sans Telugu\",ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif;--display:\"Bricolage Grotesque\",\"Noto Sans Telugu\",ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",\"Noto Sans Telugu\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}"
+}

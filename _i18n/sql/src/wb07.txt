@@ -1,0 +1,124 @@
+gn1742p6br	Exact duplicates కి DISTINCT, GROUP BY సమానం.
+1vmm3wkow3u	Rows ఇతర columns లో వేరుగా ఉండి ఒకటి ఎంచుకోవాల్సినప్పుడు ROW_NUMBER కావాలి.
+1qa8b6vwu75	Count తో GROUP BY
+bpvh3k9z2k	అవే rows, ఎన్ని copies ఉన్నాయో కూడా చూడొచ్చు.
+1rm25a6zntc	ఒక load job <code>orders</code> ని <code>tgt_orders</code> లోకి insert చేస్తుంది. రెండుసార్లు run చేసినా duplicates రాకుండా insert ని <b>idempotent</b> చేయండి. రెండుసార్లు run చేశాక row count చూపించండి.
+5ax4d0unb	Anti-join insert, రెండుసార్లు run
+22j8heukm3i	మొదటి run order 124 ని add చేస్తుంది; రెండో run ఏమీ add చేయదు. 25 rows, 25 distinct ids.
+13h21gwwn2d	Partition overwrite (delete-then-insert)
+o8jbz4p2ap	Standard batch pattern: మీరు load చేస్తున్న మొత్తం slice ని ఒకే transaction లో replace చేయండి. ఇది మారిన rows ని కూడా fix చేస్తుంది (అదనపు order 125 ని తీసేస్తుంది), anti-join inserts అలా చేయవు.
+1u2u7pubf9d	"ప్రతి load మళ్ళీ run చేయడానికి safe గా ఉండాలి, ఎందుకంటే Step Functions లేదా Airflow దాన్ని retry చేస్తాయి. Key మీద anti-join, MERGE, లేదా process చేస్తున్న partition ని delete-and-reload చేస్తాను. S3 files కోసం Glue job bookmarks లేదా processed-files table అదే file ని రెండుసార్లు చదవకుండా చూస్తాయి."
+fbf9kvjq1p	Anti-join insert source లో మారిన rows ని ఎప్పుడూ update చేయదు; partition-overwrite pattern చేస్తుంది.
+pfrjoz72o5	ON CONFLICT లేదు. MERGE, లేదా ఒకే transaction లో DELETE … USING staging + INSERT వాడండి.
+wdrdsqvfn2	Hive tables కి Athena SQL లో <code>INSERT OVERWRITE</code> లేదు; కొత్త partition location కి రాయండి లేదా Iceberg MERGE వాడండి.
+trbetnwu22	<code>partitionOverwriteMode=dynamic</code> + overwrite, లేదా Iceberg/Delta MERGE.
+19w78eaar9n	Target లో already key లేని rows మాత్రమే insert చేయండి (anti-join).
+1wylwymwjfw	లేదా unique key ఉంటే ON CONFLICT DO NOTHING.
+1h052z1hiol	DE interviews లో warehouse భాగం: upserts, MERGE, Slowly Changing Dimensions, incremental (watermark) loads.
+1xj6rxn41re	<b>SCD1</b>: attribute ని overwrite, history లేదు. <b>SCD2</b>: current row ని మూసేసి (valid_to, is_current=false) కొత్త current row insert. <b>SCD3</b>: ఒక "previous value" column ఉంచండి.
+1xa6kii3zs8	మార్పులను <code>IS DISTINCT FROM</code> (NULL-safe) తో లేదా tracked columns hash తో detect చేయండి.
+qyogm1g5td	<b>MERGE</b> (Postgres 15+, Redshift, Athena/Spark మీద Iceberg) insert/update/delete ని ఒకే statement లో చేస్తుంది. Source లో key కి ఒక row ఉండాలి.
+1j2kggx1o75	<b>Incremental load</b>: high-watermark (max updated_at లేదా lsn) గుర్తుంచుకుని కొత్త rows మాత్రమే చదవండి. చిన్న overlap ని మళ్ళీ చదివి dedupe చేస్తే late commits నుంచి రక్షణ.
+18sxbb7d1ro	ఇద్దరు customers ని upsert చేయండి: id 3 <b>Pune</b> కి మారారు, id 11 <b>Kavya, Hyderabad</b> కొత్త. Postgres <code>ON CONFLICT</code> వాడండి.
+20bb13zwxua	DO UPDATE మీద WHERE మారని rows ని skip చేస్తుంది, అనవసరమైన writes (dead tuples) రాకుండా.
+1tkv9d5aolu	"ON CONFLICT Postgres atomic upsert. అదనపు WHERE మారని rows ని మళ్ళీ రాయకుండా చూస్తుంది, MVCC bloat కి, downstream triggers లేదా CDC కి ఇది ముఖ్యం."
+1zgwqdkm1y2	customer_id మీద unique constraint లేకుండా ON CONFLICT error.
+uhqph9dhmp	ON CONFLICT లేదు: MERGE లేదా DELETE + INSERT తో staging table వాడండి.
+9td5jltjxw	ON CONFLICT కి conflict column మీద unique index లేదా primary key కావాలి.
+1gsdhdte8xf	EXCLUDED మీరు insert చేయడానికి ప్రయత్నించిన row ని సూచిస్తుంది.
+1h9npslye1v	<code>stg_customer_cdc</code> ని <code>customers</code> కి apply చేయడానికి <code>MERGE</code> వాడండి (D కి delete, U కి update, I కి insert). తర్వాత ప్రభావితమైన rows చూపించండి.
+1waovoocvkb	9 delete అయింది, 11 insert, 3, 5 update.
+1qqzpybexw4	"MERGE మొత్తం batch ని atomic గా apply చేస్తుంది. తప్పనిసరిగా చేయాల్సిన రెండు: source ని key కి ఒక row కి dedupe చేయడం, update కంటే ముందు delete check అయ్యేలా WHEN clauses order చేయడం. Already ఉన్న key కి 'I' వస్తే దానికీ guard పెడతాను."
+m5c4gs7jah	Dedupe లేకపోతే customer 3 source లో రెండుసార్లు వస్తుంది, MERGE error ఇస్తుంది.
+222tom7rkbr	MERGE support ఉంది (Redshift లో target row కి source నుంచి గరిష్టంగా ఒక match ఉండాలి).
+6lbw6w1hpa	Iceberg tables కి MERGE INTO.
+158jtt0nw3i	Iceberg/Delta tables కి MERGE INTO.
+1685gy9213i	రెండు source rows ఒక target row కి match అయితే MERGE fail అవుతుంది, కాబట్టి ముందు source ని dedupe చేయండి.
+2160ojyn3ao	Update branch కంటే ముందు WHEN MATCHED AND op = 'D' THEN DELETE వాడండి.
+zbxoompst1	Latest CDC changes ని 2025-04-05 effective date తో <code>dim_customer</code> లోకి <b>SCD Type 2</b> గా load చేయండి: మారిన customers current row ని మూసేసి కొత్త current row insert చేయండి. ప్రస్తుతానికి deletes, కొత్త customers ని పట్టించుకోవద్దు.
+sgw3lhd6kd	ఏ rows మారాయి?
+1rry6642k8y	Chetan, Esha మారారు.
+ch9qqjgc6o	Expire + insert, తర్వాత history చూపించండి
+58j2i94q9h	మారిన ప్రతి customer కి ఇప్పుడు ఒక closed row, ఒక కొత్త current row ఉన్నాయి.
+5r0568v8uq	Union trick తో ఒకే MERGE
+1eibdlu51ew	మారిన ప్రతి row source లో రెండుసార్లు కనిపిస్తుంది: ఒకసారి దాని key తో (expire చేయడానికి), ఒకసారి NULL key తో (ఎప్పుడూ match కాదు, కాబట్టి insert అవుతుంది). ప్రసిద్ధ Delta/Iceberg SCD2 MERGE trick.
+1l2l0zskpso	"SCD2 రెండు actions: current version ని expire చేయడం, కొత్తది insert చేయడం, atomic గా. మార్పుని IS DISTINCT FROM తో లేదా tracked columns hash తో detect చేస్తాను, point-in-time joins ఎప్పుడూ రెండుసార్లు match అవ్వకుండా half-open validity ranges వాడతాను."
+dpoif4w52n	UPDATE కంటే ముందు INSERT run చేస్తే కొత్త row current అవుతుంది, తర్వాత UPDATE దాన్ని కూడా expire చేస్తుంది.
+1vpdq7tgapx	BEGIN/COMMIT లోపల UPDATE … FROM + INSERT; లేదా MERGE.
+1hpnfp6kdf8	Iceberg MERGE (union trick), Athena లేదా Glue నుంచి run.
+5e7k57ta4w	Union trick తో Delta/Iceberg MERGE.
+1ul6gdwk0pb	City latest staged city నుంచి వేరుగా ఉన్న current dim rows కనుక్కోండి (IS DISTINCT FROM).
+bavlody9nr	Step 1 UPDATE (expire), step 2 INSERT (కొత్త version), ఒకే transaction లో.
+j6oe2h9th8	Customer వారీ city changes log ఇచ్చినప్పుడు, LEAD వాడి <code>valid_from</code>, <code>valid_to</code>, <code>is_current</code> build చేయండి.
+1odmqdfbidi	Half-open ranges: ఒక row valid_to తర్వాతి row valid_from కి సమానం.
+1y191ae10jt	"History ని batch లో rebuild చేసేటప్పుడు (ఉదా. Spark లో backfill), LEAD నేరుగా valid_to ఇస్తుంది. NULL బదులు దూర భవిష్యత్ date వాడితే BETWEEN-style lookups సులువుగా ఉంటాయి."
+2agdcv1vri0	వరుసగా ఒకేలాంటి values (నిజమైన మార్పు లేదు) ని ముందు change-flag trick తో కుదించాలి, లేకపోతే అనవసరమైన versions వస్తాయి.
+lgdryc6j9r	valid_to = తర్వాతి change date (LEAD).
+259oiwb18yb	చివరి row కి 9999-12-31, is_current = true.
+1tfzp1hnlnx	ఒక job <code>job_runs</code> ని incremental గా load చేస్తుంది. చివరి successful load <b>2025-03-05 23:59:59</b> watermark store చేసింది. కొత్త rows మాత్రమే select చేసి, తర్వాతి watermark calculate చేయండి.
+19wqum5xtup	Watermark తర్వాత rows + తర్వాతి watermark
+o8wxhfzl2f	6, 7 March నుంచి ఆరు rows. Load commit అయిన తర్వాతే next_watermark save చేయండి.
+1q13dkg8jof	ఆలస్యంగా వచ్చే rows కోసం look-back window
+alevchvdgj	ఒక overlap ని (ఇక్కడ 1 రోజు) మళ్ళీ చదివి key మీద dedupe లేదా MERGE చేయండి. పాత timestamp తో ఆలస్యంగా commit అయిన rows ని ఇది పట్టుకుంటుంది.
+211slf5u9e3	"Watermark ని control table లో (లేదా DynamoDB / Glue bookmarks) store చేసి, load ఉన్న అదే transaction లో లేదా అది succeed అయ్యాక update చేస్తాను. Source timestamps ఆలస్యంగా రావచ్చు కాబట్టి చిన్న overlap మళ్ళీ చదివి MERGE చేస్తాను, అది load ని idempotent గా ఉంచుతుంది."
+1qnuh2hm661	now() ని తర్వాతి watermark గా వాడితే, job run అవుతున్నప్పుడు ముందు timestamps తో వచ్చే rows పోతాయి.
+1b0dctxs8cj	Same; watermark ని control table లో store చేయండి.
+170e9p61j09	Same; Athena అంతా scan చేయకుండా ముందు date మీద partition-filter చేయండి.
+o7n0gft27i	Glue job bookmarks మీ కోసం files/keys ని track చేస్తాయి; JDBC sources కి bookmark keys specify చేయండి.
+2ttx653nju	start_ts &gt; watermark filter చేయండి.
+23lr2rog6c4	తర్వాతి watermark మీరు load చేసిన దాని MAX(start_ts), load succeed అయితేనే save చేయాలి.
+1rqtw1k4m42	Latest CDC rows ని current <code>dim_customer</code> rows తో పోల్చి, tracked columns hash తో ప్రతి staged key కి <b>new</b>, <b>changed</b>, <b>unchanged</b> label పెట్టండి.
+1ho3alx6f81	Wide tables కి column comparisons పొడవైన OR chain రాయకుండా hashing కాపాడుతుంది.
+1h34dmnswm7	"Wide dimensions కి tracked columns hash ని పోలుస్తాను. NULLs ని ఒక sentinel కి COALESCE చేసి separator వాడతాను, లేకపోతే ('a','bc'), ('ab','c') ఒకే hash ఇస్తాయి."
+th6odkudgr	concat_ws NULLs ని skip చేస్తుంది, కాబట్టి COALESCE లేకపోతే (NULL, 'x'), ('x', NULL) collide అవుతాయి.
+2b353tea51w	MD5(), లేదా FNV_HASH.
+ql0gdz2rtj	<code>to_hex(md5(to_utf8(...)))</code> లేదా xxhash64.
+21ce5495dma	<code>sha2(concat_ws(...), 256)</code> లేదా <code>xxhash64(...)</code>.
+2ciyiouoo9k	Separator తో కలిపిన tracked columns md5; NULLs ని COALESCE చేయండి.
+938mkfo27j	LEFT JOIN staging → current dim.
+282vgjtj5t0	ఏమీ జరగకపోయినా reports కి ప్రతి period కి ఒక row కావాలి. <b>Date spine</b> (calendar) build చేసి, facts ని LEFT JOIN చేసి, gaps ని fill చేయండి.
+1i653f7nz9p	Postgres: <code>generate_series(start, end, interval '1 day')</code>. Athena: <code>sequence()</code> + UNNEST. Redshift: calendar table (generate_series leader node మీదే run అవుతుంది).
+1rcfn4i83u8	ప్రతి entity × ప్రతి period: entity list ని spine తో CROSS JOIN చేసి, తర్వాత facts ని LEFT JOIN.
+1127uikooar	Forward-fill (చివరిగా తెలిసిన value): <code>COUNT(value) OVER (ORDER BY d)</code> తో groups build చేసి, ప్రతి group మొదటి value తీసుకోండి.
+12p7f2nekof	Date maths: <code>date_trunc</code>, <code>EXTRACT</code>, <code>age()</code>, <code>+ INTERVAL</code>. Results reproducible గా ఉండాలని interview answers లో "today" ని ఒక parameter కి fix చేయండి.
+1mosydgfkv7	1 నుంచి 10 March వరకు <b>ప్రతి రోజుకి</b> HYD revenue చూపించండి, sales లేని రోజులకి 0.
+28dlnou3czc	4, 8 March 0 తో కనిపిస్తాయి.
+1xk5ec8kkis	"ఏదైనా జరిగినప్పుడే facts కి rows ఉంటాయి, కాబట్టి query ని calendar నుంచి నడిపి LEFT JOIN చేస్తాను. Store filter ON లోకి వెళ్తుంది, లేకపోతే missing days మళ్ళీ మాయమవుతాయి."
+16o0a10jiwp	<code>s.store = 'HYD'</code> ని WHERE లో పెడితే మీరు ఇప్పుడే సృష్టించిన NULL rows పోతాయి.
+1sm8qmyqazg	Calendar/dim_date table కి join చేయండి.
+2ep480tne9o	Calendar కోసం generate_series.
+hy9et4ace5	Store filter ON లో ఉండేలా LEFT JOIN.
+1aj42lz6e1r	HYD కి 1–10 March ప్రతి రోజు చూపించి, missing days లో 0 బదులు <b>చివరిగా తెలిసిన revenue</b> చూపించండి (ఉదా. sensor లేదా price feed కోసం).
+2d231b19z6r	Fill groups build చేయండి
+bohxmh2y2o	4 March, 3 March తో group 3 పంచుకుంటుంది; 8 March, 7 March తో group 6 పంచుకుంటుంది.
+nuq3tmp36i	Group మొదటి value తీసుకోండి
+2ay1cwnjok3	Missing days ఇప్పుడు ముందు value ని మోస్తాయి.
+nih0g1eega	"IGNORE NULLS లేకుండా, COUNT-over trick ప్రతి non-NULL value కి ఒక group చేస్తుంది. Support ఉన్న engines లో LAST_VALUE(x) IGNORE NULLS అని రాస్తే చాలు."
+25am2rn0tn0	COALESCE(revenue, LAG(revenue)) ఒక్క missing day నే fill చేస్తుంది, వరుసగా ఎన్నో ఉంటే కాదు.
+sxqiwm1szr	Trino లో <code>last_value(revenue) IGNORE NULLS OVER (…)</code> support ఉంది.
+1pyfpzi7tix	Postgres లో LAG కి IGNORE NULLS లేదు.
+2dbd22d1uf5	COUNT(revenue) OVER (ORDER BY day) non-NULL rows మీదే పెరుగుతుంది, కాబట్టి ప్రతి value ని దాని తర్వాతి NULLs తో group చేస్తుంది.
+16imkbeagzh	Customers 1–4 కి Jan–Apr 2025 <b>ప్రతి month</b> delivered revenue చూపించండి, orders లేని months (0) తో సహా.
+1owuhrphwi8	16 rows: 4 customers × 4 months, zeros తో సహా.
+n5fun7g28r	"Entity × calendar CROSS JOIN పూర్తి grid ఇస్తుంది, తర్వాత half-open month range మీద LEFT JOIN facts ని నింపుతుంది. ఈ shape cohort charts, churn models కి data ఇస్తుంది."
+j64fpegxsu	INNER JOIN లేదా orders మీద WHERE grid ని మళ్ళీ data ఉన్న months కే మార్చేస్తుంది.
+c6vokc3cvp	CROSS JOIN customers × months.
+wiv1ylcwv9	Orders ని LEFT JOIN, తర్వాత GROUP BY.
+1np434csx1m	Day of week వారీగా (Mon..Sun order) total delivered revenue, weekend/weekday label తో.
+13sxvd534b0	ISODOW వల్ల "Sunday 0 ఆ 7 ఆ?" problem రాదు.
+278ngoar24m	"Locale settings ఏవైనా Monday 1 అయ్యేలా ISO day-of-week వాడతాను. పేరుతో కాకుండా number తో sort చేస్తే Mon–Sun order ఉంటుంది."
+8qlv2tok37	ప్రతి engine weekdays కి వేరుగా numbers ఇస్తుంది. మీరు ఏ convention వాడుతున్నారో చెప్పండి.
+17lvdary6qm	EXTRACT(ISODOW) 1=Monday … 7=Sunday ఇస్తుంది.
+23zq3o97e7o	to_char(date, 'Dy') పేరు ఇస్తుంది.
+24zzkpdrnyd	ప్రతి February order date నుంచి (exclusive) 2025-03-03 వరకు (inclusive) business days (Mon–Fri) count చేయండి, అదే delivery date అనుకుని.
+2sb1dkbmdi	Row కి ఒక correlated generate_series. dim_date table ఉంటే join చేసి is_business_day count చేస్తారు.
+20oq8baokke	"Warehouse లో is_business_day, holiday flags ఉన్న dim_date వాడి రెండు dates మధ్య COUNT చేస్తాను. Row కి series generate చేయడం చిన్న sets కే ఓకే."
+24l4ebmjcpn	రోజులు × 5/7 అని చేయడం చిన్న ranges కి తప్పు.
+nq72jb9f0w	dim_date వాడండి; tables మీద generate_series పని చేయదు.
+1qx6fcpu17r	రెండు dates మధ్య రోజులు generate చేయండి.
+azx5j0ay97	ISODOW 1–5 మాత్రమే count చేయండి. Holiday table అయితే NOT EXISTS.
+1yyv16qg5ly	<b>2025-06-30</b> నాటికి ప్రతి employee tenure ని years, months లో చూపించి, June లో work anniversary ఉన్నవాళ్ళని list చేయండి.
+1pyan2tqcqx	Answer reproducible గా ఉండాలని "today" ని ఒక constant కి fix చేయండి.
+248ptzlho06	June anniversaries
+oo9bilf2fm	Ravi June 2017 లో join అయ్యారు.
+27z1k3btom4	"age() month lengths, leap years ని నా కోసం handle చేస్తుంది. Results రేపు మారకుండా interviews లో CURRENT_DATE బదులు 'as of' date ని parameter గా పెడతాను."

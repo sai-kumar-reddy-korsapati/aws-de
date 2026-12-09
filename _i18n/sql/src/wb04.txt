@@ -1,0 +1,156 @@
+19kyvxfztab	<code>&lt;</code> బదులు <code>&lt;&gt;</code> వాడితే ప్రతి జంట రెండుసార్లు వస్తుంది.
+w6p5hnuxl	Same; skewed keys తో జాగ్రత్త.
+10fb6udwrx9	City మీద self join.
+22sbqrvv2fj	Self-pairs, mirror pairs ని తీసేయడానికి <code>a.customer_id &lt; b.customer_id</code> వాడండి.
+1pdoabx0x3q	<code>dim_customer</code> ఒక SCD Type 2 table. Anil ప్రతి order కి, <b>order date నాడు</b> అతను ఉన్న city చూపించండి (ఈరోజు city కాదు).
+1csdio8vtxi	Anil history
+3edqu0n599	1 Feb 2025 వరకు అతను Vizag లో ఉన్నారు.
+1n9f7xu3r28	Range join
+1x34tosu50	January orders Vizag కి map అవుతాయి; February నుంచి Hyderabad. Fact tables సరైన surrogate key ని ఇలానే ఎంచుకుంటాయి.
+1rlavd25iq	"Point-in-time lookup అంటే business key మీద equi-join, validity dates మీద half-open range. Warehouse లో దీన్ని load time లో ఒక్కసారే చేసి customer_sk ని fact మీద store చేస్తాను, అప్పుడు reports మళ్ళీ మళ్ళీ range join చేయాల్సిన అవసరం ఉండదు."
+y59zl7etzq	valid_to తర్వాతి row valid_from కి సమానమైనప్పుడు <code>BETWEEN valid_from AND valid_to</code> boundary రోజుని రెండుసార్లు match చేస్తుంది.
+48veyczbq1	Range joins nested-loop ఎక్కువ; load time లోనే surrogate key ని fact మీద store చేయండి.
+2f3i4uged1v	పని చేస్తుంది; చాలా పెద్ద tables కి Glue/Spark లో ముందే join చేయండి.
+emv9mn85dy	Range join; speed కోసం Databricks/Spark కి range-join hint లేదా bucketing అవసరం కావచ్చు.
+2errk7p0ryt	Business key మీద, date range మీద join చేయండి.
+x883r77kva	valid_from inclusive, valid_to exclusive: <code>order_date &gt;= valid_from AND order_date &lt; valid_to</code>.
+dee7zzwutd	"Group కి top N", "Nth highest", "key కి first/latest". ఇవన్నీ window ranking + ఒక filter.
+1ejwb3dy7ge	మూడు ranking functions
+17bs5a8ih5f	<b>ROW_NUMBER</b>: సరిగ్గా N rows, ties ని ఏదో ఒకలా విడదీస్తుంది (tie-breaker column add చేయండి!). Dedupe, "latest row" కోసం వాడండి.
+r3s40qhtm9	<b>RANK</b>: ties ఒకే rank పంచుకుంటాయి, తర్వాత skip అవుతుంది. "Olympic" ranking.
+ves6m9czfb	<b>DENSE_RANK</b>: ties పంచుకుంటాయి, gaps ఉండవు. "Nth highest <i>distinct</i> value" కోసం వాడండి.
+1m4n0iqac5v	Window function ని WHERE లో filter చేయలేరు (అది WHERE తర్వాత calculate అవుతుంది). CTE/subquery లో wrap చేయండి, లేదా support ఉన్న చోట <code>QUALIFY</code> వాడండి.
+178demeop3c	<b>Second-highest distinct salary</b> return చేయండి. అది లేకపోతే NULL (ఒక row) ఇవ్వండి.
+ymrkuf6bdo	Distinct salaries ని rank చేయండి
+2a8misrnhgy	250k కి 1, 180k కి 2.
+rr069s9ez1	Rank 2 ఎంచుకోండి, NULL-safe గా
+1v2vytj4j6n	Zero rows మీద MAX ఒక NULL row ఇస్తుంది, "missing అయితే NULL ఇవ్వండి" అనేది అలా తీరుతుంది.
+d24zkzbnkv	Classic: MAX కంటే తక్కువ MAX
+u0s5f6ozlo	2nd కి మాత్రమే బాగుంటుంది. Nth కి ఇది గజిబిజి అవుతుంది, అప్పుడు DENSE_RANK కి మారండి.
+1ehpf7bvw8k	DISTINCT ties ని handle చేస్తుంది; బయటి SELECT "row లేదు" ని NULL గా మారుస్తుంది.
+2397j5c0h58	"పైన ties ఉన్నా answer మారకుండా DENSE_RANK వాడతాను, empty result NULL అవ్వాలని MAX లేదా scalar subquery లో wrap చేస్తాను. 2nd మాత్రమే అయితే MAX below MAX కూడా ఓకే."
+1ho1dirc5dv	ఇక్కడ ROW_NUMBER = 2 అదృష్టవశాత్తు 180k ఇస్తుంది, కానీ top రెండు tie అయి ఉంటే మళ్ళీ top salary నే ఇచ్చేది.
+xxi4h0l9mi	Same; QUALIFY కూడా పని చేస్తుంది: <code>QUALIFY DENSE_RANK() OVER (ORDER BY salary DESC) = 2</code>.
+mdo23c56bj	Same (Athena లో QUALIFY లేదు; subquery వాడండి).
+oooso7i2k	Same; Databricks SQL లో QUALIFY support ఉంది.
+wau2kperzw	DENSE_RANK distinct salaries కి వరుస ranks ఇస్తుంది.
+28qu1w78iiw	Scalar subquery లేదా MAX() లో wrap చేస్తే no rows బదులు NULL వస్తుంది.
+atzxq5do4r	ప్రతి department కి <b>top 2 distinct salaries</b> ఉన్న employees ని ఇవ్వండి. Ties తో సహా. Department name చూపించండి.
+2chkauu61dn	ప్రతి department లోపల rank చేయండి
+f2nj3o60ae	Data Engineering లో Meena, Kiran 150k దగ్గర tie, rank 3.
+20eudm2aesk	బయటి query లో filter చేయండి
+19xbs6f2yhg	Analytics: Priya, తర్వాత Farhan. Platform: Sneha, తర్వాత Lakshmi. Sanjay, Divya rank 3 దగ్గర tie అయి బయటకి వెళ్తారు.
+1obdwsklfbe	"ప్రతి partition లోపల rank చేసి, బయట filter చేస్తాను, ఎందుకంటే WHERE window functions కంటే ముందు run అవుతుంది. Ties ఉంచాలా అని confirm చేసుకుంటాను: DENSE_RANK ఉంచుతుంది, ROW_NUMBER సరిగ్గా రెండే ఇస్తుంది."
+1tztbut3jm2	<code>WHERE DENSE_RANK() OVER (…) &lt;= 2</code> అని నేరుగా filter చేస్తే error.
+f1p1or0a4f	QUALIFY ఉంది.
+51t3k6r6ie	CTE వాడండి.
+1hgnoye5lwo	DENSE_RANK &lt;= 2 ties ని ఉంచుతుంది; ROW_NUMBER వాటిని కోసేస్తుంది.
+29uab3tadmy	Analytics, Data Engineering salaries ని salary మీద (ఎక్కువది ముందు) మూడు ranking functions తో చూపించండి, తేడా కనిపించేలా.
+m6s7g9lz7w	రెండు 150k rows దగ్గర: ROW_NUMBER 4, 5; RANK 4, 4 (తర్వాత 6); DENSE_RANK 4, 4 (తర్వాత 5).
+60zd3788ry	"ROW_NUMBER unique, RANK ties తర్వాత gaps వదులుతుంది, DENSE_RANK వదలదు. WINDOW clause తో window కి ఒక్కసారే పేరు పెట్టొచ్చు."
+1lffypn0z7i	Ties మీద ROW_NUMBER non-deterministic: రెండు runs Meena, Kiran కి వేర్వేరు numbers ఇవ్వొచ్చు. emp_id లాంటి tie-breaker add చేయండి.
+di1oia5u4y	Named WINDOW clause లేదు: OVER(...) మళ్ళీ రాయండి.
+bzjdqm8wyo	Trino WINDOW clause ని support చేస్తుంది (recent versions); OVER మళ్ళీ రాయడం అత్యంత safe.
+1l3usm5vvgv	Spark SQL WINDOW ని support చేస్తుంది.
+1l7gu6s4nwl	అదే OVER clause ని మూడుసార్లు వాడండి.
+t0ahy57x87	Tie అయిన 150k, 120k rows చూడండి.
+1hm0onup2oi	Delivered orders తో, ప్రతి category లో అత్యధిక revenue ఉన్న product కనుక్కోండి. Tie అయితే రెండూ ఉంచండి.
+9ymet32mgo	Product వారీ revenue
+1ix3rtzd183	Rank చేసే ముందు aggregate చేయండి.
+k4100gwioe	Rank చేసి top ని ఉంచండి
+24cd9nfcjue	Electronics లో Kindle, Accessories లో Backpack, Stationery లో Notebook గెలుస్తాయి.
+1mahucl0b1r	"రెండు steps: product grain కి aggregate, తర్వాత category లోపల rank. Window functions GROUP BY తర్వాత run అవుతాయి, కాబట్టి అదే SELECT లో SUM ని నేరుగా rank చేయొచ్చు కూడా."
+sixngw6qlo	Product totals బదులు line items ని rank చేస్తే best product కాదు, ఒక పెద్ద line వస్తుంది.
+14pxhhktj7v	రెండో CTE ని QUALIFY replace చేయగలదు.
+2552qk0z185	ముందు product వారీగా revenue aggregate చేయండి.
+260zmn05ptb	తర్వాత category లోపల RANK.
+1o46auhug07	ప్రతి customer మొదటి order (order_id, date, amount) ఇవ్వండి. రెండు orders కి మొదటి date ఒకటే అయితే తక్కువ order_id తీసుకోండి.
+1w8mzmwy2ez	రెండో ORDER BY column నే tie-breaker, అది result ని deterministic చేస్తుంది.
+1i1e7jucyp2	Postgres DISTINCT ON
+1r196pwqzm6	ORDER BY order ప్రకారం ప్రతి customer_id కి మొదటి row ఉంచుతుంది. చిన్నది, కానీ Postgres లో మాత్రమే.
+sj9jnnepiu	MIN + తిరిగి join
+2g9helal1yi	ఎక్కడైనా పని చేస్తుంది కానీ date tie అయితే రెండు rows ఇస్తుంది, రెండుసార్లు scan చేస్తుంది.
+150g9z8i5aq	"Key తో partition చేసి, date + tie-breaker తో order చేసిన ROW_NUMBER, తర్వాత rn = 1. Postgres లో DISTINCT ON మంచి shortcut, కానీ Redshift, Athena లో అది లేదని చెబుతాను."
+22n487q6bkf	ఒకే GROUP BY లో MIN(order_date), MIN(order_id) వేర్వేరు rows నుంచి values కలిపేస్తాయి.
+28bz65m23jm	DISTINCT ON లేదు. ROW_NUMBER లేదా QUALIFY.
+1itbppjxih6	DISTINCT ON లేదు. ROW_NUMBER, లేదా ఒక column కోసం <code>min_by(order_id, order_date)</code>.
+ufqeh3c22v	ROW_NUMBER, లేదా Spark 3 లో <code>min_by</code>/<code>max_by</code>.
+2bdzu1yfuac	ORDER BY order_date, order_id తో ROW_NUMBER.
+26f478hammo	Postgres లో DISTINCT ON కూడా ఉంది.
+292c4xvo3pe	ప్రతి customer కి, వాళ్ళ <b>రెండు అత్యంత ఇటీవలి orders</b> list చేయండి. Orders లేని customers ని కూడా (NULLs తో) చేర్చండి.
+1e35c89cvl3	ప్రతి customer కి subquery ఆ customer id తో run అవుతుంది. (customer_id, order_date) మీద index ఉంటే ఒక్కొక్కరికి 2 rows మాత్రమే చదువుతుంది.
+jx945pj2ft	"LATERAL అంటే row కి ఒక subquery. కొన్ని parents కి ఒక్కొక్కరికి top-N children కావాలి, index ఉంది అంటే Postgres లో ఇది అద్భుతం. Redshift/Athena లో LIMIT తో LATERAL support లేదు కాబట్టి ROW_NUMBER వాడతాను."
+txztora2xd	సాధారణ JOIN LATERAL Jay ని తీసేస్తుంది. LEFT JOIN LATERAL … ON true అతన్ని ఉంచుతుంది.
+omta6mumm5	ఈ విధంగా support లేదు; ROW_NUMBER &lt;= 2 వాడండి.
+qem1v05ho8	Trino LATERAL ని support చేస్తుంది కానీ లోపల ORDER BY/LIMIT తో నమ్మకంగా కాదు; ROW_NUMBER వాడండి.
+rc2so1yt33	ROW_NUMBER వాడండి.
+2ekez4viif3	LATERAL subquery బయటి row ని reference చేసి ORDER BY … LIMIT 2 వాడగలదు.
+2chvss8g2xk	LEFT JOIN LATERAL … ON true orders లేని customers ని ఉంచుతుంది.
+5fkpscxh2w	ప్రతి month కి అత్యధిక delivered spend ఉన్న customer ని ఇవ్వండి (ties ఉంచండి).
+k8bq0eaizb	ఒకే SELECT లో aggregates ని rank చేయండి
+50zvffjrw5	Window GROUP BY తర్వాత run అవుతుంది, కాబట్టి OVER లోపల <code>ORDER BY SUM(o.amount)</code> allowed.
+1t50qtshk11	"Window functions GROUP BY తర్వాత evaluate అవుతాయి, కాబట్టి SUM() మీద నేరుగా rank చేయొచ్చు. తర్వాత బయటి query లో filter."
+702wevcjwv	Postgres లో date_trunc timestamp ఇస్తుంది; clean output కోసం date కి cast చేయండి.
+kshkxa0ow2	Same; QUALIFY దీన్ని చిన్నది చేస్తుంది.
+1n63p07riy5	Month, customer మీద group by.
+12w22z6y8vt	PARTITION BY month ORDER BY spend DESC మీద RANK; window functions aggregates ని wrap చేయగలవు.
+26qktug6hmu	Employees ని 4 salary quartiles గా విభజించి top quartile లో ఉన్నవాళ్ళని list చేయండి. ప్రతి ఒక్కరి percent rank కూడా చూపించండి.
+1bnlggsf8wu	14 rows ని 4 buckets లోకి: sizes 4,4,3,3. NTILE అదనపు rows ని మొదటి buckets లో పెడుతుంది.
+1vu3r4xe5hk	Top quartile మాత్రమే
+n2cwp3l7tw	నలుగురు. NTILE tie అయిన salaries ని వేర్వేరు buckets లోకి విడదీయొచ్చని గమనించండి.
+1pnjl2klscb	"NTILE row count తో సమాన buckets చేస్తుంది, కాబట్టి ties విడిపోవచ్చు. Business ఉద్దేశం '75th percentile లేదా ఆ పైన salary' అయితే, threshold గా percentile_cont(0.75) వాడతాను."
+15zvrkp2os2	Ties ఉన్నప్పుడు count ప్రకారం "Top 25%", "75th percentile value పైన" వేర్వేరు answers ఇస్తాయి.
+22tnyxyhymr	NTILE, PERCENT_RANK support ఉంది.
+27mg3mtesjt	NTILE(4) bucket numbers 1-4 ఇస్తుంది.
+1ys3iagpuqn	ప్రతి department లో maximum salary ఉన్న employee(s) ని list చేయండి.
+9ql6bgb08f	ఒకే scan. Ties ఉంటే tie అయిన అందరూ వస్తారు.
+71mxxz0izf	చదవడానికి సులువు; modern planners దీన్ని decorrelate చేస్తాయి, కానీ MPP engines లో window సాధారణంగా చౌక.
+28dat58ujm0	GROUP BY + తిరిగి join
+uqmmr50tv5	Window functions రాకముందు classic answer.
+1tdo1uduiz6	"మూడు మార్గాలు; window version రాసి మిగతావి చెబుతాను. ROW_NUMBER లాగా కాకుండా మూడూ ties ఉంచుతాయి."
+h7gthxecla	<code>SELECT dept_id, name, MAX(salary) … GROUP BY dept_id</code> Postgres లో error (name group కాలేదు), MySQL లో తప్పు answer.
+a760hpc7g	అన్నీ పని చేస్తాయి.
+98rfbf3iee	అన్నీ పని చేస్తాయి; <code>max_by(name, salary)</code> group కి ఒక పేరు ఇస్తుంది.
+x91qe0pr0g	అన్నీ పని చేస్తాయి; <code>max_by</code> కూడా.
+1nvx892jwqy	ప్రతి row ని MAX(salary) OVER (PARTITION BY dept_id) తో పోల్చండి.
+202rsfw391k	లేదా correlated subquery.
+1omq5cegmy6	Aggregate window functions ప్రతి row ని ఉంచి, దాని చుట్టూ ఉన్న rows "frame" మీద calculate చేసిన total ని కలుపుతాయి.
+f8rr7an8iq	<code>SUM(x) OVER (PARTITION BY k ORDER BY d)</code> = running total. ORDER BY ఉండి frame లేకపోతే default <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, అది అదే d ఉన్న <b>అన్ని peers</b> ని కలుపుతుంది.
+c2u0xkc7re	<code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> = చివరి 3 <i>rows</i>. Days missing అయితే అది చివరి 3 <i>రోజులు</i> కాదు.
+1wpq8wf1ltg	<code>RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW</code> = చివరి 3 calendar days (Postgres 11+).
+3nmrqct4oe	<code>SUM(x) OVER ()</code> = ప్రతి row మీద grand total, "% of total" కోసం.
+2d4g09pjvs2	Default frame తో <code>LAST_VALUE</code> current row నే ఇస్తుంది. <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> వాడండి.
+19vycchst1b	ప్రతి store కి daily revenue, date వారీ <b>running total</b> చూపించండి.
+24ralf07aj2	PARTITION BY వల్ల ప్రతి store కి total మళ్ళీ మొదలవుతుంది.
+93wh5kfdgq	"Store తో partition చేసి date తో order చేసిన window మీద SUM. ROWS ని explicit గా రాస్తాను: default RANGE frame ఒకే date ఉన్న rows ని కలిపేస్తుంది, కొన్ని engines లో అది slow కూడా."
+l30h14goqv	PARTITION BY మర్చిపోతే రెండు stores కి కలిపి ఒకే running total వస్తుంది.
+1crkpg63c1h	ORDER BY ఉన్న aggregate windows కి Redshift explicit frame (ROWS …) అడుగుతుంది.
+1g4fbeb1f02	Postgres లాగానే.
+19j03v90g4k	SUM() OVER (PARTITION BY store ORDER BY sale_date).
+vax2j2bnjc	Frame ని explicit గా చెప్పండి.
+2gka16w5806	Store HYD కి revenue 3-day moving average calculate చేయండి. HYD కి 4, 8 March rows లేవు. ROWS version, నిజమైన calendar-day version రెండూ చూపించండి.
+1oefyqyrqgm	Rows vs calendar days
+23jp9uxs8pu	5 March నాడు ma3_rows 2, 3, 5 March ని average చేస్తుంది; ma3_days 3, 5 March ని మాత్రమే (4 missing).
+2j9ssklykv	Portable: ముందు calendar fill చేయండి
+r13wj7elf2	Missing days 0 గా count అవుతాయి, finance కి కావాల్సింది అదే కావచ్చు. Missing day అంటే zero sales ఆ, missing data ఆ అని అడగండి.
+8vuciy3uc0	"ROWS frames రోజుకి ఒక row అని assume చేస్తాయి. Days missing అవ్వొచ్చంటే interval తో RANGE frame వాడతాను, లేదా ముందు date spine build చేస్తాను. Missing day zero sales ఆ, late file ఆ అని అడుగుతాను."
+1i077bxnktv	Gaps ఉన్న data మీద 7-day ROWS average సైలెంట్ గా 7 రోజుల కంటే ఎక్కువ cover చేస్తుంది.
+12g58dc7fdv	Intervals తో RANGE లేదు; date spine build చేసి ROWS వాడండి.
+1rdmzs9xops	Recent Trino versions interval offsets తో RANGE ని support చేస్తాయి; date spine safe మార్గం.
+1hw00alrayg	Numeric day number మీద (ఉదా. unix days) <code>rangeBetween</code>.
+1wdor9aokzx	ROWS BETWEEN 2 PRECEDING days ని కాదు, rows ని count చేస్తుంది.
+1jvttx3ycqr	RANGE BETWEEN INTERVAL '2 days' PRECEDING date values ని చూస్తుంది.
+1i8knahp78z	Category వారీగా delivered revenue, total revenue లో దాని <b>శాతం</b> చూపించండి.
+cifkratxy2	లోపలి SUM GROUP BY aggregate; బయటి SUM … OVER () వాటిని అన్ని groups మీద కలుపుతుంది.
+1gow8ouo1v6	"Nested SUM(SUM()) OVER () వింతగా కనిపిస్తుంది కానీ అది grouped result మీద window మాత్రమే. రెండో scan లేదా totals subquery కి cross join అవసరం లేకుండా చేస్తుంది."
+1ag47s0e1pj	Integers ని divide చేస్తే చిన్న categories కి 0 వస్తుంది; 100.0 ఉంచండి.
+2dv47vmgei7	Same; <code>RATIO_TO_REPORT(x) OVER ()</code> కూడా ఉంది.
+a329xesej9	ముందు category వారీగా aggregate చేయండి.
+26xc4199d3t	SUM(SUM(x)) OVER () ప్రతి row మీద grand total ఇస్తుంది.
+dzw53gjipb	ప్రతి month కి, ఎంత మంది <b>కొత్త</b> customers తమ మొదటి order పెట్టారు, ఇప్పటి వరకు cumulative distinct customers ఎంత అనేది చూపించండి.
+hbn8j1qkez	Customer వారీ మొదటి month
+1tc6u1tfib5	ప్రతి customer ఒక్కసారే, వాళ్ళు మొదట కనిపించిన month లో count అవుతారు.
+13he35gdv3z	Month వారీ new + running total
+1vzo46egaeh	April నాటికి 9 distinct customers.
+wmu1ygmjn	"Running COUNT DISTINCT ని నమ్మగలిగే window function ఎక్కడా లేదు, కాబట్టి ప్రతి customer ని వాళ్ళ మొదటి event కి తగ్గించి, new customers running SUM తో cumulative distinct count పొందుతాను."
+812kaezuvz	Monthly COUNT(DISTINCT customer_id) ని sum చేస్తే చాలా months లో active గా ఉన్న customers రెండుసార్లు count అవుతారు.

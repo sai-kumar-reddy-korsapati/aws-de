@@ -1,0 +1,78 @@
+m2i4fojrdl	Department వారీగా Nth highest salary ఎలా తీసుకుంటారు?
+xtoct9tssz	CTE లో <code>DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC)</code>, తర్వాత <code>WHERE rnk = N</code>. Ties skip అవ్వకుండా DENSE_RANK; Nth salary లేని department NULL ఇవ్వాలంటే MAX లో wrap చేయండి లేదా departments నుంచి LEFT JOIN చేయండి.
+1z0v9fdqv8p	Gaps-and-islands technique ని వివరించండి.
+21mmwrsht6b	వరుస rows ని "islands" గా group చేయండి. Sequences (dates, ids) కి run లోపల <code>value − ROW_NUMBER()</code> constant. ఒకే value runs కి LAG తో మార్పులను flag చేసి, flags running SUM ని island id గా తీసుకోండి. తర్వాత island key మీద GROUP BY. Streaks, వరుస failures, sessionization, status-history compression అన్నీ దీంతో solve అవుతాయి.
+1adhiw8fbqa	Join ఆశించిన దాని కంటే ఎక్కువ rows ఎందుకు ఇస్తుంది, ఎలా check చేస్తారు?
+1fpel91oz0k	ఏ వైపైనా duplicate keys (many-to-many), లేదా రెండు child tables ని ఒకే parent కి join చేయడం (fan-out). ప్రతి వైపు, join తర్వాత <code>COUNT(*)</code> ని <code>COUNT(DISTINCT key)</code> తో పోల్చి check చేయండి. ముందు join grain కి aggregate చేసి, లేదా dimension ని dedupe చేసి fix చేయండి.
+2gec7wn5fmp	LEFT JOIN కి ON లో filter vs WHERE లో filter?
+21gbs76dxv2	ON లో right table మీద condition ఏ rows match అవుతాయో పరిమితం చేస్తుంది కానీ అన్ని left rows ఉంచుతుంది. అదే condition WHERE లో పెడితే NULL-extended rows పోతాయి, LEFT JOIN INNER JOIN అవుతుంది. Left-table conditions WHERE లో ఉండొచ్చు.
+k3hdcfex5y	GROUPING SETS, ROLLUP, CUBE?
+uacnnxm1xe	GROUPING SETS ఒకే scan లో ఏ groupings calculate చేయాలో సరిగ్గా list చేస్తుంది. ROLLUP(a, b) = (a, b), (a), (). CUBE(a, b) = ప్రతి combination. GROUPING(col) ఒక NULL subtotal marker ఆ, నిజమైన data ఆ చెబుతుంది. Postgres, Redshift, Athena, Spark లో support ఉంది.
+zwdfj5fmd1	Median లేదా percentile ఎలా calculate చేస్తారు?
+1h6luw0hojl	Postgres/Redshift: <code>percentile_cont(0.5) WITHIN GROUP (ORDER BY x)</code> (Redshift లో MEDIAN కూడా). Athena: <code>approx_percentile(x, 0.5)</code>. Spark: <code>percentile_approx</code> / <code>median()</code> (3.4+). Exact percentiles కి group కి ఒక sort కావాలి; approximate వాటి scale బాగుంటుంది.
+2d3kfac4q0d	PIVOT లేని engine లో pivot ఎలా చేస్తారు?
+29h7ru6f4j0	Conditional aggregation: <code>SUM(CASE WHEN k = 'a' THEN v END) AS a</code> లేదా <code>SUM(v) FILTER (WHERE k = 'a')</code>. LATERAL VALUES, UNION ALL లేదా arrays UNNEST తో unpivot. Redshift, Spark లో PIVOT/UNPIVOT clauses ఉన్నాయి.
+1y8cbvst95f	Postgres లో MVCC ఎలా పని చేస్తుంది, VACUUM ఎందుకు కావాలి?
+1ezpkcmz3gn	ప్రతి row version (tuple) create చేసిన, delete చేసిన transaction ids (xmin/xmax) ని store చేస్తుంది. UPDATE కొత్త version రాసి పాతదాన్ని dead గా mark చేస్తుంది; readers తమ snapshot కి valid అయిన version చూస్తారు, కాబట్టి readers, writers ఒకరినొకరు block చేయరు. <b>VACUUM</b> space ని reusable గా mark చేసి visibility map update చేసే వరకు dead tuples ఉంటాయి. Autovacuum దీన్ని ఆటోమేటిక్ గా చేస్తుంది; transaction-id wraparound రాకుండా VACUUM పాత xids ని freeze కూడా చేస్తుంది. VACUUM FULL table ని rewrite చేసి exclusive lock తీసుకుంటుంది.
+o7oe8nyzjd	Postgres లో ఏ index types ఉన్నాయి, ఒక్కొక్కటి ఎప్పుడు వాడతారు?
+1kxt4y9bh34	<b>B-tree</b> (default): equality, ranges, ORDER BY, చాలా cases.
+a64nz62bxa	<b>Hash</b>: equality మాత్రమే.
+1fi3qs8hcbc	<b>GIN</b>: jsonb, arrays, full-text మీద "contains" queries.
+1cxof1fyh05	<b>GiST / SP-GiST</b>: geometric, ranges, nearest-neighbour.
+24er71l2ttx	<b>BRIN</b>: సహజంగా order అయిన చాలా పెద్ద tables (time-series) కోసం చిన్న index, block range కి min/max store చేస్తుంది.
+12eb2iwgg4	Variants: composite, partial (<code>WHERE status = 'open'</code>), expression (<code>LOWER(email)</code>), covering (<code>INCLUDE</code>), unique.
+11xtmf2eps4	Composite index లో column order ఎలా ఎంచుకుంటారు?
+1chk61pv80p	(a, b) మీద index a మీద, లేదా a, b మీద filters కి పని చేస్తుంది, b ఒక్కదానికి కాదు (leftmost-prefix rule). Equality columns ముందు, range/sort column చివర పెట్టండి: <code>WHERE customer_id = ? ORDER BY order_date DESC LIMIT 10</code> కి index (customer_id, order_date). Selectivity కంటే query equality-then-range shape కి match అవ్వడం ముఖ్యం.
+ikezt3yli7	Postgres మీ index ని ఎందుకు వాడకపోవచ్చు?
+228dabs36gj	Filter table లో పెద్ద భాగాన్ని return చేస్తుంది, కాబట్టి sequential scan చౌక.
+2e4qhxf3ls7	Column మీద function లేదా cast, లేదా type mismatch.
+1iv0rr9xtg1	ముందు wildcard <code>LIKE '%abc'</code> (trigram GIN index కావాలి).
+ei4fccoiki	పాత statistics: ANALYZE run చేయండి.
+w7xugbad69	Columns మధ్య OR conditions, లేదా leftmost prefix కి match కాని composite index.
+b546q52r5t	చిన్న table.
+1fvbmmcu50o	EXPLAIN ANALYZE ఎలా చదువుతారు?
+2fnks9yyrff	Plan ని కింద నుంచి పైకి చదవండి (లోపలి nodes ముందు). ప్రతి node కి <b>estimated rows</b> ని <b>actual rows</b> తో పోల్చండి: పెద్ద తేడాలు అంటే చెడ్డ statistics, చెడ్డ plan choices. Selective filters ఉన్న పెద్ద tables మీద Seq Scans, ఎన్నో rows మీద nested loops, disk కి spill అయ్యే sorts లేదా hashes ("external merge", "Batches: 8"), actual time ఎక్కువగా ఎక్కడ ఖర్చవుతుందో చూడండి. I/O చూడటానికి <code>BUFFERS</code> add చేయండి.
+mo7qa7rmsj	Nested loop vs hash join vs merge join?
+1rtnk9uy81d	<b>Nested loop</b>: ప్రతి outer row కి inner side ని probe చేస్తుంది (index ద్వారా అయితే మంచిది); outer side చిన్నదైనప్పుడు best. <b>Hash join</b>: చిన్న input మీద hash table build చేసి, పెద్దదాంతో probe చేస్తుంది; పెద్ద unsorted equi-joins కి best; work_mem కావాలి. <b>Merge join</b>: రెండు inputs key మీద sorted; already sorted (indexes) లేదా చాలా పెద్దవి అయినప్పుడు మంచిది. Non-equi joins ని nested loop మాత్రమే బాగా handle చేస్తుంది.
+1gvongy7v59	Isolation levels అంటే ఏంటి, అవి ఏ anomalies ని ఆపుతాయి?
+1rzfol9fmu3	Postgres default <b>READ COMMITTED</b>: ప్రతి statement అది మొదలయ్యే ముందు commit అయిన data చూస్తుంది (non-repeatable reads రావచ్చు). <b>REPEATABLE READ</b>: మొత్తం transaction కి ఒకే snapshot (Postgres లో non-repeatable reads, phantoms రావు), కానీ write skew రావచ్చు. <b>SERIALIZABLE</b> (SSI): transactions ఒకదాని తర్వాత ఒకటి run అయినట్టే ప్రవర్తిస్తుంది; serialization failures తో abort అవ్వొచ్చు, వాటిని retry చేయాలి. Redshift SERIALIZABLE, SNAPSHOT isolation ఇస్తుంది (database కి set చేస్తారు); ఏదైనా, concurrent writers కి serialization errors రావచ్చు, job వాటిని retry చేయాలి.
+17kut118d12	Deadlock అంటే ఏంటి, ఎలా నివారిస్తారు?
+309b6s6zpe	రెండు transactions ఒకదానికి కావాల్సిన lock ని మరొకటి పట్టుకుని ఉంటాయి. Postgres దాన్ని detect చేసి ఒకదాన్ని abort చేస్తుంది. Rows ని ఒకే order లో lock చేయడం, transactions చిన్నగా ఉంచడం, ఒకే transaction లో పొడవైన reads, writes కలపకపోవడంతో నివారించండి. Job queues కోసం <code>SELECT … FOR UPDATE SKIP LOCKED</code> workers ఒకరినొకరు తప్పించుకునేలా చేస్తుంది.
+ni4vv76onp	Postgres లో declarative partitioning ఎలా పని చేస్తుంది?
+15zfkvyfxtn	Parent table మీద <code>PARTITION BY RANGE / LIST / HASH</code>; rows child partitions కి route అవుతాయి. WHERE కి match కాని partitions ని planner prune చేస్తుంది. లాభాలు: పాత partitions ని drop లేదా detach చేసి వేగమైన deletes, చిన్న indexes, partition వారీ maintenance. భవిష్యత్ partitions create చేయడానికి pg_partman లేదా scheduled job వాడండి. మరీ ఎక్కువ partitions planning time ని దెబ్బతీస్తాయి.
+1j2wiinuq9m	ANALYZE ఏం చేస్తుంది, ఎందుకు ముఖ్యం?
+16a97n4vu9p	Table ని sample చేసి statistics (null fraction, distinct values, most common values, histograms) store చేస్తుంది, వాటితో row counts estimate చేస్తారు. చెడ్డ estimates చెడ్డ join orders, algorithms కి దారితీస్తాయి. Autovacuum దీన్ని ఆటోమేటిక్ గా run చేస్తుంది; పెద్ద loads తర్వాత manual గా run చేయండి. Redshift లో ANALYZE ఇదే పాత్ర, "stats off" percentage పాత stats ని చూపిస్తుంది.
+1fxhyron1hc	Covering index / index-only scan అంటే ఏంటి?
+xdkvsbejie	Query కి కావాల్సిన ప్రతి column index లో ఉంటే (key లేదా INCLUDE columns), table కి వెళ్ళకుండానే Postgres index నుంచి answer ఇవ్వగలదు, visibility map pages all-visible అని చెప్పినంత వరకు (దాన్ని VACUUM maintain చేస్తుంది).
+7hhfmorpr	S3, RDS/Aurora PostgreSQL మధ్య data load, export ఎలా చేస్తారు?
+mi8qngtff4	<code>aws_s3</code> extension: S3 నుంచి CSV/text load చేయడానికి <code>aws_s3.table_import_from_s3(…)</code>, query results ని S3 కి రాయడానికి <code>aws_s3.query_export_to_s3(…)</code>, DB మీద IAM role తో. Bulk migration, CDC కోసం AWS DMS WAL (logical replication) చదివి S3, Redshift లేదా Kinesis కి రాస్తుంది. Aurora Redshift కి zero-ETL integration కూడా ఇస్తుంది.
+cjxex8hzxp	Postgres నుంచి logical replication / CDC అంటే ఏంటి?
+1c4hn995ktc	Postgres ప్రతి మార్పుని WAL కి రాస్తుంది. <code>wal_level = logical</code> తో ఒక replication slot మార్పులను row-level inserts/updates/deletes గా decode చేస్తుంది (pgoutput, wal2json). AWS DMS లేదా Debezium లాంటి tools slot ని consume చేసి CDC stream చేస్తాయి. Inactive slots తో జాగ్రత్త: అవి WAL ని ఉంచి disk నింపేయొచ్చు.
+omlq03nk51	RDS PostgreSQL vs Aurora PostgreSQL?
+vo32vx6vb0	రెండూ managed Postgres. Aurora compute ని మూడు AZs లో ఆరు copies replicate అయ్యే distributed storage layer నుంచి వేరు చేస్తుంది, వేగమైన failover, storage పంచుకునే 15 వరకు low-lag read replicas, Global Database, Serverless v2, Redshift కి zero-ETL ఉన్నాయి. RDS community Postgres కి దగ్గరగా ఉంటుంది, చిన్న steady workloads కి చౌక, Multi-AZ standby తో EBS storage వాడుతుంది.
+pcmnw0t9pk	Postgres లో పెద్ద UPDATE లేదా DELETE ని ఎలా వేగం చేస్తారు?
+tqumteird5	Transactions, locks చిన్నగా ఉండి autovacuum అందుకోగలిగేలా batches గా (key ranges తో) చేయండి; rows delete చేయకుండా whole partitions ని drop లేదా detach చేయండి; table లో ఎక్కువ భాగం rewrite చేయాలంటే కొత్త version ని CREATE TABLE AS చేసి swap చేయండి; bulk loads సమయంలో అవసరం లేని indexes, triggers ని disable లేదా defer చేయండి; row-by-row INSERTs బదులు COPY వాడండి.
+1orx9fk1ubh	Lambda నుంచి RDS కి చాలా ఎక్కువ connections — ఏం చేస్తారు?
+2711525gd5j	ప్రతి Lambda execution environment తన సొంత connection తెరవొచ్చు. <b>RDS Proxy</b> (connection pooling, IAM auth, వేగమైన failover) లేదా PgBouncer వాడండి, invocations మధ్య connections reuse చేయండి (handler బయట తెరవండి), Lambda reserved concurrency కి cap పెట్టండి, లేదా Aurora కోసం RDS Data API వాడండి.
+fpwbt0wbp7	Redshift architecture ని వివరించండి.
+118w3x4nrdt	<b>Leader node</b> queries తీసుకుని, plan, compile చేసి coordinate చేస్తుంది; ప్రతి <b>compute node</b> కి <b>slices</b> ఉంటాయి, అవి తమ data భాగం మీద parallel గా execute చేస్తాయి. Storage columnar, compressed, zone maps (min/max) తో 1 MB blocks లో organise అవుతుంది. RA3 nodes, Serverless <b>Redshift Managed Storage</b> (local SSD cache తో S3-backed) వాడతాయి, కాబట్టి compute, storage వేరుగా scale అవుతాయి. Serverless capacity ని RPUs లో కొలుస్తారు, queries run అయిన సమయానికి bill చేస్తారు.
+31x3j7ax1r	Distribution styles ఏవి, ఎలా ఎంచుకుంటారు?
+1wo8qpneou8	<b>KEY</b>: ఒకే key ఉన్న rows ఒకే slice మీద. పెద్ద fact, దాంతో ఎక్కువగా join అయ్యే పెద్ద dimension (అదే key) కోసం వాడండి, అప్పుడు joins co-located అవుతాయి.
+10ukago3n35	<b>ALL</b>: ప్రతి node మీద full copy. చిన్న, నెమ్మదిగా మారే dimensions.
+1xfhprat5z	<b>EVEN</b>: round-robin. ప్రధాన join key లేనప్పుడు.
+25gkqcqy3s7	<b>AUTO</b> (default): Redshift ఎంచుకుని, data పెరిగేకొద్దీ మారుస్తుంది.
+1yr4uww9nk6	Skewed column మీద KEY వద్దు (ఒక slice కి ఎక్కువ rows వెళ్తాయి).
+a72n1cjrmt	Sort keys అంటే ఏంటి? Compound vs interleaved?
+59bsv02tqk	Sort key disk మీద data ని order చేస్తుంది, అప్పుడు range filters కి zone maps blocks ని skip చేయగలవు, merge joins వాడొచ్చు. <b>Compound</b> (default): columns వరుసలో order; queries leading column (సాధారణంగా date) మీద filter చేసినప్పుడు best. <b>Interleaved</b>: ప్రతి column కి సమాన weight, ఇప్పుడు అరుదుగా recommend చేస్తారు (VACUUM REINDEX ఖరీదు). <b>AUTO</b> Redshift ని ఎంచుకోనిస్తుంది. ఎక్కువగా వాడే range filter (event date) ని ముందు పెట్టండి.
+1iw1u0ga7qs	Redshift లోకి data ని efficient గా ఎలా load చేస్తారు?
+1nrkkng7pop	S3 నుంచి <b>COPY</b> వాడండి, row-by-row INSERTs ఎప్పుడూ వద్దు. అన్ని slices parallel గా load చేసేలా input ని ఎన్నో files గా విభజించండి (slices సంఖ్య multiple, compression తర్వాత ఒక్కొక్కటి దాదాపు 1 MB–1 GB); columnar formats (Parquet) లేదా compressed CSV; exact file lists కోసం manifest; IAM role. Staging table లోకి load చేసి, ఒకే transaction లో target లోకి MERGE (లేదా DELETE + INSERT). ఇతర మార్గాలు: S3 నుంచి auto-copy, Kinesis/MSK నుంచి streaming ingestion, Aurora/RDS/DynamoDB నుంచి zero-ETL.
+as7osykpaw	Redshift లో VACUUM ఏం చేస్తుంది, ఎప్పుడు కావాలి?
+17vzhpcyqzi	Deletes, updates rows ని deleted గా mark చేసి వదిలేస్తాయి, కొత్త loads unsorted గా ఉండొచ్చు. VACUUM space తిరిగి తీసుకుంటుంది (DELETE ONLY), మళ్ళీ sort చేస్తుంది (SORT ONLY), లేదా రెండూ (FULL, default 95% sort threshold); REINDEX interleaved keys కోసం. Redshift background లో automatic vacuum delete, sort run చేస్తుంది, కాబట్టి manual VACUUM ముఖ్యంగా చాలా పెద్ద deletes లేదా loads తర్వాతే. <code>svv_table_info.unsorted</code> check చేయండి.
+27yyjodi4t1	ఒక Redshift query slow గా ఉంది. ఎలా troubleshoot చేస్తారు?
+1t5ywu8euuq	అది <b>wait</b> చేస్తోందా (WLM queue, locks) లేక <b>execute</b> అవుతోందా check చేయండి: SYS_QUERY_HISTORY / STV_WLM_QUERY_STATE.
+13cknn9952d	EXPLAIN: <code>DS_BCAST_INNER</code> / <code>DS_DIST_BOTH</code> (data redistribution), nested loop joins, sort key మీద missing filters కోసం చూడండి.
+nece4ly9gq	SVV_TABLE_INFO: <b>skew_rows</b>, <b>unsorted</b>, <b>stats_off</b>; dist key, VACUUM, ANALYZE తో fix చేయండి.
+x8ceflb3xp	Disk-based steps (SVL_QUERY_SUMMARY is_diskbased): memory సరిపోలేదు; queue కి ఎక్కువ memory ఇవ్వండి లేదా data ని ముందే తగ్గించండి.
+23tbsj669xm	Planner warnings కోసం STL_ALERT_EVENT_LOG (missing stats, nested loops).
+jnx2kncbcx	తర్వాత: materialized view తో pre-aggregate చేయండి, concurrency scaling లేదా పెద్ద cluster వాడండి.
+23ypf9z6dan	WLM అంటే ఏంటి? Automatic vs manual, SQA, concurrency scaling?
