@@ -90,3 +90,11 @@
   }
   paintPlan();
 })();
+// ⓘ explain buttons (delegated: the language switch re-renders table cells)
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.ibtn'); if (!b) return;
+  var row = document.getElementById(b.getAttribute('aria-controls')); if (!row) return;
+  var open = row.hidden;
+  row.hidden = !open;
+  document.querySelectorAll('.ibtn[aria-controls="' + row.id + '"]').forEach(function(x){ x.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+});

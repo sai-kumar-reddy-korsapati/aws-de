@@ -1,0 +1,52 @@
+from lib import FACTX, ex
+FACTX.update({
+# t-types: built-in types
+"Numbers": ex("Values you do maths with. <b>int</b> = whole numbers (any size), <b>float</b> = decimals (approximate), <b>complex</b> = numbers like 3+4j, <b>bool</b> = True/False, which behave like 1 and 0.",
+  None, "type(7) -> int   type(7.5) -> float   True + True -> 2", "int exact, float approximate (use Decimal for money)."),
+"Text": ex("<b>str</b> holds text. It can never be changed in place; every change makes a new string.", "A printed name badge: to fix a spelling you print a new badge.", None, "str is immutable."),
+"Sequences": ex("Ordered collections you can index by position: <b>list</b> (changeable), <b>tuple</b> (locked), <b>range</b> (a lazy run of numbers that stores only start, stop, step).", None, "[1, 2, 3][0] -> 1   (1, 2)[1] -> 2   range(0, 10, 2) -> 0 2 4 6 8", "list changes, tuple and range don't."),
+"Sets": ex("Collections of unique items with no order. <b>set</b> can be changed; <b>frozenset</b> is the locked version that can itself be a dict key.", None, "set([1, 1, 2]) -> {1, 2}", "set = unique; frozenset = unique + locked."),
+"Mapping": ex("<b>dict</b> maps keys to values for instant lookup.", "Like an index at the back of a book: word → page number.", None, "dict = key → value."),
+"Binary": ex("Raw bytes, as read from files, networks or S3. <b>bytes</b> is locked, <b>bytearray</b> can be changed. Turn bytes into text with <code>.decode('utf-8')</code>.", None, "b'abc'.decode() -> 'abc'   'abc'.encode() -> b'abc'", "bytes = raw data; decode to get str."),
+"None": ex("<b>None</b> means “no value here” (like NULL in SQL). There is only one None object, so check it with <code>is None</code>.", None, "def f(): pass\nf() is None -> True", "None = Python's NULL; test with is None."),
+# t-functions: parameter kinds
+"Positional or keyword": ex("The normal kind. You can pass it by position or by name.", None, "def area(w, h): ...\narea(2, 3)  or  area(h=3, w=2)", "Order matters only when you don't use names."),
+"Default": ex("A parameter with a ready value, used when the caller doesn't pass one. The default is created once, when Python reads the def, so never use a list or dict as a default.", None, "def load(mode='append'): ...\nload()   # mode is 'append'", "Defaults are made once: use None for lists/dicts."),
+"<code>*args</code>": ex("Collects any number of extra positional values into a <b>tuple</b>.", "A bag that holds however many apples you hand over.", "def total(*args): return sum(args)\ntotal(1, 2, 3) -> 6", "*args → tuple."),
+"Keyword-only": ex("Parameters placed after a <code>*</code>; callers must write the name. Used for flags so they can't be passed by accident.", None, "def delete(path, *, force=False): ...\ndelete('x', force=True)   # delete('x', True) is an error", "After * you must use the name."),
+"<code>**kwargs</code>": ex("Collects any extra named values into a <b>dict</b>.", "A form's “other options” box: anything extra goes in there with its label.", "def conf(**kw): return kw\nconf(env='prod', retries=3) -> {'env': 'prod', 'retries': 3}", "**kwargs → dict."),
+"Positional-only (3.8+)": ex("Parameters before a <code>/</code>; callers may NOT use the name. Lets library authors rename parameters later without breaking callers.", None, "def sq(x, /): return x * x\nsq(4) works, sq(x=4) fails", "Before / → position only."),
+# t-iterators
+"Iterable": ex("Anything you can put after <code>for x in</code>: list, string, dict, file, range. It can give you a fresh iterator each time.", "A book you can read again from page one.", None, "Iterable = can be looped."),
+"Iterator": ex("The object that actually walks through the items: each <code>next()</code> gives the next item; at the end it raises StopIteration. Once finished it stays empty.", "A bookmark: it only moves forward and can't rewind.", "it = iter('ab'); next(it) -> 'a'; next(it) -> 'b'", "Iterator = next() until StopIteration, single-use."),
+# t-decorators
+"<code>@functools.lru_cache</code> / <code>@functools.cache</code>": ex("Remembers results: the second call with the same arguments returns the saved answer instantly instead of recomputing.", "Writing an answer on a sticky note so you don't redo the sum.", "@lru_cache\ndef rate(code): ...   # slow lookup only once per code", "Cache pure functions; arguments must be hashable."),
+"<code>@property</code>, <code>@x.setter</code>": ex("Lets a method look like a plain attribute, so you can compute or validate a value while callers simply write <code>obj.balance</code>.", None, "acct.balance        # runs the getter\nacct.balance = 50   # runs the setter, which can reject -5", "property = attribute on the outside, method on the inside."),
+"<code>@staticmethod</code>, <code>@classmethod</code>": ex("staticmethod: a plain helper function kept inside the class (no self). classmethod: gets the class (cls), mostly used to build objects in other ways, like <code>Employee.from_csv(line)</code>.", None, None, "static = no self/cls; class = gets cls, for factories."),
+"<code>@dataclass</code>": ex("Writes the boring parts of a record class for you: __init__, __repr__ and __eq__.", None, "@dataclass\nclass Order:\n    id: int\n    amount: float\nOrder(1, 9.5)  -> Order(id=1, amount=9.5)", "dataclass = record class without boilerplate."),
+"<code>@contextlib.contextmanager</code>": ex("Turns a small generator into a <code>with</code>-block helper: code before <code>yield</code> is setup, code after is cleanup.", None, None, "before yield = enter, after yield = exit."),
+"<code>@abstractmethod</code>": ex("Marks a method every subclass must write; you can't create an object of the base class itself.", "A job description listing duties every new hire must perform.", None, "abstract = must be implemented by children."),
+# t-oop pillars
+"Encapsulation": ex("Keep an object's data and the methods that change it together, and let outsiders use only the methods.", "An ATM: you press buttons (methods); you can't reach inside to take cash directly (data).", None, "Hide data, expose methods."),
+"Abstraction": ex("Show only what's needed to use something and hide how it works.", "You drive a car with a steering wheel and pedals without knowing how the engine works.", None, "Simple outside, complex inside."),
+"Inheritance": ex("A new class gets everything from an existing class and adds or changes only what's different.", "A child inherits the family surname and house, then adds their own room.", "class CsvReader(Reader): ...   # gets Reader's methods for free", "Reuse the parent, change the difference."),
+"Polymorphism": ex("Different classes have a method with the same name, and each does it its own way, so one piece of code works with all of them.", "“Speak” makes a dog bark and a cat meow: same command, different action.", "for sink in (S3Sink(), RedshiftSink()):\n    sink.write(rows)", "Same method name, different behaviour."),
+# t-memory copy table
+"<code>b = a</code>": ex("No copy at all: b is just a second name for the same object. Changing it through b changes a too.", None, None, "= never copies."),
+"<code>a.copy()</code>, <code>a[:]</code>, <code>list(a)</code>, <code>copy.copy(a)</code>": ex("A new outer container, but the items inside are shared. Fine for flat lists of numbers or strings; risky for lists of lists or dicts of lists.", "A new folder holding the same original papers, not photocopies.", None, "Shallow = new box, same contents."),
+"<code>copy.deepcopy(a)</code>": ex("Copies the container and everything inside it, at every level, so the copy is fully independent. Slower and uses more memory.", "Photocopying every paper inside every folder.", None, "Deep = fully independent copy."),
+# t-db
+"<b>DB-API 2.0 (PEP 249)</b>": ex("The common rulebook every Python database driver follows, so code for SQLite, PostgreSQL or MySQL looks almost the same: connect, cursor, execute, fetch, commit, close.", "Like every car having the same pedal layout, whichever brand you drive.", None, "Learn it once, use with any Python DB driver."),
+"<b>JDBC</b>": ex("Java's standard way to talk to databases. Spark and Glue run on Java, so when they read RDS or Redshift they use a JDBC URL and driver .jar.", None, "jdbc:postgresql://host:5432/sales", "JDBC = Java's DB-API; Spark/Glue use it."),
+"<b>ODBC</b>": ex("An older, language-neutral standard where the driver is installed on the operating system and any language can use it. In Python you use it through <b>pyodbc</b> (common for SQL Server).", None, None, "ODBC = OS-level driver, Python via pyodbc."),
+# t-concurrency tools
+"<code>threading</code> / <code>ThreadPoolExecutor</code>": ex("Several threads share one process. While one waits for S3 or an API, another runs. Best for waiting (I/O) work.", "One cook handling several dishes while each one simmers.", None, "Threads for I/O."),
+"<code>multiprocessing</code> / <code>ProcessPoolExecutor</code>": ex("Separate Python processes, each with its own GIL, running truly in parallel on different CPU cores. Best for heavy calculation.", "Several kitchens, each with its own cook.", None, "Processes for CPU."),
+"<code>asyncio</code>": ex("One thread that switches between many tasks whenever a task is waiting (at <code>await</code>). Handles thousands of network calls with little memory.", "A waiter serving many tables: takes an order, and while the kitchen cooks, serves another table.", None, "asyncio for many concurrent network waits."),
+"Spark / Glue / EMR": ex("When the data is bigger than one machine, split it across many machines instead of adding threads.", None, None, "Too big for one box → distribute."),
+# t-modules
+"Module": ex("A single .py file you can import.", None, "import utils   # loads utils.py", "Module = one file."),
+"Package": ex("A folder of modules (usually with __init__.py) imported with dots.", None, "from etl.transforms import clean", "Package = folder of modules."),
+"Circular import": ex("Two modules importing each other, so one isn't finished loading when the other needs it, causing ImportError or missing names.", "Two people each waiting for the other to speak first.", None, "Move shared code to a third module."),
+"Virtual environment": ex("A private folder of installed packages for one project, so project A's pandas 2 doesn't clash with project B's pandas 3.", None, "python -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt", "One venv per project."),
+})

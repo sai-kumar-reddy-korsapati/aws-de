@@ -5,14 +5,70 @@ G = "Core Python"
 L("t-basics", G, "Python basics: how Python runs your code", f"""
 <p class="lede">The first five minutes of many theory rounds: what Python is, how it runs, and what “everything is an object” means.</p>
 <h2>Key facts</h2>
-{table([["Question", "Short answer"],
-["Compiled or interpreted?", "Both. CPython compiles source to <b>bytecode</b> (<code>.pyc</code> files in <code>__pycache__</code>), then the <b>Python virtual machine</b> interprets the bytecode. There is no separate compile step for you."],
-["Dynamically typed?", "Yes. Types belong to <b>objects</b>, not variables. A name can point to an int now and a str later."],
-["Strongly typed?", "Yes. Python will not silently mix types: <code>'3' + 4</code> raises <code>TypeError</code>. (JavaScript would give <code>'34'</code>.)"],
-["What is a variable?", "A <b>name bound to an object</b> (a label on a box, not the box). Assignment never copies data."],
-["Everything is an object?", "Yes: ints, functions, classes and modules all have a type, an id and a value."],
-["CPython, PyPy, Jython?", "CPython (written in C) is the standard one. PyPy has a JIT compiler and is faster for long loops. Jython runs on the JVM."],
-["PEP 8?", "The official style guide: 4-space indent, snake_case for functions and variables, PascalCase for classes, UPPER_CASE for constants, max ~79–99 characters per line."]])}
+<p>Tap the <b class="ibtn-l">i</b> button on any row for a simple explanation, an everyday example and a one-line way to remember it.</p>
+{facts(["Question", "Short answer"], [
+("Compiled or interpreted?", "Both. CPython compiles source to <b>bytecode</b> (<code>.pyc</code> files in <code>__pycache__</code>), then the <b>Python virtual machine</b> interprets the bytecode. There is no separate compile step for you.",
+ """<p><b>Compile</b> means translating your whole program, before it runs, into a simpler language the machine side understands. <b>Interpret</b> means reading instructions one at a time and doing each one immediately.</p>
+<p class="an">Think of a recipe written in English for a cook who only reads short kitchen codes. A <b>compiler</b> first rewrites the whole recipe into kitchen codes. An <b>interpreter</b> is the cook who reads those codes one line at a time and cooks as he reads.</p>
+<p>Python does both, automatically, every time you run <code>python job.py</code>:</p>
+<pre>job.py  --(1) compile-->  bytecode (.pyc)  --(2) interpret-->  result
+         whole file,                      Python virtual machine runs
+         checks syntax                    one bytecode instruction at a time</pre>
+<p>Proof of step 1: a syntax error anywhere in the file stops it before even the first line runs. Proof of step 2: a <code>NameError</code> on line 50 happens only when line 50 is reached, after lines 1–49 already ran.</p>
+<p>Compare: C and Java compile ahead of time into machine code or JVM bytecode in a separate build step; Python does its compile step silently and keeps the bytecode in <code>__pycache__</code> to save time on the next import.</p>
+<p class="rem">Remember: “Python compiles to bytecode, then interprets the bytecode.” Both, never only one.</p>"""),
+("Dynamically typed?", "Yes. Types belong to <b>objects</b>, not variables. A name can point to an int now and a str later.",
+ """<p><b>Type</b> = what kind of value something is: number, text, list. <b>Dynamic</b> = the type is checked while the program runs, not written by you in advance.</p>
+<p class="an">A variable is like a sticky note. You can stick the note “x” on a number today and move it to a word tomorrow. The note has no type; the thing it is stuck on has the type.</p>
+<pre>x = 10        # x points to an int
+x = "ten"     # now x points to a str, no error
+# Java would need: int x = 10;  and could never hold text</pre>
+<p>Benefit: fast to write, flexible. Cost: type mistakes show up only when that line runs, which is why we add type hints and run mypy.</p>
+<p class="rem">Remember: “Dynamic = decided at runtime; the value has the type, the name doesn't.”</p>"""),
+("Strongly typed?", "Yes. Python will not silently mix types: <code>'3' + 4</code> raises <code>TypeError</code>. (JavaScript would give <code>'34'</code>.)",
+ """<p><b>Strong</b> typing means Python refuses to secretly convert one type into another for you. Strong vs weak is a different question from dynamic vs static.</p>
+<p class="an">A strict bank cashier will not add a cheque written in dollars to your rupee account until you convert it yourself. A loose cashier would guess and do it silently, sometimes wrongly.</p>
+<pre>"3" + 4          # TypeError: you must decide
+int("3") + 4     # 7   you converted to number
+"3" + str(4)     # '34' you converted to text</pre>
+<p>Small exceptions are deliberate and safe: <code>3 + 4.5</code> (int and float mix) and <code>True + 1</code> (bool is an int).</p>
+<p class="rem">Remember the grid: Python = dynamic + strong. JavaScript = dynamic + weak. Java = static + strong.</p>"""),
+("What is a variable?", "A <b>name bound to an object</b> (a label on a box, not the box). Assignment never copies data.",
+ """<p>In Python a variable does not hold the data inside it. The data lives in an <b>object</b> in memory; the variable is only a <b>name</b> that points to it.</p>
+<p class="an">Your house is the object; “Sai's house” and “the house in Kavali” are two names for the same house. Painting it through one name changes it for both names.</p>
+<pre>a = [1, 2]
+b = a          # no copy: b is a second name for the same list
+b.append(3)
+print(a)       # [1, 2, 3]   a sees the change
+b = [9]        # now b points to a new list; a is untouched</pre>
+<p>That is why we say “bind a name”, and why you use <code>.copy()</code> or <code>copy.deepcopy()</code> when you really need a separate copy.</p>
+<p class="rem">Remember: “Names point, objects hold. = never copies.”</p>"""),
+("Everything is an object?", "Yes: ints, functions, classes and modules all have a type, an id and a value.",
+ """<p>Every value in Python, even a plain number or a function, is an <b>object</b>: a thing in memory with three properties: <b>type</b> (what kind), <b>id</b> (its address/identity) and <b>value</b> (its data). Objects can also have methods.</p>
+<p class="an">Like every item in a warehouse having a tag with category, serial number and contents, whether it is a big machine or a single screw.</p>
+<pre>(5).bit_length()       # 3   even an int has methods
+def f(): pass
+f.__name__             # 'f' a function has attributes
+ops = {"go": f}        # functions can be stored, passed, returned</pre>
+<p>This is why decorators work: a function is an object, so you can pass it to another function and get a new one back.</p>
+<p class="rem">Remember: “Every value has a type, an id and a value.”</p>"""),
+("CPython, PyPy, Jython?", "CPython (written in C) is the standard one. PyPy has a JIT compiler and is faster for long loops. Jython runs on the JVM.",
+ """<p>“Python” is the <b>language</b> (the rules). An <b>implementation</b> is the actual program that runs your code. Several exist.</p>
+<p class="an">Python is like a song; CPython, PyPy and Jython are different singers performing the same song, each with their own strengths.</p>
+<p><b>CPython</b>: the official one from python.org, written in C. It is what Glue, Lambda and your laptop use, and the one that has the GIL. When people say “Python”, they mean CPython.</p>
+<p><b>PyPy</b>: uses a <b>JIT</b> (just-in-time) compiler that turns hot loops into machine code while running, so long pure-Python loops can be several times faster. Some C-based libraries don't work with it.</p>
+<p><b>Jython</b> runs on the Java virtual machine (old, Python 2 only); <b>IronPython</b> on .NET; <b>MicroPython</b> on tiny devices.</p>
+<p class="rem">Remember: “Language vs engine. Default engine = CPython.”</p>"""),
+("PEP 8?", "The official style guide: 4-space indent, snake_case for functions and variables, PascalCase for classes, UPPER_CASE for constants, max ~79–99 characters per line.",
+ """<p>A <b>PEP</b> is a Python Enhancement Proposal, a numbered design document. <b>PEP 8</b> is the one that describes how Python code should <i>look</i>, so everyone's code reads the same way.</p>
+<p class="an">Like a company's email format: it doesn't change what you say, but everyone can read every email quickly.</p>
+<pre>MAX_RETRIES = 3                      # constant: UPPER_CASE
+class OrderLoader:                   # class: PascalCase
+    def load_orders(self, run_date): # function, variable: snake_case
+        return run_date</pre>
+<p>In practice tools enforce it: <code>ruff</code> or <code>flake8</code> to check, <code>black</code> or <code>ruff format</code> to auto-format, usually in CI and pre-commit hooks.</p>
+<p class="rem">Remember: “PEP 8 = how code looks; ruff/black do it for you.”</p>"""),
+])}
 {code('''
 x = 10
 print(type(x), id(x) > 0)
