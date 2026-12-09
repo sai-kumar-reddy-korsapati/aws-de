@@ -1,0 +1,260 @@
+Q1 [12odfcdlw7x] What does the Glue Data Catalog store for an S3 table?
+  o1: A full copy of the data in a database
+  o2: Metadata: columns, types, S3 location, format and partitions
+  o3: Only the file names
+  o4: The query results
+  E: The catalog stores metadata only; the data stays in S3.
+Q2 [2j5utkd1ch] A table is partitioned by date and hour, and a new hour folder lands every hour. Athena users must see new data immediately without crawlers. What should you use?
+  o1: Run MSCK REPAIR TABLE every minute
+  o2: Partition projection
+  o3: A bigger crawler
+  o4: Convert the data to CSV
+  E: Partition projection computes partitions from configured rules, so no registration is needed.
+Q3 [14a0t2r9vuj] Crawling a bucket with millions of objects takes hours each night. How can recrawls be made faster?
+  o1: Crawl only new folders, or use S3 event-based crawling
+  o2: Delete old data
+  o3: Use a larger worker type
+  o4: Switch the files to JSON
+  E: Incremental and event-based crawls avoid re-reading the whole bucket.
+Q4 [1m68tw5csjf] Streaming producers add fields to Avro records. Consumers must not break. Which feature enforces this?
+  o1: Glue Schema Registry with a compatibility mode
+  o2: A crawler schedule
+  o3: Partition indexes
+  o4: Job bookmarks
+  E: The Schema Registry versions schemas and rejects changes that violate the chosen compatibility mode.
+Q5 [1mxdrh8hrvw] A nightly Glue job re-reads every file in the source folder on each run. Which feature processes only files added since the last successful run?
+  o1: Job bookmarks
+  o2: Auto scaling
+  o3: Flex execution
+  o4: Partition indexes
+  E: Bookmarks store which data was processed and skip it next time.
+Q6 [1nrxewdduv] How many DPU-hours does a job use with 10 G.2X workers running for 30 minutes?
+  o1: 5
+  o2: 10
+  o3: 20
+  o4: 2.5
+  E: 10 workers × 2 DPUs × 0.5 hours = 10 DPU-hours.
+Q7 [1ztxl82l0un] A test job can wait a while to start and must be as cheap as possible. What should you use?
+  o1: Flex execution
+  o2: More workers
+  o3: G.8X workers
+  o4: A Python shell job for a 2 TB transformation
+  E: Flex runs on spare capacity at a lower price, with possibly longer start times.
+Q8 [inr324x4v3] A JSON field arrives as a number in some records and a string in others. Which Glue transform fixes this?
+  o1: ResolveChoice
+  o2: Relationalize
+  o3: DropNullFields
+  o4: SplitFields
+  E: ResolveChoice resolves columns with ambiguous types by casting or splitting them.
+Q9 [1ud8pcydn1m] Bookmarks are enabled, but a job still reprocesses all files. What is the most likely cause?
+  o1: The script never calls job.commit() or lacks transformation_ctx values
+  o2: The workers are too small
+  o3: The output is Parquet
+  o4: The job runs in a VPC
+  E: Without transformation_ctx and job.commit(), bookmark state is never saved.
+Q10 [1fmlkqf225p] Which DQDL rule checks that order_id never appears twice?
+  o1: IsUnique "order_id"
+  o2: IsComplete "order_id"
+  o3: RowCount > 0
+  o4: ColumnLength "order_id" = 10
+  E: IsUnique fails when any value repeats.
+Q11 [1ssytyxeig1] Bad rows must never reach the curated table, but good rows should still flow. Where should the check run?
+  o1: Inside the Glue ETL job with Evaluate Data Quality, routing failing rows to a quarantine location
+  o2: In a monthly report
+  o3: In the BI tool
+  o4: Nowhere; fix data in dashboards
+  E: Checking inside the job lets you split passing and failing rows before writing.
+Q12 [8p6x2hf2rh] Analysts need to profile a dataset and mask email addresses without writing code. Which service fits?
+  o1: AWS Glue DataBrew
+  o2: Amazon EMR
+  o3: AWS Lambda
+  o4: Amazon Kinesis
+  E: DataBrew offers visual profiling and PII masking transforms.
+Q13 [ik0w5dkp2i] The team wants to be alerted when a data quality run fails. What is the simplest path?
+  o1: Data quality results to EventBridge, rule → SNS topic
+  o2: Poll the console every hour
+  o3: Write a cron job on EC2
+  o4: Check CloudTrail
+  E: Glue Data Quality publishes results to EventBridge, which can notify SNS.
+Q14 [j3sh3gb14f] How does Athena on-demand pricing work?
+  o1: Per TB of data scanned, with a 10 MB minimum per query
+  o2: Per hour the service is enabled
+  o3: Per user per month
+  o4: Per table created
+  E: On-demand Athena charges by data scanned; DDL is free.
+Q15 [o0yb40mz9z] One team's careless queries scan many terabytes. How can you cap how much a single query may scan?
+  o1: A workgroup with a per-query data usage limit
+  o2: An S3 lifecycle rule
+  o3: A larger Glue crawler
+  o4: An IAM group
+  E: Workgroup data usage controls cancel queries that exceed the per-query limit.
+Q16 [917h4erdyr] A CTAS statement fails when writing 250 date partitions. Why?
+  o1: A single CTAS or INSERT INTO can write at most 100 partitions
+  o2: Athena can't write Parquet
+  o3: CTAS needs a crawler first
+  o4: Partitions must be numbers
+  E: Split the work into batches of up to 100 partitions.
+Q17 [1yb8aj9w6dh] Users must update and delete individual rows in a data lake table using SQL in Athena. What's needed?
+  o1: Store the table as Apache Iceberg
+  o2: Use CSV files
+  o3: Add more partitions
+  o4: Use a view
+  E: Athena supports UPDATE, DELETE and MERGE only on Iceberg tables.
+Q18 [2p7impqsh5] New partitions were written to S3 but an Athena query returns no rows for them. What is the likely fix?
+  o1: Register the partitions (MSCK REPAIR TABLE, ALTER TABLE ADD PARTITION, or projection)
+  o2: Restart Athena
+  o3: Convert the files to CSV
+  o4: Enable S3 versioning
+  E: Athena only reads partitions known to the catalog unless projection is used.
+Q19 [1xiqdm8g262] A nightly Glue job must read only the S3 files that arrived since its last successful run. What should you configure?
+  o1: Job bookmarks, with transformation_ctx on sources and job.commit() at the end
+  o2: A crawler that runs before the job
+  o3: Auto scaling
+  o4: A larger worker type
+  E: Bookmarks keep track of processed files and only move forward after a successful commit.
+  w1: Exactly what bookmarks are for.
+  w2: A crawler updates the catalog; it doesn't stop the job re-reading old files.
+  w3: Auto scaling changes worker count, not which files are read.
+  w4: More memory doesn't change which files are read.
+Q20 [96fnteec9c] Glue jobs that build monthly reports can start late and must cost as little as possible. Which option helps most?
+  o1: Run them with the Flex execution class
+  o2: Use G.8X workers
+  o3: Disable job bookmarks
+  o4: Use a Python shell job for the Spark logic
+  E: Flex uses spare capacity at a lower price; start times can be longer, which is fine here.
+  w1: Cheaper, and the delay doesn't matter.
+  w2: Bigger workers cost more per hour.
+  w3: Bookmarks don't affect price directly and would cause reprocessing.
+  w4: Python shell runs on one small machine and can't handle Spark-scale work.
+Q21 [1kzf91mg5b3] A Glue job reading 200,000 small JSON files spends most of its time scheduling tiny tasks. What is the best quick fix?
+  o1: Enable groupFiles with a suitable groupSize when reading
+  o2: Add more workers
+  o3: Switch to G.025X workers
+  o4: Turn on job bookmarks
+  E: Grouping combines many small files into larger read units, cutting task overhead. Long term, compact the files.
+  w1: Groups small files into larger tasks.
+  w2: More workers don't remove the per-file overhead.
+  w3: Smaller workers make it slower.
+  w4: Bookmarks don't change how files are grouped.
+Q22 [iw5v8riye3] Nested JSON order records contain an array of line items. Analysts want flat tables in Redshift. Which Glue transform does this?
+  o1: Relationalize
+  o2: ResolveChoice
+  o3: DropNullFields
+  o4: ApplyMapping alone
+  E: Relationalize flattens nested structures into a root table and child tables for arrays.
+  w1: Flattens nesting and arrays.
+  w2: Fixes mixed data types, not nesting.
+  w3: Removes empty fields only.
+  w4: Renames and casts, but doesn't flatten arrays into child tables.
+Q23 [by7pfluo26] Athena users query an events table partitioned by year, month, day and hour. New hours arrive constantly, and queries must see them without any registration step. What should you use?
+  o1: Partition projection on the table
+  o2: An hourly crawler
+  o3: MSCK REPAIR TABLE before every query
+  o4: Store everything in one folder
+  E: Projection calculates partition locations from configured ranges, so nothing needs registering.
+  w1: No registration, and faster planning for many partitions.
+  w2: Works but adds delay and cost, and data is invisible until it runs.
+  w3: Slow and adds a step to every query.
+  w4: Removes partition pruning entirely.
+Q24 [1e4izcnvdj0] A table has 80,000 partitions, and Spark jobs filtering on two partition columns spend minutes just listing partitions. What helps?
+  o1: Create a partition index on those columns in the Data Catalog
+  o2: Delete half the partitions
+  o3: Convert the data to CSV
+  o4: Run the crawler more often
+  E: Partition indexes let engines fetch only matching partitions from the catalog.
+  w1: Speeds up partition lookups for filtered queries.
+  w2: Destroys data.
+  w3: Format doesn't affect partition listing, and CSV is slower to scan.
+  w4: Crawling doesn't make lookups faster.
+Q25 [1dgz21ihohm] A crawler over s3://lake/sales/ created dozens of tiny tables instead of one partitioned table. What is the most likely cause?
+  o1: Files or folders have inconsistent schemas or layouts
+  o2: The crawler role is missing permissions
+  o3: The bucket isn't versioned
+  o4: The data is in Parquet
+  E: When schemas differ too much, crawlers create separate tables. Fix the layout or set the option to combine compatible schemas.
+  w1: Inconsistent schemas split tables.
+  w2: Missing permissions cause failures, not extra tables.
+  w3: Versioning doesn't affect crawling.
+  w4: Parquet is ideal for crawling.
+Q26 [1xgu9lr38xx] A daily batch must be blocked from the curated zone if more than 5% of emails are missing. Where should this be enforced?
+  o1: An Evaluate Data Quality step in the Glue job with a Completeness rule, failing the job or quarantining
+  o2: A monthly analyst review
+  o3: A QuickSight filter
+  o4: An S3 lifecycle rule
+  E: Checking in-pipeline stops bad data before it is written to the curated zone.
+  w1: Enforces the rule at write time.
+  w2: Far too late.
+  w3: Hides the problem in one dashboard only.
+  w4: Lifecycle rules move or delete objects by age.
+Q27 [2rh3aa827d] Row counts for a daily feed vary naturally by weekday, so a fixed threshold gives false alarms. How can you flag real drops?
+  o1: Glue Data Quality anomaly detection
+  o2: A RowCount rule with one fixed number
+  o3: Disable checks on Mondays
+  o4: CloudTrail data events
+  E: Anomaly detection learns normal patterns over time instead of using fixed thresholds.
+  w1: Learns the weekly pattern.
+  w2: A single fixed number causes the false alarms.
+  w3: Hides real problems.
+  w4: CloudTrail logs API calls, not data volumes.
+Q28 [lvqyyspbjw] Business analysts must clean a dataset and hash customer phone numbers with no code. Which service fits?
+  o1: AWS Glue DataBrew
+  o2: Amazon EMR
+  o3: AWS Glue Python shell
+  o4: Amazon Managed Service for Apache Flink
+  E: DataBrew provides visual recipes, including PII hashing and masking.
+  w1: No-code, with PII transforms.
+  w2: Needs code and cluster knowledge.
+  w3: Needs Python code.
+  w4: Stream processing with code or SQL.
+Q29 [2bzgsvf6a3v] Analysts' Athena queries are slow and costly. The data is gzipped CSV, one folder, and queries filter on event_date. Which TWO changes help most?
+  o1: Use CTAS to rewrite the data as Parquet
+  o2: Partition the new table by event_date
+  o3: Increase the workgroup's per-query limit
+  o4: Create a view over the CSV table
+  o5: Turn on S3 Transfer Acceleration
+  E: Columnar format plus partition pruning cuts data scanned dramatically.
+  w1: Columnar, compressed, splittable.
+  w2: Lets Athena skip other dates.
+  w3: Raises the cap but doesn't reduce scanning.
+  w4: A view runs the same query on the same CSV.
+  w5: Speeds uploads to S3, not queries.
+Q30 [1apkicg2zoz] The finance team must not run Athena queries that scan more than 50 GB each, and their results must be encrypted with a KMS key. What should you set up?
+  o1: A dedicated workgroup with a per-query data limit and SSE-KMS result encryption, restricted to finance with IAM
+  o2: A separate AWS account per analyst
+  o3: An S3 bucket policy only
+  o4: A Glue crawler schedule
+  E: Workgroups hold both data usage controls and result encryption settings.
+  w1: Both requirements in one place.
+  w2: Heavy overhead and still no scan limit.
+  w3: Doesn't limit query scans.
+  w4: Unrelated.
+Q31 [kd2t6pvrn6] An Athena CTAS that converts two years of daily data to Parquet fails with too many partitions. What should you do?
+  o1: Create the table for the first 100 days, then INSERT INTO in batches of at most 100 partitions
+  o2: Use CSV output
+  o3: Remove partitioning permanently
+  o4: Increase the query timeout
+  E: CTAS and INSERT INTO each write up to 100 partitions per query.
+  w1: Works within the limit.
+  w2: Format doesn't change the partition limit.
+  w3: Loses the benefit of partitioning.
+  w4: A timeout doesn't lift the partition limit.
+Q32 [nahn3j9l5a] A customer asks you to delete all records for one user from a lake table queried by Athena (a GDPR request). The table is plain Parquet. What is the best long-term design?
+  o1: Store the table as Iceberg so Athena can run DELETE
+  o2: Run DELETE on the Parquet table
+  o3: Lifecycle-expire the whole bucket
+  o4: Hide the user with a view
+  E: Iceberg supports row-level DELETE; plain Hive-style tables don't.
+  w1: Row-level deletes with ACID guarantees.
+  w2: Athena can't delete rows from plain Parquet tables.
+  w3: Deletes everyone's data.
+  w4: The data still exists.
+Q33 [20q5u887h4l] Analysts need one SQL query joining S3 order data with current stock levels in DynamoDB. What lets Athena do this?
+  o1: An Athena federated query using the DynamoDB data source connector
+  o2: Exporting DynamoDB to CSV every minute
+  o3: A crawler on DynamoDB, then joining in Excel
+  o4: Amazon Kinesis
+  E: Lambda-based connectors let Athena query other sources alongside S3 in one statement.
+  w1: Live join in SQL.
+  w2: Heavy and always out of date.
+  w3: Manual and not SQL.
+  w4: A streaming service, not a query engine.

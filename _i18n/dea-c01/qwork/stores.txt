@@ -1,0 +1,272 @@
+Q1 [2d3fz7p56wj] How many RCUs are needed for 10 strongly consistent reads per second of 6 KB items?
+  o1: 20
+  o2: 10
+  o3: 15
+  o4: 60
+  E: 6 KB rounds up to 8 KB = 2 RCUs per read; 10 × 2 = 20.
+Q2 [ov1g5vqnws] Users must query orders by status, which is not part of the table's key. The table already exists. What should you add?
+  o1: A global secondary index on status
+  o2: A local secondary index on status
+  o3: A Scan with a filter
+  o4: A second table updated by hand
+  E: GSIs can be added at any time with a different key.
+Q3 [s3d3o09a8f] How can expired session items be deleted automatically at no cost?
+  o1: Enable TTL on an expiry attribute
+  o2: Run a nightly Scan and delete
+  o3: Use DAX
+  o4: Use global tables
+  E: TTL deletes expired items without consuming write capacity.
+Q4 [1wo08joam0l] Analysts want to query a large DynamoDB table with Athena without affecting its performance. What is best?
+  o1: Export the table to S3 (from PITR) and query the export
+  o2: Run Scans from Athena every hour
+  o3: Increase the table's RCUs
+  o4: Use DAX
+  E: Export to S3 doesn't consume read capacity.
+Q5 [78jdf6oxxg] Which RDS feature provides automatic failover if an Availability Zone fails?
+  o1: Multi-AZ deployment
+  o2: Read replicas
+  o3: Automated backups
+  o4: RDS Proxy
+  E: Multi-AZ keeps a synchronous standby in another AZ.
+Q6 [2al4qnv6nbz] Heavy reporting queries slow down a production PostgreSQL database. What reduces the load with minimal change?
+  o1: Send reports to a read replica
+  o2: Enable Multi-AZ
+  o3: Use RDS Proxy
+  o4: Move to DynamoDB
+  E: Read replicas serve read-only traffic separately.
+Q7 [136ffb90gm4] Which service is best for full-text search and log analytics with dashboards?
+  o1: Amazon OpenSearch Service
+  o2: Amazon RDS
+  o3: Amazon Neptune
+  o4: Amazon Keyspaces
+  E: OpenSearch is built for search and log analytics.
+Q8 [wdmjnoxloy] A team needs a durable Redis-compatible in-memory primary database. Which service fits?
+  o1: Amazon MemoryDB
+  o2: Amazon ElastiCache Memcached
+  o3: Amazon S3
+  o4: Amazon Timestream
+  E: MemoryDB is durable with a Multi-AZ transaction log.
+Q9 [wzybzc0hpp] Which feature lets you query an Iceberg table as it looked yesterday?
+  o1: Time travel with FOR TIMESTAMP AS OF
+  o2: Partition projection
+  o3: S3 versioning on each file
+  o4: A Glue crawler
+  E: Iceberg keeps snapshots that can be queried by time or version.
+Q10 [2363qyboseg] A table receives frequent small updates from CDC and must write quickly. Which Iceberg mode fits?
+  o1: Merge-on-read
+  o2: Copy-on-write
+  o3: Neither; Iceberg can't update
+  o4: Interleaved
+  E: MoR writes delete files instead of rewriting data files.
+Q11 [29pp4zahk3t] What do S3 Tables provide automatically?
+  o1: Iceberg table maintenance such as compaction and snapshot management
+  o2: Relational joins in DynamoDB
+  o3: Free Athena queries
+  o4: Kinesis streams
+  E: Table buckets manage Iceberg maintenance for you.
+Q12 [29rj46ecep2] How does Iceberg make writes on S3 atomic?
+  o1: A commit swaps the catalog's pointer to a new metadata file
+  o2: It locks the S3 bucket
+  o3: It edits Parquet files in place
+  o4: It uses DynamoDB as storage
+  E: Readers see either the old or the new snapshot, never a mix.
+Q13 [19o9t9w4xox] What does an embedding represent?
+  o1: The meaning of text as a vector of numbers
+  o2: A compressed copy of a file
+  o3: An encryption key
+  o4: A database index on a column
+  E: Similar meanings produce nearby vectors.
+Q14 [1ugrse4a9yv] Which index type generally gives high recall and fast queries at the cost of more memory?
+  o1: HNSW
+  o2: IVF
+  o3: B-tree
+  o4: Bitmap
+  E: HNSW builds a multi-layer graph that is fast and accurate but memory-hungry.
+Q15 [p4lfikvdjh] A company wants a managed RAG solution that ingests documents from S3 and answers questions with citations. What should it use?
+  o1: Amazon Bedrock Knowledge Bases
+  o2: Amazon Kinesis
+  o3: AWS Glue DataBrew
+  o4: Amazon Neptune only
+  E: Knowledge Bases manage chunking, embedding, storage and retrieval.
+Q16 [xi6mqs4tgu] Which vector store is designed for very large vector sets at the lowest storage cost?
+  o1: Amazon S3 Vectors
+  o2: ElastiCache Memcached
+  o3: RDS for SQL Server
+  o4: Amazon SQS
+  E: S3 Vectors stores vectors in S3-backed vector buckets with sub-second queries.
+Q17 [9v1zmnoqak] Dashboards are slow and put load on the Redshift cluster every time they open. What Quick Sight feature helps?
+  o1: Import the dataset into SPICE with scheduled refresh
+  o2: Direct query
+  o3: Embedded analytics
+  o4: Row-level security
+  E: SPICE serves dashboards from in-memory storage.
+Q18 [27ckyveyk90] Regional managers must see only their own region in a shared Quick Sight dashboard. What should you configure?
+  o1: Row-level security rules on the dataset
+  o2: A separate dashboard per manager
+  o3: Column-level security
+  o4: SPICE refresh
+  E: RLS filters rows per user or group.
+Q19 [1anq4een245] Which service provides one environment for SQL analytics, Spark, notebooks, ML and GenAI with shared projects?
+  o1: Amazon SageMaker Unified Studio
+  o2: Amazon Athena
+  o3: AWS Glue DataBrew
+  o4: Amazon Kendra
+  E: Unified Studio brings these tools together.
+Q20 [666ykpeypp] A Quick Sight dashboard on Athena fails with access denied. What is a likely cause?
+  o1: The Quick Sight service role lacks permission to the S3 data or results bucket
+  o2: SPICE is full
+  o3: The dashboard is embedded
+  o4: Row-level security is off
+  E: Quick Sight needs access to Athena, the data and the results location.
+Q21 [2btv3eoo1n0] A mobile game stores player state that must be read and written in single-digit milliseconds by millions of players, with no servers to manage. What should be used?
+  o1: Amazon DynamoDB
+  o2: Amazon Redshift
+  o3: Amazon S3 with Athena
+  o4: Amazon RDS for Oracle
+  E: DynamoDB is serverless key-value storage with consistent low latency at scale.
+  w1: Fits perfectly.
+  w2: A warehouse for analytics, not per-player lookups.
+  w3: Seconds, not milliseconds.
+  w4: Needs instance management and won't scale as easily.
+Q22 [15ajlwuxt98] A DynamoDB table keyed on order_id must also support queries by customer_email. The table already exists in production. What is best?
+  o1: Create a GSI with customer_email as partition key
+  o2: Create an LSI on customer_email
+  o3: Scan with a filter expression
+  o4: Rebuild the table with a new key
+  E: GSIs can be added to existing tables with any key.
+  w1: Correct.
+  w2: LSIs must be created with the table and share its partition key.
+  w3: Reads the whole table each time.
+  w4: Disruptive and unnecessary.
+Q23 [1iwqfdwyvlh] A DynamoDB table is throttled even though overall consumed capacity is well below the provisioned amount. Most writes use the partition key value 'GLOBAL'. What is the fix?
+  o1: Redesign the key to spread writes (for example add a random suffix, write sharding)
+  o2: Increase provisioned WCUs
+  o3: Add DAX
+  o4: Enable TTL
+  E: A single hot key value overloads one partition.
+  w1: Fixes the hot partition.
+  w2: Capacity is spread across partitions; the hot one still throttles.
+  w3: DAX caches reads, not writes.
+  w4: Unrelated.
+Q24 [1x97xzkpnf6] Every change to a DynamoDB orders table must be pushed to a Lambda function that updates a search index. What should you enable?
+  o1: DynamoDB Streams with a Lambda trigger
+  o2: TTL
+  o3: Global tables
+  o4: PITR
+  E: Streams deliver item-level changes to Lambda.
+  w1: Exactly this.
+  w2: Deletes expired items only.
+  w3: Replicates across Regions.
+  w4: For backups.
+Q25 [lv0q6z01y0] Analysts need weekly analysis of a 3 TB DynamoDB table in Athena without consuming table capacity. What should you do?
+  o1: Use DynamoDB export to S3 (incremental exports) and query with Athena
+  o2: Run Athena federated query Scans weekly
+  o3: Increase RCUs and Scan
+  o4: Copy items with a Lambda function
+  E: Exports read from PITR backups, not table capacity.
+  w1: No impact on the table.
+  w2: Scans consume capacity.
+  w3: Costly and impacts the table.
+  w4: Slow and consumes capacity.
+Q26 [29yfj0dy2ot] A reporting tool runs heavy queries against a production Aurora PostgreSQL database, slowing the application. What is the simplest fix?
+  o1: Add an Aurora read replica and point the reporting tool at the reader endpoint
+  o2: Enable Multi-AZ on RDS
+  o3: Increase the backup retention
+  o4: Use DAX
+  E: Aurora replicas serve read traffic from shared storage.
+  w1: Offloads reads.
+  w2: Standby doesn't serve reads.
+  w3: Unrelated.
+  w4: DAX is for DynamoDB.
+Q27 [a2lw78c7oo] Application logs must be searchable by keyword within seconds, with dashboards, and older logs kept cheaply. What should be used?
+  o1: Amazon OpenSearch Service with hot and UltraWarm/cold tiers
+  o2: Amazon RDS
+  o3: Amazon DynamoDB
+  o4: Amazon Neptune
+  E: OpenSearch handles full-text search and log analytics, with cheaper warm and cold storage.
+  w1: Built for this.
+  w2: Not for full-text log search at scale.
+  w3: No full-text search.
+  w4: A graph database.
+Q28 [18xen2wuufx] A data lake table on S3 must support GDPR deletions of individual customers, concurrent writers and queries of past versions. Which TWO choices fit?
+  o1: Store the table in Apache Iceberg format
+  o2: Use Athena or Spark MERGE/DELETE and time travel on it
+  o3: Keep plain CSV files and rewrite whole folders manually
+  o4: Turn on S3 versioning only
+  o5: Use DynamoDB TTL
+  E: Iceberg gives ACID writes, row-level deletes and time travel.
+  w1: Provides the guarantees.
+  w2: The engines' Iceberg support performs the work.
+  w3: Error-prone and not concurrent-safe.
+  w4: Versions files, not table rows.
+  w5: Unrelated.
+Q29 [ptr7o69mty] Queries on an Iceberg table that receives streaming updates every minute are getting slower each day. What maintenance is most likely missing?
+  o1: Compaction of small and delete files (or automatic compaction / S3 Tables)
+  o2: Adding more partitions
+  o3: Turning on S3 Transfer Acceleration
+  o4: Increasing Athena's workgroup limit
+  E: Frequent small writes create many small files and delete files; compaction rewrites them.
+  w1: Fixes the small-files problem.
+  w2: Usually makes it worse.
+  w3: Upload speed only.
+  w4: Doesn't make queries faster.
+Q30 [m6pt1m01o1] A team wants managed Iceberg tables with automatic compaction and snapshot clean-up, queryable from Athena and Redshift, with the least operational effort. What should they use?
+  o1: Amazon S3 Tables (table buckets) integrated with the Glue Data Catalog
+  o2: General purpose S3 bucket with Parquet folders
+  o3: DynamoDB
+  o4: EMR HDFS
+  E: S3 Tables manage Iceberg maintenance automatically.
+  w1: Managed Iceberg.
+  w2: No table format or maintenance.
+  w3: Not a lake table format.
+  w4: Ephemeral and self-managed.
+Q31 [1nfe5h4jddv] An internal assistant must answer employee questions from 200,000 policy documents in S3, citing sources, with minimal custom code. What should you build?
+  o1: An Amazon Bedrock Knowledge Base on the S3 documents, used through RetrieveAndGenerate
+  o2: Fine-tune a model on all the documents every day
+  o3: Athena SQL over the PDFs
+  o4: A Kendra index only, without a model
+  E: Knowledge Bases provide managed RAG with citations.
+  w1: Managed RAG.
+  w2: Costly, slow to update and no citations.
+  w3: Athena doesn't read PDFs meaningfully.
+  w4: Search without generated answers.
+Q32 [10qc2z96t8a] A RAG system will store 2 billion embeddings. Queries are infrequent, sub-second latency is acceptable, and storage cost must be as low as possible. Which vector store fits best?
+  o1: Amazon S3 Vectors
+  o2: MemoryDB
+  o3: OpenSearch provisioned with memory-optimised nodes
+  o4: ElastiCache
+  E: S3 Vectors is built for large, cost-sensitive vector sets.
+  w1: Lowest cost at scale.
+  w2: In-memory: expensive at this size.
+  w3: Costly to keep running.
+  w4: A cache, not a durable vector store.
+Q33 [1quqe2yqoh7] A vector index must give the highest recall with low query latency, and enough memory is available. Which index type should be chosen?
+  o1: HNSW
+  o2: IVF with one probe
+  o3: Flat scan of all vectors
+  o4: B-tree
+  E: HNSW offers high recall and fast queries at the cost of memory.
+  w1: Best recall/latency.
+  w2: Low recall.
+  w3: Exact but slow at scale.
+  w4: Not for vectors.
+Q34 [11fhh5d7yqu] Documents fed into a Knowledge Base contain customer phone numbers and emails, which must never appear in answers. What should the data engineer do? (Choose the BEST answer.)
+  o1: Detect and redact PII before ingestion (for example with Comprehend or Glue sensitive data detection) and apply Bedrock Guardrails PII filters
+  o2: Rely on the model to avoid them
+  o3: Use a larger embedding dimension
+  o4: Store vectors in a different Region
+  E: Clean the source and add guardrails as a second line of defence.
+  w1: Defence in depth.
+  w2: Not reliable.
+  w3: Unrelated.
+  w4: Unrelated.
+Q35 [1cn25olg9fv] Business users complain that Quick Sight dashboards on Athena are slow and Athena costs are rising because every view runs a query. Data changes daily. What should you do?
+  o1: Import the datasets into SPICE with a daily scheduled refresh
+  o2: Switch to direct query
+  o3: Add more Athena workgroups
+  o4: Turn off row-level security
+  E: SPICE serves dashboards from memory and queries Athena once per refresh.
+  w1: Faster and cheaper.
+  w2: The current problem.
+  w3: No effect on cost.
+  w4: Security, not speed.

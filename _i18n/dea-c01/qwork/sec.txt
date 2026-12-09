@@ -1,0 +1,270 @@
+Q1 [9qhkcxnzo4] Analysts may see all columns of the customers table except email and phone. How should you enforce this for Athena and Redshift Spectrum?
+  o1: Lake Formation column-level grant (or data filter) excluding those columns
+  o2: An S3 bucket policy
+  o3: A separate copy of the table
+  o4: CloudTrail
+  E: Lake Formation enforces column restrictions in integrated engines.
+Q2 [sy402k2r9i] Permissions must be managed for 2,000 tables based on sensitivity. What scales best?
+  o1: LF-Tags with tag-based grants
+  o2: Individual grants on each table
+  o3: One IAM policy per table
+  o4: S3 ACLs
+  E: Grant on tag expressions; new tables inherit access through their tags.
+Q3 [dr3ld0dxdv] How does another account query your Lake Formation tables without copying data?
+  o1: Cross-account grant; the consumer creates a resource link and grants it locally
+  o2: Export to CSV and email
+  o3: S3 replication
+  o4: Share the root user
+  E: Resource links point to shared catalog objects.
+Q4 [1dvd35pw2h6] After setting Lake Formation grants, users still see all data. What is the likely cause?
+  o1: IAMAllowedPrincipals still has permissions on the resources
+  o2: CloudTrail is disabled
+  o3: The table is Parquet
+  o4: The bucket is versioned
+  E: Remove the IAMAllowedPrincipals default to enforce Lake Formation.
+Q5 [4hyhp4c3ba] What is required for account B to decrypt S3 objects encrypted with a customer managed key in account A?
+  o1: The key policy in A allows B, and B's IAM policy allows kms:Decrypt on the key
+  o2: Only a bucket policy
+  o3: Only B's IAM policy
+  o4: Nothing; KMS keys are public
+  E: Both the key policy and the caller's IAM permissions must allow it.
+Q6 [1u0k1h5tdi9] An S3 workload with millions of objects hits KMS request limits. What reduces KMS calls?
+  o1: Enable S3 Bucket Keys
+  o2: Switch to SSE-C
+  o3: Disable versioning
+  o4: Use multipart upload
+  E: Bucket Keys cut KMS requests dramatically.
+Q7 [25le80ty1dw] How do you force all requests to a bucket to use HTTPS?
+  o1: Bucket policy denying requests where aws:SecureTransport is false
+  o2: Enable default encryption
+  o3: Use SSE-KMS
+  o4: Enable Object Lock
+  E: The aws:SecureTransport condition key identifies non-TLS requests.
+Q8 [1dq7ikcqv2d] In envelope encryption, what is stored with the encrypted object?
+  o1: The encrypted data key
+  o2: The plaintext data key
+  o3: The KMS key material
+  o4: Nothing
+  E: Only the encrypted data key is stored; KMS decrypts it when needed.
+Q9 [9ee6fz8wx2] A Redshift password used by Glue jobs must rotate automatically every 30 days. What should you use?
+  o1: AWS Secrets Manager with rotation
+  o2: Parameter Store standard parameter
+  o3: Environment variables
+  o4: A text file in S3
+  E: Secrets Manager rotates Redshift credentials with a built-in function.
+Q10 [nzqrvu94ff] Which service discovers sensitive data such as passport numbers across S3 buckets?
+  o1: Amazon Macie
+  o2: AWS Config
+  o3: Amazon Inspector
+  o4: AWS Shield
+  E: Macie scans S3 for sensitive data.
+Q11 [1aflawrpfyo] Analysts must join tables on email without ever seeing real email addresses. What technique fits?
+  o1: Hash the email with a secret salt consistently
+  o2: Mask all but the domain randomly per row
+  o3: Delete the column
+  o4: Encrypt with a different key per row
+  E: Consistent hashing preserves joinability while hiding the value.
+Q12 [pm72i3okou] Which is the cheapest place to keep non-rotating configuration values, some encrypted?
+  o1: Systems Manager Parameter Store
+  o2: Secrets Manager
+  o3: DynamoDB
+  o4: CloudHSM
+  E: Standard parameters are free; SecureString uses KMS.
+Q13 [14fz8upf5ad] An object was deleted from an S3 bucket. CloudTrail Event history shows nothing. Why?
+  o1: S3 object-level actions are data events, which are not recorded by default
+  o2: CloudTrail only covers EC2
+  o3: The bucket isn't versioned
+  o4: Event history is disabled
+  E: Enable data events on a trail or event data store to capture object-level actions.
+Q14 [2g9ocxuq7gl] Which service continuously checks that every S3 bucket has encryption enabled and can fix non-compliant buckets?
+  o1: AWS Config rules with remediation
+  o2: CloudTrail Insights
+  o3: Amazon Macie
+  o4: CloudWatch Logs
+  E: Config evaluates resource configuration against rules.
+Q15 [1jjttssv3zg] How can you alarm on the word ERROR appearing in a Glue job's logs?
+  o1: Create a metric filter on the log group and an alarm on that metric
+  o2: Use AWS Config
+  o3: Use CloudTrail Lake
+  o4: Use Macie
+  E: Metric filters turn log patterns into metrics.
+Q16 [2djkaoy0s2i] Which CloudTrail feature proves log files weren't modified after delivery?
+  o1: Log file integrity validation
+  o2: Insights
+  o3: Event history
+  o4: Data events
+  E: Validation uses digest files with hashes and signatures.
+Q17 [23tnvgot2bu] Business analysts need to search for datasets by business terms and request access that the owner approves. Which service fits?
+  o1: Amazon SageMaker Catalog (DataZone)
+  o2: AWS Glue crawlers
+  o3: Amazon Macie
+  o4: AWS Config
+  E: SageMaker Catalog provides discovery, subscription and approval workflows.
+Q18 [7d4dswxbw4] What happens when a subscription request in SageMaker Catalog is approved?
+  o1: Grants are applied automatically, for example in Lake Formation
+  o2: The data is emailed to the requester
+  o3: A new copy of the table is made
+  o4: Nothing; access must be set manually
+  E: Subscription fulfilment manages the underlying permissions.
+Q19 [ahh95d8ldr] In a data mesh, who owns each dataset?
+  o1: The domain team that produces and understands it
+  o2: One central data team only
+  o3: The cloud provider
+  o4: Every consumer
+  E: Domains own data products; governance is federated.
+Q20 [1kg2ypzx102] Which catalog do Athena and Spark read table schemas from?
+  o1: The Glue Data Catalog
+  o2: SageMaker Catalog business glossary
+  o3: CloudTrail
+  o4: Macie
+  E: The technical metadata lives in the Glue Data Catalog.
+Q21 [2e1hsx3dcau] Data scientists using Athena must see the customers table without the ssn column, and only rows for the EU. Engineers using EMR must see everything. What is the least-effort way to enforce this consistently?
+  o1: Lake Formation data filter (row filter + column exclusion) granted to the data scientists, full grant to engineers
+  o2: Maintain two copies of the table
+  o3: Separate buckets with bucket policies
+  o4: A view in Athena only
+  E: Lake Formation enforces the same rules across integrated engines.
+  w1: Central, consistent and no copies.
+  w2: Duplicate data and pipelines.
+  w3: Can't filter rows or columns inside files.
+  w4: Doesn't protect access through other engines or S3.
+Q22 [184kz9ldbt6] A company has 3,000 catalog tables. Access should depend on a sensitivity classification (public, internal, pii). What is the most scalable approach?
+  o1: Assign LF-Tags for sensitivity and grant permissions on tag expressions
+  o2: Grant each table individually
+  o3: Write an IAM policy per table
+  o4: Use S3 object tags only
+  E: LF-TBAC scales: new tables get access via their tags.
+  w1: Scales with tags.
+  w2: Unmanageable.
+  w3: Unmanageable and not fine-grained.
+  w4: Not enforced by Lake Formation engines.
+Q23 [1p7z2d1tbtg] A central account shares a Lake Formation table with a consumer account. Consumer analysts can't see it in Athena. The consumer admin has accepted the share. What is missing?
+  o1: A resource link in the consumer catalog and a grant on it (and the shared table) to the analysts
+  o2: A copy of the data
+  o3: An S3 bucket ACL
+  o4: A new KMS key
+  E: Consumers access shared tables through resource links granted locally.
+  w1: Completes the setup.
+  w2: Unnecessary.
+  w3: ACLs aren't the mechanism.
+  w4: Not the cause here.
+Q24 [fw7qvopvs] After enabling Lake Formation, column restrictions aren't being applied for some users. What should you check first?
+  o1: Whether IAMAllowedPrincipals still has permissions on the database or tables
+  o2: Whether S3 versioning is on
+  o3: Whether the data is compressed
+  o4: The Athena engine version
+  E: IAMAllowedPrincipals grants bypass Lake Formation fine-grained control.
+  w1: The usual cause.
+  w2: Unrelated.
+  w3: Unrelated.
+  w4: Unrelated.
+Q25 [1hzwt6dv293] Compliance requires that every decryption of lake data is auditable and that the security team can revoke access to the key. Which S3 encryption should be used?
+  o1: SSE-KMS with a customer managed key
+  o2: SSE-S3
+  o3: SSE-C
+  o4: No encryption with strict bucket policy
+  E: KMS usage is logged in CloudTrail and controlled by the key policy.
+  w1: Audit and control.
+  w2: No per-use audit or key control.
+  w3: Customer must manage keys; no KMS audit.
+  w4: Fails the requirement.
+Q26 [1vebl8bcsva] An analytics account's Glue job gets AccessDenied reading objects in another account's bucket. The bucket policy allows the job's role. Objects use SSE-KMS with the owner's customer managed key. What fixes it?
+  o1: Allow the role in the key policy (kms:Decrypt) and add kms:Decrypt for that key to the role's IAM policy
+  o2: Make the bucket public
+  o3: Switch the job to Python shell
+  o4: Add a Glue crawler
+  E: Cross-account KMS needs both the key policy and IAM permission.
+  w1: Both sides of KMS access.
+  w2: Dangerous and still fails on KMS.
+  w3: Unrelated.
+  w4: Unrelated.
+Q27 [1okrn4w3spy] Writing millions of small objects with SSE-KMS causes ThrottlingException from KMS and high KMS cost. What should you do?
+  o1: Enable S3 Bucket Keys on the bucket
+  o2: Switch to SSE-C
+  o3: Use DSSE-KMS
+  o4: Increase Lambda memory
+  E: Bucket Keys reduce KMS requests by up to 99%.
+  w1: Fewer KMS calls.
+  w2: You must then manage keys yourself.
+  w3: Two layers: more KMS work.
+  w4: Unrelated.
+Q28 [b75b9i69n2] Security wants to block any upload to a bucket that isn't encrypted with a specific KMS key, and any non-HTTPS access. What should you add?
+  o1: Bucket policy with Deny statements on s3:x-amz-server-side-encryption-aws-kms-key-id mismatch and aws:SecureTransport false
+  o2: AWS Config rule only
+  o3: Macie
+  o4: CloudTrail data events
+  E: Bucket policy denies enforce the rules at request time.
+  w1: Prevents violations.
+  w2: Detects after the fact.
+  w3: Finds sensitive data, doesn't block uploads.
+  w4: Records, doesn't block.
+Q29 [90ypdjwy9c] Glue jobs connect to an RDS database. The password must not appear in scripts and must rotate monthly. What should be used?
+  o1: Secrets Manager secret with rotation, referenced by the Glue connection
+  o2: Parameter Store standard parameter
+  o3: Job parameters in plain text
+  o4: Environment variables in the script
+  E: Secrets Manager stores and rotates database credentials; Glue connections can use it.
+  w1: Secure and rotated.
+  w2: No rotation.
+  w3: Visible in console and logs.
+  w4: Stored in code.
+Q30 [1zm8l3yf7jb] The company must find out which of 400 S3 buckets contain personal data such as passport numbers, and be alerted when new findings appear. What should it use?
+  o1: Amazon Macie automated sensitive data discovery, with findings to EventBridge
+  o2: AWS Config
+  o3: Glue crawlers
+  o4: IAM Access Analyzer
+  E: Macie discovers sensitive data in S3 and publishes findings.
+  w1: Built for this.
+  w2: Checks configuration, not contents.
+  w3: Infers schemas, not sensitivity.
+  w4: Finds external access, not PII.
+Q31 [2a1fungm3wm] A dataset shared with analysts contains customer emails. Analysts need to count distinct customers and join datasets on email, but must not see real addresses. What should the ETL do?
+  o1: Replace email with a salted hash (consistent across datasets)
+  o2: Drop the email column
+  o3: Mask emails randomly per row
+  o4: Encrypt with a new random key per run
+  E: Consistent hashing keeps joins and distinct counts working.
+  w1: Hidden but joinable.
+  w2: Can't join or count.
+  w3: Breaks joins.
+  w4: Values change between runs; joins break.
+Q32 [ls0q0p12ng] An auditor asks who changed a bucket policy two months ago. Where is the answer?
+  o1: CloudTrail management events (trail in S3 or CloudTrail Lake), or Config history for the bucket
+  o2: CloudWatch metrics
+  o3: Macie findings
+  o4: S3 server access logs only
+  E: CloudTrail records PutBucketPolicy calls; Config shows the configuration over time.
+  w1: Shows who and when.
+  w2: No API history.
+  w3: Sensitive data only.
+  w4: May not include the caller identity in useful form and must be enabled beforehand.
+Q33 [qyy7li7w3o] The team must know when any S3 bucket in the organization becomes unencrypted or public, and fix it automatically. What fits best?
+  o1: AWS Config managed rules with automatic remediation, aggregated across accounts
+  o2: CloudTrail Event history
+  o3: Athena queries once a month
+  o4: Lambda polling every bucket hourly
+  E: Config evaluates continuously and can remediate.
+  w1: Continuous compliance and fixes.
+  w2: No compliance checks.
+  w3: Too slow.
+  w4: Custom code that Config replaces.
+Q34 [1wmkrqrxgkz] A Glue job should alert the team if the word 'DataQualityFailure' appears in its logs. What is the simplest solution?
+  o1: CloudWatch Logs metric filter on the job's log group with an alarm to SNS
+  o2: AWS Config rule
+  o3: CloudTrail Insights
+  o4: Macie custom identifier
+  E: Metric filters turn log patterns into alarmable metrics.
+  w1: Simple and direct.
+  w2: Not for log content.
+  w3: For API anomalies.
+  w4: For S3 content.
+Q35 [9qxm0n1op7] Several business units must discover each other's datasets in business terms, request access, and have approved requests turn into Lake Formation grants automatically. What should be used?
+  o1: Amazon SageMaker Catalog (DataZone) with subscription workflows
+  o2: A shared spreadsheet of tables
+  o3: Glue crawlers
+  o4: IAM Identity Center only
+  E: SageMaker Catalog provides discovery, approval and automatic fulfilment.
+  w1: Purpose-built.
+  w2: Manual and error-prone.
+  w3: Technical metadata only.
+  w4: Identity, not catalog or access workflow.

@@ -1,0 +1,273 @@
+Q1 [1vrzzwc13ml] What is the maximum run time of a Lambda function?
+  o1: 15 minutes
+  o2: 5 minutes
+  o3: 1 hour
+  o4: Unlimited
+  E: Lambda functions time out at 15 minutes at most.
+Q2 [29tfggrs2qq] A Lambda function writing to RDS opens too many connections during spikes. Which TWO help?
+  o1: Set reserved concurrency to cap parallel copies
+  o2: Use RDS Proxy to pool connections
+  o3: Increase the function's memory
+  o4: Use a larger /tmp
+  o5: Switch to asynchronous invocation
+  E: Capping concurrency limits connections; RDS Proxy pools and reuses them.
+Q3 [1a7mjphvk2u] Which feature removes cold-start delay for a latency-sensitive function?
+  o1: Provisioned concurrency
+  o2: Reserved concurrency
+  o3: Layers
+  o4: Destinations
+  E: Provisioned concurrency keeps environments initialised.
+Q4 [cpjndc6jvn] A VPC-attached Lambda function times out when reading from S3. The VPC has no NAT gateway. What is the cheapest fix?
+  o1: Add an S3 gateway VPC endpoint
+  o2: Increase the timeout
+  o3: Give the function more memory
+  o4: Remove the IAM role
+  E: A gateway endpoint gives private, free access to S3 from the VPC.
+Q5 [fnomno9s06] Which EMR node type is the safest choice for Spot Instances?
+  o1: Task nodes
+  o2: Primary node
+  o3: Core nodes
+  o4: All nodes equally
+  E: Task nodes hold no HDFS data, so losing them only means retrying tasks.
+Q6 [1vynqocrnr3] A nightly Spark job runs for 2 hours on a cluster that stays up all day. How can you cut cost most?
+  o1: Use a transient cluster that terminates after the job, with data in S3
+  o2: Add more core nodes
+  o3: Store output in HDFS
+  o4: Use a larger primary node
+  E: Paying only while the job runs removes 22 idle hours.
+Q7 [viwmbcnbx8] Which option runs open-source Spark jobs without managing any cluster?
+  o1: EMR Serverless
+  o2: EMR on EC2
+  o3: EMR on EKS
+  o4: Amazon RDS
+  E: EMR Serverless provisions and scales capacity automatically.
+Q8 [nlvvndnzxf] Where should an EMR job write results that must survive cluster termination?
+  o1: Amazon S3
+  o2: HDFS on core nodes
+  o3: The primary node's disk
+  o4: Instance store on task nodes
+  E: S3 is durable and independent of the cluster.
+Q9 [ae1ygzef9l] A workflow must wait until a Glue job finishes before loading Redshift. Which integration pattern should the Task state use?
+  o1: Run a job (.sync)
+  o2: Request-response
+  o3: Wait for callback
+  o4: A Wait state of 1 hour
+  E: .sync makes Step Functions wait for the job to complete.
+Q10 [tpdprzx3ha] Which workflow type fits an ETL pipeline that runs for 3 hours and must never run a step twice?
+  o1: Standard
+  o2: Express
+  o3: Either; they are identical
+  o4: Neither
+  E: Standard workflows run up to a year with exactly-once semantics.
+Q11 [incv1oa16a] How do you process 500,000 S3 objects in parallel with a Lambda function using Step Functions?
+  o1: Distributed Map over the S3 prefix
+  o2: A Parallel state with 500,000 branches
+  o3: A Choice state
+  o4: A Wait state
+  E: Distributed Map handles very large datasets with up to 10,000 concurrent child executions.
+Q12 [2gdlsz2enfs] Which field makes a Task state try again automatically after a temporary failure?
+  o1: Retry
+  o2: Catch
+  o3: Next
+  o4: ResultPath
+  E: Retry defines errors, intervals, attempts and backoff; Catch handles errors after retries.
+Q13 [p8mlz6s83j] A team has 200 Airflow DAGs on-premises and wants to run them on AWS with minimal changes. What should it use?
+  o1: Amazon MWAA
+  o2: AWS Step Functions
+  o3: Glue workflows
+  o4: EventBridge Scheduler
+  E: MWAA runs Apache Airflow, so existing DAGs keep working.
+Q14 [2f720fhxddy] One order event must be processed independently by billing, analytics and email systems. What is the best pattern?
+  o1: SNS topic with an SQS queue per consumer
+  o2: One SQS queue shared by all three
+  o3: Three separate API calls from the producer
+  o4: A single Lambda doing everything
+  E: SNS fan-out gives each consumer its own durable queue.
+Q15 [26vyn0xmkv7] Messages in an SQS queue are processed twice. Processing takes about 2 minutes. What is the likely cause?
+  o1: The visibility timeout is shorter than the processing time
+  o2: Long polling is enabled
+  o3: The queue is FIFO
+  o4: The retention period is too long
+  E: If the message isn't deleted before the timeout ends, it becomes visible again.
+Q16 [3ldb5lu1c4] Events for each customer must be processed in order, but different customers can be processed in parallel. What should you use?
+  o1: SQS FIFO queue with message group ID = customer ID
+  o2: SQS standard queue
+  o3: SNS standard topic
+  o4: A delay queue
+  E: FIFO keeps order within each message group while groups run in parallel.
+Q17 [1a3qho7eayn] What lets you preview the changes a CloudFormation update will make?
+  o1: A change set
+  o2: Drift detection
+  o3: A StackSet
+  o4: An output
+  E: Change sets show additions, modifications and replacements before execution.
+Q18 [10eo4svtqlr] A data bucket must not be deleted if its stack is deleted. What should you set?
+  o1: DeletionPolicy: Retain
+  o2: A stack output
+  o3: A parameter
+  o4: Termination protection on the Glue job
+  E: DeletionPolicy Retain keeps the resource when the stack goes.
+Q19 [1sylau4npdl] Developers want to define infrastructure in Python with loops and reusable components. Which tool fits?
+  o1: AWS CDK
+  o2: AWS SAM
+  o3: CloudFormation JSON by hand
+  o4: AWS Config
+  E: CDK uses programming languages and synthesises CloudFormation.
+Q20 [yzhpilc78m] Someone changed a Glue job's settings in the console. How can you find resources that no longer match the template?
+  o1: CloudFormation drift detection
+  o2: Change sets
+  o3: CloudTrail Lake only
+  o4: Trusted Advisor
+  E: Drift detection compares actual configuration with the template.
+Q21 [1re8b1j3byc] Small CSV files (under 5 MB) land in S3 a few hundred times a day. Each must be validated and converted to JSON within a minute. Which is the most cost-effective option?
+  o1: S3 event → Lambda function
+  o2: A long-running EMR cluster
+  o3: A Glue Spark job every minute
+  o4: An EC2 instance polling the bucket
+  E: Lambda runs per file, quickly, and costs nothing when idle.
+  w1: Event-driven and pay-per-use.
+  w2: Expensive idle cluster.
+  w3: Spark start-up and per-run minimums are wasteful for tiny files.
+  w4: Pays for idle time and needs management.
+Q22 [1v16k70r5os] A Spark job on EMR runs 4 hours nightly. Most of the cluster is used only for computation. How can the team reduce cost most while keeping the job reliable?
+  o1: Use On-Demand primary and core nodes and Spot task nodes in an instance fleet, on a transient cluster
+  o2: Run all nodes on Spot including the primary
+  o3: Keep the cluster running all day for faster starts
+  o4: Move output to HDFS
+  E: Spot task nodes and terminating after the job give big savings safely.
+  w1: Cheap and safe.
+  w2: Losing the primary node kills the cluster.
+  w3: Pays for 20 idle hours.
+  w4: HDFS disappears with the cluster.
+Q23 [21xj9m8cisr] A data science team wants to run open-source Spark jobs with custom libraries, without managing clusters, and start quickly. What should they use?
+  o1: EMR Serverless with pre-initialised capacity
+  o2: EMR on EC2 with long-running cluster
+  o3: Lambda
+  o4: Redshift
+  E: EMR Serverless removes cluster management; pre-initialised workers start fast.
+  w1: Serverless and quick to start.
+  w2: Cluster to manage.
+  w3: 15-minute limit and not for Spark.
+  w4: A warehouse, not Spark.
+Q24 [uxg3vmpqus] A Step Functions workflow runs a Glue job, then a Redshift load. The load starts before the Glue job finishes. What is the fix?
+  o1: Use the glue:startJobRun.sync integration
+  o2: Add a Wait state of 10 minutes
+  o3: Use an Express workflow
+  o4: Add a Choice state
+  E: .sync waits for job completion.
+  w1: Correct pattern.
+  w2: Fragile guess at duration.
+  w3: Express doesn't support .sync for long jobs and caps at 5 minutes.
+  w4: Doesn't wait.
+Q25 [1m8btudznyk] A nightly pipeline sometimes fails because a source API is briefly unavailable. Engineers want automatic retries with growing delays and an alert only if all retries fail. Which TWO Step Functions features do this?
+  o1: Retry with IntervalSeconds, MaxAttempts and BackoffRate
+  o2: Catch that routes to an SNS notification
+  o3: A Map state
+  o4: An Express workflow
+  o5: A Pass state
+  E: Retry handles transient failures; Catch handles final failure.
+  w1: Exponential backoff retries.
+  w2: Alerts after retries are exhausted.
+  w3: For iterating items.
+  w4: Changes semantics, not error handling.
+  w5: Just passes data.
+Q26 [aq44vwnxun] An approval from a data steward is required before a dataset is published, which can take days. How should the workflow wait?
+  o1: Standard workflow with a .waitForTaskToken task that sends the token to the steward's approval app
+  o2: Express workflow with a Wait state
+  o3: A Lambda that sleeps until approval
+  o4: A cron job checking a database
+  E: The callback pattern pauses until the token is returned; Standard workflows can wait up to a year.
+  w1: Designed for human approval.
+  w2: Express ends after 5 minutes.
+  w3: Lambda stops after 15 minutes.
+  w4: Fragile and needs infrastructure.
+Q27 [1p5qe2epgcb] A company must process 3 million small JSON files in S3 with a Lambda function, as fast as possible, and track failures. What should it use?
+  o1: Step Functions Distributed Map over the S3 prefix
+  o2: One Lambda that loops over all files
+  o3: A Parallel state with fixed branches
+  o4: An SQS FIFO queue
+  E: Distributed Map fans out up to 10,000 parallel children and reports failures.
+  w1: Massive parallelism with tracking.
+  w2: 15-minute limit.
+  w3: Fixed number of branches.
+  w4: Ordering limits throughput.
+Q28 [yk7z6p0u27] A team already maintains 150 Airflow DAGs with complex cross-DAG dependencies. They want a managed service on AWS. What should they choose?
+  o1: Amazon MWAA
+  o2: Glue workflows
+  o3: EventBridge Scheduler
+  o4: AWS Batch
+  E: MWAA runs Airflow, keeping their DAGs.
+  w1: Managed Airflow.
+  w2: Only for Glue resources, and a rewrite.
+  w3: Starts targets; doesn't orchestrate DAGs.
+  w4: Runs batch jobs, not Airflow.
+Q29 [5ripadw9af] Order events must be consumed by three independent services, each at its own pace, without the producer knowing them. What design fits?
+  o1: SNS topic fan-out to three SQS queues
+  o2: Producer calls each service's API
+  o3: One SQS queue shared by all services
+  o4: Three Kinesis shards
+  E: SNS fan-out with per-consumer queues decouples completely.
+  w1: Decoupled and durable per consumer.
+  w2: Tightly coupled.
+  w3: Each message would go to only one service.
+  w4: Shards don't map to consumers.
+Q30 [19pfiv1nlyv] A Lambda consumer of an SQS queue sometimes fails on certain messages, and they keep being retried forever, wasting money. What should you configure?
+  o1: A dead-letter queue with a maxReceiveCount on the source queue
+  o2: A longer retention period
+  o3: A delay queue
+  o4: A FIFO queue
+  E: After maxReceiveCount receives, messages move to the DLQ.
+  w1: Stops endless retries.
+  w2: Keeps them longer.
+  w3: Only delays new messages.
+  w4: Doesn't stop retries.
+Q31 [3gx3ru3keg] Messages in a standard SQS queue are sometimes processed twice by a Lambda function that takes 4 minutes. The function timeout is 5 minutes and the queue's visibility timeout is 3 minutes. What should you change?
+  o1: Set the visibility timeout to at least 6× the function timeout (30 minutes)
+  o2: Reduce the function timeout to 1 minute
+  o3: Turn on long polling
+  o4: Use a delay queue
+  E: AWS recommends a visibility timeout of at least six times the function timeout.
+  w1: Messages stay hidden while processing and retries happen.
+  w2: Would cause failures.
+  w3: Reduces empty receives, not duplicates.
+  w4: Delays first delivery only.
+Q32 [13mq7iuued3] A data platform team must deploy the same Glue jobs, buckets and IAM roles into dev, test and prod accounts, and review every change before it is applied. What is best?
+  o1: CloudFormation (or CDK) templates in Git, deployed by CodePipeline with change sets and an approval step
+  o2: Recreate resources manually in each account
+  o3: Copy resources with the console's export feature
+  o4: Use AWS Config rules
+  E: IaC plus CI/CD gives repeatable, reviewed deployments.
+  w1: Repeatable and reviewable.
+  w2: Error-prone.
+  w3: No such end-to-end feature.
+  w4: Config checks compliance, it doesn't deploy.
+Q33 [1snldlmmow7] A Lambda function in a private subnet must call the Glue API and read Secrets Manager. There is no NAT gateway, and traffic must stay private. What should you add?
+  o1: Interface VPC endpoints for Glue and Secrets Manager
+  o2: An internet gateway route
+  o3: A public IP on the function
+  o4: A larger memory size
+  E: Interface endpoints (PrivateLink) give private access to AWS APIs.
+  w1: Private access without NAT.
+  w2: Lambda functions in a VPC don't get public IPs, and it breaks the requirement.
+  w3: Not possible for Lambda.
+  w4: Unrelated.
+Q34 [b429oqky41] A job must run inside a workflow for about 50 minutes using a Python script with heavy libraries, but doesn't need Spark. Which option fits best?
+  o1: A Glue Python shell job or an ECS Fargate task started by Step Functions
+  o2: A Lambda function
+  o3: An Express workflow
+  o4: Athena
+  E: Both run longer than 15 minutes without servers to manage.
+  w1: No time limit problem, no servers.
+  w2: 15-minute limit.
+  w3: 5-minute limit.
+  w4: SQL engine, not Python.
+Q35 [1znc983ccnq] High-volume IoT events need a short workflow (validate, enrich, store) per event, about 2 seconds each, at 50,000 events per second, as cheaply as possible. Which workflow type fits?
+  o1: Step Functions Express workflows
+  o2: Standard workflows
+  o3: MWAA DAG per event
+  o4: Glue workflows
+  E: Express is built for high-volume, short executions and is priced per execution and duration.
+  w1: High volume, short, cheaper.
+  w2: Priced per state transition, with lower start rates: costly at this scale.
+  w3: Airflow isn't for per-event work.
+  w4: Glue-only and batch-oriented.

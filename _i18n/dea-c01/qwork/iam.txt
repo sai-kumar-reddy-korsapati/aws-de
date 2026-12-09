@@ -1,0 +1,355 @@
+Q1 [1ilmu0hawbi] A Glue job needs to read files from S3. What is the recommended way to give it access?
+  o1: Put an IAM user's access keys in the script
+  o2: Attach an IAM role with S3 permissions to the job
+  o3: Use the root user's keys
+  o4: Make the bucket public
+  E: Services should always use roles. The role gives temporary credentials and nothing secret is stored in code.
+Q2 [mrqorzr7b2] Which identity receives temporary credentials from AWS STS?
+  o1: IAM group
+  o2: IAM role
+  o3: Root user
+  o4: Every IAM user
+  E: Assuming a role returns temporary credentials from STS (Security Token Service).
+Q3 [1howouszd7r] What should you do with the root user?
+  o1: Use it for daily admin work
+  o2: Share it with the team
+  o3: Turn on MFA and use it only for the few tasks that require it
+  o4: Delete it
+  E: The root user can do everything. Protect it with MFA and use other identities for daily work.
+Q4 [1cl8r15wtib] “Proving who you are” is called:
+  o1: Authorisation
+  o2: Authentication
+  o3: Encryption
+  o4: Replication
+  E: Authentication proves identity. Authorisation decides what that identity may do.
+Q5 [19jd9vgcfbn] Which policy element appears only in resource-based policies?
+  o1: Effect
+  o2: Action
+  o3: Principal
+  o4: Resource
+  E: Resource-based policies name a Principal (who gets access). Identity-based policies don't need one, because the identity they're attached to is the principal.
+Q6 [cwsp874rc1] A permissions boundary on a role allows only S3 actions. The role's own policy allows S3 and Glue actions. What can the role do?
+  o1: S3 and Glue
+  o2: Only S3
+  o3: Only Glue
+  o4: Nothing
+  E: The role can only do what both allow: the overlap of the boundary and its policy, which is S3.
+Q7 [1vc0xxj7vos] How do you make a bucket reject any request that doesn't use HTTPS?
+  o1: A bucket policy that denies requests where aws:SecureTransport is false
+  o2: Turn on versioning
+  o3: Use an S3 gateway endpoint
+  o4: Use an IAM group
+  E: A Deny with the condition aws:SecureTransport = false blocks unencrypted requests.
+Q8 [vk8o2okoi3] What does the Action "s3:Get*" match?
+  o1: Only s3:GetObject
+  o2: Every S3 action whose name starts with Get
+  o3: All S3 actions
+  o4: All actions in every service
+  E: The * is a wildcard matching the rest of the name, so every S3 action beginning with Get.
+Q9 [2f88m43id6f] A role's policy allows s3:* on a bucket. The bucket policy has an explicit Deny for s3:DeleteObject for that role. What happens when the role deletes a file?
+  o1: Allowed, because the role's policy wins
+  o2: Denied, because an explicit Deny always wins
+  o3: Allowed only with MFA
+  o4: It depends on the Region
+  E: An explicit Deny in any policy that applies overrides every Allow.
+Q10 [1ywqig3lhd5] Account A's bucket policy allows account B to read objects. A role in account B has no S3 permissions in its own policy. Can it read the objects?
+  o1: Yes
+  o2: No: across accounts, both the bucket policy and B's own IAM policy must allow it
+  o3: Only through the console
+  o4: Only if the bucket is public
+  E: For cross-account access, the resource policy and the caller's identity policy must both allow the action.
+Q11 [vtq486hdh8] No policy mentions glue:DeleteTable for a user. What happens when they try it?
+  o1: Allowed by default
+  o2: Denied by implicit deny
+  o3: Denied by explicit deny
+  o4: Allowed if they are in a group
+  E: Everything is denied unless something allows it. With no policy mentioning the action, it's an implicit deny.
+Q12 [2e1fxr7eqmk] A developer gets AccessDenied for iam:PassRole when creating a Lambda function with an execution role. What is the least-privilege fix?
+  o1: Give the developer AdministratorAccess
+  o2: Allow iam:PassRole on that execution role's ARN only
+  o3: Remove the execution role
+  o4: Use the root user
+  E: PassRole limited to that one role ARN is the smallest permission that fixes the problem.
+Q13 [u04douca74] Which policy on a role decides who can assume it?
+  o1: Permissions policy
+  o2: Trust policy
+  o3: SCP
+  o4: Session policy
+  E: The trust policy names the principals allowed to call sts:AssumeRole on the role.
+Q14 [1b14agzoqja] Analysts in account B need read access to many buckets and Glue tables in account A. Which approach is simplest to manage?
+  o1: Copy the data to account B every night
+  o2: A role in account A that trusts account B, with the needed read permissions
+  o3: An IAM user in account A for every analyst
+  o4: Make the buckets public
+  E: One cross-account role gives a single place to manage access to many resources, using temporary credentials.
+Q15 [17ey8ttvsgj] A company has 200 project teams and wants to avoid writing a new policy for each one. What should it use?
+  o1: One IAM user per team
+  o2: Attribute-based access control (ABAC) with tags
+  o3: Inline policies on every user
+  o4: The root user
+  E: ABAC lets one policy compare tags on people and resources, so new projects need only tags.
+Q16 [798hjoklgd] Which policy follows least privilege for a job that only reads files under s3://lake/curated/?
+  o1: s3:* on *
+  o2: s3:GetObject on arn:aws:s3:::lake/curated/*
+  o3: s3:GetObject on *
+  o4: AdministratorAccess
+  E: The exact action on the exact folder is least privilege.
+Q17 [2597475e0zj] Which tool can generate a least-privilege policy from a role's actual activity?
+  o1: Amazon Macie
+  o2: IAM Access Analyzer
+  o3: AWS Config
+  o4: Amazon Inspector
+  E: IAM Access Analyzer can build a policy from CloudTrail activity and also flags resources shared outside the account.
+Q18 [v55ev2bv1v] A developer hard-coded an IAM user's access keys in a Glue script to read S3. What is the best fix?
+  o1: Remove the keys and give the Glue job an IAM role with the S3 permissions it needs
+  o2: Rotate the keys every month
+  o3: Move the keys into a comment in the script
+  o4: Make the bucket public so no keys are needed
+  E: Roles give services temporary credentials, so nothing secret is stored in code.
+  w1: No secrets in code, credentials expire automatically.
+  w2: Rotation still leaves long-term keys in code.
+  w3: Comments are still in the code.
+  w4: A public bucket exposes the data to everyone.
+Q19 [m7big7uldi] A role in account B must read objects in a bucket in account A. The objects are encrypted with a customer managed KMS key in account A. Which THREE are needed?
+  o1: A bucket policy in account A allowing the role to read
+  o2: A policy on the role in account B allowing s3:GetObject and kms:Decrypt
+  o3: A key policy on the KMS key allowing account B to use it for decryption
+  o4: Making the bucket public
+  o5: Sharing account A's root user credentials
+  E: Cross-account access needs permission on both sides, and a customer managed KMS key needs its own key policy permission too.
+  w1: The resource side.
+  w2: The caller's side.
+  w3: Without key access the objects can't be decrypted.
+  w4: Never needed, and it exposes the data.
+  w5: Never share root credentials.
+Q20 [1cbwo9n9j5y] An engineer can create Glue jobs but gets “not authorized to perform iam:PassRole” when choosing the job's role. What is the least-privilege fix?
+  o1: Allow iam:PassRole on that specific role's ARN
+  o2: Attach AdministratorAccess to the engineer
+  o3: Allow iam:* on all resources
+  o4: Let the job run without a role
+  E: PassRole on one role ARN lets the engineer attach only that role.
+  w1: Exactly the permission needed.
+  w2: Far more than needed.
+  w3: Far more than needed, and lets them create powerful roles.
+  w4: Glue jobs must have a role.
+Q21 [vfyzs2u2xo] A role's identity policy allows s3:*. Its permissions boundary allows only s3:GetObject. The SCP allows everything, and the bucket policy says nothing about the role. Can the role upload objects (s3:PutObject)?
+  o1: No, because the boundary doesn't allow PutObject
+  o2: Yes, because the identity policy allows s3:*
+  o3: Yes, because the SCP allows everything
+  o4: Only if MFA is used
+  E: The role can do only what both its identity policy and its boundary allow: GetObject.
+  w1: The boundary caps the role.
+  w2: The boundary still caps it.
+  w3: SCPs only limit; they never grant, and the boundary still applies.
+  w4: MFA isn't part of these policies.
+Q22 [f651ehx1n6] A bucket policy denies all actions when aws:SecureTransport is false. A script uploads a file over plain HTTP. What happens?
+  o1: It's denied, because the explicit Deny matches
+  o2: It's allowed if the script's role allows PutObject
+  o3: It's allowed, but the file isn't encrypted
+  o4: It's allowed, and S3 upgrades it to HTTPS
+  E: An explicit Deny overrides every Allow.
+  w1: The Deny wins.
+  w2: No Allow can override an explicit Deny.
+  w3: The request is refused, not stored.
+  w4: S3 doesn't upgrade the request; the policy blocks it.
+Q23 [13of336vqqw] A company has 300 project teams. Each team may access only the S3 prefixes and Glue tables of its own project, and new projects start every week. Which approach needs the fewest policy changes?
+  o1: Tag people and resources with their project and use one policy that compares the tags (ABAC)
+  o2: Write a separate IAM policy for each project
+  o3: Create one IAM user per team with inline policies
+  o4: Give everyone read access to everything
+  E: With ABAC a new project only needs tags; the single policy stays the same.
+  w1: One policy, tags do the rest.
+  w2: Hundreds of policies to write and maintain.
+  w3: Long-term users and per-team policies are the hardest to manage.
+  w4: That breaks least privilege.
+Q24 [m9xbvf0mx9] A job must only write new files under s3://lake/clean/. Which permission follows least privilege?
+  o1: Allow s3:PutObject on arn:aws:s3:::lake/clean/*
+  o2: Allow s3:* on arn:aws:s3:::lake/*
+  o3: Allow s3:PutObject on *
+  o4: Allow s3:PutObject and s3:DeleteObject on arn:aws:s3:::lake/clean/*
+  E: Only the action needed, only on the prefix needed.
+  w1: Exactly what the job needs.
+  w2: Every action on the whole bucket.
+  w3: Writes to every bucket.
+  w4: Deleting isn't needed.
+Q25 [7b9dicrjgd] A role can read objects in s3://reports/2026/ but listing that folder fails. Its policy allows s3:ListBucket on arn:aws:s3:::reports/*. What is wrong?
+  o1: ListBucket acts on the bucket, so the resource must be arn:aws:s3:::reports
+  o2: ListBucket needs a Region in the ARN
+  o3: The role also needs s3:PutObject
+  o4: Listing requires the bucket to be public
+  E: Bucket actions use the bucket ARN; object actions use bucket/*.
+  w1: The bucket ARN, without /*.
+  w2: S3 ARNs have no Region.
+  w3: Writing isn't needed to list.
+  w4: Listing works with normal IAM permissions.
+Q26 [13lgbuinzof] A Step Functions state machine fails because it can't assume its execution role. The role's permissions policy is correct. What should you check first?
+  o1: That the role's trust policy allows the states.amazonaws.com service
+  o2: The S3 bucket policy
+  o3: The NACL on the subnet
+  o4: The Glue job bookmarks
+  E: Who may assume a role is controlled by the role's trust policy.
+  w1: The trust policy decides who can assume the role.
+  w2: Bucket policies don't affect assuming a role.
+  w3: NACLs filter network traffic, not IAM.
+  w4: Unrelated to assuming roles.
+Q27 [12r5x8uf2di] A partner's application runs in the partner's own AWS account and must upload files to one prefix in your bucket. What is the most secure approach?
+  o1: A role in your account that trusts the partner's account and allows PutObject on that prefix only
+  o2: An IAM user with long-term keys emailed to the partner
+  o3: Allow public writes on the bucket
+  o4: Share your root user's credentials
+  E: A cross-account role gives temporary credentials with narrow permissions that you control.
+  w1: Temporary credentials, narrow scope.
+  w2: Long-term keys can leak and are hard to manage.
+  w3: Anyone could write to the bucket.
+  w4: Never share root credentials.
+Q28 [1yplis41eo5] A company must make sure nobody, including administrators, creates resources outside ap-south-1 in any of its 40 accounts. What enforces this?
+  o1: An SCP in AWS Organizations that denies actions when aws:RequestedRegion isn't ap-south-1
+  o2: An IAM policy on every user
+  o3: A NACL in every VPC
+  o4: AWS Budgets alerts
+  E: SCPs set the maximum permissions for every user and role in the accounts they apply to.
+  w1: Applies to everyone in those accounts, admins included.
+  w2: Admins could change their own IAM policies.
+  w3: NACLs filter network traffic, not API calls.
+  w4: Budgets alert on spending; they don't block actions.
+Q29 [2abrxibsw3h] Team leads may create IAM roles for their Glue jobs, but no role they create may ever get more than S3 and Glue permissions. What should be used?
+  o1: Require a permissions boundary that allows only S3 and Glue on the roles they create
+  o2: Give team leads AdministratorAccess and trust them
+  o3: An S3 bucket policy
+  o4: A security group
+  E: Permissions boundaries cap what a role can ever do, which makes delegating role creation safe.
+  w1: A hard ceiling on every role they create.
+  w2: No guardrail at all.
+  w3: A bucket policy only controls one bucket.
+  w4: Security groups are network firewalls.
+Q30 [1ta4s3lynqa] No policy anywhere mentions athena:StartQueryExecution for a user. What happens when they run a query?
+  o1: It's denied by implicit deny
+  o2: It's allowed because nothing denies it
+  o3: It's allowed for read-only queries
+  o4: It's denied by an explicit deny
+  E: Everything is denied unless some policy allows it.
+  w1: No Allow means no access.
+  w2: The absence of a Deny isn't an Allow.
+  w3: There is no such exception.
+  w4: No policy says Deny, so the deny is implicit.
+Q31 [224pledv9wi] In one AWS account, a bucket policy allows a role to read objects. The role's own policies say nothing about S3. Can the role read the objects?
+  o1: Yes: within one account, an Allow in the resource policy is enough
+  o2: No: the role's identity policy must also allow it
+  o3: No: bucket policies only apply to other accounts
+  o4: Only if the bucket is public
+  E: Within the same account an Allow on either side is enough, unless a Deny or a KMS key policy gets in the way.
+  w1: Either side's Allow is enough in one account.
+  w2: That's the rule for cross-account access.
+  w3: Bucket policies apply to principals in the same account too.
+  w4: Public access isn't needed.
+Q32 [24o2bsmhgmj] Which kind of policy contains a Principal element?
+  o1: A resource-based policy, such as an S3 bucket policy
+  o2: An identity-based policy attached to a role
+  o3: A permissions boundary
+  o4: An inline policy on a user
+  E: Resource-based policies must say who they apply to.
+  w1: It names who gets access.
+  w2: The identity it's attached to is the principal, so none is written.
+  w3: Boundaries are attached to an identity and have no Principal.
+  w4: Inline identity policies have no Principal.
+Q33 [1fqf1cgec1z] Which practice is correct for the AWS account root user?
+  o1: Turn on MFA, create no access keys, and use it only for the few tasks that need it
+  o2: Use it every day for admin work
+  o3: Create access keys for automation scripts
+  o4: Share the password with the team lead
+  E: IAM policies can't restrict the root user, so it must be locked down.
+  w1: Locked down and rarely used.
+  w2: Use other identities for daily work.
+  w3: Root access keys are a major risk.
+  w4: Never share root credentials.
+Q34 [1k0gzjzqafy] 200 analysts must sign in to AWS with their company login, without IAM users being created for them. What should be used?
+  o1: AWS IAM Identity Center (single sign-on)
+  o2: One shared IAM user for all the analysts
+  o3: An IAM group for each analyst
+  o4: The root user with MFA
+  E: Identity Center connects to the company directory and gives people temporary role credentials.
+  w1: Company login, temporary credentials.
+  w2: Shared users break accountability and least privilege.
+  w3: Groups hold IAM users, which the company wants to avoid.
+  w4: Root must never be shared.
+Q35 [zei7dp0w0z] A bucket must reject any upload that doesn't request SSE-KMS encryption. What should be added?
+  o1: A bucket policy that denies s3:PutObject when s3:x-amz-server-side-encryption isn't aws:kms
+  o2: A lifecycle rule
+  o3: An IAM group
+  o4: S3 versioning
+  E: A Deny with a condition key lets the bucket refuse requests that don't meet the rule.
+  w1: Refuses non-KMS uploads.
+  w2: Lifecycle rules move or delete objects; they don't check uploads.
+  w3: Groups don't put conditions on requests.
+  w4: Versioning keeps old versions.
+Q36 [27n1vsnmr2q] Security wants a list of buckets, KMS keys and roles that are shared with principals outside the organization. Which tool helps most?
+  o1: IAM Access Analyzer
+  o2: Amazon Inspector
+  o3: AWS Budgets
+  o4: S3 Transfer Acceleration
+  E: Access Analyzer reviews resource policies and reports anything shared outside your zone of trust.
+  w1: Finds external access.
+  w2: Inspector scans workloads for software vulnerabilities.
+  w3: Budgets track cost.
+  w4: Transfer Acceleration speeds up uploads.
+Q37 [1fbllp70av] A data team runs a nightly EMR job in a private subnet that reads from S3. The NAT Gateway bill is high. What reduces cost most?
+  o1: Move EMR to a public subnet
+  o2: Add an S3 gateway endpoint
+  o3: Use bigger servers
+  o4: Turn on Multi-AZ
+  E: S3 traffic through a NAT Gateway is charged per GB. A gateway endpoint is free and keeps traffic private.
+Q38 [15pntpbrt9s] A Lambda function must read a secret stored in Secrets Manager in a different AWS account. What is required? (Choose TWO)
+  o1: A resource policy on the secret allowing the Lambda's role
+  o2: A policy on the Lambda's role allowing secretsmanager:GetSecretValue
+  o3: Making the secret public
+  o4: The root user's keys
+  o5: A NAT Gateway
+  E: Across accounts, both the resource's policy and the caller's own policy must allow it. (If a customer-managed KMS key encrypts the secret, the key policy must allow it too.)
+Q39 [220uok82du5] Under the shared responsibility model, what does AWS secure when you use Glue?
+  o1: The Glue job's IAM role
+  o2: The servers that run Glue jobs
+  o3: Encryption settings for job output
+  o4: The S3 bucket policy
+  E: AWS secures the infrastructure running Glue. Roles, encryption settings and bucket policies are yours.
+Q40 [1zl0o1tqphr] A role's policy allows s3:GetObject on all resources. An SCP on the account denies all S3 actions. Result?
+  o1: Allowed
+  o2: Denied
+  o3: Allowed only for the root user
+  o4: Allowed in one Region
+  E: An SCP (Service Control Policy) caps what anyone in the account can do. Its deny overrides the role's Allow.
+Q41 [1j75342aqn1] Which statement about NACLs is correct?
+  o1: They are stateful
+  o2: They protect individual servers
+  o3: Rules are checked in number order and can deny traffic
+  o4: They can use security groups as the source
+  E: NACLs (Network Access Control Lists) are stateless, protect whole subnets, use numbered rules and support deny.
+Q42 [1zu8xibcu1p] What is the best way to let a Redshift cluster load files from S3 with COPY?
+  o1: Put an IAM user's keys in the COPY command
+  o2: Attach an IAM role to the cluster and name it in COPY
+  o3: Make the bucket public
+  o4: Use the root user
+  E: COPY uses an IAM role associated with the cluster. Avoid putting keys in commands.
+Q43 [cafh0le1v4] A company must make sure no resources are ever created outside ap-south-1, in any of its accounts. What enforces this?
+  o1: An IAM group
+  o2: An SCP denying actions where aws:RequestedRegion is not ap-south-1
+  o3: A NACL
+  o4: A security group
+  E: SCPs apply to every user and role in the accounts they're attached to, including admins.
+Q44 [av0fnnndp9] Where should a production RDS database used by Glue ETL be placed?
+  o1: A public subnet with a public IP
+  o2: A private subnet, with a security group allowing the Glue connection
+  o3: An edge location
+  o4: Any subnet; security groups don't matter
+  E: Databases go in private subnets, and security groups decide exactly who can connect.
+Q45 [940vc7jma4] Database queries arrive at a server, but replies never get back to the clients. The security group is correct. What is the most likely cause?
+  o1: The subnet's custom NACL has no outbound rule for ephemeral ports 1024–65535
+  o2: The security group is stateless
+  o3: The IAM role is missing
+  o4: The bucket policy denies access
+  E: NACLs are stateless, so replies need their own outbound rule. Security groups are stateful and would allow replies automatically.
+Q46 [1dur66hdbzr] Creating a Glue job fails with “not authorized to perform iam:PassRole”. What is missing?
+  o1: glue:CreateJob
+  o2: iam:PassRole on the job's role, for the user
+  o3: A NAT Gateway
+  o4: An S3 endpoint
+  E: Attaching a role to a service needs iam:PassRole on that role.

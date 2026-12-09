@@ -1,0 +1,151 @@
+Q1| ఒక Glue job S3 నుంచి files చదవాలి. దానికి access ఇవ్వడానికి సూచించిన మార్గం ఏమిటి?
+O| Script లో IAM user access keys పెట్టడం || S3 permissions ఉన్న IAM role ని job కి attach చేయడం || Root user keys వాడటం || Bucket ని public చేయడం
+E| Services ఎప్పుడూ roles వాడాలి. Role temporary credentials ఇస్తుంది, code లో రహస్యం ఏదీ store కాదు.
+Q2| ఏ identity AWS STS నుంచి temporary credentials పొందుతుంది?
+O| IAM group || IAM role || Root user || ప్రతి IAM user
+E| Role ని assume చేస్తే STS (Security Token Service) నుంచి temporary credentials వస్తాయి.
+Q3| Root user తో ఏం చేయాలి?
+O| రోజువారీ admin పనికి వాడటం || Team తో share చేయడం || MFA on చేసి, దాన్ని తప్పనిసరి చేసే కొన్ని పనులకు మాత్రమే వాడటం || దాన్ని delete చేయడం
+E| Root user అన్నీ చేయగలదు. MFA తో రక్షించి రోజువారీ పనికి ఇతర identities వాడండి.
+Q4| “మీరు ఎవరో నిరూపించడం” ని ఏమంటారు:
+E| Authentication identity ని నిరూపిస్తుంది. Authorisation ఆ identity ఏం చేయవచ్చో నిర్ణయిస్తుంది.
+Q5| ఏ policy element resource-based policies లో మాత్రమే కనిపిస్తుంది?
+E| Resource-based policies ఒక Principal (access ఎవరికి) ని పేర్కొంటాయి. Identity-based policies కి అది అవసరం లేదు, ఎందుకంటే అవి attach అయిన identity నే principal.
+Q6| ఒక role మీద permissions boundary S3 actions ని మాత్రమే అనుమతిస్తుంది. Role సొంత policy S3, Glue actions ని అనుమతిస్తుంది. Role ఏం చేయగలదు?
+O| S3, Glue || S3 మాత్రమే || Glue మాత్రమే || ఏమీ కాదు
+E| రెండూ అనుమతించేది మాత్రమే role చేయగలదు: boundary, policy ల overlap, అంటే S3.
+Q7| HTTPS వాడని ఏ request నైనా bucket తిరస్కరించేలా ఎలా చేస్తారు?
+O| aws:SecureTransport false అయిన requests ని deny చేసే bucket policy || Versioning on చేయడం || S3 gateway endpoint వాడటం || IAM group వాడటం
+E| aws:SecureTransport = false condition తో Deny encrypt కాని requests ని block చేస్తుంది.
+Q8| Action "s3:Get*" దేనికి match అవుతుంది?
+O| s3:GetObject మాత్రమే || Get తో మొదలయ్యే పేరున్న ప్రతి S3 action || అన్ని S3 actions || ప్రతి service లోని అన్ని actions
+E| * పేరు మిగతా భాగానికి match అయ్యే wildcard, కాబట్టి Get తో మొదలయ్యే ప్రతి S3 action.
+Q9| ఒక role policy bucket మీద s3:* ని అనుమతిస్తుంది. Bucket policy లో ఆ role కి s3:DeleteObject కి explicit Deny ఉంది. Role ఒక file ని delete చేసినప్పుడు ఏమవుతుంది?
+O| Allowed, ఎందుకంటే role policy గెలుస్తుంది || Denied, ఎందుకంటే explicit Deny ఎప్పుడూ గెలుస్తుంది || MFA తో మాత్రమే allowed || Region మీద ఆధారపడుతుంది
+E| వర్తించే ఏ policy లోనైనా explicit Deny ప్రతి Allow ని override చేస్తుంది.
+Q10| Account A bucket policy account B ని objects చదవనిస్తుంది. Account B లోని role సొంత policy లో S3 permissions లేవు. అది objects చదవగలదా?
+O| అవును || కాదు: accounts మధ్య bucket policy, B సొంత IAM policy రెండూ అనుమతించాలి || Console ద్వారా మాత్రమే || Bucket public అయితే మాత్రమే
+E| Cross-account access కి resource policy, caller identity policy రెండూ action ని అనుమతించాలి.
+Q11| ఒక user కి ఏ policy glue:DeleteTable ని ప్రస్తావించదు. వారు ప్రయత్నిస్తే ఏమవుతుంది?
+O| Default గా allowed || Implicit deny వల్ల denied || Explicit deny వల్ల denied || Group లో ఉంటే allowed
+E| ఏదైనా అనుమతించకపోతే అన్నీ deny. Action ని ప్రస్తావించే policy లేకపోతే అది implicit deny.
+Q12| Execution role తో Lambda function create చేస్తున్నప్పుడు ఒక developer కి iam:PassRole కి AccessDenied వస్తోంది. Least-privilege పరిష్కారం ఏమిటి?
+O| Developer కి AdministratorAccess ఇవ్వడం || ఆ execution role ARN మీద మాత్రమే iam:PassRole అనుమతించడం || Execution role తీసేయడం || Root user వాడటం
+E| ఆ ఒక్క role ARN కి పరిమితమైన PassRole సమస్యను సరిచేసే అతి చిన్న permission.
+Q13| Role మీద ఏ policy దాన్ని ఎవరు assume చేయగలరో నిర్ణయిస్తుంది?
+E| Trust policy role మీద sts:AssumeRole call చేయడానికి అనుమతి ఉన్న principals ని పేర్కొంటుంది.
+Q14| Account B లోని analysts కి account A లోని చాలా buckets, Glue tables కి read access కావాలి. Manage చేయడానికి ఏ పద్ధతి అత్యంత సులభం?
+O| ప్రతి రాత్రి data ని account B కి copy చేయడం || అవసరమైన read permissions తో account B ని నమ్మే account A లోని role || ప్రతి analyst కి account A లో IAM user || Buckets ని public చేయడం
+E| ఒక cross-account role temporary credentials వాడి చాలా resources కి access ని ఒకే చోట manage చేయనిస్తుంది.
+Q15| ఒక company కి 200 project teams ఉన్నాయి, ప్రతిదానికి కొత్త policy రాయకుండా ఉండాలనుకుంటోంది. ఏమి వాడాలి?
+O| ప్రతి team కి ఒక IAM user || Tags తో attribute-based access control (ABAC) || ప్రతి user మీద inline policies || Root user
+E| ABAC ఒకే policy తో ప్రజలు, resources మీద tags పోల్చనిస్తుంది, కాబట్టి కొత్త projects కి tags మాత్రమే కావాలి.
+Q16| s3://lake/curated/ కింద files మాత్రమే చదివే job కి ఏ policy least privilege పాటిస్తుంది?
+E| ఖచ్చితమైన folder మీద ఖచ్చితమైన action అదే least privilege.
+Q17| ఒక role యొక్క నిజమైన activity నుంచి least-privilege policy generate చేయగల tool ఏది?
+E| IAM Access Analyzer CloudTrail activity నుంచి policy build చేయగలదు, account బయట share చేసిన resources ని కూడా గుర్తిస్తుంది.
+Q18| ఒక developer S3 చదవడానికి Glue script లో IAM user access keys ని hard-code చేశారు. ఉత్తమ పరిష్కారం ఏమిటి?
+O| Keys తీసేసి Glue job కి అవసరమైన S3 permissions ఉన్న IAM role ఇవ్వడం || ప్రతి నెల keys rotate చేయడం || Keys ని script లో comment లోకి తరలించడం || Keys అవసరం లేకుండా bucket ని public చేయడం
+E| Roles services కి temporary credentials ఇస్తాయి, కాబట్టి code లో రహస్యం ఏదీ store కాదు.
+W| Code లో secrets లేవు, credentials automatic గా expire అవుతాయి. || Rotation ఇంకా దీర్ఘకాల keys ని code లోనే ఉంచుతుంది. || Comments కూడా code లోనే ఉంటాయి. || Public bucket data ని అందరికీ బహిర్గతం చేస్తుంది.
+Q19| Account B లోని role account A లోని bucket objects చదవాలి. Objects account A లోని customer managed KMS key తో encrypt అయ్యాయి. ఏ మూడు కావాలి?
+O| Role చదవడానికి అనుమతించే account A లోని bucket policy || s3:GetObject, kms:Decrypt ని అనుమతించే account B లోని role మీద policy || Decryption కి account B దాన్ని వాడనిచ్చే KMS key మీద key policy || Bucket ని public చేయడం || Account A root user credentials share చేయడం
+E| Cross-account access కి రెండు వైపులా permission కావాలి, customer managed KMS key కి దాని సొంత key policy permission కూడా కావాలి.
+W| Resource వైపు. || Caller వైపు. || Key access లేకుండా objects decrypt కావు. || ఎప్పుడూ అవసరం లేదు, data ని బహిర్గతం చేస్తుంది. || Root credentials ఎప్పుడూ share చేయకండి.
+Q20| ఒక engineer Glue jobs create చేయగలరు కానీ job role ఎంచుకునేటప్పుడు “not authorized to perform iam:PassRole” వస్తోంది. Least-privilege పరిష్కారం ఏమిటి?
+O| ఆ నిర్దిష్ట role ARN మీద iam:PassRole అనుమతించడం || Engineer కి AdministratorAccess attach చేయడం || అన్ని resources మీద iam:* అనుమతించడం || Role లేకుండా job నడవనివ్వడం
+E| ఒక role ARN మీద PassRole engineer ఆ role ని మాత్రమే attach చేయనిస్తుంది.
+W| సరిగ్గా అవసరమైన permission. || అవసరానికి చాలా ఎక్కువ. || అవసరానికి చాలా ఎక్కువ, శక్తివంతమైన roles create చేయనిస్తుంది. || Glue jobs కి role తప్పనిసరి.
+Q21| ఒక role identity policy s3:* ని అనుమతిస్తుంది. దాని permissions boundary s3:GetObject ని మాత్రమే అనుమతిస్తుంది. SCP అన్నిటినీ అనుమతిస్తుంది, bucket policy role గురించి ఏమీ చెప్పదు. Role objects upload (s3:PutObject) చేయగలదా?
+O| కాదు, ఎందుకంటే boundary PutObject ని అనుమతించదు || అవును, ఎందుకంటే identity policy s3:* ని అనుమతిస్తుంది || అవును, ఎందుకంటే SCP అన్నిటినీ అనుమతిస్తుంది || MFA వాడితే మాత్రమే
+E| Identity policy, boundary రెండూ అనుమతించేది మాత్రమే role చేయగలదు: GetObject.
+W| Boundary role ని పరిమితం చేస్తుంది. || Boundary ఇంకా పరిమితం చేస్తుంది. || SCPs పరిమితం మాత్రమే చేస్తాయి; ఎప్పుడూ ఇవ్వవు, boundary ఇంకా వర్తిస్తుంది. || MFA ఈ policies లో భాగం కాదు.
+Q22| ఒక bucket policy aws:SecureTransport false అయినప్పుడు అన్ని actions ని deny చేస్తుంది. ఒక script సాధారణ HTTP మీద file upload చేస్తుంది. ఏమవుతుంది?
+O| Deny అవుతుంది, ఎందుకంటే explicit Deny match అవుతుంది || Script role PutObject ని అనుమతిస్తే allowed || Allowed, కానీ file encrypt కాదు || Allowed, S3 దాన్ని HTTPS కి upgrade చేస్తుంది
+E| Explicit Deny ప్రతి Allow ని override చేస్తుంది.
+W| Deny గెలుస్తుంది. || ఏ Allow explicit Deny ని override చేయలేదు. || Request తిరస్కరించబడుతుంది, store కాదు. || S3 request ని upgrade చేయదు; policy దాన్ని block చేస్తుంది.
+Q23| ఒక company కి 300 project teams ఉన్నాయి. ప్రతి team తన project S3 prefixes, Glue tables ని మాత్రమే access చేయవచ్చు, ప్రతి వారం కొత్త projects మొదలవుతాయి. ఏ పద్ధతికి అతి తక్కువ policy మార్పులు కావాలి?
+O| ప్రజలు, resources కి వారి project tag వేసి tags పోల్చే ఒకే policy వాడటం (ABAC) || ప్రతి project కి వేరే IAM policy రాయడం || Inline policies తో ప్రతి team కి ఒక IAM user create చేయడం || అందరికీ అన్నిటికీ read access ఇవ్వడం
+E| ABAC తో కొత్త project కి tags మాత్రమే కావాలి; ఒకే policy అలాగే ఉంటుంది.
+W| ఒక policy, మిగతాది tags చేస్తాయి. || రాయడానికి, maintain చేయడానికి వందల policies. || దీర్ఘకాల users, ప్రతి team policies manage చేయడం అత్యంత కష్టం. || అది least privilege ని ఉల్లంఘిస్తుంది.
+Q24| ఒక job s3://lake/clean/ కింద కొత్త files మాత్రమే రాయాలి. ఏ permission least privilege పాటిస్తుంది?
+E| అవసరమైన action మాత్రమే, అవసరమైన prefix మీద మాత్రమే.
+W| Job కి సరిగ్గా కావలసినది. || మొత్తం bucket మీద ప్రతి action. || ప్రతి bucket కి writes. || Delete చేయడం అవసరం లేదు.
+Q25| ఒక role s3://reports/2026/ లోని objects చదవగలదు కానీ ఆ folder ని list చేయడం fail అవుతుంది. దాని policy arn:aws:s3:::reports/* మీద s3:ListBucket ని అనుమతిస్తుంది. తప్పేమిటి?
+O| ListBucket bucket మీద పని చేస్తుంది, కాబట్టి resource arn:aws:s3:::reports అయి ఉండాలి || ListBucket కి ARN లో Region కావాలి || Role కి s3:PutObject కూడా కావాలి || Listing కి bucket public అయి ఉండాలి
+E| Bucket actions bucket ARN వాడతాయి; object actions bucket/* వాడతాయి.
+W| /* లేకుండా bucket ARN. || S3 ARNs కి Region ఉండదు. || List చేయడానికి రాయడం అవసరం లేదు. || సాధారణ IAM permissions తో listing పని చేస్తుంది.
+Q26| ఒక Step Functions state machine తన execution role ని assume చేయలేక fail అవుతోంది. Role permissions policy సరైనది. ముందు ఏమి check చేయాలి?
+O| Role trust policy states.amazonaws.com service ని అనుమతిస్తుందో || S3 bucket policy || Subnet మీద NACL || Glue job bookmarks
+E| Role ని ఎవరు assume చేయవచ్చో role trust policy నియంత్రిస్తుంది.
+W| Role ని ఎవరు assume చేయగలరో trust policy నిర్ణయిస్తుంది. || Bucket policies role assume చేయడాన్ని ప్రభావితం చేయవు. || NACLs network traffic ని filter చేస్తాయి, IAM ని కాదు. || Roles assume చేయడంతో సంబంధం లేదు.
+Q27| ఒక partner application partner సొంత AWS account లో నడుస్తుంది, మీ bucket లోని ఒక prefix కి files upload చేయాలి. అత్యంత సురక్షితమైన పద్ధతి ఏమిటి?
+O| Partner account ని నమ్మి ఆ prefix మీద మాత్రమే PutObject ని అనుమతించే మీ account లోని role || Partner కి email చేసిన దీర్ఘకాల keys ఉన్న IAM user || Bucket మీద public writes అనుమతించడం || మీ root user credentials share చేయడం
+E| Cross-account role మీరు నియంత్రించే ఇరుకైన permissions తో temporary credentials ఇస్తుంది.
+W| Temporary credentials, ఇరుకైన పరిధి. || దీర్ఘకాల keys leak అవ్వవచ్చు, manage చేయడం కష్టం. || ఎవరైనా bucket కి రాయగలరు. || Root credentials ఎప్పుడూ share చేయకండి.
+Q28| ఒక company తన 40 accounts లో దేనిలోనూ administrators తో సహా ఎవరూ ap-south-1 బయట resources create చేయకుండా చూసుకోవాలి. దీన్ని ఏది అమలు చేస్తుంది?
+O| aws:RequestedRegion ap-south-1 కాకపోతే actions ని deny చేసే AWS Organizations లోని SCP || ప్రతి user మీద IAM policy || ప్రతి VPC లో NACL || AWS Budgets alerts
+E| SCPs అవి వర్తించే accounts లోని ప్రతి user, role కి గరిష్ట permissions నిర్ణయిస్తాయి.
+W| Admins తో సహా ఆ accounts లోని అందరికీ వర్తిస్తుంది. || Admins తమ సొంత IAM policies మార్చగలరు. || NACLs network traffic ని filter చేస్తాయి, API calls ని కాదు. || Budgets ఖర్చు మీద alert చేస్తాయి; actions ని block చేయవు.
+Q29| Team leads తమ Glue jobs కోసం IAM roles create చేయవచ్చు, కానీ వారు create చేసే ఏ role కీ S3, Glue permissions కంటే ఎక్కువ రాకూడదు. ఏమి వాడాలి?
+O| వారు create చేసే roles మీద S3, Glue ని మాత్రమే అనుమతించే permissions boundary తప్పనిసరి చేయడం || Team leads కి AdministratorAccess ఇచ్చి నమ్మడం || S3 bucket policy || Security group
+E| Permissions boundaries ఒక role ఎప్పుడైనా చేయగలదాన్ని పరిమితం చేస్తాయి, ఇది role creation ని delegate చేయడం సురక్షితం చేస్తుంది.
+W| వారు create చేసే ప్రతి role మీద కఠినమైన పైకప్పు. || అసలు guardrail లేదు. || Bucket policy ఒక bucket ని మాత్రమే నియంత్రిస్తుంది. || Security groups network firewalls.
+Q30| ఎక్కడా ఏ policy ఒక user కి athena:StartQueryExecution ని ప్రస్తావించదు. వారు query నడిపితే ఏమవుతుంది?
+O| Implicit deny వల్ల denied || ఏదీ deny చేయనందున allowed || Read-only queries కి allowed || Explicit deny వల్ల denied
+E| ఏదైనా policy అనుమతించకపోతే అన్నీ deny.
+W| Allow లేదంటే access లేదు. || Deny లేకపోవడం Allow కాదు. || అలాంటి మినహాయింపు లేదు. || ఏ policy Deny అనదు, కాబట్టి deny implicit.
+Q31| ఒక AWS account లో bucket policy ఒక role ని objects చదవనిస్తుంది. Role సొంత policies S3 గురించి ఏమీ చెప్పవు. Role objects చదవగలదా?
+O| అవును: ఒక account లోపల resource policy లో Allow సరిపోతుంది || కాదు: role identity policy కూడా అనుమతించాలి || కాదు: bucket policies ఇతర accounts కి మాత్రమే వర్తిస్తాయి || Bucket public అయితే మాత్రమే
+E| అదే account లోపల ఏ వైపు Allow అయినా సరిపోతుంది, Deny లేదా KMS key policy అడ్డుపడకపోతే.
+W| ఒక account లో ఏ వైపు Allow అయినా సరిపోతుంది. || అది cross-account access rule. || Bucket policies అదే account లోని principals కీ వర్తిస్తాయి. || Public access అవసరం లేదు.
+Q32| ఏ రకం policy లో Principal element ఉంటుంది?
+O| S3 bucket policy వంటి resource-based policy || Role కి attach చేసిన identity-based policy || Permissions boundary || User మీద inline policy
+E| Resource-based policies అవి ఎవరికి వర్తిస్తాయో చెప్పాలి.
+W| Access ఎవరికో పేర్కొంటుంది. || అది attach అయిన identity నే principal, కాబట్టి ఏదీ రాయరు. || Boundaries identity కి attach అవుతాయి, Principal ఉండదు. || Inline identity policies కి Principal ఉండదు.
+Q33| AWS account root user కి ఏ పద్ధతి సరైనది?
+O| MFA on చేసి, access keys create చేయకుండా, అవసరమైన కొన్ని పనులకు మాత్రమే వాడటం || ప్రతి రోజు admin పనికి వాడటం || Automation scripts కోసం access keys create చేయడం || Team lead తో password share చేయడం
+E| IAM policies root user ని పరిమితం చేయలేవు, కాబట్టి దాన్ని lock చేయాలి.
+W| Lock చేసి, అరుదుగా వాడటం. || రోజువారీ పనికి ఇతర identities వాడండి. || Root access keys పెద్ద ప్రమాదం. || Root credentials ఎప్పుడూ share చేయకండి.
+Q34| 200 analysts వారి కోసం IAM users create చేయకుండా, తమ company login తో AWS లోకి sign in అవ్వాలి. ఏమి వాడాలి?
+O| AWS IAM Identity Center (single sign-on) || అన్ని analysts కి ఒక shared IAM user || ప్రతి analyst కి ఒక IAM group || MFA తో root user
+E| Identity Center company directory కి connect అయి ప్రజలకు temporary role credentials ఇస్తుంది.
+W| Company login, temporary credentials. || Shared users జవాబుదారీతనాన్ని, least privilege ని ఉల్లంఘిస్తాయి. || Groups IAM users ని ఉంచుతాయి, company వాటిని నివారించాలనుకుంటోంది. || Root ఎప్పుడూ share చేయకూడదు.
+Q35| SSE-KMS encryption request చేయని ఏ upload నైనా bucket తిరస్కరించాలి. ఏమి జోడించాలి?
+O| s3:x-amz-server-side-encryption aws:kms కాకపోతే s3:PutObject ని deny చేసే bucket policy || Lifecycle rule || IAM group || S3 versioning
+E| Condition key తో Deny rule పాటించని requests ని bucket తిరస్కరించనిస్తుంది.
+W| KMS కాని uploads ని తిరస్కరిస్తుంది. || Lifecycle rules objects ని తరలిస్తాయి లేదా delete చేస్తాయి; uploads ని check చేయవు. || Groups requests మీద conditions పెట్టవు. || Versioning పాత versions ఉంచుతుంది.
+Q36| Organization బయటి principals తో share చేసిన buckets, KMS keys, roles list ని security కోరుతోంది. ఏ tool ఎక్కువగా సహాయపడుతుంది?
+O| IAM Access Analyzer || Amazon Inspector || AWS Budgets || S3 Transfer Acceleration
+E| Access Analyzer resource policies ని review చేసి మీ నమ్మక పరిధి బయట share చేసిన ఏదైనా report చేస్తుంది.
+W| బయటి access కనుక్కుంటుంది. || Inspector software vulnerabilities కోసం workloads ని scan చేస్తుంది. || Budgets ఖర్చుని track చేస్తాయి. || Transfer Acceleration uploads ని వేగం చేస్తుంది.
+Q37| ఒక data team private subnet లో S3 నుంచి చదివే రాత్రిపూట EMR job నడుపుతుంది. NAT Gateway bill ఎక్కువగా ఉంది. ఏది ఖర్చుని అత్యధికంగా తగ్గిస్తుంది?
+O| EMR ని public subnet కి తరలించడం || S3 gateway endpoint జోడించడం || పెద్ద servers వాడటం || Multi-AZ on చేయడం
+E| NAT Gateway ద్వారా S3 traffic కి ప్రతి GB కి charge. Gateway endpoint ఉచితం, traffic ని private గా ఉంచుతుంది.
+Q38| ఒక Lambda function వేరే AWS account లోని Secrets Manager లో store చేసిన secret చదవాలి. ఏమి తప్పనిసరి? (రెండు ఎంచుకోండి)
+O| Lambda role ని అనుమతించే secret మీద resource policy || secretsmanager:GetSecretValue ని అనుమతించే Lambda role మీద policy || Secret ని public చేయడం || Root user keys || NAT Gateway
+E| Accounts మధ్య resource policy, caller సొంత policy రెండూ అనుమతించాలి. (Customer-managed KMS key secret ని encrypt చేస్తే, key policy కూడా అనుమతించాలి.)
+Q39| Shared responsibility model ప్రకారం Glue వాడుతున్నప్పుడు AWS ఏమి secure చేస్తుంది?
+O| Glue job IAM role || Glue jobs నడిపే servers || Job output కోసం encryption settings || S3 bucket policy
+E| Glue నడిపే infrastructure ని AWS secure చేస్తుంది. Roles, encryption settings, bucket policies మీవి.
+Q40| ఒక role policy అన్ని resources మీద s3:GetObject ని అనుమతిస్తుంది. Account మీద SCP అన్ని S3 actions ని deny చేస్తుంది. ఫలితం?
+O| Allowed || Denied || Root user కి మాత్రమే allowed || ఒక Region లో allowed
+E| SCP (Service Control Policy) account లో ఎవరైనా ఏం చేయగలరో పరిమితం చేస్తుంది. దాని deny role Allow ని override చేస్తుంది.
+Q41| NACLs గురించి ఏ statement సరైనది?
+O| అవి stateful || వ్యక్తిగత servers ని రక్షిస్తాయి || Rules number క్రమంలో check అవుతాయి, traffic ని deny చేయగలవు || Security groups ని source గా వాడగలవు
+E| NACLs (Network Access Control Lists) stateless, మొత్తం subnets ని రక్షిస్తాయి, numbered rules వాడతాయి, deny support చేస్తాయి.
+Q42| Redshift cluster COPY తో S3 నుంచి files load చేయనివ్వడానికి ఉత్తమ మార్గం ఏమిటి?
+O| COPY command లో IAM user keys పెట్టడం || Cluster కి IAM role attach చేసి COPY లో దాని పేరు చెప్పడం || Bucket ని public చేయడం || Root user వాడటం
+E| COPY cluster తో అనుబంధించిన IAM role వాడుతుంది. Commands లో keys పెట్టడం నివారించండి.
+Q43| ఒక company తన ఏ account లోనూ ap-south-1 బయట resources ఎప్పుడూ create కాకుండా చూసుకోవాలి. దీన్ని ఏది అమలు చేస్తుంది?
+O| IAM group || aws:RequestedRegion ap-south-1 కాని actions ని deny చేసే SCP || NACL || Security group
+E| SCPs అవి attach అయిన accounts లోని admins తో సహా ప్రతి user, role కి వర్తిస్తాయి.
+Q44| Glue ETL వాడే production RDS database ఎక్కడ ఉంచాలి?
+O| Public IP తో public subnet || Glue connection ని అనుమతించే security group తో private subnet || Edge location || ఏ subnet అయినా; security groups ముఖ్యం కాదు
+E| Databases private subnets లోకి వెళ్తాయి, ఎవరు connect అవ్వగలరో security groups ఖచ్చితంగా నిర్ణయిస్తాయి.
+Q45| Database queries server ని చేరుతున్నాయి, కానీ replies clients కి తిరిగి రావడం లేదు. Security group సరైనది. అత్యంత సంభావ్య కారణం ఏమిటి?
+O| Subnet custom NACL లో ephemeral ports 1024–65535 కి outbound rule లేదు || Security group stateless || IAM role లేదు || Bucket policy access ని deny చేస్తోంది
+E| NACLs stateless, కాబట్టి replies కి సొంత outbound rule కావాలి. Security groups stateful, replies ని automatic గా అనుమతిస్తాయి.
+Q46| Glue job create చేయడం “not authorized to perform iam:PassRole” తో fail అవుతోంది. ఏమి లేదు?
+O| glue:CreateJob || User కి job role మీద iam:PassRole || NAT Gateway || S3 endpoint
+E| ఒక service కి role attach చేయడానికి ఆ role మీద iam:PassRole కావాలి.

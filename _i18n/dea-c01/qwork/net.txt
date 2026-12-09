@@ -1,0 +1,251 @@
+Q1 [1o43pdi9rjf] Which CIDR range contains the most IP addresses?
+  o1: 10.0.0.0/24
+  o2: 10.0.0.0/16
+  o3: 10.0.0.0/28
+  o4: 10.0.0.5/32
+  E: A smaller number after the slash means a bigger range. /16 is 65,536 addresses; /24 is 256; /28 is 16; /32 is one address.
+Q2 [27bksiu3hsb] An application needs to reach a PostgreSQL database. Which port must be open on the database side?
+  o1: 22
+  o2: 443
+  o3: 5432
+  o4: 5439
+  E: PostgreSQL listens on 5432. 5439 is Redshift, 443 is HTTPS, 22 is SSH.
+Q3 [8svtblctm2] In a firewall rule, what does 0.0.0.0/0 mean?
+  o1: No addresses
+  o2: Only private addresses
+  o3: Any IP address
+  o4: Only AWS addresses
+  E: 0.0.0.0/0 matches every IP address. As a source in an inbound rule, it means anyone on the internet.
+Q4 [5oem9yiw63] A database sends query results back to the application that asked for them. From the database's point of view, this reply is:
+  o1: Inbound traffic
+  o2: Outbound traffic
+  o3: Not traffic
+  o4: DNS traffic
+  E: The request came in (inbound). The reply leaves the database, so it is outbound from the database's point of view.
+Q5 [14miv0f2gkn] An RDS database must not be reachable from the internet. Where should it go?
+  o1: A public subnet
+  o2: A private subnet
+  o3: An edge location
+  o4: Inside the NAT Gateway
+  E: A private subnet has no route to the Internet Gateway, so nothing on the internet can reach the database.
+Q6 [1l1aiyae2o6] A Lambda function in a private subnet must call a public third-party API. What does it need?
+  o1: A route from its subnet to a NAT Gateway in a public subnet
+  o2: A gateway endpoint for S3
+  o3: VPC peering
+  o4: Nothing; private subnets reach the internet automatically
+  E: A NAT Gateway lets private resources start outbound connections to the internet and receive replies.
+Q7 [14vcbq98cu8] How many Availability Zones does one subnet span?
+  o1: Exactly one
+  o2: Two
+  o3: All AZs in the Region
+  o4: None; subnets are global
+  E: A subnet always sits in a single AZ. For high availability, create subnets in several AZs.
+Q8 [px596or2bs] What makes a subnet “public”?
+  o1: Its name
+  o2: Its route table sends 0.0.0.0/0 to an Internet Gateway
+  o3: It has a NAT Gateway in it
+  o4: It uses a /16 range
+  E: A subnet is public only because its route table points internet traffic at the Internet Gateway.
+Q9 [1w3oivtj6k7] What does “stateful” mean for a security group?
+  o1: It saves your data
+  o2: It remembers allowed connections and lets their replies back automatically
+  o3: It checks rules in number order
+  o4: It can deny specific IPs
+  E: A stateful firewall remembers the connection, so the reply to an allowed request is allowed without any extra rule.
+Q10 [1cv6r8l2js] A Glue job using a JDBC connection to an RDS database fails with a network timeout. The security group only allows the database port from the Glue subnet's IP range. What is missing?
+  o1: A NAT Gateway
+  o2: An inbound rule allowing all TCP from the same security group (self-referencing)
+  o3: An Internet Gateway
+  o4: A Direct Connect link
+  E: Glue workers must talk to each other, so their security group needs a rule allowing all TCP traffic from itself.
+Q11 [12ypo9l2j2i] You must block traffic from one malicious IP address to a whole subnet. What do you use?
+  o1: A security group deny rule
+  o2: A NACL deny rule
+  o3: An IAM policy
+  o4: A route table
+  E: Only NACLs support deny rules. Security groups can only allow.
+Q12 [2czn08s8rl] A custom NACL allows inbound port 443 from anywhere but has no outbound rules. Users' HTTPS requests reach the server but never get a response. Why?
+  o1: NACLs are stateless, so the replies on ports 1024–65535 need an outbound allow rule
+  o2: Security groups block all replies
+  o3: Port 443 is wrong for HTTPS
+  o4: The subnet is private
+  E: NACLs don't remember connections. The reply going back out must be allowed separately, usually on ephemeral ports 1024–65535.
+Q13 [25vzn0miewt] Which statements about security groups are true? (Choose TWO)
+  o1: They are stateful
+  o2: They support deny rules
+  o3: They can use another security group as the source
+  o4: They apply to an entire subnet
+  o5: Rules are checked in number order
+  E: Security groups are stateful and can reference other security groups. Deny rules, subnet scope and numbered rules describe NACLs.
+Q14 [ao9ijsucq7] What is the cheapest way for an EMR cluster in a private subnet to read S3 without going over the internet?
+  o1: NAT Gateway
+  o2: Interface endpoint for S3
+  o3: Gateway endpoint for S3
+  o4: VPN
+  E: S3 gateway endpoints are free and keep traffic private. NAT Gateways charge per GB.
+Q15 [hhbuv4g56m] A Lambda function in a private subnet must read a secret from Secrets Manager without internet access. What do you add?
+  o1: A gateway endpoint for Secrets Manager
+  o2: An interface endpoint for Secrets Manager
+  o3: An Internet Gateway
+  o4: A NACL deny rule
+  E: Gateway endpoints exist only for S3 and DynamoDB. Other services use interface endpoints (PrivateLink).
+Q16 [19kuj4ikg68] How can you make sure a bucket is only used from your VPC?
+  o1: Turn on versioning
+  o2: Bucket policy that denies requests not coming from your endpoint (aws:SourceVpce)
+  o3: Use a bigger subnet
+  o4: Make the bucket public
+  E: The aws:SourceVpce condition lets a bucket policy reject requests that didn't come through your VPC endpoint.
+Q17 [5ul5lh2xkw] An EMR cluster in a private subnet must download Python packages from the public internet. Nothing on the internet may start a connection to the cluster. What is needed?
+  o1: A NAT Gateway in a public subnet, with the private subnet's route 0.0.0.0/0 pointing to it
+  o2: An S3 gateway endpoint
+  o3: A route from the private subnet straight to the Internet Gateway
+  o4: A security group rule allowing inbound 443 from 0.0.0.0/0
+  E: A NAT Gateway lets private resources start outbound connections and get replies, while nothing outside can connect in.
+  w1: Outbound access only.
+  w2: A gateway endpoint reaches only S3 (or DynamoDB), not the wider internet.
+  w3: That makes the subnet public and exposes the cluster.
+  w4: Inbound rules aren't needed for connections the cluster starts, and this one opens the cluster to the internet.
+Q18 [1itox1fl0jg] A Glue job uses a JDBC connection to an RDS database in a private subnet. Which TWO are required for the job to run?
+  o1: A security group on the connection with a self-referencing inbound rule for all TCP
+  o2: A way to reach S3 from the subnet, such as an S3 gateway endpoint
+  o3: A public IP address on the RDS database
+  o4: A route from the private subnet to the Internet Gateway
+  o5: A NACL rule denying all inbound traffic
+  E: Glue workers must be able to talk to each other (the self-referencing rule) and must reach S3 for scripts and temporary files.
+  w1: Lets the Glue workers communicate.
+  w2: Glue in a VPC needs an S3 endpoint or a NAT Gateway to reach S3.
+  w3: The database should stay private.
+  w4: That would make the subnet public.
+  w5: A deny-all rule would block the job's own traffic.
+Q19 [1rpdw2ljk83] Glue jobs in private subnets read 20 TB a month from S3 through a NAT Gateway, and the NAT bill is high. How can the team cut this cost while keeping traffic off the internet?
+  o1: Add an S3 gateway endpoint so S3 traffic is routed through it
+  o2: Move the jobs to a public subnet
+  o3: Add a second NAT Gateway
+  o4: Turn on compression in the NAT Gateway
+  E: Gateway endpoints for S3 are free and keep traffic on the AWS network.
+  w1: Free and private.
+  w2: Public subnets expose the workers, and S3 traffic would still take the internet path.
+  w3: More NAT Gateways add cost.
+  w4: NAT Gateways don't compress traffic.
+Q20 [22mihgszxu5] A Lambda function in a private subnet with no internet access must read a database password from Secrets Manager. What should be added?
+  o1: An interface VPC endpoint for Secrets Manager
+  o2: A gateway VPC endpoint for Secrets Manager
+  o3: An Internet Gateway route for the private subnet
+  o4: A NACL rule allowing port 5432
+  E: Interface endpoints (PrivateLink) give private access to most AWS services.
+  w1: Private access with an IP inside your subnet.
+  w2: Gateway endpoints exist only for S3 and DynamoDB.
+  w3: That would make the subnet public.
+  w4: Port 5432 is for PostgreSQL, not for reaching Secrets Manager.
+Q21 [2ezd489j5q0] A subnet's NACL has rule #100 allowing HTTPS from 0.0.0.0/0. Security wants to block 203.0.113.0/24 from the subnet. What should they add?
+  o1: A DENY rule for 203.0.113.0/24 numbered lower than 100, such as #90
+  o2: A DENY rule for 203.0.113.0/24 numbered #200
+  o3: A deny rule in the security group
+  o4: A route table entry for 203.0.113.0/24
+  E: NACLs check rules from the lowest number and stop at the first match, so the deny must come before the allow.
+  w1: Checked before #100, so it blocks the range.
+  w2: Rule #100 would match first and allow the traffic.
+  w3: Security groups can't deny.
+  w4: Route tables decide where traffic goes, not whether it's allowed in.
+Q22 [ph8u7fk0uy] A custom NACL allows only inbound TCP 443 and outbound TCP 443. Clients reach the web server but never receive responses. Why?
+  o1: Replies go to the clients' ephemeral ports (1024–65535), which the outbound rules don't allow
+  o2: The security group is blocking the replies
+  o3: HTTPS should use port 80
+  o4: The subnet needs a NAT Gateway
+  E: NACLs are stateless: the reply is checked on its own, and it goes to the client's temporary port, not 443.
+  w1: The reply's destination port is not 443.
+  w2: Security groups are stateful and allow replies automatically.
+  w3: HTTPS uses port 443.
+  w4: NAT is for outbound connections started inside the subnet.
+Q23 [9z2lzw474m] A Redshift cluster in a private subnet must accept connections only from the BI servers, whose IP addresses change as they scale. What is the best inbound rule?
+  o1: TCP 5439 from the BI servers' security group
+  o2: TCP 5439 from 0.0.0.0/0
+  o3: TCP 22 from the BI servers' security group
+  o4: TCP 5439 from the BI servers' current IP addresses
+  E: A security group as the source covers every member, whatever its IP address.
+  w1: Works for every BI server, now and later.
+  w2: That allows anyone who can reach the network.
+  w3: Port 22 is SSH; Redshift listens on 5439.
+  w4: The IPs change as servers scale, so the rule would break.
+Q24 [umyjpcut79] A bucket must accept requests only if they come through the company's VPC endpoint. What should be used?
+  o1: A bucket policy that denies requests where aws:SourceVpce isn't the endpoint's ID
+  o2: S3 Block Public Access on its own
+  o3: A NACL on the subnet
+  o4: S3 versioning
+  E: The aws:SourceVpce condition key ties access to one specific VPC endpoint.
+  w1: Everything not coming through that endpoint is refused.
+  w2: It blocks public access, but other AWS principals could still reach the bucket from anywhere.
+  w3: NACLs filter subnet traffic, not requests arriving at S3 from elsewhere.
+  w4: Versioning keeps old versions; it doesn't control access.
+Q25 [14mf7bwnhvx] A company copies 10 TB a day from its data centre to S3 and needs consistent, private network performance. What should it use?
+  o1: AWS Direct Connect
+  o2: A Site-to-Site VPN over the internet
+  o3: Ship a Snowball device every day
+  o4: Upload over the public internet without encryption
+  E: Direct Connect is a dedicated private connection with consistent bandwidth.
+  w1: Dedicated and steady.
+  w2: A VPN runs over the internet, so its speed varies.
+  w3: Snow devices suit one-off or occasional bulk moves, not daily transfers.
+  w4: Neither private nor consistent.
+Q26 [15zyfik3iy2] A VPC uses 10.0.0.0/16. A new subnet needs at least 1,000 usable IP addresses. What is the smallest size that works?
+  o1: /22
+  o2: /24
+  o3: /26
+  o4: /28
+  E: A /22 has 1,024 addresses; AWS reserves 5 in every subnet, leaving 1,019.
+  w1: 1,019 usable addresses.
+  w2: A /24 has 256 addresses.
+  w3: A /26 has 64.
+  w4: A /28 has 16, the smallest AWS allows.
+Q27 [2fyw5b83jtx] Which TWO statements about subnets are true?
+  o1: Each subnet sits in exactly one Availability Zone
+  o2: A subnet is public when its route table sends 0.0.0.0/0 to an Internet Gateway
+  o3: A subnet can span all the AZs in a Region
+  o4: Adding a route to a NAT Gateway makes a private subnet public
+  o5: Subnets are global, like IAM
+  E: Subnets live in one AZ, and the route table decides whether they're public or private.
+  w1: One subnet, one AZ.
+  w2: The route to the Internet Gateway is what makes it public.
+  w3: Each subnet is in one AZ only.
+  w4: A NAT route only allows outbound connections; the subnet stays private.
+  w5: Subnets belong to a VPC in one Region.
+Q28 [ouradq09ys] Servers in the office reach the VPC over Direct Connect. They must reach S3 privately through the VPC. Which endpoint type works?
+  o1: An interface endpoint for S3
+  o2: A gateway endpoint for S3
+  o3: No endpoint: traffic through the VPC reaches S3 privately by itself
+  o4: A NAT Gateway
+  E: Gateway endpoints only serve traffic that starts inside the VPC. Interface endpoints have private IPs that on-premises networks can reach.
+  w1: Reachable from on-premises.
+  w2: Not usable from outside the VPC.
+  w3: Without an endpoint there is no private path to S3.
+  w4: NAT would send the traffic out along the internet path.
+Q29 [1j0bcweid5k] A Lambda function in a VPC has a security group with no outbound rules, and now it can't reach S3 through the gateway endpoint. Which outbound rule fixes this with the least access?
+  o1: Allow TCP 443 to the S3 managed prefix list
+  o2: Allow inbound TCP 443 from anywhere
+  o3: Allow outbound TCP 5432 to anywhere
+  o4: Allow outbound TCP 22 to anywhere
+  E: S3 API calls use HTTPS on port 443, and the prefix list covers exactly S3's addresses in the Region.
+  w1: Just HTTPS, just to S3.
+  w2: Inbound rules don't help connections the function starts.
+  w3: 5432 is PostgreSQL.
+  w4: 22 is SSH.
+Q30 [jz6zunon12] Traffic from another subnet reaches a database in a private subnet. In which order is it checked?
+  o1: The subnet's NACL, then the database's security group
+  o2: The security group, then the NACL
+  o3: Only the security group
+  o4: Only the NACL
+  E: The NACL guards the edge of the subnet; the security group guards the resource. Both must allow the traffic.
+  w1: Subnet gate first, then the resource.
+  w2: The subnet gate comes first.
+  w3: Both firewalls apply.
+  w4: Both firewalls apply.
+Q31 [10vncjp4cd9] A new security group is created and attached without changing any rules. What does it allow?
+  o1: No inbound traffic and all outbound traffic
+  o2: All inbound and outbound traffic
+  o3: No traffic at all
+  o4: Only HTTPS in both directions
+  E: A new security group blocks all inbound traffic and allows all outbound traffic until you change it.
+  w1: That's the default.
+  w2: That isn't the default.
+  w3: Outbound is allowed by default.
+  w4: There's no HTTPS-only default.

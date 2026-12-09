@@ -1,0 +1,379 @@
+Q1 [jwt3kyx0nt] An e-commerce app's database slows down every evening when analysts run large monthly reports on it. What is the best long-term fix?
+  o1: Give analysts more powerful laptops
+  o2: Copy the data into an analytics store such as Redshift or an S3 data lake and run reports there
+  o3: Run the reports twice
+  o4: Convert the app database to CSV
+  E: OLTP databases serve the app. Heavy OLAP reporting belongs in a separate analytics store.
+Q2 [220gylp1g86] Why is columnar storage faster for “total sales by month”?
+  o1: It stores data in more files
+  o2: It reads only the columns the query needs and compresses them well
+  o3: It keeps every row in memory
+  o4: It sorts data by customer name
+  E: The query needs only a couple of columns. A columnar store reads just those, and compressed columns are smaller to read.
+Q3 [ezculiqyfg] Which describes schema-on-read?
+  o1: Data must match a table definition before it is stored
+  o2: Data is stored as-is and structure is applied when queried
+  o3: Data can't have a schema
+  o4: Only JSON data can be stored
+  E: Data lakes store raw files and apply a schema (for example through the Glue Data Catalog) at query time.
+Q4 [26si0ig1bqy] Which zone of a data lake should keep an unchanged copy of source data?
+  o1: Raw (bronze)
+  o2: Cleaned (silver)
+  o3: Curated (gold)
+  o4: None; raw data should be deleted after cleaning
+  E: The raw zone keeps the original data so you can reprocess it whenever logic changes.
+Q5 [pl7d1a8j92] Application logs in JSON, where fields vary from event to event, are an example of:
+  o1: Structured data
+  o2: Semi-structured data
+  o3: Unstructured data
+  o4: OLTP data
+  E: JSON has labels and structure, but fields can vary and nest: semi-structured.
+Q6 [zew199nc8j] A team loads raw data into Redshift first and then uses SQL inside Redshift to build reporting tables. This is:
+  o1: ETL
+  o2: ELT
+  o3: CDC
+  o4: Streaming
+  E: Load first, transform inside the warehouse afterwards: Extract, Load, Transform.
+Q7 [26fwqq7phx6] A pipeline must capture inserts, updates AND deletes from an Oracle database and keep S3 in sync, with minimal load on the database. What approach fits?
+  o1: Nightly full export
+  o2: Query rows by updated_at timestamp
+  o3: Log-based CDC, for example with AWS DMS
+  o4: Copy the database files manually
+  E: Log-based CDC reads the transaction log, captures deletes too, and adds very little load. DMS supports it.
+Q8 [11b8faqnheb] A job failed halfway and was re-run. Now some rows appear twice in the target. Which property was missing?
+  o1: Durability
+  o2: Idempotency
+  o3: Elasticity
+  o4: Partitioning
+  E: An idempotent job gives the same result however many times it runs, for example by overwriting the partition or merging on a key.
+Q9 [lqu16y892x] Data must be available for dashboards within about a minute of arriving, with as little code as possible. Which word describes this requirement?
+  o1: Real-time
+  o2: Near-real-time
+  o3: Batch
+  o4: Backfill
+  E: Seconds to a few minutes is near-real-time. Firehose is the classic low-code answer.
+Q10 [1my7zzvil22] Which method of finding new rows will MISS rows that were deleted in the source?
+  o1: Log-based CDC
+  o2: Reading rows with updated_at greater than the last run
+  o3: Neither
+  o4: Both
+  E: A deleted row no longer exists, so a timestamp query never sees it. Log-based CDC records the delete.
+Q11 [1pgi91ahogo] Analysts query a large CSV dataset in Athena. Queries are slow and costly. Which TWO changes help most? (Choose TWO)
+  o1: Convert the data to Parquet
+  o2: Partition by the date column used in most filters
+  o3: Store it as one single GZIP file
+  o4: Partition by order_id
+  o5: Add more columns
+  E: Parquet reads only needed columns and compresses well; date partitions let Athena skip folders. One big GZIP file isn't splittable, and order_id partitions create millions of tiny files.
+Q12 [xk868t6dus] Which file format stores its schema inside the file and is popular for streaming data whose fields change over time?
+  o1: CSV
+  o2: Avro
+  o3: Parquet
+  o4: Plain text
+  E: Avro is row-based, binary, carries its schema, and handles schema evolution well.
+Q13 [24x1sh3w047] A Spark job processes one 50 GB .csv.gz file and only one worker is busy. Why?
+  o1: GZIP text files aren't splittable, so one worker must read the whole file
+  o2: Spark can't read CSV
+  o3: The bucket is in the wrong Region
+  o4: Parquet is required for Spark
+  E: A GZIP-compressed text file can't be split, so it can't be shared across workers. Split it or convert it to Parquet.
+Q14 [h61gdbzek7] How does Parquet let an engine skip row groups that can't match a filter?
+  o1: It stores data row by row
+  o2: Its footer stores min and max values for each column in each row group
+  o3: It encrypts the data
+  o4: It sorts files by name
+  E: The min/max statistics let the engine skip row groups (predicate pushdown).
+Q15 [29p1ks8vdma] A streaming job writes thousands of 5 KB files per hour to S3, and queries are slowing down. What is the main fix?
+  o1: Use more partitions
+  o2: Compact the small files into larger ones (about 128 MB to 1 GB)
+  o3: Switch to CSV
+  o4: Delete the bucket
+  E: Too many small files add overhead to every query. Compacting them into fewer, larger files fixes it.
+Q16 [1ek5c2w8ro7] A table holding one row per sale with quantity and amount, plus keys to customer, product and date, is a:
+  o1: Dimension table
+  o2: Fact table
+  o3: Lookup file
+  o4: Staging bucket
+  E: Fact tables hold measurable events and keys to dimensions.
+Q17 [4w1w1e84qb] Business users need sales reports that show each customer's city at the time of the sale, even if the customer has since moved. Which approach fits?
+  o1: SCD Type 1
+  o2: SCD Type 2
+  o3: Delete old customers
+  o4: Store the city only in the fact table header
+  E: Type 2 keeps a new row per change with valid dates, so old sales still link to the old city.
+Q18 [24eic921wpw] Why do warehouses usually prefer surrogate keys in dimension tables?
+  o1: They are easier for humans to read
+  o2: One real customer can have several rows over time, and source keys can change
+  o3: They are required by S3
+  o4: They are encrypted
+  E: Surrogate keys give each version of a dimension row its own key and protect against changes in source identifiers.
+Q19 [1hvv4yfprry] Which design generally gives the fastest analytical queries?
+  o1: Highly normalised OLTP schema
+  o2: Denormalised star schema
+  o3: One table per column
+  o4: Storing everything as text
+  E: Star schemas need few joins, which suits analytics.
+Q20 [23he7rvn2de] Which clause filters groups AFTER aggregation?
+  o1: WHERE
+  o2: HAVING
+  o3: ORDER BY
+  o4: FROM
+  E: WHERE filters rows before grouping; HAVING filters groups after GROUP BY.
+Q21 [233wuis3ju1] A table has duplicate versions of each order. You must keep only the most recently updated version of each order. What do you use?
+  o1: GROUP BY order_id with SUM
+  o2: ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) and keep row 1
+  o3: CROSS JOIN
+  o4: A view with SELECT *
+  E: ROW_NUMBER numbers each order's versions from newest; keeping rn = 1 leaves exactly one row per order.
+Q22 [oy3wkhu9w5] Which query returns customers who have never placed an order?
+  o1: INNER JOIN orders and keep all rows
+  o2: LEFT JOIN orders and keep rows where order_id IS NULL
+  o3: CROSS JOIN orders
+  o4: RIGHT JOIN customers
+  E: A LEFT JOIN keeps every customer; those with no matching order have NULL order columns.
+Q23 [2ap6wdd61a9] Values 500, 400, 400, 300 are ranked from highest. What does DENSE_RANK give the value 300?
+  o1: 4
+  o2: 3
+  o3: 2
+  o4: 1
+  E: DENSE_RANK doesn't leave gaps: 500 → 1, 400 → 2, 400 → 2, 300 → 3. RANK would give 4.
+Q24 [1wuuxgtzp2z] A heavy dashboard query runs every few minutes and is slow. What helps most?
+  o1: A normal view
+  o2: A materialized view that stores the results
+  o3: SELECT *
+  o4: Removing the WHERE clause
+  E: A materialized view stores the results so reads are fast; a normal view re-runs the whole query each time.
+Q25 [fr9s61yld] In Spark, which process coordinates the job and splits it into tasks?
+  o1: Executor
+  o2: Driver
+  o3: Partition
+  o4: Shuffle
+  E: The driver builds the plan and schedules tasks; executors run them.
+Q26 [1x0jto9j4c2] A Spark job joins a 2 TB fact table with a 5 MB lookup table and spends most of its time shuffling. What helps most?
+  o1: Broadcast the lookup table
+  o2: Increase the lookup table's size
+  o3: Use collect() on the fact table
+  o4: Convert both to CSV
+  E: Broadcasting the small table to every executor avoids shuffling the 2 TB table.
+Q27 [kb2fti47j] Most tasks finish in a minute, but two run for 40 minutes. What is the likely cause?
+  o1: Lazy evaluation
+  o2: Data skew
+  o3: Too few columns
+  o4: Snappy compression
+  E: A few very slow tasks usually mean skewed keys put far more data into some partitions.
+Q28 [1qu7b0bmrm2] Which operation triggers Spark to actually execute the plan?
+  o1: filter
+  o2: select
+  o3: write
+  o4: groupBy
+  E: Transformations are lazy; actions such as write, count and collect run the plan.
+Q29 [1a3w11hnvdq] A Glue Spark job writes 4,000 tiny Parquet files. What should you add before the write?
+  o1: coalesce to a smaller number of partitions
+  o2: collect()
+  o3: More transformations
+  o4: A larger driver only
+  E: coalesce reduces the number of partitions without a full shuffle, so fewer, larger files are written.
+Q30 [2b2tn1vjjns] 5 TB of JSON logs sit in S3. Athena queries filter on event_date and read 4 of 60 fields. Which TWO changes cut cost and time the most?
+  o1: Convert the data to Parquet with Snappy compression
+  o2: Partition the data by event_date
+  o3: Partition the data by user_id
+  o4: Combine everything into one large GZIP file
+  o5: Add more fields to each record
+  E: A columnar format reads only the 4 fields needed; date partitions let Athena skip the days it doesn't need.
+  w1: Reads only the needed columns, compressed.
+  w2: Skips whole folders of other days.
+  w3: Millions of users would create millions of tiny folders.
+  w4: One large GZIP file can't be split for parallel reading.
+  w5: More data means more to scan.
+Q31 [hrk7u44fjs] A Glue job with 20 workers processes one 30 GB .csv.gz file, but one worker does almost all the work. What is the best fix?
+  o1: Split the input into many smaller files, or convert it to Parquet
+  o2: Add 40 more workers
+  o3: Switch to a larger worker type
+  o4: Turn on job bookmarks
+  E: A GZIP text file can't be split, so only one task can read it.
+  w1: Lets many workers read in parallel.
+  w2: Extra workers stay idle with one unsplittable file.
+  w3: A bigger worker helps a little but reading stays single-threaded.
+  w4: Bookmarks track processed files; they don't split them.
+Q32 [rnfgy8s68w] Firehose writes a 1 MB file to S3 every 60 seconds, and Athena queries over a month of data are getting slow. What helps most?
+  o1: Increase the Firehose buffer size and compact older files into larger ones
+  o2: Partition the data by second
+  o3: Convert the files to CSV
+  o4: Increase the Athena query timeout
+  E: Fewer, larger files (roughly 128 MB to 1 GB) remove per-file overhead.
+  w1: Fewer, bigger files.
+  w2: Even more tiny partitions make it worse.
+  w3: CSV is larger and slower than columnar formats.
+  w4: A longer timeout doesn't make queries faster.
+Q33 [leumkn1e7k] A daily Glue job appends yesterday's orders to a table. When a failed run is retried, totals double. What should change?
+  o1: Overwrite yesterday's partition on each run, or MERGE on the order key
+  o2: Run the job twice as often
+  o3: Turn on S3 versioning
+  o4: Switch the output to JSON
+  E: An idempotent job gives the same result however many times it runs.
+  w1: Re-runs replace rather than add.
+  w2: More runs create more duplicates.
+  w3: Versioning keeps object versions; it doesn't remove duplicate rows.
+  w4: The format doesn't stop duplicates.
+Q34 [2byojrn0hzg] An Oracle database must be copied to the lake continuously, including deleted rows, with minimal extra load on the database. Which approach fits?
+  o1: Log-based change data capture with AWS DMS
+  o2: An hourly query for rows with a newer updated_at value
+  o3: A nightly full export
+  o4: Database triggers that write every change to a CSV file
+  E: Reading the transaction log captures inserts, updates and deletes with little extra load.
+  w1: Captures every change, deletes included.
+  w2: Deleted rows never appear in such a query.
+  w3: Full exports are heavy and only daily.
+  w4: Triggers add load and are hard to maintain.
+Q35 [2dq7t20le4x] Dashboards must show new events within about a minute of arrival, with as little code to run as possible. Which option fits?
+  o1: Near-real-time delivery with Amazon Data Firehose
+  o2: A nightly Glue batch job
+  o3: A custom consumer application on EC2 reading Kinesis
+  o4: A monthly CSV export
+  E: Firehose buffers briefly and delivers automatically, with no consumer code to write.
+  w1: About a minute, no code.
+  w2: Nightly is far too slow.
+  w3: It works, but means writing and running your own code.
+  w4: Far too slow.
+Q36 [151nkss3kjv] Analysts are strong in SQL, the data warehouse is powerful, and the team wants to keep a raw copy inside the warehouse. Which pattern fits?
+  o1: ELT: load raw data into staging tables, then transform it with SQL
+  o2: ETL: transform everything in a separate engine first
+  o3: Load only aggregated results
+  o4: Transform the data in the analysts' spreadsheets
+  E: ELT loads first and transforms inside the warehouse.
+  w1: Raw copy kept, SQL does the work.
+  w2: No raw copy in the warehouse.
+  w3: The raw detail would be lost.
+  w4: Not a pipeline pattern.
+Q37 [2b2hyycthyi] Monthly reports run directly on the app's PostgreSQL database and slow down checkout for customers. What is the best long-term fix?
+  o1: Copy the data into an analytics store such as Redshift or an S3 data lake and report from there
+  o2: Run the reports at a random time
+  o3: Add more columns to the orders table
+  o4: Ask customers to retry
+  E: Transactional (OLTP) and analytical (OLAP) work belong in different stores.
+  w1: Separates analytics from the app.
+  w2: The load still hits the app database.
+  w3: Wider tables make queries heavier.
+  w4: Not a fix.
+Q38 [hqxkphsx4j] Producers on a data stream sometimes add new optional fields. Consumers must not break when this happens. Which choice helps most?
+  o1: Avro with a schema registry that enforces backward-compatible changes
+  o2: CSV without headers
+  o3: Plain text with one value per line
+  o4: Fixed-width text files
+  E: Avro carries its schema, and compatibility rules stop breaking changes.
+  w1: Schemas evolve safely.
+  w2: Column positions shift silently when fields are added.
+  w3: No structure to evolve.
+  w4: Any change breaks fixed positions.
+Q39 [btj4gk23uf] A customer's name was entered with a typo. Reports should simply show the corrected name everywhere, with no history. Which approach fits?
+  o1: SCD Type 1: overwrite the value
+  o2: SCD Type 2: add a new row with validity dates
+  o3: SCD Type 3: add a previous-value column
+  o4: Delete the customer and create a new one
+  E: Type 1 overwrites when history doesn't matter, as with corrections.
+  w1: A correction, so overwrite.
+  w2: It would keep the typo as history.
+  w3: It keeps the typo in an extra column.
+  w4: It breaks the links from past sales.
+Q40 [5wpy5qo1p7] A fact table mixes order-level rows (shipping cost) with line-level rows (product amounts), and revenue totals are inflated. What is the root cause?
+  o1: Mixed grain: the rows don't all represent the same thing
+  o2: The table isn't compressed
+  o3: The dimensions are denormalized
+  o4: The date column is stored as text
+  E: Every fact row must represent the same thing; mixing levels causes double counting.
+  w1: Define one grain per fact table.
+  w2: Compression doesn't affect totals.
+  w3: Denormalized dimensions are normal in star schemas.
+  w4: A text date doesn't inflate sums.
+Q41 [z5ntlc06i1] A raw table holds several versions of each order. Which SQL keeps only the latest version of each order?
+  o1: ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC), then keep row 1
+  o2: SELECT DISTINCT *
+  o3: GROUP BY order_id with SUM(amount)
+  o4: ORDER BY updated_at DESC LIMIT 1
+  E: Numbering each order's versions newest first and keeping 1 leaves one row per order.
+  w1: One row per order, the newest.
+  w2: The versions differ in status and time, so DISTINCT keeps them all.
+  w3: It adds amounts across versions instead of choosing one.
+  w4: It returns one row for the whole table.
+Q42 [10olyvw6wfw] You need cities whose total 2026 sales exceed 100,000. Where does each filter go?
+  o1: The year filter in WHERE, the total filter in HAVING
+  o2: Both in WHERE
+  o3: Both in HAVING
+  o4: The year in HAVING, the total in WHERE
+  E: WHERE filters rows before grouping; HAVING filters groups after aggregation.
+  w1: Rows first, then groups.
+  w2: WHERE can't use SUM().
+  w3: HAVING can only use grouped columns or aggregates, and the year isn't grouped.
+  w4: WHERE can't use the aggregate.
+Q43 [rqeq1msc94] A Spark job joins a 3 TB orders table with a 20 MB product table and spends most of its time shuffling. What helps most?
+  o1: Broadcast the product table to every executor
+  o2: Repartition the orders table into one partition
+  o3: Collect the orders table to the driver
+  o4: Convert both tables to CSV
+  E: Broadcasting the small side means the big table never moves. At 20 MB it's above Spark's default 10 MB automatic threshold, so add a broadcast hint or raise the threshold.
+  w1: The big table stays put.
+  w2: One partition removes all parallelism.
+  w3: 3 TB would crash the driver.
+  w4: CSV is slower to read.
+Q44 [18585yu7ncf] In the Spark UI, 199 tasks of a join finish in 30 seconds and one runs for 25 minutes. What is the likely cause and fix?
+  o1: Data skew on the join key: let AQE split the skewed partition, or salt the hot key
+  o2: Too much memory: reduce executor memory
+  o3: Lazy evaluation: call collect() earlier
+  o4: Parquet input: switch to JSON
+  E: One very common key puts most rows into one task. AQE can split skewed partitions; salting spreads the key out.
+  w1: Classic skew symptom and fixes.
+  w2: Memory isn't the issue here.
+  w3: collect() moves data to the driver and makes things worse.
+  w4: The file format doesn't cause one slow task.
+Q45 [29axontxzwp] A Glue job fails with the driver out of memory right after a line that calls df.collect() on a 50 GB DataFrame. What should be done?
+  o1: Write the DataFrame to S3 instead of collecting it to the driver
+  o2: Add more executors
+  o3: Use a different file format
+  o4: Call collect() twice
+  E: collect() pulls every row into the driver's memory.
+  w1: Keeps the data distributed.
+  w2: Executors aren't the problem; the driver is.
+  w3: The format doesn't change driver memory.
+  w4: Makes it worse.
+Q46 [233qdunh0qk] A Spark job writes 4,000 tiny Parquet files per run. How can you reduce the number of files cheaply?
+  o1: coalesce() to fewer partitions before writing
+  o2: repartition() to 10,000 partitions
+  o3: cache() the DataFrame
+  o4: Call collect() before writing
+  E: coalesce reduces partitions without a full shuffle, so fewer, larger files are written.
+  w1: Fewer partitions, fewer files, no full shuffle.
+  w2: More partitions means more files.
+  w3: Caching doesn't change the output files.
+  w4: Pulls the data to the driver.
+Q47 [1s52qij5u3z] Most queries on a 2 TB events table filter by day, and some also by country. Which partitioning is best?
+  o1: Partition by date, adding country only if each partition stays large
+  o2: Partition by event_id
+  o3: Partition by user_id and event_id
+  o4: Never partition the table
+  E: Partition on columns used in filters that have low to medium cardinality.
+  w1: Matches the filters without creating tiny partitions.
+  w2: Unique IDs create millions of tiny partitions.
+  w3: Even worse cardinality.
+  w4: Every query would scan everything.
+Q48 [k1jigk8bfs] Which TWO file formats are columnar?
+  o1: Parquet
+  o2: ORC
+  o3: Avro
+  o4: CSV
+  o5: JSON
+  E: Parquet and ORC store each column separately.
+  w1: Columnar.
+  w2: Columnar.
+  w3: Avro is row-based.
+  w4: CSV is row-based text.
+  w5: JSON is row-based text.
+Q49 [emimj4p1rb] Months after launch, a bug is found in the cleaning logic. How can the team rebuild correct cleaned and curated tables?
+  o1: Reprocess everything from the untouched raw zone
+  o2: Edit the curated tables by hand
+  o3: Ask every source system to resend years of data
+  o4: It can't be fixed
+  E: Keeping raw data unchanged is what makes reprocessing possible.
+  w1: The raw zone is the safety net.
+  w2: Manual edits are error-prone and untraceable.
+  w3: Often impossible, and slow.
+  w4: It can, if the raw data was kept.

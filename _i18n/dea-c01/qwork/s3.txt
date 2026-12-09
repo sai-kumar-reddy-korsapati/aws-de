@@ -1,0 +1,412 @@
+Q1 [1athcx465r1] What is the maximum size of a single S3 object?
+  o1: 5 GB
+  o2: 5 TB
+  o3: 50 TB
+  o4: Unlimited
+  E: An object can be up to 5 TB. A single PUT is limited to 5 GB, so larger objects need multipart upload.
+Q2 [22n73r0e804] A job writes an object and immediately lists the bucket. Will the new object appear?
+  o1: Only after a few minutes
+  o2: Yes, S3 has strong read-after-write consistency
+  o3: Only in a different Region
+  o4: Only if versioning is on
+  E: S3 is strongly consistent: successful writes are visible to all following reads and lists.
+Q3 [yxyo60cn4w] You need to change one row in a 2 GB CSV object in S3. What happens?
+  o1: S3 edits that row in place
+  o2: You must write a new version of the whole object
+  o3: S3 refuses any change
+  o4: Only Glacier allows edits
+  E: S3 is object storage; objects are replaced whole. Table formats like Iceberg manage row-level changes on top of this.
+Q4 [1vb4u6ui6uc] Which statement about S3 prefixes is true?
+  o1: They are real directories on disk
+  o2: They are just the leading part of the object key, shown as folders in the console
+  o3: They must be created before uploading
+  o4: Each prefix is a separate bucket
+  E: S3 has no real folders. Prefixes are part of the key name.
+Q5 [1w1uo620z2w] A company stores data with unpredictable access patterns and wants lower cost with no effort to manage tiers. Which class fits?
+  o1: S3 Standard
+  o2: S3 Intelligent-Tiering
+  o3: S3 One Zone-IA
+  o4: S3 Glacier Deep Archive
+  E: Intelligent-Tiering moves objects between tiers automatically based on use, without retrieval fees.
+Q6 [jo5ttqfv6y] Audit logs must be kept for 10 years, are almost never read, and a 48-hour retrieval time is acceptable. Cheapest option?
+  o1: S3 Standard-IA
+  o2: S3 Glacier Instant Retrieval
+  o3: S3 Glacier Deep Archive
+  o4: S3 Intelligent-Tiering
+  E: Deep Archive is the cheapest class, built for long retention with retrieval within 12–48 hours.
+Q7 [2b4og0zp6o5] Objects are moved to Standard-IA and deleted after 12 days. How many days of storage are charged?
+  o1: 12
+  o2: 30
+  o3: 90
+  o4: 0
+  E: Standard-IA has a 30-day minimum storage charge.
+Q8 [uo5l4q9juh] Athena can't read some objects in a bucket. Their storage class is Glacier Flexible Retrieval. What must happen first?
+  o1: Enable versioning
+  o2: Restore the objects
+  o3: Change the bucket Region
+  o4: Nothing; Athena reads Glacier directly
+  E: Glacier Flexible Retrieval and Deep Archive objects must be restored before they can be read.
+Q9 [23ebw25pd8s] Which class stores data in a single Availability Zone?
+  o1: S3 Standard
+  o2: S3 Standard-IA
+  o3: S3 One Zone-IA
+  o4: S3 Glacier Deep Archive
+  E: One Zone-IA (and Express One Zone) keep data in one AZ, so they suit re-creatable data only.
+Q10 [luwegzv1e3] Logs are queried often for 30 days, rarely after that, and must be deleted after 1 year. What is the simplest solution?
+  o1: A Lambda function that moves files nightly
+  o2: An S3 lifecycle rule: transition to Standard-IA after 30 days, expire after 365 days
+  o3: Manual deletion every year
+  o4: Intelligent-Tiering with no expiration
+  E: Lifecycle rules handle known age-based patterns with no code.
+Q11 [1yb5dt5dsgm] A user deleted an important file from a versioned bucket. How can it be recovered?
+  o1: It can't be recovered
+  o2: Delete the delete marker to restore the latest version
+  o3: Restore from Glacier
+  o4: Enable versioning now
+  E: A normal delete in a versioned bucket only adds a delete marker; removing it brings the object back.
+Q12 [d49bqu6cfg] S3 Cross-Region Replication was configured, but files uploaded last month were not copied. Why?
+  o1: CRR copies only objects created after the rule is enabled; use S3 Batch Replication for existing ones
+  o2: CRR only works within one Region
+  o3: Versioning must be off
+  o4: The files are too small
+  E: Replication applies to new objects. Existing objects need S3 Batch Replication.
+Q13 [1iwbx6krwt4] Regulations require records that no one, including the root user, can delete for 7 years. Which setting fits?
+  o1: Versioning
+  o2: Object Lock in Governance mode
+  o3: Object Lock in Compliance mode
+  o4: A lifecycle rule
+  E: Compliance mode can't be overridden by anyone until the retention period ends.
+Q14 [1ve8l9d7zyc] What must be enabled on both buckets before configuring replication?
+  o1: Object Lock
+  o2: Versioning
+  o3: Transfer Acceleration
+  o4: Requester Pays
+  E: S3 replication requires versioning on the source and destination buckets.
+Q15 [28vquen02mi] An application gets 503 Slow Down errors when reading many objects under one prefix. What helps? (Choose TWO)
+  o1: Spread objects across more prefixes
+  o2: Retry with exponential backoff
+  o3: Move objects to Glacier
+  o4: Turn off versioning
+  o5: Use a single larger object for everything
+  E: Limits apply per prefix, so more prefixes raise total throughput; backoff retries handle temporary throttling while S3 scales.
+Q16 [5yr3gobwgq] A 20 GB file must be uploaded to S3. What is required?
+  o1: A single PUT request
+  o2: Multipart upload
+  o3: Transfer Acceleration
+  o4: Requester Pays
+  E: A single PUT is limited to 5 GB, so larger objects must use multipart upload.
+Q17 [10lszx83vmu] A pipeline must start automatically whenever a new CSV file lands in raw/orders/. What is the simplest trigger?
+  o1: A person checking the bucket
+  o2: S3 event notification filtered on prefix and suffix
+  o3: S3 Inventory
+  o4: S3 Storage Lens
+  E: Event notifications fire on object creation and can filter by prefix and suffix.
+Q18 [a8asdjy2vl] You must add a tag to 300 million existing objects. Which feature fits?
+  o1: Lifecycle rules
+  o2: S3 Batch Operations
+  o3: Transfer Acceleration
+  o4: Presigned URLs
+  E: Batch Operations runs one action across a list of existing objects at massive scale.
+Q19 [20jf3e9vopd] An external partner needs to download one report for the next hour without an AWS account. What do you give them?
+  o1: Your access keys
+  o2: A presigned URL
+  o3: A public bucket
+  o4: An IAM user
+  E: A presigned URL grants temporary access to a single object.
+Q20 [1gkxko2bmei] Data is read heavily for some weeks, then rarely, but nobody can predict when. The team wants lower storage cost with no rules to manage and no retrieval fees. Which storage class fits?
+  o1: S3 Intelligent-Tiering
+  o2: S3 Standard
+  o3: S3 Standard-IA
+  o4: S3 Glacier Flexible Retrieval
+  E: Intelligent-Tiering moves objects between tiers based on real access, with no retrieval fees (just a small monitoring fee per object).
+  w1: Automatic tiering, no retrieval fees.
+  w2: No savings during cold periods.
+  w3: It charges per GB read and has a 30-day minimum, which hurts when access spikes.
+  w4: Objects must be restored before they can be read.
+Q21 [rwsczjfpu3] Audit records must be kept for 10 years and are almost never read. A retrieval time of up to 48 hours is acceptable. Which class is cheapest?
+  o1: S3 Glacier Deep Archive
+  o2: S3 Glacier Instant Retrieval
+  o3: S3 Standard-IA
+  o4: S3 Intelligent-Tiering with its default tiers
+  E: Deep Archive has the lowest storage price, with restores within 12 hours (Standard) or 48 hours (Bulk).
+  w1: The cheapest class, and the wait is acceptable.
+  w2: Millisecond access costs more than needed.
+  w3: Several times the price of Deep Archive.
+  w4: The default tiers stop at Archive Instant Access, which costs more than Deep Archive.
+Q22 [1f0ztwfl2nf] Quarterly finance reports are opened a few times a year but must open instantly when needed. Which class is cheapest and suitable?
+  o1: S3 Glacier Instant Retrieval
+  o2: S3 Glacier Flexible Retrieval
+  o3: S3 Glacier Deep Archive
+  o4: S3 Standard
+  E: Glacier Instant Retrieval has archive storage prices with millisecond reads.
+  w1: Archive price, instant reads.
+  w2: Needs a restore that takes minutes to hours.
+  w3: Restores take up to 12–48 hours.
+  w4: Costs more for data read this rarely.
+Q23 [dc18rhar8n] Thumbnails can be regenerated from the originals at any time and are read rarely. Which class is cheapest and acceptable?
+  o1: S3 One Zone-IA
+  o2: S3 Standard
+  o3: S3 Glacier Deep Archive
+  o4: S3 Standard-IA
+  E: One Zone-IA is cheaper because it keeps data in one AZ; losing that AZ only means regenerating thumbnails.
+  w1: Cheaper, and the risk is acceptable for re-creatable data.
+  w2: More expensive than needed.
+  w3: Reads would need restores of up to 48 hours.
+  w4: You'd pay extra for multi-AZ protection the data doesn't need.
+Q24 [1l1m6p7d3kv] Raw files are used often for 30 days, rarely after that, and must be deleted after one year. What is the simplest solution?
+  o1: A lifecycle rule: move to Standard-IA after 30 days, expire after 365 days
+  o2: A Lambda function that moves and deletes files every night
+  o3: Intelligent-Tiering with no expiration
+  o4: Manually deleting files once a year
+  E: Lifecycle rules handle age-based moves and deletes with no code.
+  w1: No code, fully automatic.
+  w2: It works, but it's code you must build and run.
+  w3: It never deletes the files.
+  w4: Manual and error-prone.
+Q25 [1nr9jd8t0gr] Objects were moved to S3 Glacier Flexible Retrieval and deleted 20 days later. How much storage time is billed?
+  o1: 90 days
+  o2: 20 days
+  o3: 30 days
+  o4: 180 days
+  E: Glacier Flexible Retrieval has a 90-day minimum storage charge.
+  w1: The Glacier Flexible minimum.
+  w2: Early deletes are billed up to the minimum.
+  w3: 30 days is the minimum for the IA classes.
+  w4: 180 days is Deep Archive's minimum.
+Q26 [2457kebfioa] Millions of 10 KB log files were moved from Standard to Standard-IA to save money, but the bill went up. Why?
+  o1: Standard-IA bills each object as at least 128 KB
+  o2: Standard-IA costs more per GB than Standard
+  o3: Lifecycle transitions are free, so it must be a billing error
+  o4: Standard-IA stores data in only one AZ
+  E: A 10 KB object in Standard-IA is billed as if it were 128 KB, so tiny files can cost more there.
+  w1: The minimum billable object size.
+  w2: Its per-GB price is lower.
+  w3: Transitions are charged per request, but the bigger cause is the size minimum.
+  w4: That describes One Zone-IA.
+Q27 [r92au5kkyr] A user deleted report.csv from a versioned bucket with a normal DELETE request. How can it be brought back quickly?
+  o1: Delete the delete marker
+  o2: Restore it from Glacier
+  o3: Turn versioning on now
+  o4: It can't; it's permanently gone
+  E: A normal delete in a versioned bucket only adds a delete marker; the older versions are still there.
+  w1: The previous version becomes current again.
+  w2: It was never archived.
+  w3: Versioning was already on; turning it on later can't recover data.
+  w4: Only deleting a specific version ID removes data permanently.
+Q28 [x0ejt9mlci] A versioned bucket's cost keeps growing because overwritten files keep their old versions forever. What should be added?
+  o1: A lifecycle rule that expires noncurrent versions after a number of days
+  o2: Suspend versioning
+  o3: Object Lock
+  o4: Transfer Acceleration
+  E: Noncurrent-version expiration cleans up old versions automatically.
+  w1: Removes old versions after a set time.
+  w2: Suspending stops new versions, but existing ones stay billed.
+  w3: Locking would prevent clean-up.
+  w4: Speeds uploads; unrelated.
+Q29 [13gn9y3pk7o] Cross-Region Replication was set up today, but five years of existing objects are not in the destination bucket. What copies them?
+  o1: S3 Batch Replication
+  o2: Waiting 24 hours
+  o3: Turning versioning off and on again
+  o4: Changing the destination's storage class
+  E: Replication rules copy only objects written after they are enabled; Batch Replication copies existing ones.
+  w1: Made for existing objects.
+  w2: The rule never copies old objects.
+  w3: Versioning can't be turned off once on, and this wouldn't trigger copies.
+  w4: Unrelated to which objects are copied.
+Q30 [2l2ri6l03p] Which TWO are required before S3 replication can work?
+  o1: Versioning on both the source and destination buckets
+  o2: An IAM role that S3 can use to read the source and write the destination
+  o3: Object Lock on both buckets
+  o4: Transfer Acceleration on the source bucket
+  o5: Both buckets in the same AWS account
+  E: Replication needs versioning on both buckets and a role S3 can assume.
+  w1: Required.
+  w2: Required.
+  w3: Optional.
+  w4: Unrelated.
+  w5: Cross-account replication is supported.
+Q31 [n5qrqcp37i] Regulations say trade records must not be changed or deleted by anyone, including the root user, for 7 years. What meets this?
+  o1: S3 Object Lock in Compliance mode with a 7-year retention period
+  o2: Object Lock in Governance mode
+  o3: Versioning with MFA Delete
+  o4: A bucket policy that denies DeleteObject
+  E: In Compliance mode nobody can delete or shorten the retention until it ends.
+  w1: Nobody can override it.
+  w2: Users with a special permission can override Governance mode.
+  w3: Authorized users can still remove versions; it's not a retention lock.
+  w4: An administrator could change the policy.
+Q32 [vr10e026bv] Files involved in a lawsuit must be kept unchanged until the case ends, and nobody knows when that will be. What fits?
+  o1: An Object Lock legal hold
+  o2: A 1-year retention period
+  o3: A lifecycle expiration rule
+  o4: Moving them to Glacier Deep Archive
+  E: A legal hold has no end date; it stays until someone with permission removes it.
+  w1: No end date until removed.
+  w2: It might expire before the case ends.
+  w3: It would delete the files.
+  w4: That changes cost, not protection.
+Q33 [s57ukzdti1] An application reading heavily from one S3 prefix gets 503 Slow Down errors. Which TWO actions help?
+  o1: Retry with exponential backoff
+  o2: Spread the objects across more prefixes
+  o3: Move the objects to Glacier
+  o4: Turn off versioning
+  o5: Reduce the number of prefixes
+  E: Request limits apply per prefix, and backoff handles temporary throttling while S3 scales.
+  w1: Handles throttling gracefully.
+  w2: More prefixes raise the total request rate.
+  w3: Archived objects can't be read directly at all.
+  w4: Unrelated to request rates.
+  w5: Fewer prefixes lowers the total limit.
+Q34 [16dc7nuy8cj] A 100 GB file upload over an unreliable link keeps failing near the end. What should be used?
+  o1: Multipart upload, so failed parts are retried on their own
+  o2: A single PUT request
+  o3: S3 Batch Operations
+  o4: Requester Pays
+  E: Multipart upload sends parts in parallel and retries only the parts that fail. It's required above 5 GB anyway.
+  w1: Parallel parts, small retries.
+  w2: A single PUT is limited to 5 GB and restarts from zero on failure.
+  w3: Works on existing objects, not uploads.
+  w4: Changes who pays, not reliability.
+Q35 [1aezjaxc219] Offices in Europe upload large files to a bucket in ap-south-1, and uploads are slow. What improves speed with minimal changes?
+  o1: S3 Transfer Acceleration
+  o2: Cross-Region Replication
+  o3: S3 One Zone-IA
+  o4: Object Lock
+  E: Uploads enter AWS at a nearby edge location and travel the rest of the way on AWS's network.
+  w1: Faster long-distance uploads.
+  w2: It copies data after it arrives; it doesn't speed up the upload.
+  w3: A storage class; no effect on upload speed.
+  w4: Protection, not speed.
+Q36 [slb8nq8gfj] A pipeline must start as soon as a .csv file lands in raw/orders/, without polling. What should trigger it?
+  o1: An S3 event, filtered on the prefix and suffix, sent to EventBridge (or Lambda or SQS)
+  o2: A cron job that checks the bucket every minute
+  o3: S3 Inventory
+  o4: S3 Storage Lens
+  E: S3 event notifications fire when objects are created and can filter on prefix and suffix.
+  w1: Event-driven, no polling.
+  w2: That's polling.
+  w3: Inventory produces daily or weekly reports.
+  w4: Storage Lens shows usage dashboards.
+Q37 [1pjbsf0x294] You must add a tag to 500 million existing objects. Which feature is designed for this?
+  o1: S3 Batch Operations
+  o2: A lifecycle rule
+  o3: S3 event notifications
+  o4: Transfer Acceleration
+  E: Batch Operations runs one action across a list of existing objects at very large scale.
+  w1: Bulk actions on existing objects.
+  w2: Lifecycle rules move or expire objects; they don't add tags.
+  w3: Events fire on new activity, not on existing objects.
+  w4: Speeds uploads.
+Q38 [12wxu8k9jsy] Athena returns errors for part of a table. Those objects are stored in S3 Glacier Flexible Retrieval. What must happen before Athena can read them?
+  o1: Restore the objects, or move them to a class that can be read directly
+  o2: Turn on versioning
+  o3: Enable Transfer Acceleration
+  o4: Nothing: Athena reads Glacier Flexible Retrieval directly
+  E: Glacier Flexible Retrieval and Deep Archive objects must be restored before any service can read them.
+  w1: Restore first.
+  w2: Unrelated.
+  w3: Unrelated.
+  w4: They can't be read until restored.
+Q39 [1gm540sen5r] A job writes an object, and another job reads it one second later. What will the reader see?
+  o1: The new object, because S3 has strong read-after-write consistency
+  o2: Possibly an older version for a few minutes
+  o3: A 404 error until replication finishes
+  o4: Nothing until the next day
+  E: Since December 2020, S3 has been strongly consistent for all reads and lists.
+  w1: Strongly consistent.
+  w2: That was S3's old behaviour, before December 2020.
+  w3: No replication delay applies within a bucket.
+  w4: Not true.
+Q40 [e34t5wt0g2] The bill shows S3 storage that doesn't match any visible objects. Many large uploads failed halfway through. What should be added?
+  o1: A lifecycle rule that aborts incomplete multipart uploads after a few days
+  o2: S3 Inventory on its own
+  o3: Versioning
+  o4: Object Lock
+  E: Parts of unfinished multipart uploads are billed until they are removed.
+  w1: Cleans up the invisible parts.
+  w2: Inventory reports objects but doesn't clean anything up.
+  w3: Unrelated.
+  w4: Unrelated.
+Q41 [1fhb39i26w1] A company shares a 200 TB research dataset with partner organizations that have their own AWS accounts. It wants the partners to pay for requests and data transfer. What should it enable?
+  o1: Requester Pays
+  o2: Transfer Acceleration
+  o3: Cross-Region Replication
+  o4: Intelligent-Tiering
+  E: With Requester Pays, the AWS account making the request pays for requests and transfer.
+  w1: The requester pays.
+  w2: Speeds uploads and costs the owner more.
+  w3: Copies data at the owner's cost.
+  w4: Changes storage cost only.
+Q42 [1a44bauyyrp] A data lake in S3 stores daily sales as uncompressed CSV in a single prefix. Athena queries usually filter by sale_date and use 3 of 40 columns. Which changes reduce cost the most? (Choose TWO)
+  o1: Convert to Parquet
+  o2: Partition by sale_date
+  o3: Partition by transaction_id
+  o4: Move the data to Glacier Deep Archive
+  o5: Add a view
+  E: Parquet reads only the 3 needed columns; date partitions let Athena skip other days. Transaction ID partitions create millions of tiny folders; Glacier can't be queried directly.
+Q43 [1e3x5ohzfo6] A nightly job appends yesterday's data. After a failed run is retried, totals are doubled. What is the best fix?
+  o1: Run the job less often
+  o2: Make the job idempotent by overwriting the day's partition (or using MERGE on keys)
+  o3: Turn on S3 versioning
+  o4: Use CSV instead of Parquet
+  E: Idempotent jobs produce the same result however often they run. Overwriting the partition or merging on a key prevents duplicates.
+Q44 [svhg6e05w] Which pair correctly matches workload to storage?
+  o1: OLTP → Redshift; OLAP → RDS
+  o2: OLTP → RDS; OLAP → Redshift
+  o3: OLTP → Athena; OLAP → DynamoDB
+  o4: Both → S3 Glacier
+  E: RDS (and Aurora, DynamoDB) serve transactional apps; Redshift serves analytics.
+Q45 [xfgia64rpp] A company must keep raw data exactly as received so it can rebuild downstream tables if logic changes. Where does this data belong?
+  o1: The curated (gold) zone
+  o2: The raw (bronze) zone
+  o3: Only in Redshift
+  o4: Nowhere; raw data should be deleted
+  E: The raw zone keeps an unchanged copy for reprocessing.
+Q46 [1mi4qy4edjm] A dimension must keep the full history of a product's category changes for accurate past reports. Which approach?
+  o1: SCD Type 1
+  o2: SCD Type 2
+  o3: Delete and reload the table daily
+  o4: Store category only in the fact table
+  E: SCD Type 2 adds a new row per change with validity dates.
+Q47 [ivzumil6t4] A Spark job joining a huge orders table with a small country lookup table is slow because of shuffling. What should you do?
+  o1: Broadcast the small table
+  o2: Collect the orders table to the driver
+  o3: Partition the lookup table by country name
+  o4: Convert to CSV
+  E: Broadcasting the small table avoids moving the huge table across the network.
+Q48 [ex9jnlc6r7] Data in S3 is read heavily for a few weeks, then rarely, but nobody knows exactly when. The team wants lower cost without managing rules. Which storage class?
+  o1: S3 Standard
+  o2: S3 Intelligent-Tiering
+  o3: S3 One Zone-IA
+  o4: S3 Glacier Flexible Retrieval
+  E: Intelligent-Tiering moves objects automatically based on actual access, without retrieval fees.
+Q49 [1fofxdnioy7] Which statement about S3 versioning is correct?
+  o1: Once enabled, it can be turned off and the bucket becomes unversioned
+  o2: Deleting an object without a version ID adds a delete marker and keeps older versions
+  o3: Versioning is free, regardless of how many versions exist
+  o4: Versioning is required for lifecycle rules
+  E: A normal delete adds a delete marker. Versioning can only be suspended, not removed, and every version is billed.
+Q50 [1dnsjzl5ax5] Financial records must be stored so no one, including administrators, can delete them for 7 years. Which S3 feature fits?
+  o1: Versioning with MFA Delete
+  o2: Object Lock in Compliance mode
+  o3: Lifecycle expiration
+  o4: Same-Region Replication
+  E: Compliance mode can't be overridden by any user, including root, until retention ends.
+Q51 [qvdxiipb0i] A source database must stay in sync with S3, including deleted rows, with minimal impact on the database. What approach?
+  o1: Hourly full export
+  o2: Query by updated_at
+  o3: Log-based CDC with AWS DMS
+  o4: Manual CSV downloads
+  E: Log-based CDC reads the transaction log, captures deletes, and adds little load.
+Q52 [je1s3ubqfw] Objects moved to S3 Glacier Deep Archive must be queried by Athena next week. What must happen first?
+  o1: Nothing
+  o2: Restore the objects (temporary copy) before querying
+  o3: Enable Transfer Acceleration
+  o4: Add a lifecycle rule
+  E: Deep Archive and Glacier Flexible Retrieval objects must be restored before any service can read them.
+Q53 [bttufi2qvh] Which is the clearest sign of data skew in a Spark job?
+  o1: All tasks take equal time
+  o2: Most tasks finish quickly but a few take much longer
+  o3: The job reads Parquet
+  o4: The driver is idle
+  E: Skewed keys give a few partitions much more data, so their tasks run far longer.

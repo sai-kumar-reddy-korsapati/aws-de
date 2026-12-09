@@ -1,0 +1,270 @@
+Q1 [uyurrarpvt] Which Redshift component parses queries and builds the plan?
+  o1: The leader node
+  o2: A compute slice
+  o3: Redshift Spectrum
+  o4: The Data API
+  E: The leader node plans and coordinates; compute nodes execute.
+Q2 [ic8khrome] Why does a query reading 3 of 80 columns run fast in Redshift?
+  o1: Columnar storage reads only the needed columns
+  o2: Rows are stored in JSON
+  o3: Redshift caches everything in memory
+  o4: Indexes on every column
+  E: Columnar storage avoids reading unused columns.
+Q3 [2dyf367c67l] A team's warehouse usage is sporadic and unpredictable. They don't want to size clusters. What should they use?
+  o1: Redshift Serverless
+  o2: A 10-node DC2 cluster
+  o3: Reserved Instances
+  o4: Amazon RDS
+  E: Serverless scales automatically and bills per RPU-hour of use.
+Q4 [11q3rk4an2f] Which node type lets you scale compute and storage independently?
+  o1: RA3 with Redshift Managed Storage
+  o2: DC2
+  o3: Any node type
+  o4: None
+  E: RA3 keeps data in managed storage separate from compute.
+Q5 [1vtmoecwjky] Two large tables are always joined on order_id. Which distribution style minimises data movement?
+  o1: KEY on order_id for both tables
+  o2: EVEN for both
+  o3: ALL for both
+  o4: AUTO for one, EVEN for the other
+  E: Matching rows land on the same slice, so joins are local.
+Q6 [sdym3hel38] Which distribution style suits a 300-row country table joined to many fact tables?
+  o1: ALL
+  o2: KEY
+  o3: EVEN
+  o4: Interleaved
+  E: Small dimensions are copied to every node to make joins local.
+Q7 [meftmsxncn] Most queries filter on order_date ranges. What should the leading sort key be?
+  o1: order_date
+  o2: order_id
+  o3: amount
+  o4: A random column
+  E: Sorting by the filter column lets zone maps skip blocks.
+Q8 [ui8044nert] In Redshift, a PRIMARY KEY constraint…
+  o1: is informational and not enforced
+  o2: prevents duplicate rows
+  o3: creates an index
+  o4: is required on every table
+  E: Redshift does not enforce uniqueness; the pipeline must.
+Q9 [1qfyojxgd9k] What is the fastest way to load 200 GB from S3 into Redshift?
+  o1: COPY from many compressed files, a multiple of the slice count
+  o2: INSERT statements in a loop
+  o3: One 200 GB CSV file with COPY
+  o4: The Data API row by row
+  E: Parallel COPY across slices is fastest.
+Q10 [i96x6xq4y6] Daily changes must update existing rows and add new ones in a fact table. What is the standard pattern?
+  o1: COPY into a staging table, then MERGE into the target
+  o2: COPY directly into the target
+  o3: TRUNCATE and reload the whole fact table every hour
+  o4: UNLOAD and reload
+  E: Staging + MERGE (or delete+insert) performs the upsert.
+Q11 [vhy0vvx7qg] Which feature replicates Aurora MySQL data into Redshift continuously with no pipeline to build?
+  o1: Zero-ETL integration
+  o2: Redshift Spectrum
+  o3: UNLOAD
+  o4: A Glue crawler
+  E: Zero-ETL integrations are managed replication into Redshift.
+Q12 [1wri3qp56ly] A Lambda function must run Redshift SQL without managing drivers or connections. What should it use?
+  o1: The Redshift Data API
+  o2: JDBC with a connection pool in /tmp
+  o3: Redshift Spectrum
+  o4: Federated query
+  E: The Data API runs SQL over HTTPS asynchronously with IAM.
+Q13 [2bfo0hf9xoh] How can Redshift query Parquet files in S3 without loading them?
+  o1: Redshift Spectrum with an external schema from the Glue Data Catalog
+  o2: UNLOAD
+  o3: Federated query
+  o4: Concurrency scaling
+  E: Spectrum reads S3 through external tables.
+Q14 [1w1w46eooh9] A finance team's Redshift Serverless workgroup needs read access to live sales tables in another account's warehouse without copying data. What should you use?
+  o1: Redshift data sharing
+  o2: Nightly UNLOAD and COPY
+  o3: Federated query
+  o4: Snapshots
+  E: Datashares give live, read-only access across accounts.
+Q15 [1y8rit2ci9x] Which feature joins live Aurora PostgreSQL rows with Redshift tables in one query?
+  o1: Federated query
+  o2: Spectrum
+  o3: Streaming ingestion
+  o4: Redshift ML
+  E: Federated query reads RDS/Aurora PostgreSQL and MySQL directly.
+Q16 [i8yedh9jq9] Which Redshift data type holds nested JSON for PartiQL queries?
+  o1: SUPER
+  o2: VARCHAR(MAX) only
+  o3: BLOB
+  o4: GEOMETRY
+  E: SUPER stores semi-structured data queried with PartiQL.
+Q17 [2asto1x5c3p] Queries queue every morning when hundreds of analysts log in. What helps without resizing the cluster?
+  o1: Concurrency scaling
+  o2: A larger sort key
+  o3: UNLOAD
+  o4: Interleaved sort keys
+  E: Concurrency scaling adds temporary capacity for bursts.
+Q18 [2df6q2qiyav] How can you automatically stop queries that run longer than 30 minutes?
+  o1: A query monitoring rule with the abort action
+  o2: A VACUUM
+  o3: A materialized view
+  o4: Enhanced VPC routing
+  E: QMR can log, hop or abort queries breaking limits.
+Q19 [2dmgyv2ot4e] Sales managers must see only rows for their own region in a shared table. What should you use?
+  o1: Row-level security policies
+  o2: Column-level GRANTs
+  o3: A separate cluster per region
+  o4: Dynamic data masking
+  E: RLS filters rows based on the user or role.
+Q20 [1kwcl7yccvt] The query plan shows DS_BCAST_INNER on a big join. What does it suggest?
+  o1: Data is being broadcast between nodes; review distribution keys
+  o2: The result cache is working
+  o3: The table is encrypted
+  o4: The query uses Spectrum
+  E: Broadcast steps mean expensive data movement for the join.
+Q21 [1mslj1cboqd] A 2 TB fact table and a 1.5 TB line-items table are joined on order_id in most queries, which are slow. The query plan shows DS_DIST_BOTH. What should you do?
+  o1: Set DISTKEY(order_id) on both tables
+  o2: Set DISTSTYLE ALL on both tables
+  o3: Use an interleaved sort key
+  o4: Add concurrency scaling
+  E: Co-locating rows with the same order_id makes the join local.
+  w1: Removes data redistribution.
+  w2: Copying multi-TB tables to every node is wasteful.
+  w3: Sorting doesn't fix redistribution.
+  w4: Adds clusters; the join is still slow.
+Q22 [d0k6srewqm] Most queries filter a 5-year events table on event_date ranges. Which design change helps most?
+  o1: Compound sort key with event_date as the leading column
+  o2: DISTSTYLE ALL
+  o3: Interleaved sort key on 6 columns
+  o4: Store event_date as VARCHAR
+  E: Zone maps skip blocks outside the date range.
+  w1: Block skipping on the filter column.
+  w2: Huge copies, no scan reduction.
+  w3: Expensive maintenance, not needed for one filter column.
+  w4: Worse types, no benefit.
+Q23 [1n681ohc2cw] Engineers load a single 80 GB gzip CSV with COPY and it takes hours. The cluster has 16 slices. What should they change?
+  o1: Split the input into 16 (or 32…) compressed files of similar size
+  o2: Use INSERT statements
+  o3: Increase MAXERROR
+  o4: Use an interleaved sort key
+  E: COPY loads files in parallel, one per slice; a single gzip file can't be split.
+  w1: Uses all slices.
+  w2: Far slower.
+  w3: Only tolerates errors.
+  w4: Unrelated to loading speed.
+Q24 [u472dqojrz] Daily CDC files contain inserts and updates for customers. The Redshift table must reflect the latest values with no duplicates. What is the best approach?
+  o1: COPY into a staging table, then MERGE into the target on customer_id
+  o2: COPY directly into the target
+  o3: Rely on the PRIMARY KEY to reject duplicates
+  o4: Use UNLOAD
+  E: Redshift doesn't enforce primary keys, so upserts need MERGE (or delete + insert).
+  w1: Correct upsert.
+  w2: Creates duplicates.
+  w3: Not enforced.
+  w4: Exports, not loads.
+Q25 [2e0lyelgql7] Operations data in Aurora MySQL must be available in Redshift within seconds for analytics. The team doesn't want to build or maintain pipelines. What should they use?
+  o1: An Aurora zero-ETL integration with Redshift
+  o2: DMS with a nightly task
+  o3: Federated query for every dashboard refresh
+  o4: Glue job every hour
+  E: Zero-ETL replicates continuously and is managed by AWS.
+  w1: Managed, near-real-time.
+  w2: Nightly is too slow and needs management.
+  w3: Loads the source on every refresh.
+  w4: Hourly and must be maintained.
+Q26 [hw5bmsn3ma] A company keeps 6 years of orders. Analysts mainly query the last 12 months, but occasionally need older data. How can they cut Redshift storage cost while still querying everything with SQL?
+  o1: UNLOAD older data to S3 as partitioned Parquet and query it with Redshift Spectrum
+  o2: Delete data older than 12 months
+  o3: Move old data to DynamoDB
+  o4: Use DISTSTYLE ALL
+  E: Hot data in Redshift, cold data in S3, joined through Spectrum.
+  w1: Cheaper storage, still queryable.
+  w2: Loses data.
+  w3: Not suited for analytics.
+  w4: Increases storage.
+Q27 [s9sndxmu8y] The marketing account needs to query the sales team's Redshift tables, which change constantly. The data must not be copied, and marketing's queries must not slow the sales warehouse. What should you use?
+  o1: A datashare from the sales warehouse to a marketing warehouse in the other account
+  o2: Daily UNLOAD to S3 for marketing
+  o3: Give marketing users accounts on the sales cluster
+  o4: Snapshots restored in the marketing account each day
+  E: Data sharing is live and uses the consumer's compute.
+  w1: Live, no copies, isolated compute.
+  w2: Copies and delays data.
+  w3: Competes for the same compute.
+  w4: Copies and stale data.
+Q28 [p34oh4qijv] A Kinesis data stream of clickstream events must be queryable in Redshift within seconds with the least operational effort. What should you do?
+  o1: Use Redshift streaming ingestion into a materialized view with auto refresh
+  o2: Firehose to S3, then hourly COPY
+  o3: A Lambda function inserting each event
+  o4: A nightly Glue job
+  E: Streaming ingestion reads the stream directly into Redshift.
+  w1: Seconds of latency, nothing to run.
+  w2: Higher latency and more parts.
+  w3: Single-row inserts are slow and costly.
+  w4: Far too slow.
+Q29 [1zexleuguk4] Dashboards slow down every morning between 9 and 10 AM when many users connect. The rest of the day is quiet. What is the most cost-effective fix on a provisioned cluster?
+  o1: Enable concurrency scaling for the dashboard queue
+  o2: Double the cluster size permanently
+  o3: Move to DC2 nodes
+  o4: Turn off the result cache
+  E: Concurrency scaling handles bursts, partly covered by free daily credits.
+  w1: Pays only for burst capacity.
+  w2: Pays for unused capacity all day.
+  w3: Legacy and doesn't address concurrency.
+  w4: Makes things slower.
+Q30 [uf0og9drrp] Some ad hoc queries scan the entire fact table and slow everyone. The team wants to log those running more than 10 minutes and stop those running more than 30. What should they configure?
+  o1: Query monitoring rules in WLM with log and abort actions
+  o2: A materialized view
+  o3: An S3 lifecycle rule
+  o4: Enhanced VPC routing
+  E: QMR defines thresholds and actions per queue.
+  w1: Exactly this.
+  w2: Doesn't stop ad hoc queries.
+  w3: Unrelated.
+  w4: Network setting.
+Q31 [1zhm4y4s0f3] A dashboard runs the same heavy aggregation over 3 billion rows every few minutes. Data is loaded hourly. What helps most?
+  o1: A materialized view with auto refresh
+  o2: More WLM queues
+  o3: An interleaved sort key
+  o4: UNLOAD the table
+  E: The view stores the aggregation; queries read precomputed results.
+  w1: Precomputes the expensive part.
+  w2: Doesn't reduce the work.
+  w3: Not for aggregation cost.
+  w4: Moves data out.
+Q32 [20fzh394jk3] Customer service analysts may query the customers table but must see only the last four digits of phone numbers. Data engineers must see the full numbers. What should you use?
+  o1: A dynamic data masking policy attached to the analyst role
+  o2: A separate copy of the table with masked values
+  o3: Row-level security
+  o4: Column encryption with a different KMS key
+  E: DDM masks values at query time based on role.
+  w1: Role-based masking, one table.
+  w2: Duplicate data to maintain.
+  w3: Filters rows, not values.
+  w4: KMS encrypts storage, it doesn't mask per user.
+Q33 [2dt3nohhnf] Security requires that COPY and UNLOAD traffic between Redshift and S3 go through the VPC so VPC endpoint policies and flow logs apply. What should you enable?
+  o1: Enhanced VPC routing
+  o2: Concurrency scaling
+  o3: Audit logging
+  o4: A public endpoint
+  E: Enhanced VPC routing forces that traffic through the VPC.
+  w1: Exactly this.
+  w2: Unrelated.
+  w3: Logs queries, doesn't route traffic.
+  w4: The opposite.
+Q34 [1ei0xs6ap78] Regional managers must only see orders from their region in a shared Redshift table, without creating views per region. What should you use?
+  o1: Row-level security policies attached to roles
+  o2: Column-level GRANTs
+  o3: One schema per region
+  o4: Dynamic data masking
+  E: RLS filters rows automatically by user or role.
+  w1: Filters rows per role.
+  w2: Controls columns, not rows.
+  w3: Many copies to maintain.
+  w4: Masks values, doesn't filter rows.
+Q35 [1v5t0vmtk7t] A Step Functions workflow must run Redshift SQL after a Glue job without managing database drivers or connections. Which option is simplest?
+  o1: Call the Redshift Data API (ExecuteStatement) from the workflow
+  o2: A Lambda with a JDBC driver and a connection pool
+  o3: An EC2 instance with psql
+  o4: Spectrum
+  E: Step Functions integrates directly with the Data API.
+  w1: No drivers, IAM auth.
+  w2: Works but more to manage.
+  w3: Server to manage.
+  w4: A query feature, not an execution method.

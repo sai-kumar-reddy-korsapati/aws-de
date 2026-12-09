@@ -1,0 +1,24 @@
+Q1 [1dtiorjsn9b] A question asks for the solution with the LEAST operational overhead to load streaming JSON into S3 as Parquet. Which option is most likely correct?
+  o1: Amazon Data Firehose with record format conversion
+  o2: Kinesis Data Streams with a KCL application on EC2
+  o3: Self-managed Kafka on EC2 with a custom sink
+  o4: A cron job on EC2
+  E: Least operational overhead points to the fully managed option.
+Q2 [mnlin4ofvh] Which keyword most strongly suggests Amazon MWAA?
+  o1: “existing Apache Airflow DAGs”
+  o2: “serverless, pay per state transition”
+  o3: “SQL on S3”
+  o4: “key-value at any scale”
+  E: Existing Airflow workloads with minimal change → MWAA.
+Q3 [ylh2gpl1zx] “Users must see only certain columns of lake tables in Athena and Redshift Spectrum.” What is the pattern?
+  o1: Lake Formation column permissions
+  o2: S3 bucket policies
+  o3: Separate copies per user
+  o4: KMS grants
+  E: Fine-grained lake permissions across engines → Lake Formation.
+Q4 [1g2dh4p4wwt] How many questions on DEA-C01 are scored?
+  o1: 50 of 65
+  o2: All 65
+  o3: 40 of 65
+  o4: 60 of 65
+  E: 15 questions are unscored and unmarked.

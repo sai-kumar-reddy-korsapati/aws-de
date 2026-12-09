@@ -1,0 +1,240 @@
+Q1 [2dzg10eq3nx] A team wants to run SQL on files stored in S3 without setting up or managing any servers. Which type of service fits best?
+  o1: IaaS
+  o2: Serverless
+  o3: Running servers in their own office
+  o4: A dedicated physical server
+  E: A serverless service such as Athena runs the query for you. There are no servers to set up, and you pay per query.
+Q2 [1ch44se0w2n] Which statement about Amazon EC2 is correct?
+  o1: AWS installs operating system updates for you
+  o2: It is IaaS: you manage the operating system and software on the virtual server
+  o3: It is a serverless query service
+  o4: It charges per TB of data scanned
+  E: EC2 (Elastic Compute Cloud) gives you virtual servers. AWS looks after the hardware; you look after everything from the operating system up.
+Q3 [17snnz867r] “Adding more machines to handle more load” is called:
+  o1: Vertical scaling
+  o2: Horizontal scaling
+  o3: Durability
+  o4: Fault tolerance
+  E: Horizontal scaling (also called scaling out) adds more machines. Vertical scaling makes one machine bigger.
+Q4 [26vx5a64wbk] A service keeps running with no interruption at all when a disk fails. This is:
+  o1: Fault tolerance
+  o2: Elasticity
+  o3: Durability
+  o4: Vertical scaling
+  E: Fault tolerance means no interruption at all. High availability allows a short blip; durability is about not losing saved data.
+Q5 [qf3mtmudu8] A company must keep all customer data inside India. What is the most important step?
+  o1: Use edge locations in India
+  o2: Create resources only in Indian Regions and don't copy data to other Regions
+  o3: Turn on Multi-AZ
+  o4: Use IAM, because it is global
+  E: Data stays in the Region you choose unless you copy it elsewhere. Multi-AZ improves availability within the same Region; it doesn't decide the country.
+Q6 [ng9n8tp0d9] What protects an application if one data centre building loses power?
+  o1: Running it across multiple Availability Zones
+  o2: Using a bigger server
+  o3: Using edge locations
+  o4: Using IAM roles
+  E: Each AZ has separate power and network, so copies in two or more AZs survive the loss of one.
+Q7 [qsxfrpobxf] Which of these is a global service?
+  o1: Amazon S3 buckets
+  o2: AWS Glue
+  o3: AWS IAM
+  o4: Amazon Athena
+  E: IAM (Identity and Access Management) is global. Buckets, Glue jobs and Athena workgroups are created inside one Region.
+Q8 [tbunuck8ir] When using Amazon Athena, which task is the customer's responsibility?
+  o1: Updating the query engine servers
+  o2: Physical security of the data centre
+  o3: Controlling who can query which tables
+  o4: Replacing failed disks
+  E: Athena is serverless, so AWS runs the engine. You decide who can access which data and whether results are encrypted.
+Q9 [x4d6xqtlo2] Who installs operating system updates on an EC2 server?
+  o1: AWS
+  o2: The customer
+  o3: Both equally
+  o4: Nobody; they install themselves
+  E: EC2 is IaaS. You own everything from the operating system upward, including updates.
+Q10 [54u6qyei43] An EMR batch job can handle interruptions and must be as cheap as possible. Which option suits its extra worker servers?
+  o1: On-Demand
+  o2: Spot Instances
+  o3: Dedicated Hosts
+  o4: 3-year Reserved Instances
+  E: Spot is the biggest discount and is fine for work that can be restarted if AWS takes a server back.
+Q11 [258w7nhaksl] How does Amazon Athena mainly charge?
+  o1: Per hour the service is switched on
+  o2: Per TB of data scanned by queries
+  o3: Per number of tables
+  o4: Per user
+  E: Athena charges by data scanned, so compressing data, using Parquet and partitioning cut the cost directly.
+Q12 [1aix6hosilj] Which data transfer is normally free?
+  o1: From the internet into AWS
+  o2: From AWS out to the internet
+  o3: Between two Regions
+  o4: Between two Availability Zones
+  E: Data coming in (ingress) is free. Data going out to the internet, or between Regions or AZs, costs money.
+Q13 [1p9uk6zvdyn] A policy allows s3:ListBucket on arn:aws:s3:::logs/* but listing the bucket fails. Why?
+  o1: ListBucket acts on the bucket, so it needs arn:aws:s3:::logs
+  o2: S3 is a global service
+  o3: The CLI is not installed
+  o4: ListBucket needs a Region in the ARN
+  E: Listing is an action on the bucket itself, so the resource must be the bucket ARN. Actions on files use bucket/*.
+Q14 [1q2gfgwz6v1] Which Python library is the AWS SDK?
+  o1: pandas
+  o2: boto3
+  o3: pyspark
+  o4: requests
+  E: boto3 is the AWS SDK (Software Development Kit) for Python. Lambda functions and Glue scripts use it a lot.
+Q15 [1aui2ssjkj1] A team runs a nightly transformation that needs about 40 vCPUs for 2 hours and nothing for the rest of the day. They want the lowest cost and as little as possible to manage. What should they do?
+  o1: Buy 3-year Reserved Instances covering 40 vCPUs
+  o2: Run the job on a serverless or on-demand service only during those 2 hours
+  o3: Keep 40 vCPUs of On-Demand EC2 running all day so the job starts quickly
+  o4: Run the job on Dedicated Hosts
+  E: Paying only while the job runs avoids 22 idle hours a day, and a serverless option such as Glue removes server management too.
+  w1: A commitment pays for capacity 24 hours a day while the job uses it for 2.
+  w2: Pay only for the 2 hours used, with little or nothing to manage.
+  w3: Idle servers cost money for 22 hours every day.
+  w4: Dedicated Hosts are the most expensive option, meant for licensing or compliance needs.
+Q16 [vo37h2u4z9] Which workload is the best fit for EC2 Spot Instances?
+  o1: The primary node of a production database
+  o2: EMR task nodes for a nightly batch job that retries failed tasks
+  o3: A payment API that must never be interrupted
+  o4: A single long-running job that can't be restarted if stopped
+  E: Spot capacity can be taken back with a 2-minute warning, so it suits work that tolerates interruption. EMR task nodes hold no HDFS data, so losing one only means re-running some tasks.
+  w1: Losing the primary database without warning would cause an outage.
+  w2: An interruption only costs a few retried tasks.
+  w3: Spot can be reclaimed at any time, which this API can't accept.
+  w4: An interruption would lose all progress.
+Q17 [1s80jk451sd] A healthcare company must make sure patient data never leaves India. Which TWO actions support this?
+  o1: Create buckets and databases only in AWS Regions in India
+  o2: Don't set up replication or backups to Regions outside India
+  o3: Turn on Multi-AZ for the RDS database
+  o4: Serve the raw patient files through edge locations worldwide
+  o5: Put all analysts in one IAM group
+  E: Data stays in the Region where you store it unless you copy it. Choosing Indian Regions and not copying data out keeps it in the country.
+  w1: The Region decides where the data is stored.
+  w2: Replication or backups to other Regions would put copies abroad.
+  w3: Multi-AZ keeps copies in other AZs of the same Region. It helps availability, not location.
+  w4: Caching at edge locations worldwide would put copies outside India.
+  w5: IAM groups control permissions, not where data is stored.
+Q18 [q7k8o33uyy] An RDS database runs with Multi-AZ turned on. Which problem does this protect against?
+  o1: The failure of one Availability Zone
+  o2: A user accidentally running DROP TABLE
+  o3: An outage of the whole Region
+  o4: Slow analytical queries
+  E: Multi-AZ keeps a standby copy in another AZ and switches to it automatically if the primary's AZ fails.
+  w1: The standby in another AZ takes over.
+  w2: The DROP TABLE is copied to the standby too. You'd recover from a backup or snapshot.
+  w3: Both AZs are in the same Region; a Region outage needs a copy in another Region.
+  w4: The standby doesn't serve queries. Analytics belongs in a warehouse or data lake.
+Q19 [1yyvbf8joy9] Under the shared responsibility model, which TWO tasks belong to the customer when running AWS Glue jobs?
+  o1: Giving the job's IAM role only the S3 access it needs
+  o2: Choosing to encrypt the job's output with a KMS key
+  o3: Installing operating system patches on the Glue workers
+  o4: Replacing failed hardware in the data centre
+  o5: Guarding the data centre buildings
+  E: Glue is serverless, so AWS runs everything underneath. You own permissions, encryption settings and the data.
+  w1: Access control is always yours.
+  w2: Encryption settings are yours.
+  w3: AWS manages the workers' operating system.
+  w4: Hardware is AWS's job.
+  w5: Physical security is AWS's job.
+Q20 [7j7l26t6nl] Analysts working in us-east-1 query 50 TB a month directly from an S3 bucket in ap-south-1. Which extra cost will they see?
+  o1: Data transfer between Regions
+  o2: None: reading from S3 never has a transfer charge
+  o3: An ingress charge into us-east-1
+  o4: Glacier retrieval fees
+  E: Data moving from one Region to another is charged per GB. Running the analytics in the same Region as the data avoids it.
+  w1: Inter-Region transfer is charged per GB.
+  w2: S3 reads have no transfer charge only within the same Region.
+  w3: There is no ingress charge.
+  w4: The data is in S3 Standard, so there are no retrieval fees.
+Q21 [285r3033641] Which data transfer normally has no transfer charge?
+  o1: Uploading 1 TB from an office to S3 over the internet
+  o2: Downloading 1 TB from S3 to an office over the internet
+  o3: Copying 1 TB between two Regions
+  o4: Sending 1 TB between EC2 servers in two different AZs
+  E: Data coming into AWS from the internet (ingress) is free.
+  w1: Ingress is free.
+  w2: Egress to the internet is charged per GB.
+  w3: Cross-Region transfer is charged per GB.
+  w4: Cross-AZ transfer is charged per GB in each direction.
+Q22 [1ynl26x9e94] A team must create the same buckets, IAM roles and Glue jobs, identically, in development, test and production accounts, and keep every change in Git. What should it use?
+  o1: Click through the console in each account
+  o2: Infrastructure as code, such as CloudFormation or CDK
+  o3: Share the root user's keys between accounts
+  o4: A written checklist that each engineer follows
+  E: Infrastructure as code describes resources in files you can version, review and deploy the same way every time.
+  w1: Manual clicking drifts between environments and leaves no history.
+  w2: Repeatable, version-controlled deployments.
+  w3: Root keys should never be shared or used for daily work.
+  w4: Checklists still depend on manual steps and drift.
+Q23 [lgi79dtcba] A policy must allow reading every object under the app/ prefix of the bucket logs-prod. Which Resource value is correct?
+  o1: arn:aws:s3:::logs-prod/app/*
+  o2: arn:aws:s3:ap-south-1:123456789012:logs-prod/app/*
+  o3: arn:aws:s3:::logs-prod
+  o4: arn:aws:s3:::app/*
+  E: S3 bucket and object ARNs have no Region or account: arn:aws:s3:::bucket/key-pattern.
+  w1: The object pattern for that prefix.
+  w2: S3 bucket and object ARNs leave the Region and account parts empty.
+  w3: That is the bucket itself, used for actions such as ListBucket, not GetObject.
+  w4: app is the prefix, not the bucket name.
+Q24 [bhfmroohbv] An analyst runs SQL on files in S3 a few times a week. The team wants no servers to manage and almost no cost when nobody is querying. Which service fits?
+  o1: Amazon Athena
+  o2: A provisioned Redshift cluster running all the time
+  o3: Presto installed on EC2
+  o4: Loading the files into RDS PostgreSQL
+  E: Athena is serverless and charges per data scanned, so idle time costs nothing.
+  w1: Serverless, pay per query.
+  w2: A provisioned cluster charges every hour it runs, even when idle.
+  w3: Self-managed servers mean patching and paying while idle.
+  w4: RDS is built for transactions, and the files would need loading first.
+Q25 [196zocijbo] During festival sales, a retailer's event volume grows ten times for a few days. Which cloud property lets its pipeline match capacity to the load without manual changes?
+  o1: Elasticity
+  o2: Durability
+  o3: Data sovereignty
+  o4: Strong consistency
+  E: Elasticity is scaling up and back down automatically as load changes.
+  w1: Capacity follows demand automatically.
+  w2: Durability is about not losing stored data.
+  w3: Data sovereignty is about where data is kept.
+  w4: Consistency is about seeing the latest data after a write.
+Q26 [197hpp0r4fw] A database server must run 24 hours a day at a steady size for the next three years. Which purchase option is usually cheapest?
+  o1: On-Demand
+  o2: A 3-year Savings Plan or Reserved Instance
+  o3: Spot Instances
+  o4: Paying per query
+  E: Committing to steady use for 1–3 years gives the biggest discount for always-on workloads.
+  w1: On-Demand has no discount; it suits short or unpredictable work.
+  w2: The commitment matches a steady, always-on workload.
+  w3: Spot can be interrupted, which a database can't accept.
+  w4: Per-query pricing applies to services like Athena, not a server.
+Q27 [1ge6vzzki3u] Which statement about S3 Standard is correct?
+  o1: It is designed for 99.999999999% durability and stores data across at least three AZs
+  o2: It stores data in a single AZ to keep costs low
+  o3: Its durability and availability figures are the same
+  o4: It copies data to a second Region automatically
+  E: S3 Standard keeps redundant copies across at least three AZs and is designed for eleven nines of durability.
+  w1: Both parts are correct.
+  w2: That describes One Zone-IA, not Standard.
+  w3: Durability (not losing data) is eleven nines; availability (being reachable) is designed for 99.99%.
+  w4: Copies go to another Region only if you set up replication.
+Q28 [22poonanzqn] A team in Hyderabad is choosing a Region. Its users and data sources are in India and there is no legal rule about location. Which TWO factors should guide the choice?
+  o1: Latency to users and data sources
+  o2: Whether every service the pipeline needs is available in that Region
+  o3: Whether IAM is available in that Region
+  o4: The number of edge locations in the United States
+  o5: How short the Region code is
+  E: Compliance, latency, service availability and price decide the Region.
+  w1: Closer is faster.
+  w2: Not every service and feature launches in every Region at once.
+  w3: IAM is global, so it's available everywhere.
+  w4: Edge locations elsewhere don't affect where the pipeline runs.
+  w5: The code's length is irrelevant.
+Q29 [v70eh2chhq] Someone deleted a Glue table yesterday. Which service shows who made the call and when?
+  o1: AWS CloudTrail
+  o2: S3 Inventory
+  o3: Glue job bookmarks
+  o4: AWS Budgets
+  E: Every console, CLI and SDK action is an API call, and CloudTrail records who made each one.
+  w1: It logs API calls with the caller's identity and time.
+  w2: S3 Inventory lists the objects in a bucket.
+  w3: Job bookmarks track which data a job has already processed.
+  w4: Budgets track spending.

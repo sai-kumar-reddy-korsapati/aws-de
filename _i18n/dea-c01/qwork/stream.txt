@@ -1,0 +1,272 @@
+Q1 [7n2jfdqhfz] What decides which shard a record goes to?
+  o1: The hash of its partition key
+  o2: The time it arrives
+  o3: The consumer that reads it
+  o4: The record size
+  E: Kinesis hashes the partition key to pick the shard.
+Q2 [6fds235zpb] Producers get ProvisionedThroughputExceededException while most shards are idle. What is the likely cause?
+  o1: A hot shard caused by a poorly distributed partition key
+  o2: Retention is too long
+  o3: Encryption is enabled
+  o4: Too many consumers using enhanced fan-out
+  E: Uneven keys send most traffic to one shard.
+Q3 [x9sahg6fsz] Five applications must each read the full stream with low latency. What should you use?
+  o1: Enhanced fan-out
+  o2: One shared consumer that copies data
+  o3: Shorter retention
+  o4: Firehose
+  E: Enhanced fan-out gives each consumer its own 2 MB/s per shard.
+Q4 [hx22pabni2] Which statement about ordering in Kinesis is correct?
+  o1: Records are ordered within a shard, so records with the same partition key stay in order
+  o2: All records in a stream are globally ordered
+  o3: There is no ordering at all
+  o4: Ordering is guaranteed only with on-demand mode
+  E: Order is per shard.
+Q5 [mdmzg10ffm] Which service needs the least management to load streaming JSON into S3 as Parquet?
+  o1: Amazon Data Firehose with record format conversion
+  o2: Kinesis Data Streams with a custom consumer on EC2
+  o3: Amazon SQS
+  o4: AWS DataSync
+  E: Firehose converts JSON to Parquet using a Glue table schema and delivers to S3 without servers.
+Q6 [1cdzhci0svr] How does Firehose deliver data to Redshift?
+  o1: It writes to S3, then issues a COPY command
+  o2: It inserts rows one at a time
+  o3: Through Redshift Spectrum
+  o4: It can't
+  E: Firehose stages data in S3 and loads it with COPY.
+Q7 [n22g9qc0qq] Athena queries over Firehose output are slow because of many tiny files. What should you change?
+  o1: Increase the buffer size and interval
+  o2: Switch to Kinesis Data Streams
+  o3: Turn off compression
+  o4: Use a smaller buffer
+  E: Larger buffers produce fewer, bigger files.
+Q8 [1f3by6o1z8z] A team needs to reprocess the last 3 days of events after fixing a bug. Which service could provide this?
+  o1: Kinesis Data Streams with retention of at least 3 days
+  o2: Firehose alone
+  o3: SNS
+  o4: EventBridge rules without an archive
+  E: KDS keeps data for its retention period and lets consumers replay; Firehose doesn't.
+Q9 [1cc9zlrjggj] A company runs Kafka on-premises and wants to move to AWS with minimal code changes. Which service fits?
+  o1: Amazon MSK
+  o2: Amazon SQS
+  o3: Amazon Data Firehose
+  o4: AWS Glue
+  E: MSK is managed Apache Kafka, so existing producers and consumers keep working.
+Q10 [17hiwkwgg4h] Which window type fits “number of orders in each separate 5-minute period”?
+  o1: Tumbling
+  o2: Sliding
+  o3: Session
+  o4: Global
+  E: Tumbling windows are fixed and non-overlapping.
+Q11 [2c1efpn116o] Which service computes real-time aggregations with state over a Kinesis stream without managing servers?
+  o1: Amazon Managed Service for Apache Flink
+  o2: Amazon Athena
+  o3: AWS DataSync
+  o4: Amazon RDS
+  E: Managed Flink runs stateful stream processing applications.
+Q12 [unvywqnac5] What lets a Flink application resume exactly where it stopped after a failure?
+  o1: Checkpoints and snapshots of its state
+  o2: Larger KPUs
+  o3: Enhanced fan-out
+  o4: Shorter retention
+  E: Checkpoints store state so the app can restore and continue.
+Q13 [krsqleaxrk] A company must migrate an Oracle database to Aurora PostgreSQL with minimal downtime. What should it use?
+  o1: DMS Schema Conversion, then DMS full load + CDC
+  o2: DataSync
+  o3: AppFlow
+  o4: Transfer Family
+  E: Different engines need schema conversion; full load + CDC keeps the target in sync until cut-over.
+Q14 [jh6d26w532] Which service copies files from an on-premises NFS share to S3 on a schedule, verifying the data?
+  o1: AWS DataSync
+  o2: AWS DMS
+  o3: Amazon AppFlow
+  o4: Amazon Kinesis
+  E: DataSync is built for file transfers from NFS/SMB/HDFS to AWS storage.
+Q15 [stf3whb94m] External partners can only send files by SFTP. How can the files land in S3 with no servers to manage?
+  o1: AWS Transfer Family SFTP server backed by S3
+  o2: An EC2 instance running an SFTP daemon
+  o3: DataSync
+  o4: Kinesis Data Streams
+  E: Transfer Family provides managed SFTP endpoints that store files in S3.
+Q16 [4oh9l6f0gb] Marketing needs daily Salesforce data in S3 without writing code. Which service fits?
+  o1: Amazon AppFlow
+  o2: AWS DMS
+  o3: AWS Glue Python shell
+  o4: Amazon MSK
+  E: AppFlow is a no-code integration service for SaaS applications.
+Q17 [6n0rpqhvvq] A pipeline must start as soon as a CSV file lands under raw/ in a bucket, with no polling. What is the best design?
+  o1: S3 event notification (directly or via EventBridge) that starts the processing
+  o2: A cron job on EC2 that lists the bucket every minute
+  o3: A daily Glue crawler
+  o4: CloudTrail Lake queries
+  E: Event notifications react immediately without polling.
+Q18 [u4kgjy9hvk] What is the recommended way to run a Glue workflow every day at 2 AM in a given time zone?
+  o1: EventBridge Scheduler
+  o2: An S3 lifecycle rule
+  o3: An SQS delay queue
+  o4: Kinesis retention
+  E: EventBridge Scheduler runs cron schedules with time zones against many targets.
+Q19 [6yon9qgxev] S3 event notifications are delivered…
+  o1: At least once, usually within seconds, not always in order
+  o2: Exactly once, in order
+  o3: Only once per day
+  o4: Only to Lambda
+  E: Design consumers to be idempotent.
+Q20 [154ghsgv5hf] How can you resend last week's events to a fixed consumer?
+  o1: EventBridge archive and replay
+  o2: S3 versioning
+  o3: CloudWatch alarms
+  o4: IAM Access Analyzer
+  E: Archives store events so they can be replayed later.
+Q21 [2ai4la8lkx7] IoT devices send 5 KB readings. Three teams must process the same data in real time, each needing the full read throughput, and data must be replayable for 7 days. What should you use?
+  o1: Kinesis Data Streams with 7-day retention and enhanced fan-out consumers
+  o2: Amazon Data Firehose to S3
+  o3: Amazon SQS standard queue
+  o4: Amazon SNS topic
+  E: KDS stores data for replay and enhanced fan-out gives each consumer its own throughput.
+  w1: Replay, multiple consumers, full throughput each.
+  w2: No replay and one destination per stream.
+  w3: A message is consumed and deleted; no fan-out replay.
+  w4: Push-only, no storage or replay.
+Q22 [24p1xqp6xi0] Clickstream JSON must land in S3 as Parquet, partitioned by event date, with the least operational effort. What should you build?
+  o1: Firehose with record format conversion (Glue table schema) and dynamic partitioning
+  o2: Kinesis Data Streams with a custom consumer on EC2 writing Parquet
+  o3: Lambda writing each event as a separate S3 object
+  o4: DMS to S3
+  E: Firehose does conversion and partitioning without servers.
+  w1: Fully managed and does both.
+  w2: Works but you run and scale the consumer.
+  w3: Creates millions of tiny JSON files.
+  w4: DMS is for databases.
+Q23 [mflfalykc0] A Kinesis producer gets ProvisionedThroughputExceededException. Metrics show one shard at its limit and the others nearly idle. The partition key is country_code. What is the best fix?
+  o1: Use a partition key with high cardinality, such as device_id
+  o2: Increase the retention period
+  o3: Add enhanced fan-out consumers
+  o4: Switch the consumer to Lambda
+  E: A low-cardinality key concentrates traffic on a few shards.
+  w1: Spreads writes evenly across shards.
+  w2: Retention doesn't affect write throughput.
+  w3: Fan-out helps reads, not writes.
+  w4: Consumers don't cause producer throttling.
+Q24 [2507laegbtv] A Lambda function consumes a Kinesis stream. One malformed record makes the whole batch fail repeatedly, blocking the shard. Which TWO settings help?
+  o1: Bisect batch on function error
+  o2: An on-failure destination with a maximum retry attempts limit
+  o3: Increase the stream's retention
+  o4: Turn off encryption
+  o5: Use provisioned capacity mode
+  E: Bisecting isolates the bad record; limited retries plus an on-failure destination stop it blocking the shard.
+  w1: Splits the batch to find the bad record.
+  w2: Stops endless retries and records the failure.
+  w3: Keeps blocked data longer, doesn't unblock it.
+  w4: Unrelated.
+  w5: Unrelated to processing errors.
+Q25 [3jos2hrwc9] A retailer already runs Apache Kafka on-premises with many Kafka Connect connectors. They want to move to AWS and keep their tools. What fits best?
+  o1: Amazon MSK with MSK Connect
+  o2: Kinesis Data Streams
+  o3: Amazon SQS FIFO
+  o4: Amazon Data Firehose
+  E: MSK is Kafka-compatible and MSK Connect runs Kafka Connect connectors.
+  w1: Same APIs and connectors.
+  w2: Different API; code must change.
+  w3: A queue, not a Kafka replacement.
+  w4: A delivery service, not Kafka.
+Q26 [20z907z0krj] Operations needs an alert within seconds when a payment terminal's error rate in the last minute exceeds a threshold. The data is in a Kinesis stream. What should process it?
+  o1: Managed Service for Apache Flink with a windowed aggregation
+  o2: A nightly Glue job
+  o3: Athena queries every hour
+  o4: S3 lifecycle rules
+  E: Flink keeps state and computes windowed metrics continuously.
+  w1: Real-time, stateful windows.
+  w2: Far too late.
+  w3: Too late, and Athena reads S3, not the stream.
+  w4: Unrelated.
+Q27 [roig6cn32] A MySQL database on-premises must be replicated continuously into the S3 data lake so analysts see changes within minutes. What should you use?
+  o1: AWS DMS with full load + CDC to S3
+  o2: AWS DataSync
+  o3: Daily mysqldump files uploaded with the CLI
+  o4: Amazon AppFlow
+  E: DMS CDC streams inserts, updates and deletes to S3.
+  w1: Initial copy plus continuous changes.
+  w2: Moves files, not database changes.
+  w3: Daily, not near-real-time.
+  w4: For SaaS apps, not MySQL.
+Q28 [1zmfbm6boei] After a DMS migration from Oracle to Aurora PostgreSQL, the target has the tables and data but no stored procedures or secondary indexes. Why?
+  o1: DMS migrates data and basic table structure; code objects and secondary indexes must be converted or created separately
+  o2: DMS failed
+  o3: Aurora doesn't support indexes
+  o4: CDC was not enabled
+  E: Use DMS Schema Conversion (or SCT) for code and objects.
+  w1: Expected DMS behaviour.
+  w2: The data copied fine.
+  w3: Aurora supports indexes.
+  w4: CDC is about ongoing changes.
+Q29 [r7dla0ll1m] A company must copy 80 TB from an on-premises NFS file server to S3, then sync changes weekly. The link has spare bandwidth. What should it use?
+  o1: AWS DataSync with a scheduled task
+  o2: AWS DMS
+  o3: Amazon AppFlow
+  o4: AWS Transfer Family
+  E: DataSync handles large and recurring NFS/SMB transfers with verification.
+  w1: Built for this.
+  w2: For databases.
+  w3: For SaaS apps.
+  w4: For partner file exchange by SFTP/FTP.
+Q30 [1au5722egqd] Partners send invoices by SFTP, and files must land in S3 to trigger processing. The company doesn't want to manage servers. What should it use?
+  o1: AWS Transfer Family SFTP endpoint storing to S3, with an S3 event to start processing
+  o2: An EC2 instance running OpenSSH
+  o3: DataSync
+  o4: AppFlow
+  E: Transfer Family is managed SFTP backed by S3.
+  w1: Managed, and files trigger events.
+  w2: Servers to patch and scale.
+  w3: Not an SFTP server.
+  w4: Not an SFTP server.
+Q31 [2bgz2ovksci] A Glue job must start as soon as a file lands under s3://lake/raw/orders/, and a second rule must alert the team if the job fails. What is the simplest design?
+  o1: Turn on EventBridge for the bucket; one rule for Object Created with the prefix starts the job (via a workflow or Step Functions); another rule on Glue job FAILED state sends to SNS
+  o2: A Lambda that lists the bucket every minute
+  o3: A crawler every 5 minutes
+  o4: CloudTrail Insights
+  E: EventBridge handles both the trigger and the failure alert with no polling.
+  w1: Event-driven, with alerting.
+  w2: Polling wastes compute and adds delay.
+  w3: Crawlers update the catalog; they don't run jobs.
+  w4: Detects unusual API activity.
+Q32 [27b0vh5etdw] A consumer had a bug and processed events incorrectly for two days. The events came through an EventBridge custom bus. How can they be reprocessed?
+  o1: Replay them from an EventBridge archive that was set up on the bus
+  o2: Restore S3 versions
+  o3: Read them from CloudWatch metrics
+  o4: Re-run the Glue crawler
+  E: Archive and replay exists for this; the archive must be created beforehand.
+  w1: Replays archived events.
+  w2: Events aren't stored in S3.
+  w3: Metrics are numbers, not events.
+  w4: Unrelated.
+Q33 [kre8u5iexg] Sales data from Salesforce must be loaded into Redshift every hour with filtering and field mapping, without code. What fits?
+  o1: Amazon AppFlow
+  o2: AWS DMS
+  o3: Amazon MSK Connect
+  o4: AWS DataSync
+  E: AppFlow connects SaaS applications to AWS without code.
+  w1: No-code SaaS integration.
+  w2: For databases.
+  w3: Possible with connectors but needs Kafka.
+  w4: For file systems.
+Q34 [1vsvbckyn2m] Firehose delivers to S3 every 60 seconds, producing thousands of small files per hour. Athena queries are slow. What should you change first?
+  o1: Increase the buffer interval and buffer size
+  o2: Add Lambda transformation
+  o3: Switch the destination to OpenSearch
+  o4: Use enhanced fan-out
+  E: Bigger buffers produce fewer, larger files.
+  w1: Directly reduces file count.
+  w2: Doesn't change file sizes.
+  w3: Changes the use case.
+  w4: Not a Firehose feature.
+Q35 [1zwiqa44szf] A Kinesis data stream carries card transactions. The security team requires encryption at rest with a key they control and no traffic over the internet from the VPC producers. What should you do?
+  o1: Enable server-side encryption with a customer managed KMS key and use a VPC interface endpoint for Kinesis
+  o2: Encrypt records in Lambda after reading
+  o3: Use a public endpoint with HTTPS only
+  o4: Store the data in DynamoDB instead
+  E: KDS supports SSE with KMS keys and PrivateLink endpoints.
+  w1: Meets both requirements.
+  w2: Data is unencrypted at rest in the stream.
+  w3: Traffic still leaves the VPC to a public endpoint.
+  w4: Avoids, rather than solves, the requirement.
