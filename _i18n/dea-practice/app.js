@@ -38,7 +38,7 @@ var UI = {
   reset:'Reset all progress', confirmReset:'Clear every saved answer and exam on this device?',
   of:'of', q:'Question', unanswered:'unanswered', yourAns:'Your answer', none:'No answer',
   saved:'Saved on this device', newBadge:'New question', topicsH:'Topics',
-  methodH:'How to read a DEA-C01 question'
+  methodH:'How to read a DEA-C01 question', ok:'Yes', cancel:'Cancel'
  },
  te: {
   lib:'Study library', title:'DEA-C01 Practice Exam — Topic వారీగా',
@@ -68,12 +68,24 @@ var UI = {
   reset:'Progress మొత్తం reset', confirmReset:'ఈ device లో save అయిన answers, exams అన్నీ తీసేయాలా?',
   of:'/', q:'Question', unanswered:'answer ఇవ్వలేదు', yourAns:'మీ answer', none:'Answer లేదు',
   saved:'ఈ device లో save అయింది', newBadge:'కొత్త question', topicsH:'Topics',
-  methodH:'DEA-C01 question ని ఎలా చదవాలి'
+  methodH:'DEA-C01 question ని ఎలా చదవాలి', ok:'అవును', cancel:'వద్దు'
  }
 };
 function t(k, vars){ var s = (UI[lang] && UI[lang][k]) || UI.en[k] || k; if (vars) for (var v in vars) s = s.split('{'+v+'}').join(vars[v]); return s; }
 function L(o){ return (o && (o[lang] || o.en)) || ''; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* in-page confirm (window.confirm is blocked in some embeds) */
+function ask(msg, yes){
+  var o = document.createElement('div'); o.className = 'askov';
+  o.innerHTML = '<div class="askbox" role="dialog" aria-modal="true"><p>'+esc(msg)+'</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-a="0">'+esc(t('cancel'))+'</button><button type="button" class="btn primary" data-a="1">'+esc(t('ok'))+'</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector('[data-a="1"]').focus();
+  function close(){ o.remove(); document.removeEventListener('keydown', onKey, true); }
+  function onKey(e){ if (e.key==='Escape'){ e.stopPropagation(); close(); } }
+  document.addEventListener('keydown', onKey, true);
+  o.addEventListener('click', function(e){ var a = e.target.closest('[data-a]'); if (e.target===o) close(); if (!a) return; close(); if (a.dataset.a==='1') yes(); });
+}
 
 /* ---------- storage ---------- */
 function load(){ try { var s = JSON.parse(localStorage.getItem(SKEY)); if (s && s.a) return s; } catch(e){} return {a:{}, exams:[], cur:null}; }
@@ -199,7 +211,7 @@ function vTopics(){
   h += '<div class="row" style="margin-top:20px"><button type="button" class="btn small" id="reset">'+esc(t('reset'))+'</button></div>';
   app.innerHTML = h;
   document.getElementById('reset').addEventListener('click', function(){
-    if (confirm(t('confirmReset'))){ S = {a:{}, exams:[], cur:null}; save(); route(); }
+    ask(t('confirmReset'), function(){ S = {a:{}, exams:[], cur:null}; save(); route(); });
   });
 }
 
@@ -313,10 +325,10 @@ function vExam(){
   var nx = document.getElementById('nxt'); if (nx) nx.addEventListener('click', function(){ go(E.i+1); });
   document.getElementById('flag').addEventListener('click', function(){ E.flags[q.id] = !E.flags[q.id]; save(); vExam(); });
   app.querySelectorAll('.grid-nav button').forEach(function(b){ b.addEventListener('click', function(){ go(+b.dataset.i); }); });
-  function askSubmit(){ var u = E.ids.filter(function(id){ return !(E.picks[id]&&E.picks[id].length===QBY[id].c.length); }).length; if (!u || confirm(t('confirmSubmit',{u:u}))) submitExam(false); }
+  function askSubmit(){ var u = E.ids.filter(function(id){ return !(E.picks[id]&&E.picks[id].length===QBY[id].c.length); }).length; if (!u) submitExam(false); else ask(t('confirmSubmit',{u:u}), function(){ submitExam(false); }); }
   var sb = document.getElementById('sub'); if (sb) sb.addEventListener('click', askSubmit);
   document.getElementById('sub2').addEventListener('click', askSubmit);
-  document.getElementById('disc').addEventListener('click', function(){ if (confirm(t('discard')+'?')){ S.cur=null; save(); vExam(); } });
+  document.getElementById('disc').addEventListener('click', function(){ ask(t('discard')+'?', function(){ S.cur=null; save(); vExam(); }); });
   if (E.timed){
     var tm = document.getElementById('tm');
     var tick = function(){ var left = Math.max(0, E.end-Date.now()), m = Math.floor(left/60000), s = Math.floor(left/1000)%60; tm.textContent = '⏱ '+m+':'+(s<10?'0':'')+s; tm.classList.toggle('low', left<5*60000); if (!left){ stopTimer(); submitExam(true); } };
@@ -427,7 +439,7 @@ document.querySelectorAll('.lang-sw button').forEach(function(b){ b.addEventList
 }); });
 window.addEventListener('hashchange', function(){ if (location.hash.indexOf('#run/')!==0) RUN = RUN; route(); });
 document.addEventListener('keydown', function(e){
-  if (e.target.matches('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches('input,textarea') || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.askov')) return;
   var opts = app.querySelectorAll('.q:not(.done) .opt');
   if (/^[1-5a-e]$/i.test(e.key) && opts.length){ var i = isNaN(+e.key) ? e.key.toLowerCase().charCodeAt(0)-97 : +e.key-1; if (opts[i]) { opts[i].click(); e.preventDefault(); } }
   else if (e.key==='Enter'){ var b = document.getElementById('chk') || document.getElementById('nxt'); if (b && !b.disabled && document.activeElement && !document.activeElement.matches('a,summary')){ b.click(); e.preventDefault(); } }
