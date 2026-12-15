@@ -1,0 +1,109 @@
+@ id=d3-30 | task=3.4 | src=v | trap=wronglayer | keys=rows silently disappearing, inner join, orphan keys
+S: A nightly Glue job inner-joins orders to customers. Finance notices that totals are a little lower than the source system’s, and the job reports success every night. Investigation shows some orders reference customer IDs that arrive a day late.
+Q: What should the data engineer add to catch this?
++ A Glue Data Quality rule such as ReferentialIntegrity between orders.customer_id and customers.id (with a threshold), evaluated in the job, plus alerting on the result || The inner join silently drops orphan orders; a referential integrity check makes the gap visible as a failed or warned rule.
+- Increase the number of workers || The data is wrong, not slow.
+- Switch the inner join to a cross join || Multiplies rows instead of matching them.
+- Add a CloudWatch alarm on job failure || The job doesn’t fail, which is the problem.
+G: “totals are a little lower … the job reports success … customer IDs that arrive a day late”.
+T: Joins can lose rows quietly. Test referential integrity and row counts, not just job status.
+s: ఒక nightly Glue job orders ని customers తో inner-join చేస్తుంది. Totals source system కంటే కొంచెం తక్కువగా ఉన్నాయని finance గమనించింది, job ప్రతి రాత్రి success చెబుతుంది. కొన్ని orders ఒక రోజు ఆలస్యంగా వచ్చే customer IDs ని reference చేస్తాయని investigation చూపించింది.
+q: దీన్ని పట్టుకోవడానికి data engineer ఏం జోడించాలి?
+o: orders.customer_id, customers.id మధ్య ReferentialIntegrity లాంటి Glue Data Quality rule (threshold తో), job లో evaluate చేసి result మీద alerting || Inner join orphan orders ని నిశ్శబ్దంగా వదిలేస్తుంది; referential integrity check ఆ gap ని fail లేదా warn అయిన rule గా చూపిస్తుంది.
+o: Workers సంఖ్య పెంచండి || Data తప్పు, నెమ్మది కాదు.
+o: Inner join ని cross join కి మార్చండి || Rows ని match చేయకుండా గుణిస్తుంది.
+o: Job failure మీద CloudWatch alarm || Job fail కాదు, అదే సమస్య.
+g: “totals కొంచెం తక్కువ … job success చెబుతుంది … ఒక రోజు ఆలస్యంగా వచ్చే customer IDs”.
+t: Joins నిశ్శబ్దంగా rows కోల్పోవచ్చు. Job status మాత్రమే కాదు, referential integrity, row counts test చేయండి.
+
+@ id=d3-31 | task=3.4 | src=v | trap=custom | keys=volume suddenly drops, no fixed threshold, learn normal
+S: Daily row counts for a feed vary a lot by weekday and season, so fixed thresholds either fire constantly or miss real drops. Last month a partner sent 40% fewer rows for a week before anyone noticed.
+Q: What should the data engineer use?
++ Glue Data Quality anomaly detection on row count and key statistics, which learns the normal pattern over time and flags deviations || It builds a model of expected values from past runs, so it adapts to weekday and seasonal changes.
+- A static rule “RowCount > 1,000,000” || Fixed thresholds are exactly what keeps failing here.
+- A weekly manual review of dashboards || A person scanning charts once a week caught the last drop too late.
+- Write a custom ML model in SageMaker to predict row counts || Training models is outside the scope and far more work than a built-in feature.
+G: “vary a lot by weekday and season, so fixed thresholds either fire constantly or miss”.
+T: Data with changing normal: Glue Data Quality anomaly detection (dynamic rules), not static thresholds.
+s: ఒక feed daily row counts వారపు రోజు, సీజన్ ప్రకారం చాలా మారుతాయి; fixed thresholds ఎప్పుడూ fire అవుతాయి లేదా నిజమైన తగ్గుదలలు miss చేస్తాయి. గత నెల ఒక partner వారం రోజులు 40% తక్కువ rows పంపారు, ఎవరూ గమనించలేదు.
+q: Data engineer ఏం వాడాలి?
+o: Row count, ముఖ్య statistics మీద Glue Data Quality anomaly detection, కాలక్రమేణా సాధారణ pattern నేర్చుకుని తేడాలు flag చేస్తుంది || గత runs నుంచి expected values model build చేస్తుంది, వారపు రోజు, సీజన్ మార్పులకు సర్దుకుంటుంది.
+o: Static rule “RowCount > 1,000,000” || ఇక్కడ fail అవుతున్నవి fixed thresholds నే.
+o: వారానికి ఒకసారి dashboards manual review || వారానికి ఒకసారి charts చూసే మనిషి గత తగ్గుదలను ఆలస్యంగా పట్టుకున్నారు.
+o: Row counts predict చేయడానికి SageMaker లో custom ML model || Models training scope బయట, built-in feature కంటే చాలా ఎక్కువ పని.
+g: “వారపు రోజు, సీజన్ ప్రకారం చాలా మారుతాయి, fixed thresholds … miss”.
+t: సాధారణ స్థితి మారే data: Glue Data Quality anomaly detection (dynamic rules), static thresholds కాదు.
+
+@ id=d3-32 | task=3.4 | src=v | trap=half | keys=finance report, incomplete data worse than none, stop the load
+S: A pipeline publishes the daily revenue table that executives read at 8 a.m. If customer_id or amount is null in more than 0.5% of rows, the numbers are misleading, and leadership says a late report is better than a wrong one.
+Q: Which TWO steps meet this? (Choose two.)
++ Add Glue Data Quality rules for completeness of customer_id and amount (for example Completeness "amount" > 0.995) evaluated before publishing || The rules measure exactly the condition that makes numbers misleading.
++ Configure the job to fail and stop publishing when the ruleset fails, and notify the team || Stopping the load prevents wrong numbers from reaching executives; the alert gets someone fixing it.
+- Write failing rows to a quarantine prefix and publish the rest || Good pattern in general, but publishing partial revenue is what leadership said is worse than no report.
+- Replace nulls with zero and publish || Hides the problem and understates revenue.
+- Log the rule results and review them weekly || Detects a week later; the wrong report has already gone out.
+G: “a late report is better than a wrong one”.
+T: Decide what happens on failure: stop (when partial data misleads) or quarantine (when partial data is still useful).
+s: ఒక pipeline executives ఉదయం 8 కి చదివే daily revenue table ని publish చేస్తుంది. 0.5% కంటే ఎక్కువ rows లో customer_id లేదా amount null అయితే numbers తప్పుదారి పట్టిస్తాయి; తప్పు report కంటే ఆలస్యమైన report మెరుగని నాయకత్వం చెబుతోంది.
+q: దీన్ని తీర్చే రెండు steps ఏవి? (రెండు ఎంచుకోండి.)
+o: Publish చేసే ముందు evaluate అయ్యే customer_id, amount completeness కోసం Glue Data Quality rules (ఉదా. Completeness "amount" > 0.995) || Numbers ని తప్పుదారి పట్టించే condition నే rules ఖచ్చితంగా కొలుస్తాయి.
+o: Ruleset fail అయితే job fail అయి publish ఆపేలా configure చేసి team కి notify చేయండి || Load ఆపడం తప్పు numbers executives కి చేరకుండా ఆపుతుంది; alert వల్ల ఎవరో సరిచేస్తారు.
+o: Fail అయిన rows ని quarantine prefix కి రాసి మిగతావి publish చేయండి || సాధారణంగా మంచి pattern, కానీ partial revenue publish చేయడం report లేకపోవడం కంటే చెడ్డదని నాయకత్వం చెప్పింది.
+o: Nulls ని zero గా మార్చి publish చేయండి || సమస్యను దాచి revenue ని తక్కువగా చూపిస్తుంది.
+o: Rule results log చేసి వారానికి ఒకసారి review చేయండి || వారం తర్వాత గుర్తిస్తుంది; తప్పు report ఇప్పటికే వెళ్లిపోయింది.
+g: “తప్పు report కంటే ఆలస్యమైన report మెరుగు”.
+t: Failure అయితే ఏం జరగాలో నిర్ణయించండి: ఆపడం (partial data తప్పుదారి పట్టిస్తే) లేదా quarantine (partial data ఇంకా ఉపయోగపడితే).
+
+@ id=d3-33 | task=3.4 | src=n | trap=capacity | keys=one task runs for hours, skewed key, join
+S: A Spark job on EMR joins clicks to products. All tasks finish in minutes except one that runs for two hours. The join key product_id is null or “unknown” for 30% of clicks.
+Q: What should the data engineer do?
++ Treat it as data skew: handle the null/“unknown” keys separately (or salt the hot key), and enable Spark adaptive query execution’s skew join handling || One key value sends 30% of rows to a single task; splitting or salting that key spreads the work.
+- Add more task nodes || More nodes can’t split work that all goes to one task.
+- Increase executor memory only || May avoid an out-of-memory error, but one task still does 30% of the work.
+- Switch from Parquet to JSON input || Format doesn’t change key distribution.
+G: “All tasks finish in minutes except one … 30% of clicks”.
+T: One straggler task = skew. Fix the key distribution (salting, separate handling, AQE skew join), not the cluster size.
+s: EMR మీద ఒక Spark job clicks ని products తో join చేస్తుంది. ఒక task తప్ప అన్ని tasks నిమిషాల్లో పూర్తవుతాయి, అది రెండు గంటలు నడుస్తుంది. 30% clicks కి join key product_id null లేదా “unknown”.
+q: Data engineer ఏం చేయాలి?
+o: దీన్ని data skew గా చూడండి: null/“unknown” keys ని వేరుగా handle చేయండి (లేదా hot key ని salt చేయండి), Spark adaptive query execution skew join handling enable చేయండి || ఒక key value 30% rows ని ఒకే task కి పంపుతుంది; ఆ key ని split లేదా salt చేస్తే పని పంచబడుతుంది.
+o: ఎక్కువ task nodes జోడించండి || అంతా ఒక task కి వెళ్లే పనిని ఎక్కువ nodes విడగొట్టలేవు.
+o: Executor memory మాత్రమే పెంచండి || Out-of-memory error తప్పించవచ్చు, కానీ ఒక task ఇంకా 30% పని చేస్తుంది.
+o: Parquet నుంచి JSON input కి మారండి || Format key distribution ని మార్చదు.
+g: “ఒక task తప్ప అన్ని tasks నిమిషాల్లో … 30% clicks”.
+t: ఒక నెమ్మది task = skew. Cluster size కాదు, key distribution (salting, వేరుగా handling, AQE skew join) సరిచేయండి.
+
+@ id=d3-34 | task=3.4 | src=n | trap=lossy | keys=sample, small segments, representative, quality check
+S: To speed up a daily quality check, the team wants to validate a 1% sample instead of the full 2-billion-row table. Some regions contribute very few rows, and errors there have caused problems before.
+Q: Which sampling approach keeps the check meaningful?
++ Stratified sampling by region (with a minimum number of rows per region) || Every region is represented in the sample, so problems in small regions are still caught.
+- A simple random 1% sample || Small regions may get almost no rows and their errors slip through.
+- Take the first 1% of rows by file order || Biased toward whatever was written first.
+- Check only the largest region || Ignores exactly the regions that caused trouble.
+G: “Some regions contribute very few rows, and errors there have caused problems”.
+T: Sampling for quality: stratify so small but important groups are covered.
+s: Daily quality check వేగం పెంచడానికి పూర్తి 2-billion-row table బదులు 1% sample validate చేయాలని team కోరుకుంటోంది. కొన్ని regions చాలా తక్కువ rows ఇస్తాయి, అక్కడి errors ఇంతకుముందు సమస్యలు తెచ్చాయి.
+q: ఏ sampling approach check ని అర్థవంతంగా ఉంచుతుంది?
+o: Region వారీగా stratified sampling (ప్రతి region కి కనీస rows తో) || ప్రతి region sample లో ఉంటుంది, చిన్న regions లోని సమస్యలు కూడా పట్టుబడతాయి.
+o: సాధారణ random 1% sample || చిన్న regions కి దాదాపు rows రాకపోవచ్చు, వాటి errors తప్పించుకుంటాయి.
+o: File order ప్రకారం మొదటి 1% rows || ముందుగా రాసిన వాటి వైపు bias.
+o: అతి పెద్ద region ని మాత్రమే check చేయండి || సమస్యలు తెచ్చిన regions నే విస్మరిస్తుంది.
+g: “కొన్ని regions చాలా తక్కువ rows ఇస్తాయి, అక్కడి errors సమస్యలు తెచ్చాయి”.
+t: Quality కోసం sampling: చిన్న కానీ ముఖ్యమైన groups ఉండేలా stratify చేయండి.
+
+@ id=d3-35 | task=3.4 | src=n | trap=custom | keys=analysts define checks, no code, profile, DataBrew
+S: Data stewards with no coding background want to profile a dataset (missing values, distinct counts, outliers) and define rules such as “email must match a pattern” and “age between 0 and 120” that run every time the dataset is refreshed.
+Q: Which option fits them best?
++ AWS Glue DataBrew profile jobs with data quality rulesets attached || DataBrew profiles data visually and evaluates rules defined in the console on each profile run, without code.
+- Write PyDeequ checks in an EMR notebook || Code-first, which these users can’t maintain.
+- CloudWatch alarms on the dataset’s S3 bucket size || Size says nothing about values.
+- AWS Config rules on the bucket || Evaluate resource configuration, not the data inside.
+G: “no coding background … profile … define rules … every time the dataset is refreshed”.
+T: No-code profiling and rules: DataBrew. Rules inside Glue pipelines: Glue Data Quality (DQDL).
+s: Coding నేపథ్యం లేని data stewards ఒక dataset ని profile చేయాలని (missing values, distinct counts, outliers), “email ఒక pattern కి match కావాలి”, “age 0 నుంచి 120 మధ్య” లాంటి rules define చేయాలని, dataset refresh అయిన ప్రతిసారి అవి నడవాలని కోరుకుంటున్నారు.
+q: వాళ్లకు ఏ option బాగా సరిపోతుంది?
+o: Data quality rulesets attach చేసిన AWS Glue DataBrew profile jobs || DataBrew data ని visual గా profile చేస్తుంది, console లో define చేసిన rules ని ప్రతి profile run లో code లేకుండా evaluate చేస్తుంది.
+o: EMR notebook లో PyDeequ checks రాయండి || Code-first, ఈ users maintain చేయలేరు.
+o: Dataset S3 bucket size మీద CloudWatch alarms || Size values గురించి ఏమీ చెప్పదు.
+o: Bucket మీద AWS Config rules || Resource configuration ని evaluate చేస్తాయి, లోపలి data ని కాదు.
+g: “coding నేపథ్యం లేదు … profile … rules define … refresh అయిన ప్రతిసారి”.
+t: No-code profiling, rules: DataBrew. Glue pipelines లోపల rules: Glue Data Quality (DQDL).

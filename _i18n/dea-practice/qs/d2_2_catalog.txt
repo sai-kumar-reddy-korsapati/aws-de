@@ -1,0 +1,107 @@
+@ id=d2-20 | task=2.2 | src=v | trap=automate | keys=new partitions, crawler every hour, Glue job writes them
+S: A Glue ETL job writes hourly partitions to S3. A crawler runs every hour after the job so Athena can see the new partitions; it often runs late and sometimes changes column types. Partition projection was suggested, but Redshift Spectrum and EMR also read the table.
+Q: What should the data engineer do?
++ Have the Glue job update the Data Catalog as it writes (enableUpdateCatalog with partition keys), and remove the hourly crawler || The job knows exactly which partitions it wrote, so it registers them itself, immediately, without a crawler guessing at schemas.
+- Use Athena partition projection and drop the crawler || Projection is an Athena-only feature; Spectrum and EMR would no longer see new partitions.
+- Run the crawler every 15 minutes || More runs of the same unreliable process.
+- Run MSCK REPAIR TABLE from a Lambda function after each job || Scans every partition path each time and only helps Athena-style engines; the job can do this directly.
+G: “Redshift Spectrum and EMR also read the table”.
+T: Let the writer update the catalog. Projection works only for Athena.
+s: ఒక Glue ETL job ప్రతి గంట partitions ని S3 కి రాస్తుంది. కొత్త partitions Athena కి కనిపించేలా ప్రతి గంట job తర్వాత crawler నడుస్తుంది; అది తరచూ ఆలస్యం అవుతుంది, అప్పుడప్పుడు column types మారుస్తుంది. Partition projection సూచించారు, కానీ Redshift Spectrum, EMR కూడా table చదువుతాయి.
+q: Data engineer ఏం చేయాలి?
+o: Glue job రాసేటప్పుడే Data Catalog update చేయనివ్వండి (partition keys తో enableUpdateCatalog), ప్రతి గంట crawler తీసేయండి || ఏ partitions రాసిందో job కి ఖచ్చితంగా తెలుసు, crawler schemas ఊహించకుండా వెంటనే సొంతంగా register చేస్తుంది.
+o: Athena partition projection వాడి crawler తీసేయండి || Projection Athena-only feature; Spectrum, EMR కి కొత్త partitions కనిపించవు.
+o: Crawler ని ప్రతి 15 నిమిషాలకు నడపండి || అదే నమ్మదగని process ఎక్కువసార్లు.
+o: ప్రతి job తర్వాత Lambda నుంచి MSCK REPAIR TABLE || ప్రతిసారి అన్ని partition paths scan చేస్తుంది, Athena-style engines కే సాయం; job దీన్ని నేరుగా చేయగలదు.
+g: “Redshift Spectrum, EMR కూడా table చదువుతాయి”.
+t: Writer నే catalog update చేయనివ్వండి. Projection Athena కి మాత్రమే.
+
+@ id=d2-21 | task=2.2 | src=v | trap=namesounds | keys=pipe-delimited, one column, crawler, classifier
+S: A crawler runs over pipe-delimited (|) text files with a header row. The resulting table has a single column containing whole lines, so queries are useless.
+Q: What should the data engineer do?
++ Create a custom CSV classifier with the pipe as delimiter and header present, attach it to the crawler, and re-run it || Built-in classifiers didn’t recognise the format; a custom classifier tells the crawler how to split columns.
+- Change the table’s SerDe by hand after each crawl || The next crawl overwrites it, and it’s manual every time.
+- Convert the files to JSON with a Lambda before crawling || Extra code and data copy for what a classifier setting fixes.
+- Turn on schema change detection “update the table definition” || That controls how changes are applied, not how the file is parsed.
+G: “pipe-delimited … a single column containing whole lines”.
+T: Crawler can’t parse a format: add a custom classifier (CSV delimiter, grok, JSON path, XML tag).
+s: ఒక crawler header row ఉన్న pipe-delimited (|) text files మీద నడుస్తుంది. వచ్చిన table లో మొత్తం lines ఉన్న ఒకే column ఉంది, queries ఉపయోగం లేదు.
+q: Data engineer ఏం చేయాలి?
+o: Pipe delimiter, header ఉన్న custom CSV classifier create చేసి crawler కి attach చేసి మళ్లీ నడపండి || Built-in classifiers format ని గుర్తించలేదు; columns ఎలా విడగొట్టాలో custom classifier crawler కి చెబుతుంది.
+o: ప్రతి crawl తర్వాత table SerDe ని చేతితో మార్చండి || తర్వాతి crawl overwrite చేస్తుంది, ప్రతిసారి manual.
+o: Crawl ముందు Lambda తో files ని JSON కి మార్చండి || Classifier setting సరిచేసే దానికి అదనపు code, data copy.
+o: Schema change detection “update the table definition” on చేయండి || అది changes ఎలా apply అవుతాయో నియంత్రిస్తుంది, file ఎలా parse అవుతుందో కాదు.
+g: “pipe-delimited … మొత్తం lines ఉన్న ఒకే column”.
+t: Crawler format parse చేయలేకపోతే: custom classifier జోడించండి (CSV delimiter, grok, JSON path, XML tag).
+
+@ id=d2-22 | task=2.2 | src=v | trap=wronglayer | keys=millions of partitions, planning slow, occasional filter on hour
+S: An Athena table partitioned by date and hour has grown to hundreds of thousands of partitions. Queries spend most of their time in planning. Analysts filter by date in almost every query and by hour occasionally, so the hour partition must stay.
+Q: What should the data engineer do?
++ Create a Glue partition index on the partition keys (date, hour) || Partition indexes let Athena fetch only the matching partitions from the catalog instead of listing them all, cutting planning time while keeping the partition layout.
+- Remove the hour partition key || Analysts still filter on hour; dropping it would make those queries scan whole days.
+- Convert the files to Parquet || Helps scanning, but the slowness here is in partition lookup during planning.
+- Run the crawler more often || Keeps the catalog current but doesn’t speed up partition retrieval.
+G: “spend most of their time in planning … the hour partition must stay”.
+T: Many partitions and slow planning: Glue partition indexes (or partition projection if only Athena reads it).
+s: Date, hour తో partition అయిన ఒక Athena table లక్షల partitions కి పెరిగింది. Queries ఎక్కువ సమయం planning లో గడుపుతాయి. Analysts దాదాపు ప్రతి query లో date తో, అప్పుడప్పుడు hour తో filter చేస్తారు; hour partition ఉండాల్సిందే.
+q: Data engineer ఏం చేయాలి?
+o: Partition keys (date, hour) మీద Glue partition index create చేయండి || Partition indexes తో Athena catalog నుంచి అన్నింటినీ list చేయకుండా match అయ్యే partitions మాత్రమే తెస్తుంది; partition layout ఉంచుతూ planning సమయం తగ్గుతుంది.
+o: Hour partition key తీసేయండి || Analysts ఇంకా hour మీద filter చేస్తారు; తీసేస్తే ఆ queries పూర్తి రోజులు scan చేస్తాయి.
+o: Files ని Parquet కి మార్చండి || Scanning కి సాయం, కానీ ఇక్కడ నెమ్మది planning లో partition lookup.
+o: Crawler ఎక్కువసార్లు నడపండి || Catalog ని current గా ఉంచుతుంది, partition retrieval వేగం పెంచదు.
+g: “ఎక్కువ సమయం planning లో … hour partition ఉండాల్సిందే”.
+t: చాలా partitions, నెమ్మది planning: Glue partition indexes (Athena మాత్రమే చదివితే partition projection).
+
+@ id=d2-23 | task=2.2 | src=n | trap=automate | keys=Athena only, predictable partitions, no crawler
+S: Only Athena queries a log table stored as s3://logs/app/year=YYYY/month=MM/day=DD/. New days appear every day, and the team is tired of running crawlers or MSCK REPAIR TABLE to register them.
+Q: What is the lowest-maintenance option?
++ Enable partition projection on the table with ranges for year, month and day and a storage location template || Athena calculates partitions from the table properties at query time, so nothing needs registering, and planning is fast.
+- A crawler on a daily schedule || The maintenance they want to drop.
+- A Lambda function on each new object that calls the Glue API to add the partition || Custom code for what projection does by configuration.
+- Remove partitioning and let Athena scan everything || Queries scan every day of logs and cost much more.
+G: “Only Athena queries … tired of running crawlers”.
+T: Athena-only, predictable partition paths: partition projection.
+s: s3://logs/app/year=YYYY/month=MM/day=DD/ లో ఉన్న log table ని Athena మాత్రమే query చేస్తుంది. ప్రతి రోజు కొత్త రోజులు వస్తాయి; వాటిని register చేయడానికి crawlers లేదా MSCK REPAIR TABLE నడపడం team కి విసుగు.
+q: అతి తక్కువ maintenance option ఏది?
+o: Year, month, day ranges, storage location template తో table మీద partition projection enable చేయండి || Athena query సమయంలో table properties నుంచి partitions లెక్కిస్తుంది; register చేయాల్సింది ఏమీ లేదు, planning వేగం.
+o: Daily schedule మీద crawler || వాళ్లు వదిలేయాలనుకున్న maintenance అదే.
+o: ప్రతి కొత్త object కి Glue API call చేసి partition జోడించే Lambda || Projection configuration తో చేసే పనికి custom code.
+o: Partitioning తీసేసి Athena అంతా scan చేయనివ్వండి || Queries ప్రతి రోజు logs scan చేస్తాయి, చాలా ఎక్కువ ఖర్చు.
+g: “Athena మాత్రమే query చేస్తుంది … crawlers నడపడం విసుగు”.
+t: Athena-only, అంచనా వేయగల partition paths: partition projection.
+
+@ id=d2-24 | task=2.2 | src=n | trap=namesounds | keys=business terms, find data, owners, glossary
+S: Business analysts can’t find the right datasets because technical table names like t_ord_hdr_v2 mean nothing to them. Leadership wants a searchable business catalog with plain-language descriptions, glossary terms like “Net Revenue”, and named owners, on top of the Glue Data Catalog.
+Q: Which service should the data engineer use?
++ Amazon SageMaker Catalog (in SageMaker Unified Studio, built on Amazon DataZone) to publish assets with business metadata and glossary terms || It adds a business layer over technical metadata: glossaries, descriptions, ownership and search for data consumers.
+- Add comments to columns in the Glue Data Catalog || Helps, but gives no glossary, ownership, search experience or publishing workflow.
+- AWS Lake Formation tags || LF-Tags drive permissions, not business descriptions and discovery.
+- A wiki page listing tables || Goes out of date and isn’t tied to the data or its access.
+G: “searchable business catalog … glossary terms … named owners”.
+T: Technical catalog: Glue Data Catalog. Business catalog with glossary, owners and subscriptions: SageMaker Catalog.
+s: t_ord_hdr_v2 లాంటి technical table names business analysts కి అర్థం కావు, సరైన datasets కనుగొనలేకపోతున్నారు. Glue Data Catalog మీద plain-language descriptions, “Net Revenue” లాంటి glossary terms, owners పేర్లతో searchable business catalog నాయకత్వం కోరుకుంటోంది.
+q: Data engineer ఏ service వాడాలి?
+o: Business metadata, glossary terms తో assets publish చేయడానికి Amazon SageMaker Catalog (SageMaker Unified Studio లో, Amazon DataZone మీద build అయింది) || Technical metadata మీద business layer జోడిస్తుంది: glossaries, descriptions, ownership, data consumers కి search.
+o: Glue Data Catalog లో columns కి comments జోడించండి || సాయపడుతుంది, కానీ glossary, ownership, search, publishing workflow ఇవ్వదు.
+o: AWS Lake Formation tags || LF-Tags permissions నడుపుతాయి, business descriptions, discovery కాదు.
+o: Tables list చేసే wiki page || పాతబడిపోతుంది, data కి, access కి కనెక్ట్ కాదు.
+g: “searchable business catalog … glossary terms … owners పేర్లు”.
+t: Technical catalog: Glue Data Catalog. Glossary, owners, subscriptions ఉన్న business catalog: SageMaker Catalog.
+
+@ id=d2-25 | task=2.2 | src=n | trap=namesounds | keys=crawler creates many tables, same dataset, slightly different files
+S: A crawler over s3://sales/ (partitioned by date) creates one table per date folder instead of one partitioned table, because some days’ files have an extra optional column.
+Q: What setting should the data engineer change?
++ In the crawler’s output settings, choose to create a single schema for each S3 path (combine compatible schemas) || The crawler then groups similar schemas under the include path into one table with partitions, adding the optional column.
+- Run a separate crawler per date folder || Makes the problem permanent: one table per day.
+- Turn off schema change detection || The crawler would stop updating the table but still split it on first run.
+- Delete the extra column from the source files || Changes the data to suit a crawler setting.
+G: “one table per date folder instead of one partitioned table”.
+T: Crawler splitting a dataset into many tables: use “create a single schema for each S3 path”, or define the table yourself.
+s: s3://sales/ (date తో partition) మీద ఒక crawler ఒక partitioned table బదులు ప్రతి date folder కి ఒక table create చేస్తోంది, ఎందుకంటే కొన్ని రోజుల files లో అదనపు optional column ఉంది.
+q: Data engineer ఏ setting మార్చాలి?
+o: Crawler output settings లో ప్రతి S3 path కి single schema create చేసే option (compatible schemas కలపడం) || అప్పుడు crawler include path కింద ఒకేలాంటి schemas ని partitions ఉన్న ఒకే table గా group చేసి optional column జోడిస్తుంది.
+o: ప్రతి date folder కి ప్రత్యేక crawler || సమస్య శాశ్వతం: రోజుకు ఒక table.
+o: Schema change detection off చేయండి || Crawler table update చేయడం ఆపుతుంది, కానీ మొదటి run లో విడగొడుతూనే ఉంటుంది.
+o: Source files నుంచి అదనపు column తీసేయండి || Crawler setting కోసం data మార్చడం.
+g: “ఒక partitioned table బదులు ప్రతి date folder కి ఒక table”.
+t: Crawler dataset ని చాలా tables గా విడగొడితే: “create a single schema for each S3 path” వాడండి, లేదా table మీరే define చేయండి.

@@ -1,0 +1,125 @@
+@ id=d3-20 | task=3.3 | src=v | trap=detect | keys=job didn't run at all, silent, no failure event
+S: A daily Glue job is triggered by a schedule. One week the trigger was accidentally disabled and nobody noticed for four days, because alerts only fire when a job fails.
+Q: Which alert would have caught this?
++ A CloudWatch alarm on the count of successful job runs that goes into ALARM when fewer than one success is recorded in 24 hours, treating missing data as breaching || Alerting on the absence of success catches failures and runs that never happened.
+- An EventBridge rule on Glue Job State Change events with state FAILED || A job that never starts never fails, so no event is sent.
+- Enable continuous logging for the job || Logs only exist when the job runs.
+- An alarm on job duration above two hours || No run means no duration to measure.
+G: “trigger was accidentally disabled … alerts only fire when a job fails”.
+T: Monitor for missing success, not only for failure. Treat missing data as breaching.
+s: ఒక daily Glue job schedule తో trigger అవుతుంది. ఒక వారం trigger పొరపాటున disable అయింది, job fail అయినప్పుడే alerts వస్తాయి కాబట్టి నాలుగు రోజులు ఎవరూ గమనించలేదు.
+q: ఏ alert దీన్ని పట్టుకునేది?
+o: 24 గంటల్లో ఒక్క success కూడా record కాకపోతే ALARM కి వెళ్లే successful job runs count మీద CloudWatch alarm, missing data ని breaching గా పరిగణిస్తూ || Success లేకపోవడం మీద alert failures నీ, అసలు జరగని runs నీ పట్టుకుంటుంది.
+o: FAILED state తో Glue Job State Change events మీద EventBridge rule || మొదలే కాని job fail కాదు, event రాదు.
+o: Job కి continuous logging enable చేయండి || Job నడిచినప్పుడే logs ఉంటాయి.
+o: రెండు గంటలకు మించిన job duration మీద alarm || Run లేకపోతే కొలవడానికి duration లేదు.
+g: “trigger పొరపాటున disable అయింది … fail అయినప్పుడే alerts”.
+t: Failure మాత్రమే కాదు, success లేకపోవడాన్నీ monitor చేయండి. Missing data ని breaching గా పరిగణించండి.
+
+@ id=d3-21 | task=3.3 | src=v | trap=lossy | keys=EMR cluster terminated, logs gone, Spark UI, troubleshoot later
+S: Transient EMR clusters terminate after each nightly run. When a job fails, engineers find the logs and Spark UI are gone by the time they investigate the next morning.
+Q: What should the data engineer configure?
++ Set an S3 log URI when creating the clusters so EMR archives logs to S3, and use the persistent Spark History Server (or an off-cluster history server) to view the application UI after termination || Logs are written to S3 at creation time setting, and the persistent UI keeps Spark history after the cluster is gone.
+- Keep clusters running for a day after each job || Pays for idle clusters to preserve logs.
+- SSH into the master node before it terminates || Termination is automatic and happens at night.
+- Turn on CloudTrail data events || Records API calls, not application logs or Spark stages.
+G: “logs and Spark UI are gone by the time they investigate”.
+T: Transient clusters: archive logs to S3 (configured at launch) and use persistent application UIs.
+s: Transient EMR clusters ప్రతి nightly run తర్వాత terminate అవుతాయి. Job fail అయినప్పుడు, మరుసటి ఉదయం investigate చేసేసరికి logs, Spark UI పోయాయని engineers చూస్తున్నారు.
+q: Data engineer ఏం configure చేయాలి?
+o: Clusters create చేసేటప్పుడు S3 log URI set చేసి EMR logs ని S3 కి archive చేయనివ్వండి, termination తర్వాత application UI చూడటానికి persistent Spark History Server (లేదా off-cluster history server) వాడండి || Creation setting తో logs S3 కి వెళ్తాయి, cluster పోయాక కూడా persistent UI Spark history ఉంచుతుంది.
+o: ప్రతి job తర్వాత ఒక రోజు clusters నడుపుతూ ఉంచండి || Logs కోసం idle clusters కి చెల్లింపు.
+o: Terminate అయ్యే ముందు master node లోకి SSH చేయండి || Termination automatic, రాత్రి జరుగుతుంది.
+o: CloudTrail data events on చేయండి || API calls record చేస్తుంది, application logs, Spark stages కాదు.
+g: “investigate చేసేసరికి logs, Spark UI పోయాయి”.
+t: Transient clusters: logs ని S3 కి archive చేయండి (launch సమయంలో configure), persistent application UIs వాడండి.
+
+@ id=d3-22 | task=3.3 | src=v | trap=namesounds | keys=alert on error text in logs, CloudWatch alarm needs metric
+S: A Lambda pipeline writes the text “VALIDATION_FAILED” to CloudWatch Logs when a record is rejected. The team wants an alert when more than 50 rejections happen in five minutes.
+Q: How should the data engineer set this up?
++ Create a metric filter on the log group that counts “VALIDATION_FAILED”, then a CloudWatch alarm on that metric with a threshold of 50 over five minutes, notifying an SNS topic || Alarms evaluate metrics, not log text; a metric filter turns matching log lines into a metric.
+- Create a CloudWatch alarm directly on the log group || Alarms can’t watch raw log events.
+- Run a Logs Insights query every five minutes from a Lambda || Custom scheduled code for what a metric filter does continuously.
+- Subscribe the log group to Firehose and count in S3 || Adds delivery delay and a pipeline for a simple count.
+G: “alert when more than 50 rejections happen in five minutes”.
+T: Log pattern → metric filter → alarm → SNS.
+s: ఒక record reject అయినప్పుడు Lambda pipeline CloudWatch Logs లో “VALIDATION_FAILED” text రాస్తుంది. ఐదు నిమిషాల్లో 50 కంటే ఎక్కువ rejections జరిగితే alert కావాలి.
+q: Data engineer దీన్ని ఎలా set up చేయాలి?
+o: “VALIDATION_FAILED” ని లెక్కించే metric filter ని log group మీద create చేసి, ఆ metric మీద ఐదు నిమిషాల్లో 50 threshold తో SNS topic కి notify చేసే CloudWatch alarm || Alarms metrics ని evaluate చేస్తాయి, log text కాదు; match అయ్యే log lines ని metric filter metric గా మారుస్తుంది.
+o: Log group మీద నేరుగా CloudWatch alarm || Alarms raw log events ని చూడలేవు.
+o: ప్రతి ఐదు నిమిషాలకు Lambda నుంచి Logs Insights query || Metric filter నిరంతరం చేసే పనికి custom scheduled code.
+o: Log group ని Firehose కి subscribe చేసి S3 లో లెక్కించండి || సాధారణ count కోసం delivery delay, pipeline.
+g: “ఐదు నిమిషాల్లో 50 కంటే ఎక్కువ rejections జరిగితే alert”.
+t: Log pattern → metric filter → alarm → SNS.
+
+@ id=d3-23 | task=3.3 | src=v | trap=capacity | keys=dashboard queue, ETL, queueing, peak, WLM
+S: In a provisioned Redshift cluster, dashboard queries queue for minutes every morning while large ETL loads run. Outside that window the cluster is mostly idle.
+Q: What should the data engineer do?
++ Use workload management to give dashboard queries their own queue (or higher priority) and enable concurrency scaling for that queue || Dashboards stop waiting behind ETL, and extra capacity appears only during the morning burst, mostly covered by free credits.
+- Resize the cluster to twice the nodes || Pays all day for a one-hour problem.
+- Move ETL to a separate cluster permanently || Possible, but a second cluster costs more than routing and burst capacity.
+- Increase the statement timeout for dashboards || Lets them wait longer instead of fixing the wait.
+G: “queue for minutes every morning while large ETL loads run”.
+T: Mixed workloads in Redshift: WLM queues and priorities; concurrency scaling for bursts.
+s: ఒక provisioned Redshift cluster లో ప్రతి ఉదయం పెద్ద ETL loads నడిచేటప్పుడు dashboard queries నిమిషాల తరబడి queue లో ఉంటాయి. ఆ సమయం తప్ప cluster ఎక్కువగా idle.
+q: Data engineer ఏం చేయాలి?
+o: Workload management తో dashboard queries కి సొంత queue (లేదా ఎక్కువ priority) ఇచ్చి ఆ queue కి concurrency scaling enable చేయండి || Dashboards ETL వెనక ఎదురుచూడవు, అదనపు capacity morning burst లోనే వస్తుంది, ఎక్కువగా free credits తో.
+o: Cluster ని రెట్టింపు nodes కి resize చేయండి || ఒక గంట సమస్యకు రోజంతా చెల్లింపు.
+o: ETL ని శాశ్వతంగా వేరే cluster కి మార్చండి || వీలే, కానీ routing, burst capacity కంటే రెండో cluster ఎక్కువ ఖర్చు.
+o: Dashboards కి statement timeout పెంచండి || ఎదురుచూపు సరిచేయకుండా ఎక్కువసేపు ఎదురుచూడనిస్తుంది.
+g: “పెద్ద ETL loads నడిచేటప్పుడు ప్రతి ఉదయం నిమిషాల తరబడి queue”.
+t: Redshift లో mixed workloads: WLM queues, priorities; bursts కి concurrency scaling.
+
+@ id=d3-24 | task=3.3 | src=n | trap=custom | keys=search logs, which requests, top errors, quick ad hoc
+S: During an incident, an engineer needs to find, across a Lambda function’s CloudWatch log group, the 10 most frequent error messages in the last hour and the request IDs that produced them, right now.
+Q: What is the fastest way?
++ Run a CloudWatch Logs Insights query that filters error lines, parses the message and runs stats count(*) by message, sorted and limited to 10 || Logs Insights queries log groups in place with a purpose-built language, in seconds, without exporting anything.
+- Export the log group to S3 and query it with Athena || Export takes time and setup; fine for long-term analysis, slow for an incident.
+- Download the log streams and grep them locally || Slow and manual across many streams.
+- Create a metric filter and wait for data || Metric filters only count new events from now on, and don’t return messages or request IDs.
+G: “10 most frequent error messages in the last hour … right now”.
+T: Interactive log analysis: Logs Insights. Long-term or large-scale log analytics: S3 + Athena, OpenSearch, or EMR.
+s: ఒక incident సమయంలో engineer కి Lambda function CloudWatch log group లో గత గంటలో ఎక్కువగా వచ్చిన 10 error messages, వాటిని తయారు చేసిన request IDs ఇప్పుడే కావాలి.
+q: అతి వేగవంతమైన మార్గం ఏది?
+o: Error lines filter చేసి, message parse చేసి, stats count(*) by message నడిపి sort చేసి 10 కి limit చేసే CloudWatch Logs Insights query || Logs Insights log groups ని అక్కడే ప్రత్యేక language తో seconds లో query చేస్తుంది, ఏదీ export చేయకుండా.
+o: Log group ని S3 కి export చేసి Athena తో query చేయండి || Export కి సమయం, setup; దీర్ఘకాల analysis కి సరి, incident కి నెమ్మది.
+o: Log streams download చేసి local గా grep చేయండి || చాలా streams మీద నెమ్మది, manual.
+o: Metric filter create చేసి data కోసం ఎదురుచూడండి || Metric filters ఇప్పటి నుంచి వచ్చే events మాత్రమే లెక్కిస్తాయి, messages లేదా request IDs ఇవ్వవు.
+g: “గత గంటలో ఎక్కువగా వచ్చిన 10 error messages … ఇప్పుడే”.
+t: Interactive log analysis: Logs Insights. దీర్ఘకాల లేదా పెద్ద స్థాయి log analytics: S3 + Athena, OpenSearch, లేదా EMR.
+
+@ id=d3-25 | task=3.3 | src=n | trap=capacity | keys=driver out of memory, many small files, Glue
+S: A Glue job reading 2 million small JSON files from S3 fails with the driver running out of memory before any processing starts. Adding workers didn’t help.
+Q: What should the data engineer change?
++ Enable file grouping when reading (groupFiles set to inPartition with a suitable groupSize), and compact the source files over time || The driver tracks every file; grouping turns millions of tiny inputs into fewer tasks, so the driver no longer runs out of memory.
+- Add even more workers || Workers are executors; the problem is on the driver.
+- Switch to G.1X workers || Smaller workers don’t change how many files the driver plans.
+- Increase the job timeout || The job fails on memory, not time.
+G: “driver running out of memory before any processing starts … Adding workers didn’t help”.
+T: Millions of small files in Glue: group files on read and fix the small-file problem at the source.
+s: S3 నుంచి 2 million చిన్న JSON files చదివే ఒక Glue job processing మొదలవ్వక ముందే driver memory అయిపోయి fail అవుతుంది. Workers పెంచినా లాభం లేదు.
+q: Data engineer ఏం మార్చాలి?
+o: చదివేటప్పుడు file grouping enable చేయండి (groupFiles ని inPartition గా, సరైన groupSize తో), కాలక్రమేణా source files ని compact చేయండి || Driver ప్రతి file ని track చేస్తుంది; grouping millions చిన్న inputs ని తక్కువ tasks గా మారుస్తుంది, driver memory అయిపోదు.
+o: ఇంకా ఎక్కువ workers జోడించండి || Workers executors; సమస్య driver మీద.
+o: G.1X workers కి మారండి || చిన్న workers driver plan చేసే files సంఖ్యను మార్చవు.
+o: Job timeout పెంచండి || Job memory మీద fail అవుతోంది, సమయం మీద కాదు.
+g: “processing మొదలవ్వక ముందే driver memory అయిపోతుంది … workers పెంచినా లాభం లేదు”.
+t: Glue లో millions చిన్న files: read లో files group చేయండి, source లోనే small-file సమస్య సరిచేయండి.
+
+@ id=d3-26 | task=3.3 | src=n | trap=namesounds | keys=who changed, Glue job configuration, API activity
+S: Last night someone changed a production Glue job’s worker type and the job started failing. The team needs to know who made the change and when.
+Q: Where should the data engineer look?
++ AWS CloudTrail event history for the UpdateJob event on that Glue job || CloudTrail records management API calls with the identity, time and parameters.
+- The Glue job’s CloudWatch logs || Show what the job did while running, not who changed its configuration.
+- AWS Config for the job’s compliance status || Config records configuration history for supported resource types, but CloudTrail is the source of who made the API call.
+- VPC Flow Logs || Network traffic metadata, not API actions.
+G: “who made the change and when”.
+T: Who did what, when: CloudTrail. What the job printed: CloudWatch Logs. How a resource’s configuration changed over time: AWS Config.
+s: నిన్న రాత్రి ఎవరో production Glue job worker type మార్చారు, job fail అవ్వడం మొదలైంది. మార్పు ఎవరు, ఎప్పుడు చేశారో team కి తెలియాలి.
+q: Data engineer ఎక్కడ చూడాలి?
+o: ఆ Glue job మీద UpdateJob event కోసం AWS CloudTrail event history || CloudTrail management API calls ని identity, సమయం, parameters తో record చేస్తుంది.
+o: Glue job CloudWatch logs || Job నడిచేటప్పుడు ఏం చేసిందో చూపిస్తాయి, configuration ఎవరు మార్చారో కాదు.
+o: Job compliance status కోసం AWS Config || Supported resource types కి configuration history Config record చేస్తుంది, కానీ API call ఎవరు చేశారో చెప్పే source CloudTrail.
+o: VPC Flow Logs || Network traffic metadata, API actions కాదు.
+g: “మార్పు ఎవరు, ఎప్పుడు చేశారో”.
+t: ఎవరు ఏం ఎప్పుడు: CloudTrail. Job ఏం print చేసింది: CloudWatch Logs. Resource configuration కాలంలో ఎలా మారింది: AWS Config.

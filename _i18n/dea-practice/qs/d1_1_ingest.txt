@@ -1,0 +1,271 @@
+@ id=d1-01 | task=1.1 | src=v | trap=mode | keys=self-managed Kafka, no code changes, steady throughput
+S: A logistics company runs its own Apache Kafka cluster on EC2. About 35 microservices produce and consume through it using Kafka client libraries. Throughput has been steady and well understood for two years. The platform team wants to stop patching and scaling brokers, and the service teams cannot change their code.
+Q: Which option meets these needs with the least change for the service teams?
++ Amazon MSK provisioned clusters sized for the known throughput || MSK speaks the Kafka protocol, so clients only change the bootstrap address. Steady, known load fits provisioned brokers, which cost less than paying per throughput when usage is flat.
+- Amazon MSK Serverless || It is Kafka-compatible, but it shines for spiky or unknown load and has per-cluster and per-partition limits. With steady, known throughput, provisioned is the better fit and usually cheaper.
+- Amazon Kinesis Data Streams || A different API. Every producer and consumer would need rewriting, which the teams said they cannot do.
+- Amazon Data Firehose || A delivery service into destinations like S3 or Redshift, not a Kafka-compatible broker that services can consume from.
+G: “the service teams cannot change their code” plus “steady and well understood” throughput.
+T: “No code changes” points to a protocol-compatible managed service. Steady load points to provisioned; spiky or unknown load points to serverless.
+s: ఒక logistics company EC2 మీద సొంత Apache Kafka cluster నడుపుతోంది. సుమారు 35 microservices Kafka client libraries తో produce, consume చేస్తాయి. రెండేళ్లుగా throughput స్థిరంగా, బాగా తెలిసినదిగా ఉంది. Platform team brokers ని patch, scale చేయడం ఆపాలనుకుంటోంది; service teams తమ code మార్చలేవు.
+q: Service teams కి అతి తక్కువ మార్పుతో ఏ option సరిపోతుంది?
+o: తెలిసిన throughput కి సరిపడే size తో Amazon MSK provisioned clusters || MSK Kafka protocol నే మాట్లాడుతుంది, కాబట్టి clients bootstrap address మాత్రమే మార్చాలి. స్థిరమైన, తెలిసిన load కి provisioned brokers సరిపోతాయి, usage flat గా ఉన్నప్పుడు throughput ప్రకారం చెల్లించడం కంటే తక్కువ ఖర్చు.
+o: Amazon MSK Serverless || Kafka-compatible నే, కానీ spiky లేదా తెలియని load కి బాగుంటుంది, cluster, partition limits కూడా ఉన్నాయి. స్థిరమైన load కి provisioned మెరుగు, సాధారణంగా చవక.
+o: Amazon Kinesis Data Streams || వేరే API. ప్రతి producer, consumer ని మళ్లీ రాయాలి; teams అది చేయలేమని చెప్పారు.
+o: Amazon Data Firehose || S3, Redshift లాంటి destinations కి deliver చేసే service, services consume చేయగల Kafka-compatible broker కాదు.
+g: “service teams తమ code మార్చలేవు” తో పాటు “స్థిరమైన, బాగా తెలిసిన” throughput.
+t: “No code changes” అంటే protocol-compatible managed service. స్థిరమైన load అంటే provisioned; spiky లేదా తెలియని load అంటే serverless.
+
+@ id=d1-02 | task=1.1 | src=v | trap=custom | keys=independent consumers, seconds, Firehose delivery
+S: Click events go straight into Amazon Data Firehose, which writes raw JSON to one S3 prefix every few minutes. A fraud team now needs to read the same events within a couple of seconds, independently of the S3 delivery. The analytics team also wants Parquet files partitioned by date in S3.
+Q: What should the data engineer change?
++ Put a Kinesis data stream in front. Firehose reads the stream as one consumer, with Parquet conversion and dynamic partitioning on; the fraud application reads the same stream as another consumer || A data stream supports several independent consumers reading the same records within seconds (fan-out). Firehose keeps doing delivery and can convert formats and partition on the way.
+- Add a second Firehose stream with an HTTP endpoint destination for the fraud team || Firehose buffers before delivery, so this doesn’t give independent, seconds-level reads, and you would now send every event twice from the producers.
+- Have the fraud team poll the S3 prefix every minute || Firehose buffers for up to minutes before writing, so reading S3 can never be within seconds.
+- Replace Firehose with a Lambda function that writes to S3 and calls the fraud API || Custom code replaces two managed features (conversion, partitioning) and couples both consumers in one function.
+G: “read the same events within a couple of seconds, independently of the S3 delivery”.
+T: Several independent readers of one stream means Kinesis Data Streams (or MSK). Firehose is a delivery pipe, not a fan-out hub.
+s: Click events నేరుగా Amazon Data Firehose లోకి వెళ్తాయి, అది కొన్ని నిమిషాలకు ఒకసారి raw JSON ని ఒకే S3 prefix లో రాస్తుంది. ఇప్పుడు fraud team కి అవే events కొన్ని seconds లో, S3 delivery తో సంబంధం లేకుండా చదవాలి. Analytics team కి S3 లో date తో partition చేసిన Parquet files కావాలి.
+q: Data engineer ఏం మార్చాలి?
+o: ముందు Kinesis data stream పెట్టండి. Firehose ఆ stream ని ఒక consumer గా Parquet conversion, dynamic partitioning తో చదువుతుంది; fraud application అదే stream ని ఇంకో consumer గా చదువుతుంది || Data stream లో చాలా independent consumers అవే records ని seconds లో చదవగలరు (fan-out). Firehose delivery చేస్తూనే దారిలో format మార్చి partition చేయగలదు.
+o: Fraud team కోసం HTTP endpoint destination తో రెండో Firehose stream || Firehose deliver చేసే ముందు buffer చేస్తుంది, కాబట్టి independent, seconds-level reads రావు; producers ప్రతి event ని రెండుసార్లు పంపాలి.
+o: Fraud team ప్రతి నిమిషం S3 prefix ని poll చేయాలి || Firehose రాసే ముందు నిమిషాల వరకు buffer చేస్తుంది, S3 చదివితే seconds లో రాదు.
+o: Firehose బదులు S3 లో రాసి fraud API ని call చేసే Lambda function || Custom code రెండు managed features (conversion, partitioning) ని replace చేస్తుంది, రెండు consumers ని ఒకే function లో కలిపేస్తుంది.
+g: “అవే events కొన్ని seconds లో, S3 delivery తో సంబంధం లేకుండా చదవాలి”.
+t: ఒకే stream కి చాలా independent readers అంటే Kinesis Data Streams (లేదా MSK). Firehose delivery pipe, fan-out hub కాదు.
+
+@ id=d1-03 | task=1.1 | src=v | trap=mode | keys=stateful, time window, within seconds, no infrastructure
+S: A card issuer must flag any card used more than five times inside a rolling two-minute window, within seconds of the fifth use. Transactions arrive in a Kinesis data stream. The team has no capacity to run servers or clusters.
+Q: Which solution fits?
++ Amazon Managed Service for Apache Flink with a sliding window keyed by card number || Flink keeps state per key across events and supports time windows natively, as a managed service with nothing to patch.
+- An AWS Lambda consumer on the stream that counts uses per batch || Lambda is stateless between invocations. Counting across a two-minute window needs state you would have to build in an external store.
+- Amazon Data Firehose delivering to S3, then Athena every minute || Buffering plus scheduled queries means minutes, not seconds.
+- Kinesis Data Analytics for SQL || Retired. Its replacement is Managed Service for Apache Flink.
+G: “more than five times inside a rolling two-minute window, within seconds”.
+T: Counting across events over time is stateful. Stateful streaming with windows means Flink; Lambda alone is stateless.
+s: ఒక card issuer, rolling రెండు నిమిషాల window లో ఐదు సార్ల కంటే ఎక్కువ వాడిన ఏ card నైనా ఐదో వాడకం జరిగిన seconds లోనే flag చేయాలి. Transactions Kinesis data stream లోకి వస్తాయి. Servers, clusters నడిపే సామర్థ్యం team కి లేదు.
+q: ఏ solution సరిపోతుంది?
+o: Card number key తో sliding window వాడే Amazon Managed Service for Apache Flink || Flink ప్రతి key కి events అంతటా state ని ఉంచుతుంది, time windows ని natively support చేస్తుంది, patch చేయాల్సింది లేని managed service.
+o: Batch కి ఒకసారి వాడకాలు లెక్కించే stream మీది AWS Lambda consumer || Invocations మధ్య Lambda stateless. రెండు నిమిషాల window లెక్కకు బయటి store లో state మీరే build చేయాలి.
+o: S3 కి deliver చేసే Amazon Data Firehose, ప్రతి నిమిషం Athena || Buffering, scheduled queries అంటే నిమిషాలు, seconds కాదు.
+o: Kinesis Data Analytics for SQL || Retire అయింది. దాని స్థానంలో Managed Service for Apache Flink.
+g: “rolling రెండు నిమిషాల window లో ఐదు సార్ల కంటే ఎక్కువ, seconds లోనే”.
+t: Events అంతటా కాలంతో లెక్కించడం stateful. Windows తో stateful streaming అంటే Flink; Lambda ఒక్కటే stateless.
+
+@ id=d1-04 | task=1.1 | src=v | trap=capacity | keys=hot partition key, throttling at low utilisation, shards didn't help
+S: A retailer writes point-of-sale events to Kinesis Data Streams with store_id as the partition key. The flagship store produces roughly a third of all events. Producers see write throttling even though average stream utilisation is under 40%, and doubling the shard count changed nothing.
+Q: What should the data engineer do?
++ Make the partition key more spread out, for example store_id plus a random or rotating suffix, and have consumers regroup by store if they need to || A partition key hashes to one shard, so one busy key overloads one shard however many shards exist. A higher-cardinality key spreads that store’s writes.
+- Switch the stream to on-demand capacity mode || On-demand still hashes each key to a shard and keeps per-shard write limits, so the hot key is still hot.
+- Enable enhanced fan-out || Enhanced fan-out gives each consumer its own read throughput. The throttling here is on writes.
+- Double the shards again || Already tried. Extra shards don’t help when one key maps to one shard.
+G: “throttling even though average utilisation is under 40%, and doubling the shard count changed nothing”.
+T: Low average use plus throttling means a hot key. Fix the key’s spread, not the capacity.
+s: ఒక retailer point-of-sale events ని store_id partition key గా Kinesis Data Streams లో రాస్తున్నాడు. Flagship store మొత్తం events లో సుమారు మూడో వంతు ఇస్తుంది. Stream సగటు utilisation 40% కంటే తక్కువే ఉన్నా producers కి write throttling వస్తోంది; shards రెట్టింపు చేసినా ఏమీ మారలేదు.
+q: Data engineer ఏం చేయాలి?
+o: Partition key ని ఎక్కువగా విస్తరించండి, ఉదాహరణకు store_id కి random లేదా rotating suffix జోడించండి; అవసరమైతే consumers store వారీగా మళ్లీ group చేస్తారు || ఒక partition key ఒకే shard కి hash అవుతుంది, ఎన్ని shards ఉన్నా busy key ఒక shard ని overload చేస్తుంది. ఎక్కువ cardinality ఉన్న key ఆ store writes ని పంచుతుంది.
+o: Stream ని on-demand capacity mode కి మార్చండి || On-demand లో కూడా ప్రతి key ఒక shard కి hash అవుతుంది, per-shard write limits ఉంటాయి; hot key అలాగే hot.
+o: Enhanced fan-out enable చేయండి || Enhanced fan-out ప్రతి consumer కి సొంత read throughput ఇస్తుంది. ఇక్కడ throttling writes మీద.
+o: Shards మళ్లీ రెట్టింపు చేయండి || ఇప్పటికే ప్రయత్నించారు. ఒక key ఒక shard కి వెళ్తే shards పెంచినా లాభం లేదు.
+g: “సగటు utilisation 40% కంటే తక్కువే ఉన్నా throttling, shards రెట్టింపు చేసినా ఏమీ మారలేదు”.
+t: తక్కువ సగటు వాడకం + throttling అంటే hot key. Capacity కాదు, key spread ని సరిచేయండి.
+
+@ id=d1-05 | task=1.1 | src=v | trap=mode | keys=within seconds, no S3 staging, no consumer application
+S: Order events flow through Kinesis Data Streams. Analysts want them queryable in Amazon Redshift within seconds of arrival. The team doesn’t want to stage files in S3 or build and run a consumer application.
+Q: Which approach meets the requirement?
++ Redshift streaming ingestion: an external schema over the stream and a materialized view that Redshift refreshes from it || Redshift reads the stream directly into a materialized view, with seconds of latency, no S3 staging and no consumer code.
+- Amazon Data Firehose with Redshift as the destination || Firehose stages data in S3 and issues COPY commands on a buffer interval, so it adds staging and latency.
+- A Lambda function on the stream that runs INSERT statements || That is the consumer application they don’t want, and single-row inserts are slow in Redshift.
+- A Glue streaming job writing to Redshift || Another consumer application to run, and Glue’s Redshift writer also stages through S3.
+G: “within seconds … doesn’t want to stage files in S3 or build and run a consumer application”.
+T: Kinesis or MSK into Redshift with seconds of latency and no staging means Redshift streaming ingestion with a materialized view.
+s: Order events Kinesis Data Streams ద్వారా వస్తాయి. అవి వచ్చిన seconds లోనే Amazon Redshift లో query చేయాలని analysts కోరుకుంటున్నారు. Team S3 లో files stage చేయడం, consumer application build చేసి నడపడం వద్దనుకుంటోంది.
+q: ఏ approach ఈ అవసరాన్ని తీరుస్తుంది?
+o: Redshift streaming ingestion: stream మీద external schema, దాని నుంచి Redshift refresh చేసే materialized view || Redshift stream ని నేరుగా materialized view లోకి చదువుతుంది; seconds latency, S3 staging లేదు, consumer code లేదు.
+o: Redshift destination గా Amazon Data Firehose || Firehose data ని S3 లో stage చేసి buffer interval కి COPY నడుపుతుంది; staging, latency రెండూ వస్తాయి.
+o: Stream మీద INSERT statements నడిపే Lambda function || వాళ్లు వద్దన్న consumer application అదే, Redshift లో ఒక్కో row insert నెమ్మది.
+o: Redshift కి రాసే Glue streaming job || నడపాల్సిన ఇంకో consumer application, Glue Redshift writer కూడా S3 ద్వారా stage చేస్తుంది.
+g: “seconds లోనే … S3 లో files stage చేయడం, consumer application నడపడం వద్దు”.
+t: Kinesis లేదా MSK నుంచి seconds latency తో staging లేకుండా Redshift అంటే materialized view తో Redshift streaming ingestion.
+
+@ id=d1-06 | task=1.1 | src=v | trap=retired | keys=SFTP, existing credentials, can't change, retire servers
+S: Around 50 suppliers upload daily files over SFTP to two EC2 servers the company maintains. Each supplier has its own credentials and their tooling cannot be changed. The company wants to stop running those servers and land the files directly in S3.
+Q: What should the data engineer use?
++ AWS Transfer Family with an SFTP endpoint backed by S3, recreating each supplier’s user || A managed SFTP server that writes straight to S3. Suppliers keep the protocol, their keys or passwords, and their tools.
+- AWS DataSync agents installed at each supplier || DataSync needs an agent you deploy near the source. You can’t install software at 50 suppliers, and it isn’t an SFTP server they push to.
+- Amazon AppFlow || AppFlow connects to SaaS applications such as Salesforce, not to SFTP clients pushing files.
+- AWS Snowball Edge devices || Not offered to new customers, and shipping devices makes no sense for daily files.
+G: “their tooling cannot be changed” and “stop running those servers”.
+T: Partners pushing over SFTP, FTPS or FTP into S3 means Transfer Family.
+s: సుమారు 50 suppliers రోజూ files ని company నడిపే రెండు EC2 servers కి SFTP ద్వారా upload చేస్తారు. ప్రతి supplier కి సొంత credentials ఉన్నాయి, వాళ్ల tools మార్చలేరు. Company ఆ servers నడపడం ఆపి files ని నేరుగా S3 లోకి తీసుకురావాలనుకుంటోంది.
+q: Data engineer ఏం వాడాలి?
+o: S3 backed SFTP endpoint తో AWS Transfer Family, ప్రతి supplier user ని మళ్లీ create చేయండి || S3 లోకి నేరుగా రాసే managed SFTP server. Suppliers protocol, keys లేదా passwords, tools అన్నీ అలాగే ఉంచుకుంటారు.
+o: ప్రతి supplier దగ్గర AWS DataSync agents || DataSync కి source దగ్గర agent deploy చేయాలి. 50 suppliers దగ్గర software install చేయలేరు, అది వాళ్లు push చేసే SFTP server కూడా కాదు.
+o: Amazon AppFlow || AppFlow Salesforce లాంటి SaaS applications కి connect అవుతుంది, files push చేసే SFTP clients కి కాదు.
+o: AWS Snowball Edge devices || కొత్త customers కి ఇవ్వడం లేదు, రోజువారీ files కి devices పంపడం అర్థం లేదు.
+g: “వాళ్ల tools మార్చలేరు”, “ఆ servers నడపడం ఆపాలి”.
+t: Partners SFTP, FTPS లేదా FTP తో S3 లోకి push చేస్తే Transfer Family.
+
+@ id=d1-07 | task=1.1 | src=v | trap=custom | keys=SaaS, Salesforce, minimal code, mapping and filtering
+S: Sales wants Salesforce opportunity records copied to S3 every night, with a few fields renamed and closed-lost records filtered out. The team wants to write as little code as possible.
+Q: Which service should the data engineer use?
++ Amazon AppFlow with a scheduled flow, field mapping and a filter, writing to S3 || AppFlow is a managed SaaS connector with built-in mapping, filtering and scheduling. No code to write or run.
+- A Lambda function that calls the Salesforce API on an EventBridge schedule || Works, but you would write and maintain pagination, auth refresh, retries and mapping yourself.
+- AWS DMS with Salesforce as a source || DMS migrates databases. Salesforce is a SaaS application, not a supported database endpoint.
+- AWS DataSync || DataSync copies files between storage systems, not records from a SaaS API.
+G: “Salesforce … write as little code as possible”.
+T: SaaS to AWS with mapping and filters and no code means AppFlow.
+s: Salesforce opportunity records ని ప్రతి రాత్రి S3 కి copy చేయాలని, కొన్ని fields పేర్లు మార్చి, closed-lost records ని filter చేయాలని sales team కోరుకుంటోంది. Team వీలైనంత తక్కువ code రాయాలనుకుంటోంది.
+q: Data engineer ఏ service వాడాలి?
+o: S3 కి రాసే scheduled flow, field mapping, filter తో Amazon AppFlow || AppFlow built-in mapping, filtering, scheduling ఉన్న managed SaaS connector. రాయాల్సిన లేదా నడపాల్సిన code లేదు.
+o: EventBridge schedule మీద Salesforce API ని call చేసే Lambda function || పనిచేస్తుంది, కానీ pagination, auth refresh, retries, mapping అన్నీ మీరే రాసి maintain చేయాలి.
+o: Salesforce source గా AWS DMS || DMS databases ని migrate చేస్తుంది. Salesforce SaaS application, supported database endpoint కాదు.
+o: AWS DataSync || DataSync storage systems మధ్య files copy చేస్తుంది, SaaS API records కాదు.
+g: “Salesforce … వీలైనంత తక్కువ code”.
+t: Mapping, filters తో code లేకుండా SaaS నుంచి AWS కి అంటే AppFlow.
+
+@ id=d1-08 | task=1.1 | src=v | trap=half | keys=live source, short cutover, schema and stored procedures
+S: A 35 TB Oracle database must move to Amazon RDS for PostgreSQL. The source stays live and keeps taking writes during the migration, the final cutover window is 15 minutes, and the schema includes stored procedures and large object columns.
+Q: Which TWO actions should the data engineer take? (Choose two.)
++ Use AWS DMS with a full load followed by ongoing change data capture (CDC) || Full load copies existing data while CDC keeps applying new changes, so at cutover only seconds of changes remain.
++ Use AWS DMS Schema Conversion to convert the schema and stored procedures to PostgreSQL || Oracle and PostgreSQL differ, so tables, code objects and procedures must be converted before or alongside the data move.
+- Use AWS DMS with full load only during the cutover window || 35 TB can’t copy in 15 minutes, and writes made during the copy would be lost.
+- Use AWS DataSync to copy the Oracle data files to S3 and restore them into RDS || DataSync copies files, not a live database. Oracle data files can’t be restored into PostgreSQL.
+- Export with Oracle Data Pump and import into PostgreSQL || Data Pump is Oracle-to-Oracle and offline; it neither converts nor keeps up with live writes.
+G: “The source stays live … cutover window is 15 minutes … stored procedures”.
+T: Live source plus short cutover means full load + CDC. Different engines means schema conversion too. Two needs, two answers.
+s: 35 TB Oracle database ని Amazon RDS for PostgreSQL కి మార్చాలి. Migration జరుగుతున్నప్పుడు source live గా ఉండి writes తీసుకుంటూనే ఉంటుంది, చివరి cutover window 15 నిమిషాలు, schema లో stored procedures, large object columns ఉన్నాయి.
+q: Data engineer ఏ రెండు actions తీసుకోవాలి? (రెండు ఎంచుకోండి.)
+o: Full load తర్వాత ongoing change data capture (CDC) తో AWS DMS || Full load ఉన్న data ని copy చేస్తుంది, CDC కొత్త changes ని apply చేస్తూనే ఉంటుంది; cutover సమయానికి seconds changes మాత్రమే మిగులుతాయి.
+o: Schema, stored procedures ని PostgreSQL కి మార్చడానికి AWS DMS Schema Conversion || Oracle, PostgreSQL వేరు, కాబట్టి tables, code objects, procedures ని data తో పాటు convert చేయాలి.
+o: Cutover window లో full load మాత్రమే తో AWS DMS || 15 నిమిషాల్లో 35 TB copy కాదు, copy సమయంలో జరిగిన writes పోతాయి.
+o: Oracle data files ని AWS DataSync తో S3 కి copy చేసి RDS లో restore || DataSync files copy చేస్తుంది, live database కాదు. Oracle data files ని PostgreSQL లో restore చేయలేరు.
+o: Oracle Data Pump తో export చేసి PostgreSQL లో import || Data Pump Oracle-to-Oracle, offline; convert చేయదు, live writes ని అందుకోదు.
+g: “Source live గా ఉంటుంది … cutover window 15 నిమిషాలు … stored procedures”.
+t: Live source + చిన్న cutover అంటే full load + CDC. వేరే engines అంటే schema conversion కూడా. రెండు అవసరాలు, రెండు answers.
+
+@ id=d1-09 | task=1.1 | src=n | trap=capacity | keys=poison record, shard stuck, keep processing
+S: A Lambda function consumes a Kinesis data stream. Now and then one malformed record makes the function throw an error. When that happens, the whole shard stops moving for hours while Lambda retries the same batch, and records behind it age out.
+Q: What should the data engineer configure so good records keep flowing and bad ones are kept for later?
++ On the event source mapping, turn on bisect batch on error, set a maximum retry count and record age, and add an on-failure destination (for example an SQS queue); or report partial batch item failures from the function || Splitting the batch isolates the bad record, limited retries stop the endless loop, and the failed record’s details go to the destination for replay.
+- Increase the Lambda timeout and memory || The record is malformed, so it fails however long or big the function is.
+- Add shards to the stream || More shards don’t help a batch that fails on its content; that shard still blocks.
+- Set the stream retention to 365 days so nothing ages out || Records survive longer, but the shard is still stuck behind the bad record.
+G: “one malformed record … the whole shard stops moving”.
+T: For stream sources, Lambda retries a failed batch until it succeeds or expires. Bisect, cap retries, and send failures to a destination.
+s: ఒక Lambda function Kinesis data stream ని consume చేస్తుంది. అప్పుడప్పుడు ఒక malformed record వల్ల function error ఇస్తుంది. అప్పుడు Lambda అదే batch ని retry చేస్తూ ఉండటంతో shard మొత్తం గంటల తరబడి ఆగిపోతుంది, వెనక ఉన్న records expire అవుతాయి.
+q: మంచి records ప్రవహిస్తూ ఉండి, చెడ్డవి తర్వాత కోసం ఉంచడానికి data engineer ఏం configure చేయాలి?
+o: Event source mapping లో bisect batch on error on చేసి, maximum retry count, record age set చేసి, on-failure destination (ఉదా. SQS queue) జోడించండి; లేదా function నుంచి partial batch item failures report చేయండి || Batch ని విడగొట్టడం చెడ్డ record ని వేరు చేస్తుంది, పరిమిత retries అంతులేని loop ని ఆపుతాయి, fail అయిన record వివరాలు replay కోసం destination కి వెళ్తాయి.
+o: Lambda timeout, memory పెంచండి || Record malformed, function ఎంత పెద్దదైనా fail అవుతుంది.
+o: Stream కి shards జోడించండి || Content వల్ల fail అయ్యే batch కి shards పెంచినా లాభం లేదు; ఆ shard ఆగే ఉంటుంది.
+o: ఏదీ expire కాకుండా retention 365 రోజులు చేయండి || Records ఎక్కువ రోజులు ఉంటాయి, కానీ shard చెడ్డ record వెనక ఆగే ఉంటుంది.
+g: “ఒక malformed record … shard మొత్తం ఆగిపోతుంది”.
+t: Stream sources కి Lambda fail అయిన batch ని success అయ్యేవరకు లేదా expire అయ్యేవరకు retry చేస్తుంది. Bisect చేయండి, retries పరిమితం చేయండి, failures ని destination కి పంపండి.
+
+@ id=d1-10 | task=1.1 | src=n | trap=limit | keys=replay, reprocess last 5 days
+S: A bug in a stream consumer wrote wrong values for the last five days. The fix is deployed, and the team wants to reprocess those five days of events from the source. Events come from a Kinesis data stream with the default 24-hour retention, and a Firehose stream also delivers the raw events to S3.
+Q: How should the data engineer replay the five days, and prevent this gap next time?
++ Reprocess the five days from the raw copy Firehose delivered to S3 now, and raise the stream’s retention period (up to 365 days) so future replays can read the stream from a timestamp || With 24-hour retention the stream no longer holds five days, so the S3 raw copy is the replay source today. Longer retention lets consumers restart from a point in time (AT_TIMESTAMP) next time.
+- Ask Firehose to resend the last five days to the consumer || Firehose has no replay feature; it only delivers forward.
+- Read the stream with a TRIM_HORIZON iterator to get five days back || TRIM_HORIZON starts at the oldest record still retained, which is only 24 hours old here.
+- Enable enhanced fan-out so the consumer can read older data || Enhanced fan-out adds read throughput per consumer; it doesn’t extend how long data is kept.
+G: “default 24-hour retention … five days”.
+T: Replayability comes from keeping raw data: stream retention for short windows, a raw zone in S3 for long ones.
+s: Stream consumer లోని ఒక bug గత ఐదు రోజులు తప్పు values రాసింది. Fix deploy అయింది, ఆ ఐదు రోజుల events ని source నుంచి మళ్లీ process చేయాలి. Events default 24-గంటల retention ఉన్న Kinesis data stream నుంచి వస్తాయి; ఒక Firehose stream raw events ని S3 కి కూడా deliver చేస్తుంది.
+q: ఐదు రోజులను data engineer ఎలా replay చేయాలి, మళ్లీ ఈ gap రాకుండా ఎలా చూడాలి?
+o: ఇప్పుడు Firehose S3 కి deliver చేసిన raw copy నుంచి ఐదు రోజులు reprocess చేయండి, stream retention period ని (365 రోజుల వరకు) పెంచండి, తర్వాత replays timestamp నుంచి stream చదవగలవు || 24-గంటల retention తో stream లో ఐదు రోజుల data లేదు, కాబట్టి ఈరోజు replay source S3 raw copy. ఎక్కువ retention తో తర్వాతిసారి consumers ఒక సమయం నుంచి (AT_TIMESTAMP) మొదలుపెట్టవచ్చు.
+o: గత ఐదు రోజులు consumer కి మళ్లీ పంపమని Firehose ని అడగండి || Firehose కి replay feature లేదు; ముందుకు మాత్రమే deliver చేస్తుంది.
+o: ఐదు రోజులు వెనక్కి వెళ్లడానికి TRIM_HORIZON iterator తో చదవండి || TRIM_HORIZON ఇంకా ఉన్న పాత record నుంచి మొదలవుతుంది, ఇక్కడ అది 24 గంటలే.
+o: పాత data చదవడానికి enhanced fan-out enable చేయండి || Enhanced fan-out ప్రతి consumer కి read throughput పెంచుతుంది; data ఎంతకాలం ఉంటుందో పెంచదు.
+g: “default 24-గంటల retention … ఐదు రోజులు”.
+t: Replay చేయగలగడం raw data ఉంచడం వల్లే: చిన్న windows కి stream retention, పెద్ద వాటికి S3 raw zone.
+
+@ id=d1-11 | task=1.1 | src=n | trap=namesounds | keys=several consumers, same S3 event, overlapping prefixes
+S: When a file lands under s3://raw/orders/, three things must start: a Glue job, a Lambda function that updates a manifest, and a Step Functions workflow. Configuring three S3 event notifications for the same prefix and event type fails with an overlapping configuration error.
+Q: What should the data engineer do?
++ Turn on Amazon EventBridge for the bucket and create EventBridge rules for Object Created events under that prefix, each rule targeting one of the three consumers || S3 notifications can’t send the same event type for overlapping prefixes to several destinations. EventBridge receives every event once and fans it out to many rules and targets.
+- Create three buckets and copy each file to all of them || Triples storage and copy work to get around a routing limit that EventBridge removes.
+- Use S3 Replication to trigger the other two consumers || Replication copies objects; it doesn’t invoke Glue, Lambda or Step Functions.
+- Poll the prefix with a scheduled Lambda every minute || Adds delay and polling cost instead of reacting to the event.
+G: “three things must start … overlapping configuration error”.
+T: One S3 event, many targets, filtering by prefix or suffix: send S3 events to EventBridge.
+s: s3://raw/orders/ కింద file వచ్చినప్పుడు మూడు పనులు మొదలవ్వాలి: ఒక Glue job, manifest update చేసే Lambda function, ఒక Step Functions workflow. ఒకే prefix, event type కి మూడు S3 event notifications configure చేస్తే overlapping configuration error వస్తోంది.
+q: Data engineer ఏం చేయాలి?
+o: Bucket కి Amazon EventBridge on చేసి, ఆ prefix కింద Object Created events కి EventBridge rules create చేయండి, ఒక్కో rule ఒక్కో consumer ని target చేస్తుంది || ఒకే event type ని overlapping prefixes కి చాలా destinations కి S3 notifications పంపలేవు. EventBridge ప్రతి event ని ఒకసారి తీసుకుని చాలా rules, targets కి పంచుతుంది.
+o: మూడు buckets create చేసి ప్రతి file ని అన్నింటికీ copy చేయండి || EventBridge తీసేసే routing limit ని దాటడానికి storage, copy పని మూడింతలు.
+o: మిగతా రెండు consumers ని trigger చేయడానికి S3 Replication || Replication objects copy చేస్తుంది; Glue, Lambda, Step Functions ని invoke చేయదు.
+o: ప్రతి నిమిషం scheduled Lambda తో prefix ని poll చేయండి || Event కి react కాకుండా delay, polling ఖర్చు జోడిస్తుంది.
+g: “మూడు పనులు మొదలవ్వాలి … overlapping configuration error”.
+t: ఒక S3 event, చాలా targets, prefix లేదా suffix తో filter: S3 events ని EventBridge కి పంపండి.
+
+@ id=d1-12 | task=1.1 | src=n | trap=capacity | keys=third-party rate limit, bursts, smooth calls
+S: An upstream system drops thousands of enrichment requests at once. Each request calls a third-party API that allows at most 50 requests per second and returns HTTP 429 above that. Today an S3-triggered Lambda calls the API directly, and bursts cause many failures.
+Q: Which design respects the rate limit with the least custom code?
++ Put the requests on an SQS queue and have Lambda consume it with a maximum concurrency on the event source mapping, plus retries with exponential backoff for 429 responses || The queue absorbs the burst, capped concurrency caps the call rate, and backoff handles the occasional 429. Failed messages can go to a dead-letter queue.
+- Increase the Lambda function’s memory so each call finishes faster || Faster calls make the burst hit the API even harder.
+- Raise the account’s Lambda concurrency limit || More concurrency means more simultaneous calls and more 429s.
+- Buy provisioned concurrency for the function || Removes cold starts; it doesn’t limit how many calls happen at once.
+G: “at most 50 requests per second … bursts cause many failures”.
+T: To respect a downstream limit, buffer with a queue and cap the consumers. Backoff and a DLQ handle the rest.
+s: ఒక upstream system ఒకేసారి వేల enrichment requests ని వదులుతుంది. ప్రతి request ఒక third-party API ని call చేస్తుంది, అది second కి 50 requests మాత్రమే అనుమతిస్తుంది, మించితే HTTP 429 ఇస్తుంది. ఇప్పుడు S3-triggered Lambda API ని నేరుగా call చేస్తోంది, bursts లో చాలా failures వస్తున్నాయి.
+q: తక్కువ custom code తో rate limit ని గౌరవించే design ఏది?
+o: Requests ని SQS queue లో పెట్టి, event source mapping మీద maximum concurrency తో Lambda consume చేయాలి; 429 responses కి exponential backoff తో retries || Queue burst ని పీల్చుకుంటుంది, పరిమిత concurrency call rate ని పరిమితం చేస్తుంది, backoff అప్పుడప్పుడు వచ్చే 429 ని చూసుకుంటుంది. Fail అయిన messages dead-letter queue కి వెళ్లవచ్చు.
+o: ప్రతి call త్వరగా పూర్తవ్వడానికి Lambda memory పెంచండి || వేగవంతమైన calls burst ని API మీద ఇంకా బలంగా తగిలిస్తాయి.
+o: Account Lambda concurrency limit పెంచండి || ఎక్కువ concurrency అంటే ఒకేసారి ఎక్కువ calls, ఎక్కువ 429 లు.
+o: Function కి provisioned concurrency కొనండి || Cold starts తీసేస్తుంది; ఒకేసారి ఎన్ని calls జరగాలో పరిమితం చేయదు.
+g: “second కి 50 requests మాత్రమే … bursts లో చాలా failures”.
+t: Downstream limit ని గౌరవించాలంటే queue తో buffer చేసి consumers ని పరిమితం చేయండి. Backoff, DLQ మిగతాది చూసుకుంటాయి.
+
+@ id=d1-13 | task=1.1 | src=n | trap=namesounds | keys=allowlist, fixed IP, partner firewall
+S: A Glue job in private subnets must pull data from a partner’s database over the internet. The partner’s firewall only accepts connections from IP addresses on an allowlist, and Glue workers get changing private addresses.
+Q: How can the data engineer give the partner a stable address to allowlist?
++ Route the subnets’ internet traffic through a NAT gateway with an Elastic IP address, and give the partner that Elastic IP || All outbound traffic from the private subnets leaves through the NAT gateway’s fixed public address, which the partner can allowlist.
+- Give the partner the CIDR range of the private subnets || Private addresses aren’t visible on the internet; the partner sees the public address traffic leaves from.
+- Attach an Elastic IP to each Glue worker || Glue workers are managed and short-lived; you can’t attach Elastic IPs to them.
+- Add an S3 gateway endpoint to the VPC || Gateway endpoints reach S3 and DynamoDB privately; they don’t give a public address for other destinations.
+G: “only accepts connections from IP addresses on an allowlist”.
+T: Fixed outbound IP from private subnets means a NAT gateway with an Elastic IP.
+s: Private subnets లోని ఒక Glue job internet ద్వారా partner database నుంచి data తీసుకోవాలి. Partner firewall allowlist లోని IP addresses నుంచే connections అంగీకరిస్తుంది; Glue workers కి మారే private addresses వస్తాయి.
+q: Allowlist చేయడానికి partner కి స్థిరమైన address ఎలా ఇవ్వాలి?
+o: Subnets internet traffic ని Elastic IP ఉన్న NAT gateway ద్వారా పంపి, ఆ Elastic IP ని partner కి ఇవ్వండి || Private subnets నుంచి బయటికి వెళ్లే traffic అంతా NAT gateway fixed public address నుంచి వెళ్తుంది, partner దాన్ని allowlist చేయవచ్చు.
+o: Private subnets CIDR range ని partner కి ఇవ్వండి || Private addresses internet లో కనిపించవు; traffic బయటికి వెళ్లే public address నే partner చూస్తాడు.
+o: ప్రతి Glue worker కి Elastic IP attach చేయండి || Glue workers managed, తక్కువ సమయం ఉంటాయి; వాటికి Elastic IPs attach చేయలేరు.
+o: VPC కి S3 gateway endpoint జోడించండి || Gateway endpoints S3, DynamoDB ని privately చేరుకుంటాయి; వేరే destinations కి public address ఇవ్వవు.
+g: “allowlist లోని IP addresses నుంచే connections అంగీకరిస్తుంది”.
+t: Private subnets నుంచి fixed outbound IP అంటే Elastic IP తో NAT gateway.
+
+@ id=d1-14 | task=1.1 | src=n | trap=retired | keys=on-premises NFS, 300 TB, online, then nightly sync
+S: A research lab has 300 TB on an on-premises NFS server and a 10 Gbps Direct Connect link to AWS. It wants a one-time copy to S3 and then a nightly sync of new and changed files, with integrity checks, without writing scripts.
+Q: Which service fits?
++ AWS DataSync with an agent on premises, an NFS source location, an S3 destination and a scheduled task || DataSync copies files online, verifies integrity, only moves changes on later runs, and runs on a schedule.
+- AWS Snowball Edge for the initial copy || Not available to new customers, and with 10 Gbps the copy is practical online anyway.
+- AWS Transfer Family || A managed SFTP or FTP endpoint for clients to push files; it doesn’t pull from an NFS server or schedule syncs.
+- A cron job running aws s3 sync on the NFS server || A script to own, with no built-in integrity reporting or managed scheduling; the team asked for no scripts.
+G: “one-time copy … then a nightly sync … without writing scripts”.
+T: Online file transfer from NFS, SMB, HDFS or object storage into AWS, once or on a schedule, means DataSync.
+s: ఒక research lab కి on-premises NFS server లో 300 TB ఉంది, AWS కి 10 Gbps Direct Connect link ఉంది. S3 కి ఒకసారి copy, తర్వాత కొత్త, మారిన files ని ప్రతి రాత్రి sync, integrity checks తో, scripts రాయకుండా కావాలి.
+q: ఏ service సరిపోతుంది?
+o: On-premises agent, NFS source location, S3 destination, scheduled task తో AWS DataSync || DataSync files ని online copy చేస్తుంది, integrity verify చేస్తుంది, తర్వాతి runs లో మార్పులే పంపుతుంది, schedule మీద నడుస్తుంది.
+o: మొదటి copy కి AWS Snowball Edge || కొత్త customers కి అందుబాటులో లేదు, 10 Gbps తో online copy సులభమే.
+o: AWS Transfer Family || Clients files push చేయడానికి managed SFTP లేదా FTP endpoint; NFS server నుంచి pull చేయదు, syncs schedule చేయదు.
+o: NFS server మీద aws s3 sync నడిపే cron job || మీరు చూసుకోవాల్సిన script, built-in integrity reporting లేదా managed scheduling లేదు; team scripts వద్దన్నారు.
+g: “ఒకసారి copy … తర్వాత ప్రతి రాత్రి sync … scripts రాయకుండా”.
+t: NFS, SMB, HDFS లేదా object storage నుంచి AWS కి online file transfer, ఒకసారి లేదా schedule మీద అంటే DataSync.
+
+@ id=d1-15 | task=1.1 | src=n | trap=custom | keys=every item change, DynamoDB, near real time
+S: An orders table in DynamoDB is the system of record. The analytics team needs every insert, update and delete to reach the S3 data lake within a minute, including the old and new item images for updates.
+Q: What is the simplest way to capture the changes?
++ Enable DynamoDB Streams with new and old images and process the stream with a Lambda function (or stream the changes through Kinesis Data Streams for DynamoDB into Firehose) to land them in S3 || The stream records each item-level change in order, with before and after images, and triggers processing within seconds.
+- Run a scheduled Scan of the table every minute and compare it with the previous scan || Expensive, slow on large tables, consumes read capacity, and misses deletes between scans.
+- Use DynamoDB export to S3 every minute || Exports are full or incremental snapshots meant for periodic analysis, not a per-change feed every minute.
+- Have every application that writes the table also write to S3 || Pushes the problem into every writer and breaks the moment one forgets.
+G: “every insert, update and delete … old and new item images”.
+T: Item-level change data capture from DynamoDB means DynamoDB Streams (or Kinesis Data Streams for DynamoDB).
+s: DynamoDB లోని orders table system of record. ప్రతి insert, update, delete ఒక నిమిషంలో S3 data lake కి చేరాలి, updates కి పాత, కొత్త item images తో సహా.
+q: Changes ని capture చేయడానికి అతి సులభమైన మార్గం ఏది?
+o: New, old images తో DynamoDB Streams enable చేసి, stream ని Lambda function తో process చేయండి (లేదా Kinesis Data Streams for DynamoDB ద్వారా Firehose కి) S3 లో పెట్టండి || Stream ప్రతి item-level change ని క్రమంలో before, after images తో record చేస్తుంది, seconds లో processing మొదలుపెడుతుంది.
+o: ప్రతి నిమిషం table మీద scheduled Scan నడిపి పాత scan తో పోల్చండి || ఖరీదు, పెద్ద tables మీద నెమ్మది, read capacity తింటుంది, scans మధ్య deletes miss అవుతాయి.
+o: ప్రతి నిమిషం DynamoDB export to S3 || Exports periodic analysis కోసం full లేదా incremental snapshots, ప్రతి నిమిషం per-change feed కాదు.
+o: Table లో రాసే ప్రతి application S3 లో కూడా రాయాలి || సమస్యను ప్రతి writer మీదకు నెడుతుంది, ఒకటి మర్చిపోతే వెంటనే విరిగిపోతుంది.
+g: “ప్రతి insert, update, delete … పాత, కొత్త item images”.
+t: DynamoDB నుంచి item-level change data capture అంటే DynamoDB Streams (లేదా Kinesis Data Streams for DynamoDB).

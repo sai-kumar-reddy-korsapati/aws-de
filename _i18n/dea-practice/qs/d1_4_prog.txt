@@ -1,0 +1,143 @@
+@ id=d1-60 | task=1.4 | src=v | trap=namesounds | keys=CPU-bound, Lambda slow, memory gives CPU
+S: A Lambda function with 512 MB of memory parses and compresses files. CloudWatch shows it uses only 180 MB, yet it runs close to its timeout and is CPU-bound.
+Q: What is the most effective change?
++ Increase the function’s memory setting (for example to 2,048 MB or more) || Lambda allocates CPU in proportion to memory, so more memory means more CPU. CPU-bound functions often get faster and can even cost less overall.
+- Increase the timeout to 15 minutes || Lets it run longer instead of making it faster.
+- Add provisioned concurrency || Removes cold starts; each invocation still has the same CPU.
+- Reduce memory to 256 MB since only 180 MB is used || Cuts CPU too, making the function slower.
+G: “uses only 180 MB, yet … CPU-bound”.
+T: Lambda has no separate CPU setting. Raise memory to get more CPU.
+s: 512 MB memory ఉన్న Lambda function files ని parse చేసి compress చేస్తుంది. CloudWatch ప్రకారం అది 180 MB మాత్రమే వాడుతుంది, కానీ timeout దగ్గరగా నడుస్తుంది, CPU-bound గా ఉంది.
+q: అతి ప్రభావవంతమైన మార్పు ఏది?
+o: Function memory setting పెంచండి (ఉదా. 2,048 MB లేదా ఎక్కువ) || Lambda memory కి అనుపాతంగా CPU ఇస్తుంది, ఎక్కువ memory అంటే ఎక్కువ CPU. CPU-bound functions తరచూ వేగంగా, మొత్తంగా చవకగా కూడా అవుతాయి.
+o: Timeout ని 15 నిమిషాలకు పెంచండి || వేగం పెంచకుండా ఎక్కువసేపు నడవనిస్తుంది.
+o: Provisioned concurrency జోడించండి || Cold starts తీసేస్తుంది; ప్రతి invocation కి అదే CPU.
+o: 180 MB మాత్రమే వాడుతోంది కాబట్టి memory 256 MB కి తగ్గించండి || CPU కూడా తగ్గుతుంది, function ఇంకా నెమ్మది.
+g: “180 MB మాత్రమే వాడుతుంది, కానీ … CPU-bound”.
+t: Lambda కి ప్రత్యేక CPU setting లేదు. ఎక్కువ CPU కోసం memory పెంచండి.
+
+@ id=d1-61 | task=1.4 | src=v | trap=capacity | keys=protect database, too many connections, cap concurrency
+S: An S3-triggered Lambda function inserts rows into an RDS for PostgreSQL database. During a large backfill, thousands of files arrive at once, Lambda scales out to hundreds of concurrent invocations, and the database runs out of connections, breaking other applications.
+Q: What should the data engineer do first to protect the database?
++ Set reserved concurrency on the function to a level the database can handle (and consider RDS Proxy for connection pooling) || Reserved concurrency caps how many copies run at once; excess events are retried or queued instead of opening more connections.
+- Increase the database instance size || Bigger instances allow more connections but the burst can still exceed them, and it costs more permanently.
+- Increase the Lambda function’s memory || Makes each invocation faster but doesn’t limit how many run at once.
+- Raise the account’s regional concurrency limit || More concurrency means more connections.
+G: “scales out to hundreds … database runs out of connections”.
+T: Reserved concurrency is a ceiling as well as a guarantee. Use it to protect downstream systems.
+s: S3-triggered Lambda function RDS for PostgreSQL database లో rows insert చేస్తుంది. పెద్ద backfill సమయంలో వేల files ఒకేసారి వస్తాయి, Lambda వందల concurrent invocations కి scale అవుతుంది, database connections అయిపోయి ఇతర applications విరిగిపోతాయి.
+q: Database ని రక్షించడానికి data engineer ముందు ఏం చేయాలి?
+o: Database తట్టుకోగల స్థాయికి function మీద reserved concurrency set చేయండి (connection pooling కి RDS Proxy కూడా పరిశీలించండి) || Reserved concurrency ఒకేసారి ఎన్ని copies నడవాలో పరిమితం చేస్తుంది; ఎక్కువ events ఎక్కువ connections తెరవకుండా retry లేదా queue అవుతాయి.
+o: Database instance size పెంచండి || పెద్ద instances ఎక్కువ connections అనుమతిస్తాయి, కానీ burst ఇంకా మించవచ్చు, శాశ్వతంగా ఎక్కువ ఖర్చు.
+o: Lambda function memory పెంచండి || ప్రతి invocation వేగంగా, కానీ ఒకేసారి ఎన్ని నడుస్తాయో పరిమితం కాదు.
+o: Account regional concurrency limit పెంచండి || ఎక్కువ concurrency అంటే ఎక్కువ connections.
+g: “వందలకు scale అవుతుంది … database connections అయిపోతాయి”.
+t: Reserved concurrency హామీ మాత్రమే కాదు, పైపరిమితి కూడా. Downstream systems ని రక్షించడానికి వాడండి.
+
+@ id=d1-62 | task=1.4 | src=n | trap=retired | keys=Python UDF, Redshift, end of support
+S: A Redshift cluster uses several scalar Python UDFs to clean phone numbers and call a validation library. AWS has announced that Redshift Python UDFs reach end of support. The logic must keep working inside SQL queries.
+Q: What is the recommended path?
++ Rewrite the logic as Lambda UDFs (CREATE EXTERNAL FUNCTION backed by AWS Lambda), or as SQL UDFs where the logic is simple || Lambda UDFs let SQL call code in any Lambda-supported language, and they are the recommended replacement for Python UDFs.
+- Keep the Python UDFs and avoid upgrading the cluster || Unsupported code won’t keep running, and you can’t freeze a managed service’s version forever.
+- Move the cleaning into a stored procedure written in Python || Redshift stored procedures use PL/pgSQL, not Python.
+- Export the data to S3, clean it with Glue and load it back for every query || Turns a SQL function call into a pipeline round trip.
+G: “Redshift Python UDFs reach end of support … must keep working inside SQL queries”.
+T: Redshift custom logic today: SQL UDFs for simple logic, Lambda UDFs for anything that needs a language or library.
+s: ఒక Redshift cluster phone numbers clean చేయడానికి, validation library call చేయడానికి కొన్ని scalar Python UDFs వాడుతుంది. Redshift Python UDFs కి end of support అని AWS ప్రకటించింది. Logic SQL queries లోపల పనిచేస్తూనే ఉండాలి.
+q: సిఫారసు చేసిన మార్గం ఏది?
+o: Logic ని Lambda UDFs (AWS Lambda backed CREATE EXTERNAL FUNCTION) గా, simple logic అయితే SQL UDFs గా మళ్లీ రాయండి || Lambda UDFs తో SQL ఏ Lambda-supported language code నైనా call చేయగలదు; Python UDFs కి సిఫారసు చేసిన replacement ఇదే.
+o: Python UDFs ఉంచి cluster upgrade చేయకండి || Support లేని code పనిచేస్తూ ఉండదు, managed service version ని శాశ్వతంగా ఆపలేరు.
+o: Cleaning ని Python లో రాసిన stored procedure కి మార్చండి || Redshift stored procedures PL/pgSQL వాడతాయి, Python కాదు.
+o: ప్రతి query కి data ని S3 కి export చేసి Glue తో clean చేసి మళ్లీ load చేయండి || SQL function call ని pipeline round trip గా మారుస్తుంది.
+g: “Redshift Python UDFs కి end of support … SQL queries లోపల పనిచేస్తూనే ఉండాలి”.
+t: ఇప్పుడు Redshift custom logic: simple logic కి SQL UDFs, language లేదా library కావాలంటే Lambda UDFs.
+
+@ id=d1-63 | task=1.4 | src=n | trap=custom | keys=define serverless pipeline as code, Lambda, short syntax
+S: A team builds serverless ingestion with several Lambda functions, an SQS queue and a DynamoDB table. They want to define it all as code with a short syntax for serverless resources, test functions locally, and deploy the same way to dev and prod.
+Q: Which tool fits best?
++ AWS Serverless Application Model (AWS SAM) || SAM extends CloudFormation with short resource types for functions, APIs and tables, and its CLI builds, tests locally and deploys per environment.
+- Create everything in the console and document the steps || Not code, not repeatable, and drift between environments is almost certain.
+- Write a bash script of AWS CLI create commands || Imperative scripts don’t track state or roll back failed deployments.
+- AWS Config || Records and evaluates resource configuration; it doesn’t deploy resources.
+G: “define it all as code with a short syntax for serverless resources, test functions locally”.
+T: Serverless IaC with local testing: SAM. General IaC: CloudFormation, or CDK in a programming language.
+s: ఒక team కొన్ని Lambda functions, SQS queue, DynamoDB table తో serverless ingestion build చేస్తోంది. అన్నింటినీ serverless resources కి short syntax తో code గా define చేసి, functions ని local గా test చేసి, dev, prod కి ఒకే విధంగా deploy చేయాలనుకుంటున్నారు.
+q: ఏ tool బాగా సరిపోతుంది?
+o: AWS Serverless Application Model (AWS SAM) || SAM CloudFormation కి functions, APIs, tables కోసం short resource types జోడిస్తుంది; దాని CLI build, local test, environment వారీగా deploy చేస్తుంది.
+o: Console లో అన్నీ create చేసి steps document చేయండి || Code కాదు, మళ్లీ చేయలేరు, environments మధ్య తేడాలు దాదాపు ఖాయం.
+o: AWS CLI create commands తో bash script || Imperative scripts state track చేయవు, fail అయిన deployments rollback చేయవు.
+o: AWS Config || Resource configuration ని record, evaluate చేస్తుంది; resources deploy చేయదు.
+g: “serverless resources కి short syntax తో code గా define చేసి, local గా test చేయాలి”.
+t: Local testing తో serverless IaC: SAM. సాధారణ IaC: CloudFormation, లేదా programming language లో CDK.
+
+@ id=d1-64 | task=1.4 | src=n | trap=limit | keys=large shared reference files, Lambda, across invocations
+S: Several Lambda functions need to read the same 25 GB of reference files (a geo database and ML lookup tables) on every invocation. Downloading them to /tmp each time is slow, and the files exceed what /tmp can hold.
+Q: What should the data engineer do?
++ Store the files on Amazon EFS and mount the file system in the Lambda functions (inside a VPC) || EFS gives Lambda a shared, persistent file system that many functions read without downloading, well beyond /tmp’s 10 GB maximum.
+- Increase ephemeral storage to the maximum and download at every cold start || /tmp tops out at 10 GB, below 25 GB, and downloads still slow every cold start.
+- Package the files in a Lambda layer || Layers count toward the 250 MB unzipped deployment limit.
+- Package them in a container image for the function || Container images max out at 10 GB, and every update means rebuilding the image.
+G: “25 GB … exceed what /tmp can hold … several functions”.
+T: Large or shared files for Lambda: mount EFS. Know the limits: /tmp up to 10 GB, layers and zip 250 MB, images 10 GB.
+s: కొన్ని Lambda functions ప్రతి invocation లో అవే 25 GB reference files (geo database, ML lookup tables) చదవాలి. ప్రతిసారి /tmp కి download చేయడం నెమ్మది, files /tmp లో పట్టే దానికంటే పెద్దవి.
+q: Data engineer ఏం చేయాలి?
+o: Files ని Amazon EFS లో ఉంచి Lambda functions లో (VPC లోపల) file system ని mount చేయండి || EFS Lambda కి shared, persistent file system ఇస్తుంది; చాలా functions download లేకుండా చదువుతాయి, /tmp 10 GB maximum కంటే చాలా ఎక్కువ.
+o: Ephemeral storage ని maximum కి పెంచి ప్రతి cold start లో download చేయండి || /tmp 10 GB వరకే, 25 GB కంటే తక్కువ; downloads ప్రతి cold start ని నెమ్మదిస్తాయి.
+o: Files ని Lambda layer లో package చేయండి || Layers 250 MB unzipped deployment limit లోకి లెక్కకు వస్తాయి.
+o: Function కోసం container image లో package చేయండి || Container images 10 GB వరకే, ప్రతి update కి image మళ్లీ build చేయాలి.
+g: “25 GB … /tmp లో పట్టే దానికంటే పెద్దవి … కొన్ని functions”.
+t: Lambda కి పెద్ద లేదా shared files: EFS mount చేయండి. Limits గుర్తుంచుకోండి: /tmp 10 GB వరకు, layers, zip 250 MB, images 10 GB.
+
+@ id=d1-65 | task=1.4 | src=n | trap=automate | keys=Glue scripts in Git, test, deploy automatically
+S: Glue job scripts live in a Git repository. Engineers copy changed scripts to S3 by hand, and twice a broken script went to production. The team wants every merge to run unit tests and deploy to a staging account, then to production after approval.
+Q: Which approach fits?
++ A CI/CD pipeline (for example AWS CodePipeline with CodeBuild) that runs tests on each merge, deploys the scripts and job definitions with CloudFormation or CDK to staging, and promotes to production after a manual approval step || Tests catch broken scripts, IaC makes deployments repeatable, and the approval gate guards production.
+- A cron job that copies the repository to S3 every hour || Automates the copy, but not the testing or approval; broken scripts still reach production faster.
+- Turn on S3 versioning for the scripts bucket || Helps roll back after the fact, but doesn’t prevent broken deployments.
+- Edit scripts directly in the Glue console to avoid the copy step || Removes version control entirely.
+G: “run unit tests and deploy to a staging account, then to production after approval”.
+T: Data pipelines get software practices too: version control, tests, IaC and CI/CD with approval gates.
+s: Glue job scripts Git repository లో ఉన్నాయి. Engineers మారిన scripts ని S3 కి చేతితో copy చేస్తారు; రెండుసార్లు విరిగిన script production కి వెళ్లింది. ప్రతి merge కి unit tests నడిచి staging account కి deploy కావాలి, approval తర్వాత production కి.
+q: ఏ approach సరిపోతుంది?
+o: ప్రతి merge కి tests నడిపి, scripts, job definitions ని CloudFormation లేదా CDK తో staging కి deploy చేసి, manual approval step తర్వాత production కి promote చేసే CI/CD pipeline (ఉదా. CodeBuild తో AWS CodePipeline) || Tests విరిగిన scripts ని పట్టుకుంటాయి, IaC deployments ని మళ్లీ చేయగలిగేలా చేస్తుంది, approval gate production ని రక్షిస్తుంది.
+o: ప్రతి గంట repository ని S3 కి copy చేసే cron job || Copy automate అవుతుంది, కానీ testing, approval కాదు; విరిగిన scripts ఇంకా త్వరగా production కి.
+o: Scripts bucket కి S3 versioning on చేయండి || తర్వాత rollback కి సాయం, కానీ విరిగిన deployments ని ఆపదు.
+o: Copy step తప్పించడానికి scripts ని Glue console లో నేరుగా edit చేయండి || Version control పూర్తిగా పోతుంది.
+g: “unit tests నడిచి staging account కి deploy, approval తర్వాత production కి”.
+t: Data pipelines కి కూడా software practices: version control, tests, IaC, approval gates తో CI/CD.
+
+@ id=d1-66 | task=1.4 | src=n | trap=namesounds | keys=infrastructure in Python, loops, reusable components
+S: A data platform team wants to define S3 buckets, Glue jobs and Step Functions workflows for 30 similar data sources. They prefer to write it in Python, using loops and reusable classes, and still deploy through CloudFormation.
+Q: What should they use?
++ AWS Cloud Development Kit (AWS CDK) in Python || CDK lets you define infrastructure in a programming language, with loops and reusable constructs, and synthesizes CloudFormation templates to deploy.
+- Hand-written CloudFormation YAML, one template per source || Works, but 30 near-copies of a template are what loops and classes avoid.
+- AWS Glue Studio visual editor || Builds individual Glue jobs visually; it doesn’t define buckets and workflows as code.
+- AWS Systems Manager Automation documents || Run operational steps on resources; not a way to define infrastructure.
+G: “write it in Python, using loops and reusable classes, and still deploy through CloudFormation”.
+T: IaC in a real programming language that compiles to CloudFormation: CDK.
+s: ఒక data platform team 30 ఒకేలాంటి data sources కోసం S3 buckets, Glue jobs, Step Functions workflows ని define చేయాలనుకుంటోంది. Loops, reusable classes తో Python లో రాయాలని, ఇంకా CloudFormation ద్వారానే deploy చేయాలని ఇష్టపడుతున్నారు.
+q: వాళ్లు ఏం వాడాలి?
+o: Python లో AWS Cloud Development Kit (AWS CDK) || CDK infrastructure ని programming language లో loops, reusable constructs తో define చేయనిస్తుంది, deploy కి CloudFormation templates తయారు చేస్తుంది.
+o: Source కి ఒక template చొప్పున చేతితో రాసిన CloudFormation YAML || పనిచేస్తుంది, కానీ loops, classes తప్పించేది అదే 30 దాదాపు copies.
+o: AWS Glue Studio visual editor || ఒక్కో Glue job ని visual గా build చేస్తుంది; buckets, workflows ని code గా define చేయదు.
+o: AWS Systems Manager Automation documents || Resources మీద operational steps నడుపుతాయి; infrastructure define చేసే మార్గం కాదు.
+g: “Loops, reusable classes తో Python లో రాయాలి, ఇంకా CloudFormation ద్వారానే deploy”.
+t: CloudFormation గా compile అయ్యే నిజమైన programming language లో IaC: CDK.
+
+@ id=d1-67 | task=1.4 | src=n | trap=timing | keys=dependencies between jobs, run order, cycle
+S: A team stores 40 transformation jobs with a list of which jobs each one depends on. They need code that decides a valid order to run them in, so that every job runs after all its dependencies, and that reports an error if the dependencies contain a cycle.
+Q: Which approach is correct?
++ Model the jobs as a directed graph and run a topological sort (for example Kahn’s algorithm); if some jobs are never released, the graph has a cycle || A topological order of a directed acyclic graph (DAG) is exactly “every node after its dependencies”, and the algorithm detects cycles.
+- Sort the jobs alphabetically || Names say nothing about dependencies.
+- Sort the jobs by how long they usually take || Duration doesn’t express order between dependent jobs.
+- Run all jobs in parallel and retry failures until they pass || Guesses the order through failures and can loop forever on a cycle.
+G: “every job runs after all its dependencies … reports an error if … a cycle”.
+T: Dependency ordering is a topological sort of a DAG, which is what Airflow, Step Functions and Glue workflows model.
+s: ఒక team 40 transformation jobs ని, ప్రతి job ఏ jobs మీద ఆధారపడుతుందో list తో ఉంచింది. ప్రతి job తన dependencies అన్నీ పూర్తయ్యాకే నడిచేలా సరైన క్రమం నిర్ణయించే code కావాలి, dependencies లో cycle ఉంటే error చెప్పాలి.
+q: ఏ approach సరైనది?
+o: Jobs ని directed graph గా model చేసి topological sort (ఉదా. Kahn’s algorithm) నడపండి; కొన్ని jobs ఎప్పటికీ release కాకపోతే graph లో cycle ఉంది || Directed acyclic graph (DAG) topological order అంటే సరిగ్గా “ప్రతి node తన dependencies తర్వాత”, algorithm cycles ని కూడా పట్టుకుంటుంది.
+o: Jobs ని alphabetical గా sort చేయండి || పేర్లు dependencies గురించి ఏమీ చెప్పవు.
+o: సాధారణంగా పట్టే సమయం ప్రకారం sort చేయండి || Duration ఆధారపడిన jobs మధ్య క్రమాన్ని చెప్పదు.
+o: అన్ని jobs parallel గా నడిపి pass అయ్యేవరకు failures retry చేయండి || Failures ద్వారా క్రమం ఊహిస్తుంది, cycle ఉంటే అంతులేకుండా తిరుగుతుంది.
+g: “ప్రతి job తన dependencies అన్నీ పూర్తయ్యాకే … cycle ఉంటే error”.
+t: Dependency ordering అంటే DAG topological sort; Airflow, Step Functions, Glue workflows model చేసేది ఇదే.

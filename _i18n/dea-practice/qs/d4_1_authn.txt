@@ -1,0 +1,125 @@
+@ id=d4-01 | task=4.1 | src=v | trap=removectl | keys=private subnets, NAT cost, only three buckets, no internet
+S: Glue and EMR jobs in private subnets read and write three S3 buckets through a NAT gateway. NAT data charges are high, and security wants to make sure traffic from these subnets can reach only those three buckets and never the internet.
+Q: What should the data engineer do?
++ Add an S3 gateway VPC endpoint to the subnets’ route tables with an endpoint policy that allows only the three buckets, and remove the route to the NAT gateway || Gateway endpoints carry S3 traffic privately at no data charge, the endpoint policy limits which buckets are reachable, and removing the NAT route closes internet access.
+- Add an S3 gateway endpoint and keep the NAT route || Cuts S3 cost but leaves internet access open, which security wants closed.
+- Use an S3 interface endpoint without a policy || Interface endpoints have hourly and data charges, and without a policy every bucket stays reachable.
+- Restrict the bucket policies to the VPC’s CIDR range || Bucket policies can restrict by VPC endpoint, but this doesn’t stop the subnets reaching other buckets or the internet.
+G: “only those three buckets and never the internet”.
+T: S3 from private subnets: gateway endpoint + endpoint policy. Pair with bucket policies using aws:SourceVpce for both directions.
+s: Private subnets లోని Glue, EMR jobs NAT gateway ద్వారా మూడు S3 buckets చదివి రాస్తాయి. NAT data charges ఎక్కువ; ఈ subnets నుంచి traffic ఆ మూడు buckets కి మాత్రమే, ఎప్పుడూ internet కి వెళ్లకూడదని security కోరుకుంటోంది.
+q: Data engineer ఏం చేయాలి?
+o: మూడు buckets మాత్రమే అనుమతించే endpoint policy తో subnets route tables కి S3 gateway VPC endpoint జోడించి, NAT gateway route తీసేయండి || Gateway endpoints S3 traffic ని privately data charge లేకుండా తీసుకెళ్తాయి, endpoint policy ఏ buckets చేరవచ్చో పరిమితం చేస్తుంది, NAT route తీసేస్తే internet access మూసుకుపోతుంది.
+o: S3 gateway endpoint జోడించి NAT route ఉంచండి || S3 ఖర్చు తగ్గుతుంది, కానీ security మూసేయాలనుకున్న internet access తెరిచే ఉంటుంది.
+o: Policy లేకుండా S3 interface endpoint || Interface endpoints కి గంట, data charges ఉన్నాయి; policy లేకుండా ప్రతి bucket చేరవచ్చు.
+o: Bucket policies ని VPC CIDR range కి పరిమితం చేయండి || Bucket policies VPC endpoint తో పరిమితం చేయగలవు, కానీ subnets ఇతర buckets లేదా internet చేరకుండా ఇది ఆపదు.
+g: “ఆ మూడు buckets కి మాత్రమే, ఎప్పుడూ internet కి కాదు”.
+t: Private subnets నుంచి S3: gateway endpoint + endpoint policy. రెండు వైపులా aws:SourceVpce తో bucket policies కూడా.
+
+@ id=d4-02 | task=4.1 | src=v | trap=wronglayer | keys=200 engineers, long-lived keys, corporate directory, leavers
+S: Two hundred data engineers use IAM users with long-lived access keys across six AWS accounts. Keys leak occasionally, and leavers keep access for weeks because accounts are removed by hand.
+Q: What should the company do?
++ Use IAM Identity Center federated with the corporate directory, assigning permission sets per group and account, and remove the IAM users || People sign in with their corporate identity and get short-lived credentials; disabling them in the directory removes AWS access everywhere.
+- Rotate access keys every 30 days || Shrinks the window for a leaked key but keeps long-lived keys and manual leaver handling.
+- Require MFA on every IAM user || Protects console sign-in, but access keys used by tools remain long-lived.
+- Create one shared IAM user per team || Removes accountability and makes leaks worse.
+G: “long-lived access keys … leavers keep access for weeks”.
+T: Workforce access to AWS: IAM Identity Center + corporate directory + permission sets, short-lived credentials.
+s: రెండు వందల data engineers ఆరు AWS accounts అంతటా long-lived access keys ఉన్న IAM users వాడతారు. Keys అప్పుడప్పుడు leak అవుతాయి, accounts చేతితో తీసేయడం వల్ల వెళ్లిపోయినవాళ్లకు వారాల తరబడి access ఉంటుంది.
+q: Company ఏం చేయాలి?
+o: Corporate directory తో federate చేసిన IAM Identity Center వాడి, group, account వారీగా permission sets assign చేసి IAM users తీసేయండి || Corporate identity తో sign in చేసి short-lived credentials పొందుతారు; directory లో disable చేస్తే అన్ని చోట్లా AWS access పోతుంది.
+o: ప్రతి 30 రోజులకు access keys rotate చేయండి || Leak అయిన key window తగ్గుతుంది, కానీ long-lived keys, manual leaver handling అలాగే.
+o: ప్రతి IAM user కి MFA తప్పనిసరి || Console sign-in కాపాడుతుంది, tools వాడే access keys long-lived గానే.
+o: ప్రతి team కి ఒక shared IAM user || Accountability పోతుంది, leaks ఇంకా చెడ్డవి.
+g: “long-lived access keys … వెళ్లిపోయినవాళ్లకు వారాల తరబడి access”.
+t: Workforce AWS access: IAM Identity Center + corporate directory + permission sets, short-lived credentials.
+
+@ id=d4-03 | task=4.1 | src=n | trap=removectl | keys=Lambda to RDS, security group, changing IPs
+S: A Lambda function in a VPC must connect to an RDS for MySQL database. Lambda’s network interfaces get IP addresses that change. The database security group currently allows 3306 from 0.0.0.0/0 “to make it work”.
+Q: What is the secure configuration?
++ Give the Lambda function its own security group and allow inbound 3306 on the database security group only from that security group (referenced by ID) || Security group references follow whatever IPs the members have, so access is exact without opening the database to everyone.
+- Keep 0.0.0.0/0 since the database is in a private subnet || Any resource that can route to it can connect; least privilege is lost.
+- Allow the whole VPC CIDR range || Better than 0.0.0.0/0, but every resource in the VPC can reach the database.
+- Put the database in a public subnet with an Elastic IP and allow that IP || Exposes the database to the internet.
+G: “IP addresses that change … allows 3306 from 0.0.0.0/0”.
+T: Reference security groups by ID instead of IP ranges for service-to-service access.
+s: VPC లోని ఒక Lambda function RDS for MySQL database కి connect అవ్వాలి. Lambda network interfaces కి మారే IP addresses వస్తాయి. Database security group ఇప్పుడు “పనిచేయడానికి” 0.0.0.0/0 నుంచి 3306 అనుమతిస్తోంది.
+q: సురక్షితమైన configuration ఏది?
+o: Lambda function కి సొంత security group ఇచ్చి, database security group మీద ఆ security group (ID తో reference) నుంచి మాత్రమే inbound 3306 అనుమతించండి || Members కి ఏ IPs ఉన్నా security group references వాటిని అనుసరిస్తాయి; database ని అందరికీ తెరవకుండా ఖచ్చితమైన access.
+o: Database private subnet లో ఉంది కాబట్టి 0.0.0.0/0 ఉంచండి || దానికి route ఉన్న ఏ resource అయినా connect అవ్వగలదు; least privilege పోతుంది.
+o: VPC CIDR range మొత్తం అనుమతించండి || 0.0.0.0/0 కంటే మెరుగు, కానీ VPC లోని ప్రతి resource database చేరగలదు.
+o: Database ని Elastic IP తో public subnet లో పెట్టి ఆ IP అనుమతించండి || Database ని internet కి బయటపెడుతుంది.
+g: “మారే IP addresses … 0.0.0.0/0 నుంచి 3306 అనుమతిస్తోంది”.
+t: Service-to-service access కి IP ranges బదులు security groups ని ID తో reference చేయండి.
+
+@ id=d4-04 | task=4.1 | src=n | trap=namesounds | keys=many teams, one bucket, complex bucket policy, per-team access
+S: A shared data lake bucket is used by 30 teams, each reading its own prefixes through its own VPC. The bucket policy has grown past the size limit and every change risks breaking another team.
+Q: What should the data engineer do?
++ Create an S3 Access Point per team, each with its own access point policy (and optionally restricted to the team’s VPC), and delegate access control from the bucket policy to access points || Each team gets its own hostname and policy, so rules stay small and independent.
+- Split the bucket policy into several statements || The size limit applies to the whole policy; it still grows and stays shared.
+- Copy each team’s data into its own bucket || Duplicates data and pipelines.
+- Give every team an IAM role with s3:* on the bucket || Removes the per-team boundary entirely.
+G: “30 teams … bucket policy has grown past the size limit”.
+T: Many consumers of one bucket: S3 Access Points with per-consumer policies (and VPC-only access points).
+s: ఒక shared data lake bucket ని 30 teams వాడతాయి, ప్రతి team తన సొంత VPC ద్వారా సొంత prefixes చదువుతుంది. Bucket policy size limit దాటి పెరిగింది, ప్రతి మార్పు మరో team ని విరగ్గొట్టే ప్రమాదం.
+q: Data engineer ఏం చేయాలి?
+o: ప్రతి team కి సొంత access point policy తో (కావాలంటే team VPC కి పరిమితం) S3 Access Point create చేసి, bucket policy నుంచి access control ని access points కి delegate చేయండి || ప్రతి team కి సొంత hostname, policy; rules చిన్నగా, స్వతంత్రంగా ఉంటాయి.
+o: Bucket policy ని కొన్ని statements గా విడగొట్టండి || Size limit మొత్తం policy కి; ఇంకా పెరుగుతుంది, shared గానే.
+o: ప్రతి team data ని సొంత bucket లోకి copy చేయండి || Data, pipelines duplicate.
+o: ప్రతి team కి bucket మీద s3:* ఉన్న IAM role || Per-team హద్దు పూర్తిగా పోతుంది.
+g: “30 teams … bucket policy size limit దాటింది”.
+t: ఒక bucket కి చాలా consumers: per-consumer policies తో S3 Access Points (VPC-only access points కూడా).
+
+@ id=d4-05 | task=4.1 | src=n | trap=namesounds | keys=teams, projects, governed workspace, SageMaker Unified Studio
+S: A company is moving its analytics teams to Amazon SageMaker Unified Studio. Each business unit should manage its own teams, and each team should work in a space whose members share data and compute access, without the platform team creating IAM roles for every person.
+Q: How should the data engineer organise access?
++ Create a SageMaker Unified Studio domain, with domain units for business units and projects for teams; add users to projects so they get the project’s permissions || Domains, domain units and projects are how Unified Studio delegates administration and grants members shared access through the project’s role.
+- Create one IAM role per user with the needed policies || The per-person work they want to avoid, and it doesn’t group people by team.
+- Give everyone the same administrator role in the domain || No separation between business units or teams.
+- Use Lake Formation tags alone || LF-Tags control data permissions but don’t organise people, tools and compute into team workspaces.
+G: “each business unit should manage its own teams … members share data and compute access”.
+T: SageMaker Unified Studio: domain → domain units (delegated admin) → projects (team membership and permissions).
+s: ఒక company తన analytics teams ని Amazon SageMaker Unified Studio కి మారుస్తోంది. ప్రతి business unit తన teams ని manage చేసుకోవాలి, ప్రతి team members data, compute access పంచుకునే space లో పనిచేయాలి, platform team ప్రతి వ్యక్తికి IAM roles create చేయకుండా.
+q: Data engineer access ని ఎలా organise చేయాలి?
+o: SageMaker Unified Studio domain create చేసి, business units కి domain units, teams కి projects; users ని projects లో చేర్చితే project permissions వస్తాయి || Domains, domain units, projects ద్వారానే Unified Studio administration delegate చేసి project role ద్వారా members కి shared access ఇస్తుంది.
+o: అవసరమైన policies తో ప్రతి user కి ఒక IAM role || వాళ్లు తప్పించాలనుకున్న per-person పని, team వారీగా group చేయదు.
+o: Domain లో అందరికీ ఒకే administrator role || Business units లేదా teams మధ్య వేరు లేదు.
+o: Lake Formation tags మాత్రమే || LF-Tags data permissions నియంత్రిస్తాయి, మనుషులు, tools, compute ని team workspaces గా organise చేయవు.
+g: “ప్రతి business unit తన teams ని manage చేసుకోవాలి … members data, compute access పంచుకుంటారు”.
+t: SageMaker Unified Studio: domain → domain units (delegated admin) → projects (team membership, permissions).
+
+@ id=d4-06 | task=4.1 | src=n | trap=removectl | keys=Kinesis from private subnet, no internet, PrivateLink
+S: Producers on EC2 in private subnets with no internet access must write to Kinesis Data Streams. Security forbids adding a NAT gateway.
+Q: How can the producers reach Kinesis?
++ Create an interface VPC endpoint (AWS PrivateLink) for Kinesis Data Streams in those subnets, with private DNS enabled and a security group allowing HTTPS from the producers || Interface endpoints give private IPs in your subnets for AWS service APIs, so traffic never needs the internet.
+- A gateway endpoint for Kinesis || Gateway endpoints exist only for S3 and DynamoDB.
+- Move the producers to public subnets || Exposes them, and security’s concern remains.
+- Send the data through an S3 gateway endpoint and let Kinesis read it || Kinesis doesn’t pull from S3; this rebuilds the pipeline.
+G: “private subnets with no internet access … forbids adding a NAT gateway”.
+T: Gateway endpoints: S3 and DynamoDB only. Everything else privately: interface endpoints (PrivateLink).
+s: Internet access లేని private subnets లోని EC2 producers Kinesis Data Streams కి రాయాలి. NAT gateway జోడించడాన్ని security నిషేధిస్తోంది.
+q: Producers Kinesis ని ఎలా చేరగలవు?
+o: ఆ subnets లో private DNS enable చేసి, producers నుంచి HTTPS అనుమతించే security group తో Kinesis Data Streams కి interface VPC endpoint (AWS PrivateLink) create చేయండి || Interface endpoints AWS service APIs కి మీ subnets లో private IPs ఇస్తాయి, traffic కి internet అవసరం లేదు.
+o: Kinesis కి gateway endpoint || Gateway endpoints S3, DynamoDB కి మాత్రమే.
+o: Producers ని public subnets కి మార్చండి || వాటిని బయటపెడుతుంది, security ఆందోళన అలాగే.
+o: Data ని S3 gateway endpoint ద్వారా పంపి Kinesis చదవనివ్వండి || Kinesis S3 నుంచి pull చేయదు; pipeline మళ్లీ build.
+g: “internet access లేని private subnets … NAT gateway నిషేధం”.
+t: Gateway endpoints: S3, DynamoDB మాత్రమే. మిగతావన్నీ privately: interface endpoints (PrivateLink).
+
+@ id=d4-07 | task=4.1 | src=v | trap=removectl | keys=database password in code, rotation, Glue and Lambda
+S: A Glue job and a Lambda function both connect to the same RDS database. The password is hard-coded in both scripts and hasn’t changed in two years. Audit requires automatic rotation every 30 days without breaking either job.
+Q: What should the data engineer do?
++ Store the credentials in AWS Secrets Manager with automatic rotation every 30 days, and have both the Glue connection and the Lambda function retrieve the secret at runtime || Both consumers read the current secret when they run, so rotation never breaks them, and the password leaves the code.
+- Store the password in an encrypted environment variable and change it by hand monthly || Manual rotation, and each change must be copied to every consumer.
+- Use Systems Manager Parameter Store SecureString without rotation || Stores it safely but doesn’t rotate it automatically.
+- Put the password in a private S3 object that both scripts read || A homemade secret store with no rotation.
+G: “automatic rotation every 30 days without breaking either job”.
+T: Database credentials with rotation: Secrets Manager. Parameter Store for configuration and secrets that don’t need managed rotation.
+s: ఒక Glue job, ఒక Lambda function రెండూ అదే RDS database కి connect అవుతాయి. Password రెండు scripts లోనూ hard-code అయింది, రెండేళ్లుగా మారలేదు. ఏ job విరగకుండా ప్రతి 30 రోజులకు automatic rotation కావాలని audit అడుగుతోంది.
+q: Data engineer ఏం చేయాలి?
+o: ప్రతి 30 రోజులకు automatic rotation తో credentials ని AWS Secrets Manager లో ఉంచి, Glue connection, Lambda function రెండూ runtime లో secret తీసుకునేలా చేయండి || నడిచేటప్పుడు రెండు consumers current secret చదువుతాయి, rotation వాటిని విరగ్గొట్టదు, password code నుంచి బయటకు వెళ్తుంది.
+o: Password ని encrypted environment variable లో ఉంచి నెలకు ఒకసారి చేతితో మార్చండి || Manual rotation, ప్రతి మార్పు ప్రతి consumer కి copy చేయాలి.
+o: Rotation లేకుండా Systems Manager Parameter Store SecureString || సురక్షితంగా ఉంచుతుంది, automatic గా rotate చేయదు.
+o: రెండు scripts చదివే private S3 object లో password || Rotation లేని ఇంట్లో తయారుచేసిన secret store.
+g: “ఏ job విరగకుండా ప్రతి 30 రోజులకు automatic rotation”.
+t: Rotation తో database credentials: Secrets Manager. Managed rotation అవసరం లేని configuration, secrets కి Parameter Store.

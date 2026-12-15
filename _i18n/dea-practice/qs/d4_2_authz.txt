@@ -1,0 +1,107 @@
+@ id=d4-10 | task=4.2 | src=v | trap=moveaway | keys=hide salary column, Athena, some users, data lake
+S: An HR table in the data lake is queried with Athena. Analysts must see every column except salary and national_id; HR managers must see all columns.
+Q: What is the simplest way to enforce this?
++ Register the data location with AWS Lake Formation and grant column-level permissions: analysts get the table excluding salary and national_id, HR managers get all columns || Lake Formation enforces column permissions in Athena, Redshift Spectrum and EMR without copying data.
+- Create a second copy of the table without the sensitive columns for analysts || Two copies to keep in sync, and the original is still readable through S3 unless access is locked down separately.
+- IAM policies that deny access to the salary column || IAM grants on S3 objects and API actions; it can’t see inside a file to hide a column.
+- Tell analysts not to select those columns || No enforcement.
+G: “every column except salary and national_id”.
+T: Fine-grained data lake access (columns, rows, cells): Lake Formation.
+s: Data lake లోని HR table ని Athena తో query చేస్తారు. Analysts salary, national_id తప్ప ప్రతి column చూడాలి; HR managers అన్ని columns చూడాలి.
+q: దీన్ని enforce చేయడానికి అతి సులభమైన మార్గం ఏది?
+o: Data location ని AWS Lake Formation తో register చేసి column-level permissions ఇవ్వండి: analysts కి salary, national_id తప్ప table, HR managers కి అన్ని columns || Lake Formation data copy లేకుండా Athena, Redshift Spectrum, EMR లో column permissions enforce చేస్తుంది.
+o: Analysts కోసం sensitive columns లేని రెండో table copy || Sync లో ఉంచాల్సిన రెండు copies, access వేరుగా lock చేయకపోతే original ఇంకా S3 ద్వారా చదవవచ్చు.
+o: Salary column access ని deny చేసే IAM policies || IAM S3 objects, API actions మీద permissions ఇస్తుంది; file లోపల column దాచలేదు.
+o: ఆ columns select చేయవద్దని analysts కి చెప్పండి || Enforcement లేదు.
+g: “salary, national_id తప్ప ప్రతి column”.
+t: Fine-grained data lake access (columns, rows, cells): Lake Formation.
+
+@ id=d4-11 | task=4.2 | src=v | trap=namesounds | keys=Lake Formation permissions ignored, everyone still sees everything
+S: After defining Lake Formation column permissions, the data engineer finds that analysts can still read every column in Athena. The tables were created before Lake Formation was set up.
+Q: What is the most likely cause?
++ The IAMAllowedPrincipals group still has Super (ALL) permission on the database or tables (default IAM-only behaviour), so IAM permissions still apply; remove it, or move the location to Lake Formation mode with hybrid access mode during migration || Until that default grant is revoked, access falls back to IAM and Lake Formation’s finer grants aren’t enforced.
+- Athena doesn’t support Lake Formation || Athena enforces Lake Formation permissions.
+- Column permissions need a crawler re-run || Crawlers update metadata; they don’t affect who can read columns.
+- The analysts need the AWS managed policy AmazonAthenaFullAccess removed || That policy governs Athena actions, not catalog data permissions.
+G: “tables were created before Lake Formation was set up”.
+T: Migrating to Lake Formation: revoke IAMAllowedPrincipals (or use hybrid access mode to opt in gradually), and deny direct S3 access.
+s: Lake Formation column permissions define చేశాక కూడా analysts Athena లో ప్రతి column చదవగలుగుతున్నారని data engineer కనుగొన్నారు. Lake Formation set up చేయక ముందే tables create అయ్యాయి.
+q: ఎక్కువగా కారణం ఏది?
+o: IAMAllowedPrincipals group కి database లేదా tables మీద Super (ALL) permission ఇంకా ఉంది (default IAM-only behaviour), కాబట్టి IAM permissions apply అవుతున్నాయి; దాన్ని తీసేయండి, లేదా migration సమయంలో hybrid access mode తో location ని Lake Formation mode కి మార్చండి || ఆ default grant revoke చేసేవరకు access IAM కి వెనక్కి వెళ్తుంది, Lake Formation సూక్ష్మ grants enforce కావు.
+o: Athena Lake Formation ని support చేయదు || Athena Lake Formation permissions ని enforce చేస్తుంది.
+o: Column permissions కి crawler మళ్లీ నడపాలి || Crawlers metadata update చేస్తాయి; ఎవరు columns చదవగలరో ప్రభావితం చేయవు.
+o: Analysts నుంచి AmazonAthenaFullAccess managed policy తీసేయాలి || ఆ policy Athena actions ని నియంత్రిస్తుంది, catalog data permissions కాదు.
+g: “Lake Formation set up చేయక ముందే tables create అయ్యాయి”.
+t: Lake Formation కి migration: IAMAllowedPrincipals revoke చేయండి (లేదా క్రమంగా opt in చేయడానికి hybrid access mode), direct S3 access deny చేయండి.
+
+@ id=d4-12 | task=4.2 | src=n | trap=automate | keys=hundreds of tables, classification, grants scale, tags
+S: A data lake has 2,000 tables, and new ones arrive weekly. Access rules are by sensitivity and domain: for example, the marketing team may read “domain=marketing” data that is “confidential=no”. Granting table by table can’t keep up.
+Q: What should the data engineer implement?
++ Lake Formation tag-based access control (LF-TBAC): define LF-Tags for domain and confidentiality, tag databases, tables and columns, and grant permissions on tag expressions || New tables inherit or receive tags and are covered by existing grants, so permissions scale with the number of tag values, not tables.
+- A script that adds named-resource grants for each new table || Automates a grant model that grows with every table.
+- One IAM policy per table || Thousands of policies and no column control.
+- Give each team access to the whole database and trust them to filter || Not least privilege.
+G: “2,000 tables, and new ones arrive weekly … by sensitivity and domain”.
+T: Lake Formation at scale: tag-based access control (TBAC). Named-resource grants for small, fixed sets.
+s: ఒక data lake లో 2,000 tables ఉన్నాయి, ప్రతి వారం కొత్తవి వస్తాయి. Access rules sensitivity, domain ప్రకారం: ఉదాహరణకు marketing team “confidential=no” అయిన “domain=marketing” data చదవవచ్చు. Table వారీగా grant చేయడం అందుకోలేకపోతోంది.
+q: Data engineer ఏం implement చేయాలి?
+o: Lake Formation tag-based access control (LF-TBAC): domain, confidentiality కి LF-Tags define చేసి, databases, tables, columns కి tag వేసి, tag expressions మీద permissions ఇవ్వండి || కొత్త tables tags పొంది ఉన్న grants కిందకు వస్తాయి; permissions tables సంఖ్యతో కాదు, tag values తో scale అవుతాయి.
+o: ప్రతి కొత్త table కి named-resource grants జోడించే script || ప్రతి table తో పెరిగే grant model ని automate చేస్తుంది.
+o: ప్రతి table కి ఒక IAM policy || వేల policies, column control లేదు.
+o: ప్రతి team కి database మొత్తం access ఇచ్చి వాళ్లే filter చేస్తారని నమ్మండి || Least privilege కాదు.
+g: “2,000 tables, ప్రతి వారం కొత్తవి … sensitivity, domain ప్రకారం”.
+t: పెద్ద స్థాయిలో Lake Formation: tag-based access control (TBAC). చిన్న, స్థిరమైన sets కి named-resource grants.
+
+@ id=d4-13 | task=4.2 | src=n | trap=automate | keys=IAM, project tag, same policy, many projects
+S: Engineers work on many projects, and new projects start monthly. Each engineer’s role should access only S3 objects and Glue jobs tagged with their own project. Writing a policy per project is getting unmanageable.
+Q: Which IAM approach scales best?
++ Attribute-based access control: tag principals and resources with project, and use one policy with conditions such as aws:ResourceTag/project matching aws:PrincipalTag/project || One policy covers every current and future project, as long as resources and roles carry the right tags.
+- A separate role and policy per project || Grows with every project, which is the problem.
+- A role with access to all projects and an honour system || Not least privilege.
+- Resource-based policies listing every engineer’s ARN || Lists to maintain on every resource.
+G: “new projects start monthly … policy per project is getting unmanageable”.
+T: RBAC: permissions by role. ABAC: permissions by matching tags, scales with new resources. Lake Formation TBAC is the data-catalog equivalent.
+s: Engineers చాలా projects మీద పనిచేస్తారు, ప్రతి నెల కొత్త projects మొదలవుతాయి. ప్రతి engineer role తమ project tag ఉన్న S3 objects, Glue jobs మాత్రమే access చేయాలి. Project కి ఒక policy రాయడం manage చేయలేనంతగా పెరుగుతోంది.
+q: ఏ IAM approach బాగా scale అవుతుంది?
+o: Attribute-based access control: principals, resources కి project tag వేసి, aws:ResourceTag/project ని aws:PrincipalTag/project తో match చేసే conditions తో ఒకే policy || Resources, roles సరైన tags ఉన్నంతవరకు ఒక policy ప్రస్తుత, భవిష్యత్ projects అన్నింటినీ కవర్ చేస్తుంది.
+o: ప్రతి project కి వేరే role, policy || ప్రతి project తో పెరుగుతుంది, అదే సమస్య.
+o: అన్ని projects access ఉన్న role, నమ్మకం మీద || Least privilege కాదు.
+o: ప్రతి engineer ARN list చేసే resource-based policies || ప్రతి resource మీద maintain చేయాల్సిన lists.
+g: “ప్రతి నెల కొత్త projects … project కి ఒక policy manage చేయలేనంతగా”.
+t: RBAC: role ప్రకారం permissions. ABAC: tags match ప్రకారం permissions, కొత్త resources తో scale అవుతుంది. Lake Formation TBAC దానికి data-catalog సమానం.
+
+@ id=d4-14 | task=4.2 | src=n | trap=automate | keys=Redshift, many users, same permissions, roles
+S: In Redshift, 150 analysts each have individually granted SELECT on dozens of schemas. Onboarding a new analyst takes a day of GRANT statements, and permissions have drifted between people with the same job.
+Q: What should the data engineer do?
++ Use Redshift role-based access control: create roles such as analyst_finance with the needed privileges, grant the roles to users (or map identity provider groups to roles) || Privileges are managed once per role; onboarding is a single role grant, and people with the same job get the same access.
+- Script the GRANT statements for each new analyst || Automates the per-user model that caused the drift.
+- Make all analysts superusers || Far beyond what they need.
+- Share one database user among all analysts || No accountability and no per-person audit.
+G: “individually granted … permissions have drifted between people with the same job”.
+T: Redshift access: roles (RBAC) and groups instead of per-user grants. Add row-level security and masking for finer control.
+s: Redshift లో 150 analysts ప్రతి ఒక్కరికి పదుల schemas మీద వ్యక్తిగతంగా SELECT grant అయింది. కొత్త analyst ని చేర్చడానికి ఒక రోజు GRANT statements పడుతుంది, ఒకే ఉద్యోగం ఉన్నవాళ్ల మధ్య permissions తేడాగా మారాయి.
+q: Data engineer ఏం చేయాలి?
+o: Redshift role-based access control వాడండి: అవసరమైన privileges తో analyst_finance లాంటి roles create చేసి users కి roles grant చేయండి (లేదా identity provider groups ని roles కి map చేయండి) || Privileges role కి ఒకసారి manage అవుతాయి; onboarding ఒక role grant, ఒకే ఉద్యోగం ఉన్నవాళ్లకు ఒకే access.
+o: ప్రతి కొత్త analyst కి GRANT statements script చేయండి || తేడాలకు కారణమైన per-user model ని automate చేస్తుంది.
+o: అన్ని analysts ని superusers చేయండి || వాళ్లకు కావాల్సిన దానికి చాలా ఎక్కువ.
+o: అన్ని analysts కి ఒకే database user || Accountability లేదు, per-person audit లేదు.
+g: “వ్యక్తిగతంగా grant … ఒకే ఉద్యోగం ఉన్నవాళ్ల మధ్య permissions తేడాగా”.
+t: Redshift access: per-user grants బదులు roles (RBAC), groups. సూక్ష్మ control కి row-level security, masking.
+
+@ id=d4-15 | task=4.2 | src=n | trap=removectl | keys=least privilege, one prefix, read only, Glue job role
+S: A Glue job reads from s3://raw/sales/ and writes to s3://curated/sales/. Its role currently has the AWS managed policy AmazonS3FullAccess. Security asks for least privilege.
+Q: Which policy is appropriate?
++ A custom policy allowing s3:GetObject on arn:aws:s3:::raw/sales/*, s3:PutObject (and DeleteObject if the job overwrites) on arn:aws:s3:::curated/sales/*, and s3:ListBucket on both buckets limited with an s3:prefix condition || Grants only the actions and paths the job uses.
+- AmazonS3ReadOnlyAccess plus PutObject on all buckets || Read access to every bucket in the account and write to all of them.
+- Keep AmazonS3FullAccess but add a permissions boundary later || Delays the fix; the role still has full access now.
+- s3:* on the two buckets || Includes deleting buckets and changing policies.
+G: “reads from … writes to … least privilege”.
+T: Least privilege: specific actions, specific resource ARNs, conditions for prefixes. Managed “FullAccess” policies are a starting point, not an answer.
+s: ఒక Glue job s3://raw/sales/ నుంచి చదివి s3://curated/sales/ కి రాస్తుంది. దాని role కి ఇప్పుడు AmazonS3FullAccess managed policy ఉంది. Security least privilege అడుగుతోంది.
+q: ఏ policy సరైనది?
+o: arn:aws:s3:::raw/sales/* మీద s3:GetObject, arn:aws:s3:::curated/sales/* మీద s3:PutObject (job overwrite చేస్తే DeleteObject), రెండు buckets మీద s3:prefix condition తో పరిమితమైన s3:ListBucket అనుమతించే custom policy || Job వాడే actions, paths మాత్రమే ఇస్తుంది.
+o: AmazonS3ReadOnlyAccess తో పాటు అన్ని buckets మీద PutObject || Account లోని ప్రతి bucket కి read, అన్నింటికీ write.
+o: AmazonS3FullAccess ఉంచి తర్వాత permissions boundary జోడించండి || Fix వాయిదా; role కి ఇప్పుడు ఇంకా full access.
+o: రెండు buckets మీద s3:* || Buckets delete చేయడం, policies మార్చడం కూడా వస్తాయి.
+g: “నుంచి చదువుతుంది … కి రాస్తుంది … least privilege”.
+t: Least privilege: నిర్దిష్ట actions, నిర్దిష్ట resource ARNs, prefixes కి conditions. Managed “FullAccess” policies మొదలు మాత్రమే, సమాధానం కాదు.

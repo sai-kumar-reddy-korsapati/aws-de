@@ -1,0 +1,235 @@
+@ id=d1-20 | task=1.2 | src=v | trap=custom | keys=mixed types, same column, keep the job running
+S: A nightly Glue ETL job reads partner JSON files. The `amount` field arrives as a number in most files but as a string in some, so the catalog shows it as a choice type and writes to the Parquet target fail. The data must keep loading every night.
+Q: What is the most direct fix inside the existing job?
++ Use the DynamicFrame `resolveChoice` transform to cast `amount` to a single type (for example `cast:double`) before writing || DynamicFrames carry choice types for exactly this case, and `resolveChoice` settles them per column without dropping rows.
+- Convert to a Spark DataFrame and let Spark infer the type || Spark infers one type for the column, often string, or fails on the mix. You lose the built-in way to resolve it.
+- Ask the partner to send consistent types and skip bad files until then || Data must keep loading every night; skipping files loses data.
+- Write a pre-processing Lambda that rewrites every JSON file || Custom code and a second copy of the data for something one transform handles.
+G: “arrives as a number in most files but as a string in some … must keep loading”.
+T: Mixed types in one field in Glue: DynamicFrame `resolveChoice` (cast, make_cols, make_struct, project).
+s: ఒక nightly Glue ETL job partner JSON files చదువుతుంది. `amount` field చాలా files లో number గా, కొన్నింటిలో string గా వస్తుంది; catalog దాన్ని choice type గా చూపిస్తుంది, Parquet target కి writes fail అవుతున్నాయి. Data ప్రతి రాత్రి load అవుతూనే ఉండాలి.
+q: ఉన్న job లోనే అతి నేరుగా ఉండే fix ఏది?
+o: Write చేసే ముందు `amount` ని ఒకే type కి (ఉదా. `cast:double`) మార్చడానికి DynamicFrame `resolveChoice` transform || ఇలాంటి సందర్భానికే DynamicFrames choice types ఉంచుతాయి; `resolveChoice` rows drop చేయకుండా column వారీగా పరిష్కరిస్తుంది.
+o: Spark DataFrame కి మార్చి Spark type infer చేయనివ్వండి || Spark column కి ఒక type infer చేస్తుంది, తరచూ string, లేదా mix మీద fail అవుతుంది. Built-in పరిష్కారం పోతుంది.
+o: Partner ని ఒకే types పంపమని అడిగి అప్పటి వరకు చెడ్డ files skip చేయండి || Data ప్రతి రాత్రి load అవ్వాలి; files skip చేస్తే data పోతుంది.
+o: ప్రతి JSON file ని మళ్లీ రాసే pre-processing Lambda || ఒక transform చేసే పనికి custom code, data కి రెండో copy.
+g: “చాలా files లో number గా, కొన్నింటిలో string గా … load అవుతూనే ఉండాలి”.
+t: Glue లో ఒకే field లో mixed types: DynamicFrame `resolveChoice` (cast, make_cols, make_struct, project).
+
+@ id=d1-21 | task=1.2 | src=v | trap=mode | keys=not urgent, finish by morning, cheapest Glue
+S: A Glue Spark job transforms the previous day’s data. It currently runs on standard execution and finishes in 40 minutes. Reports read the output at 7 a.m., and the job can start at midnight. Finance asks for the cheapest option that still meets the deadline.
+Q: What should the data engineer change?
++ Run the job with the Glue Flex execution class || Flex uses spare capacity at a lower price per DPU-hour, in exchange for possibly later starts. A job with hours of slack is the case it was built for.
+- Switch the job to a Glue Python shell job || Python shell runs on one small machine without Spark; a Spark transform of a day’s data would need rewriting and may not fit.
+- Add more workers so it finishes faster || Faster is not the goal, and more workers usually cost more.
+- Use Glue streaming with micro-batches through the day || Changes the whole design and keeps compute running all day, which costs more for a batch need.
+G: “can start at midnight … read at 7 a.m. … cheapest”.
+T: Non-urgent, flexible-start Glue Spark jobs: Flex execution class.
+s: ఒక Glue Spark job ముందటి రోజు data ని transform చేస్తుంది. ఇప్పుడు standard execution మీద 40 నిమిషాల్లో పూర్తవుతుంది. Reports output ని ఉదయం 7 కి చదువుతాయి, job అర్ధరాత్రి మొదలవ్వచ్చు. Deadline తీరుస్తూ అతి చవక option ఏదో finance అడుగుతోంది.
+q: Data engineer ఏం మార్చాలి?
+o: Job ని Glue Flex execution class తో నడపండి || Flex spare capacity ని DPU-hour కి తక్కువ ధరకు వాడుతుంది, బదులుగా start ఆలస్యం కావచ్చు. గంటల slack ఉన్న job కోసమే ఇది.
+o: Job ని Glue Python shell job గా మార్చండి || Python shell Spark లేకుండా ఒక చిన్న machine మీద నడుస్తుంది; రోజు data Spark transform ని మళ్లీ రాయాలి, సరిపోకపోవచ్చు.
+o: త్వరగా పూర్తవ్వడానికి workers పెంచండి || వేగం లక్ష్యం కాదు, ఎక్కువ workers సాధారణంగా ఎక్కువ ఖర్చు.
+o: రోజంతా micro-batches తో Glue streaming || Design మొత్తం మారుతుంది, compute రోజంతా నడుస్తుంది; batch అవసరానికి ఎక్కువ ఖర్చు.
+g: “అర్ధరాత్రి మొదలవ్వచ్చు … ఉదయం 7 కి చదువుతాయి … అతి చవక”.
+t: అత్యవసరం కాని, start flexible గా ఉన్న Glue Spark jobs: Flex execution class.
+
+@ id=d1-22 | task=1.2 | src=v | trap=capacity | keys=HDFS lost, cluster always on, Spot, 4 hours a day
+S: A company runs a 40-node EMR cluster 24 hours a day so data in HDFS isn’t lost, but Spark jobs only run four hours each night. Costs are high, and losing a core node once caused a long recovery.
+Q: Which design cuts cost most while keeping data safe?
++ Store data in S3 through EMRFS, launch a transient cluster for the nightly run and terminate it after, and use Spot Instances for task nodes || With data in S3, the cluster holds nothing it can lose, so it can exist only while jobs run. Task nodes hold no HDFS data, so Spot interruptions are safe there.
+- Keep the cluster running and buy Savings Plans for the nodes || Lowers the hourly rate but still pays for 20 idle hours a day and keeps data on the cluster.
+- Run the core nodes on Spot Instances || Core nodes hold HDFS blocks; a Spot reclaim loses data and can stall jobs.
+- Enable EMR managed scaling on the persistent cluster || Helps a little during the day, but the cluster still has to stay up to keep HDFS.
+G: “24 hours a day so data in HDFS isn’t lost, but jobs only run four hours”.
+T: Separate storage (S3 via EMRFS) from compute; then clusters can be transient, and task nodes can be Spot.
+s: HDFS లోని data పోకుండా ఒక company 40-node EMR cluster ని 24 గంటలు నడుపుతోంది, కానీ Spark jobs రాత్రి నాలుగు గంటలే నడుస్తాయి. ఖర్చు ఎక్కువ, ఒకసారి core node పోయినప్పుడు recovery చాలా సమయం పట్టింది.
+q: Data సురక్షితంగా ఉంచుతూ ఖర్చు ఎక్కువగా తగ్గించే design ఏది?
+o: Data ని EMRFS ద్వారా S3 లో ఉంచి, nightly run కి transient cluster launch చేసి తర్వాత terminate చేయండి, task nodes కి Spot Instances || Data S3 లో ఉంటే cluster లో పోయేది ఏమీ ఉండదు, jobs నడిచేటప్పుడే cluster ఉంటే చాలు. Task nodes HDFS data ఉంచవు, Spot interruptions సురక్షితం.
+o: Cluster నడుపుతూనే nodes కి Savings Plans కొనండి || గంట ధర తగ్గుతుంది, కానీ రోజుకు 20 idle గంటలకు చెల్లిస్తూనే ఉంటారు, data cluster మీదే.
+o: Core nodes ని Spot Instances మీద నడపండి || Core nodes HDFS blocks ఉంచుతాయి; Spot reclaim అయితే data పోతుంది, jobs ఆగవచ్చు.
+o: Persistent cluster మీద EMR managed scaling enable చేయండి || పగలు కొంచెం సాయం, కానీ HDFS కోసం cluster ఉండాల్సిందే.
+g: “HDFS లోని data పోకుండా 24 గంటలు, కానీ jobs నాలుగు గంటలే”.
+t: Storage (EMRFS ద్వారా S3) ని compute నుంచి వేరు చేయండి; అప్పుడు clusters transient, task nodes Spot కావచ్చు.
+
+@ id=d1-23 | task=1.2 | src=v | trap=limit | keys=3 hours, container image, no cluster
+S: A nightly job runs a vendor-supplied Docker image that processes files for about three hours, using 8 vCPUs and 30 GB of memory. It isn’t Spark, and the team doesn’t want to manage servers or clusters.
+Q: Which service runs it with the least operational effort?
++ AWS Batch on Fargate (or EC2) compute environments, with a job definition for the image and a scheduled submission || Batch runs container jobs of any length on managed compute, queues them, retries them and scales to zero between runs.
+- AWS Lambda with a container image || Lambda stops at 15 minutes and 10 GB of memory, far short of three hours and 30 GB.
+- An Amazon EMR cluster || EMR is for frameworks like Spark and Hive; running an arbitrary container there adds a cluster for no gain.
+- An AWS Glue Python shell job || Glue runs Glue scripts, not arbitrary vendor Docker images, and Python shell has small memory limits.
+G: “about three hours … Docker image … isn’t Spark”.
+T: Long-running containerized batch work without clusters: AWS Batch (or ECS/Fargate tasks). Lambda caps at 15 minutes.
+s: ఒక nightly job vendor ఇచ్చిన Docker image ని సుమారు మూడు గంటలు, 8 vCPUs, 30 GB memory తో files process చేస్తూ నడుపుతుంది. అది Spark కాదు, servers లేదా clusters manage చేయడం team కి ఇష్టం లేదు.
+q: అతి తక్కువ operational శ్రమతో ఏ service దీన్ని నడుపుతుంది?
+o: Image కోసం job definition, scheduled submission తో Fargate (లేదా EC2) compute environments మీద AWS Batch || Batch ఏ పొడవు container jobs నైనా managed compute మీద నడుపుతుంది, queue చేస్తుంది, retry చేస్తుంది, runs మధ్య zero కి scale అవుతుంది.
+o: Container image తో AWS Lambda || Lambda 15 నిమిషాలు, 10 GB memory దగ్గర ఆగుతుంది; మూడు గంటలు, 30 GB కి చాలా తక్కువ.
+o: Amazon EMR cluster || EMR Spark, Hive లాంటి frameworks కోసం; arbitrary container ని అక్కడ నడపడం ఉపయోగం లేని cluster.
+o: AWS Glue Python shell job || Glue తన scripts నడుపుతుంది, arbitrary vendor Docker images కాదు; Python shell memory కూడా తక్కువ.
+g: “సుమారు మూడు గంటలు … Docker image … Spark కాదు”.
+t: Clusters లేకుండా ఎక్కువ సమయం నడిచే containerized batch పని: AWS Batch (లేదా ECS/Fargate tasks). Lambda 15 నిమిషాలకే పరిమితం.
+
+@ id=d1-24 | task=1.2 | src=v | trap=automate | keys=thousands of small files, slow Athena, compaction
+S: A streaming Glue job writes to S3 every minute, producing tens of thousands of files of a few KB each per day. Athena queries on the table have become slow and costly.
+Q: Which TWO actions address the cause? (Choose two.)
++ Reduce the number of output files the job writes, for example by repartitioning or coalescing before writing, or using a longer trigger interval || Fewer, larger files mean fewer S3 requests and less per-file overhead for every query.
++ Run a scheduled compaction job (or Iceberg table maintenance) that rewrites small files into files of around 128 MB–1 GB || Existing small files stay slow until they are merged; compaction fixes the history and keeps it healthy.
+- Increase the Athena workgroup’s query timeout || Lets slow queries run longer; it doesn’t make them faster or cheaper.
+- Move the table to S3 Intelligent-Tiering || Storage class changes storage cost, not how many files a query must open.
+- Add a crawler that runs every 10 minutes || Keeps the catalog current, but the number of small files stays the same.
+G: “tens of thousands of files of a few KB each”.
+T: Small files hurt every engine. Write fewer files and compact the ones you have.
+s: ఒక streaming Glue job ప్రతి నిమిషం S3 లో రాస్తుంది, రోజుకు కొన్ని KB ఉండే పదుల వేల files తయారవుతాయి. ఆ table మీద Athena queries నెమ్మదిగా, ఖరీదుగా మారాయి.
+q: కారణాన్ని పరిష్కరించే రెండు actions ఏవి? (రెండు ఎంచుకోండి.)
+o: Job రాసే output files సంఖ్య తగ్గించండి, ఉదా. write ముందు repartition లేదా coalesce, లేదా ఎక్కువ trigger interval || తక్కువ, పెద్ద files అంటే ప్రతి query కి తక్కువ S3 requests, తక్కువ per-file overhead.
+o: చిన్న files ని సుమారు 128 MB–1 GB files గా మళ్లీ రాసే scheduled compaction job (లేదా Iceberg table maintenance) || ఉన్న చిన్న files merge అయ్యేవరకు నెమ్మదిగానే ఉంటాయి; compaction చరిత్రను సరిచేసి ఆరోగ్యంగా ఉంచుతుంది.
+o: Athena workgroup query timeout పెంచండి || నెమ్మది queries ఎక్కువసేపు నడుస్తాయి; వేగం లేదా చవక కావు.
+o: Table ని S3 Intelligent-Tiering కి మార్చండి || Storage class storage ఖర్చు మారుస్తుంది, query తెరవాల్సిన files సంఖ్య కాదు.
+o: ప్రతి 10 నిమిషాలకు నడిచే crawler || Catalog ని current గా ఉంచుతుంది, కానీ చిన్న files సంఖ్య అలాగే.
+g: “కొన్ని KB ఉండే పదుల వేల files”.
+t: చిన్న files ప్రతి engine కీ హాని. తక్కువ files రాయండి, ఉన్నవాటిని compact చేయండి.
+
+@ id=d1-25 | task=1.2 | src=v | trap=overkill | keys=tiny file, hourly, seconds of work
+S: Every hour a 2 MB CSV file lands in S3. It needs three columns renamed and to be written back as JSON. The transformation takes a few seconds.
+Q: What is the most cost-effective way to process each file?
++ An AWS Lambda function triggered by the S3 event || Seconds of work on a small file fits Lambda’s per-millisecond billing with no startup overhead or minimum charge.
+- An AWS Glue Spark job triggered by the event || Spark startup and the per-run minimum billing dwarf a few seconds of work.
+- A transient EMR cluster each hour || Cluster startup takes minutes and costs far more than the work.
+- An always-on EC2 instance that polls the bucket || Pays for 24 hours to do seconds of work.
+G: “2 MB … a few seconds”.
+T: Small, quick, event-driven transforms: Lambda. Glue and EMR earn their cost on big data.
+s: ప్రతి గంట S3 లో 2 MB CSV file వస్తుంది. మూడు columns పేర్లు మార్చి JSON గా మళ్లీ రాయాలి. Transformation కొన్ని seconds పడుతుంది.
+q: ప్రతి file ని process చేయడానికి అతి cost-effective మార్గం ఏది?
+o: S3 event తో trigger అయ్యే AWS Lambda function || చిన్న file మీద seconds పని Lambda per-millisecond billing కి సరిపోతుంది, startup overhead లేదా minimum charge లేదు.
+o: Event తో trigger అయ్యే AWS Glue Spark job || Spark startup, per-run minimum billing కొన్ని seconds పని కంటే చాలా ఎక్కువ.
+o: ప్రతి గంట transient EMR cluster || Cluster startup కి నిమిషాలు, పని కంటే చాలా ఎక్కువ ఖర్చు.
+o: Bucket ని poll చేసే always-on EC2 instance || Seconds పని కోసం 24 గంటలకు చెల్లింపు.
+g: “2 MB … కొన్ని seconds”.
+t: చిన్న, త్వరిత, event-driven transforms: Lambda. Glue, EMR పెద్ద data కి విలువ.
+
+@ id=d1-26 | task=1.2 | src=v | trap=capacity | keys=workers idle, small dataset, cost
+S: A Glue job processes about 3 GB per run on 60 G.2X workers. Job metrics show most executors idle for most of the run, and the job is mostly waiting on a JDBC read.
+Q: What should the data engineer do to cut cost without slowing the job?
++ Reduce the number of workers, guided by the job’s executor metrics (or enable Glue auto scaling) || 3 GB doesn’t need 60 workers; idle executors are paid for and add nothing.
+- Switch to G.4X workers || Bigger workers for a job that already has unused capacity costs more.
+- Enable Flex execution and keep 60 workers || Flex lowers the rate, but you still pay for capacity that sits idle.
+- Increase the JDBC fetch size and add 20 workers || The fetch size may help the read, but more workers adds to the waste.
+G: “most executors idle for most of the run”.
+T: Right-size Glue from the metrics. Idle executors are pure cost.
+s: ఒక Glue job 60 G.2X workers తో ఒక run కి సుమారు 3 GB process చేస్తుంది. Run లో చాలాసేపు చాలా executors idle గా ఉన్నట్టు job metrics చూపిస్తాయి; job ఎక్కువగా JDBC read కోసం ఎదురుచూస్తోంది.
+q: Job నెమ్మది కాకుండా ఖర్చు తగ్గించడానికి data engineer ఏం చేయాలి?
+o: Job executor metrics చూసి workers సంఖ్య తగ్గించండి (లేదా Glue auto scaling enable చేయండి) || 3 GB కి 60 workers అవసరం లేదు; idle executors కి చెల్లిస్తారు, ఏమీ రాదు.
+o: G.4X workers కి మారండి || ఇప్పటికే వాడని capacity ఉన్న job కి పెద్ద workers ఎక్కువ ఖర్చు.
+o: Flex execution enable చేసి 60 workers ఉంచండి || Flex rate తగ్గిస్తుంది, కానీ idle capacity కి చెల్లిస్తూనే ఉంటారు.
+o: JDBC fetch size పెంచి 20 workers జోడించండి || Fetch size read కి సాయపడవచ్చు, కానీ ఎక్కువ workers వృధాను పెంచుతాయి.
+g: “Run లో చాలాసేపు చాలా executors idle”.
+t: Metrics చూసి Glue ని right-size చేయండి. Idle executors కేవలం ఖర్చు.
+
+@ id=d1-27 | task=1.2 | src=v | trap=automate | keys=only new files, reprocessing everything
+S: A daily Glue job reads an S3 prefix that keeps growing. It reprocesses every file each day, so runtime and cost rise every week. Only files added since the last run need processing.
+Q: What should the data engineer enable?
++ Glue job bookmarks, with the job committing at the end of each run || Bookmarks record what each run processed, so the next run reads only new files (or new rows for JDBC sources).
+- A Lambda function that moves processed files to an archive prefix || Works, but it’s custom code doing what a built-in Glue feature does, and it changes the source layout.
+- Partition the output table by date || Output partitioning helps readers, not which inputs this job reads.
+- Increase the number of workers each week || Pays more to keep doing unnecessary work.
+G: “Only files added since the last run need processing”.
+T: Incremental reads in Glue: job bookmarks (remember to call `job.commit()`).
+s: ఒక daily Glue job పెరుగుతూ ఉండే S3 prefix ని చదువుతుంది. ప్రతి రోజు అన్ని files ని మళ్లీ process చేస్తుంది, కాబట్టి runtime, ఖర్చు ప్రతి వారం పెరుగుతున్నాయి. గత run తర్వాత వచ్చిన files మాత్రమే process చేయాలి.
+q: Data engineer ఏం enable చేయాలి?
+o: ప్రతి run చివర commit చేసే Glue job bookmarks || Bookmarks ప్రతి run ఏం process చేసిందో గుర్తుంచుకుంటాయి; తర్వాతి run కొత్త files (JDBC sources కి కొత్త rows) మాత్రమే చదువుతుంది.
+o: Process అయిన files ని archive prefix కి మార్చే Lambda function || పనిచేస్తుంది, కానీ built-in Glue feature చేసే పనికి custom code, source layout మారుతుంది.
+o: Output table ని date తో partition చేయండి || Output partitioning readers కి సాయం, ఈ job ఏ inputs చదువుతుందో కాదు.
+o: ప్రతి వారం workers పెంచండి || అనవసరమైన పని చేస్తూ ఎక్కువ చెల్లింపు.
+g: “గత run తర్వాత వచ్చిన files మాత్రమే process చేయాలి”.
+t: Glue లో incremental reads: job bookmarks (`job.commit()` call చేయడం మర్చిపోవద్దు).
+
+@ id=d1-28 | task=1.2 | src=n | trap=overkill | keys=summarize, 2 million tickets, not real time, cost
+S: A support team wants a one-paragraph summary and a sentiment label for each of 2 million closed tickets stored in S3, using a foundation model in Amazon Bedrock. Results are needed within a few days, and cost matters more than speed.
+Q: Which approach fits best?
++ Prepare the prompts as a JSONL file in S3 and run a Bedrock batch inference job, writing results back to S3 || Batch inference is built for large offline jobs; it runs asynchronously at a lower price than on-demand calls and handles throttling for you.
+- Call InvokeModel for each ticket from a Lambda function triggered per file || Two million on-demand calls cost more and run into per-minute request quotas you would have to manage.
+- Buy Provisioned Throughput for the model for a month || Commits to capacity you don’t need for a one-off, days-long job.
+- Fine-tune a custom model first || The task is summarizing and labelling; a foundation model does it as is. Training is outside the need, and outside the exam’s data engineer scope.
+G: “2 million … within a few days, and cost matters more than speed”.
+T: Large, non-urgent LLM processing of data: Bedrock batch inference. Real-time per-request calls are for interactive use.
+s: S3 లో ఉన్న 2 million closed tickets ప్రతి దానికి ఒక paragraph summary, sentiment label ని Amazon Bedrock foundation model తో తయారు చేయాలని support team కోరుకుంటోంది. Results కొన్ని రోజుల్లో చాలు, వేగం కంటే ఖర్చు ముఖ్యం.
+q: ఏ approach బాగా సరిపోతుంది?
+o: Prompts ని S3 లో JSONL file గా సిద్ధం చేసి Bedrock batch inference job నడిపి results ని S3 లో రాయండి || పెద్ద offline jobs కోసమే batch inference; on-demand calls కంటే తక్కువ ధరకు asynchronous గా నడుస్తుంది, throttling ని చూసుకుంటుంది.
+o: ప్రతి file కి trigger అయ్యే Lambda నుంచి ప్రతి ticket కి InvokeModel || రెండు million on-demand calls ఎక్కువ ఖర్చు, మీరే manage చేయాల్సిన per-minute request quotas కి తగులుతాయి.
+o: Model కి ఒక నెల Provisioned Throughput కొనండి || ఒక్కసారి, కొన్ని రోజుల job కి అవసరం లేని capacity కి commit.
+o: ముందు custom model ని fine-tune చేయండి || పని summarize, label; foundation model అలాగే చేస్తుంది. Training అవసరం కాదు, data engineer exam scope లో కూడా లేదు.
+g: “2 million … కొన్ని రోజుల్లో, వేగం కంటే ఖర్చు ముఖ్యం”.
+t: పెద్ద, అత్యవసరం కాని LLM data processing: Bedrock batch inference. Per-request real-time calls interactive వాడకానికి.
+
+@ id=d1-29 | task=1.2 | src=n | trap=custom | keys=expose data, partners, throttle per partner
+S: Partners need to fetch daily aggregates from a DynamoDB table over HTTPS. Each partner must have its own key and its own request limit, and the team wants no servers.
+Q: Which design meets this?
++ Amazon API Gateway REST API backed by a Lambda function that reads DynamoDB, with an API key and usage plan per partner || Usage plans give each API key its own throttle and quota, and Lambda and API Gateway are serverless.
+- An Application Load Balancer in front of EC2 instances || Servers to run, and an ALB has no per-key quotas.
+- Give each partner an IAM user with DynamoDB read access || Exposes the table directly, with no per-partner rate limit and long-lived credentials outside the company.
+- A public S3 bucket with the daily aggregates || No per-partner keys or limits, and public data isn’t what they asked for.
+G: “its own key and its own request limit … no servers”.
+T: A data API with per-client throttling: API Gateway usage plans and API keys, Lambda behind it.
+s: Partners DynamoDB table నుంచి daily aggregates ని HTTPS ద్వారా తీసుకోవాలి. ప్రతి partner కి సొంత key, సొంత request limit ఉండాలి; team servers వద్దనుకుంటోంది.
+q: ఏ design దీన్ని తీరుస్తుంది?
+o: DynamoDB చదివే Lambda function తో Amazon API Gateway REST API, ప్రతి partner కి API key, usage plan || Usage plans ప్రతి API key కి సొంత throttle, quota ఇస్తాయి; Lambda, API Gateway serverless.
+o: EC2 instances ముందు Application Load Balancer || నడపాల్సిన servers, ALB కి per-key quotas లేవు.
+o: ప్రతి partner కి DynamoDB read access ఉన్న IAM user || Table ని నేరుగా బయట పెడుతుంది, per-partner rate limit లేదు, company బయట long-lived credentials.
+o: Daily aggregates తో public S3 bucket || Per-partner keys లేదా limits లేవు, public data వాళ్లు అడిగింది కాదు.
+g: “సొంత key, సొంత request limit … servers వద్దు”.
+t: Per-client throttling ఉన్న data API: API Gateway usage plans, API keys, వెనక Lambda.
+
+@ id=d1-30 | task=1.2 | src=n | trap=overkill | keys=existing EKS, share capacity, Spark
+S: A company already runs all its applications on an Amazon EKS cluster with spare capacity at night. It wants to run nightly Spark jobs on that same cluster, managed by AWS, without creating separate EMR clusters.
+Q: Which option fits?
++ Amazon EMR on EKS, registering a namespace of the existing cluster as a virtual cluster || EMR on EKS runs EMR’s Spark runtime as pods on your EKS cluster, sharing its capacity and tooling.
+- Amazon EMR on EC2 transient clusters || Works, but creates the separate clusters they want to avoid and doesn’t use the spare EKS capacity.
+- AWS Glue Spark jobs || Serverless Spark, but it runs on Glue’s own capacity, not the existing cluster.
+- Install open-source Spark on the cluster by hand || Possible, but then the team manages Spark versions, images and tuning without EMR’s runtime.
+G: “run nightly Spark jobs on that same cluster”.
+T: Spark on an existing Kubernetes cluster with EMR’s runtime: EMR on EKS.
+s: ఒక company ఇప్పటికే తన applications అన్నింటినీ Amazon EKS cluster మీద నడుపుతోంది, రాత్రి spare capacity ఉంటుంది. ప్రత్యేక EMR clusters లేకుండా AWS manage చేసే nightly Spark jobs ని అదే cluster మీద నడపాలనుకుంటోంది.
+q: ఏ option సరిపోతుంది?
+o: ఉన్న cluster లో ఒక namespace ని virtual cluster గా register చేసి Amazon EMR on EKS || EMR on EKS EMR Spark runtime ని మీ EKS cluster మీద pods గా నడుపుతుంది, దాని capacity, tooling పంచుకుంటుంది.
+o: Amazon EMR on EC2 transient clusters || పనిచేస్తుంది, కానీ వాళ్లు వద్దన్న ప్రత్యేక clusters, spare EKS capacity వాడదు.
+o: AWS Glue Spark jobs || Serverless Spark, కానీ Glue సొంత capacity మీద, ఉన్న cluster మీద కాదు.
+o: Cluster మీద open-source Spark ని చేతితో install చేయండి || వీలే, కానీ EMR runtime లేకుండా Spark versions, images, tuning అన్నీ team చూసుకోవాలి.
+g: “nightly Spark jobs ని అదే cluster మీద నడపాలి”.
+t: EMR runtime తో ఉన్న Kubernetes cluster మీద Spark: EMR on EKS.
+
+@ id=d1-31 | task=1.2 | src=n | trap=namesounds | keys=JDBC connection, timeout, security group, self-referencing
+S: A Glue job uses a JDBC connection to reach an RDS for MySQL database in a private subnet. The job fails with a connection timeout. The database security group allows port 3306 from the application servers. The Glue connection uses the same subnet and a new security group with no inbound rules.
+Q: What fixes the connection?
++ Add a self-referencing inbound rule (all TCP from the same security group) to the Glue connection’s security group, and allow port 3306 on the database security group from that group || Glue workers talk to each other through the connection’s security group, which needs a self-referencing rule, and the database must accept traffic from Glue’s group.
+- Make the RDS instance publicly accessible || Exposes the database and still doesn’t fix Glue worker-to-worker traffic.
+- Increase the Glue job timeout || The connection is blocked, not slow; waiting longer won’t open it.
+- Add an S3 gateway endpoint || Needed for Glue to reach S3 from a VPC, but this failure is the JDBC connection.
+G: “new security group with no inbound rules”.
+T: Glue JDBC in a VPC: self-referencing rule on Glue’s security group, and the DB allowing that group. Plus an S3 endpoint or NAT for S3 access.
+s: ఒక Glue job private subnet లోని RDS for MySQL database ని చేరడానికి JDBC connection వాడుతుంది. Job connection timeout తో fail అవుతుంది. Database security group application servers నుంచి port 3306 అనుమతిస్తుంది. Glue connection అదే subnet, inbound rules లేని కొత్త security group వాడుతుంది.
+q: Connection ని ఏది సరిచేస్తుంది?
+o: Glue connection security group కి self-referencing inbound rule (అదే group నుంచి all TCP) జోడించి, ఆ group నుంచి port 3306 ని database security group లో అనుమతించండి || Glue workers connection security group ద్వారా ఒకదానితో ఒకటి మాట్లాడతాయి, దానికి self-referencing rule కావాలి; Glue group నుంచి వచ్చే traffic ని database అంగీకరించాలి.
+o: RDS instance ని publicly accessible చేయండి || Database బయటపడుతుంది, Glue worker-to-worker traffic అయినా సరికాదు.
+o: Glue job timeout పెంచండి || Connection block అయింది, నెమ్మది కాదు; ఎక్కువ ఎదురుచూస్తే తెరుచుకోదు.
+o: S3 gateway endpoint జోడించండి || VPC నుంచి Glue S3 చేరడానికి అవసరమే, కానీ ఈ failure JDBC connection.
+g: “inbound rules లేని కొత్త security group”.
+t: VPC లో Glue JDBC: Glue security group మీద self-referencing rule, ఆ group ని DB అనుమతించాలి. S3 కోసం endpoint లేదా NAT కూడా.
+
+@ id=d1-32 | task=1.2 | src=n | trap=moveaway | keys=join S3 with RDS, ad hoc, no copy
+S: Analysts want to join a large clickstream table in S3 with a small customer table that lives in Amazon RDS for PostgreSQL, a few times a week, ad hoc. They don’t want to build a pipeline that copies the RDS data.
+Q: Which option meets this with the least effort?
++ Athena federated query using the PostgreSQL data source connector, joining it with the S3 table in one SQL statement || Federated query reads RDS through a Lambda-based connector at query time, so there is nothing to copy or schedule.
+- A nightly Glue job that copies the customer table to S3 || The pipeline they don’t want, and the data is up to a day old.
+- Load both datasets into a new Redshift cluster || A warehouse and two pipelines for a few ad hoc joins a week.
+- Export the RDS table to CSV by hand before each analysis || Manual, error-prone and stale.
+G: “ad hoc … don’t want to build a pipeline that copies the RDS data”.
+T: Query data where it lives: Athena federated query (or Redshift federated query from Redshift).
+s: S3 లోని పెద్ద clickstream table ని Amazon RDS for PostgreSQL లోని చిన్న customer table తో వారానికి కొన్నిసార్లు, ad hoc గా join చేయాలని analysts కోరుకుంటున్నారు. RDS data ని copy చేసే pipeline build చేయడం వాళ్లకు ఇష్టం లేదు.
+q: అతి తక్కువ శ్రమతో ఏ option దీన్ని తీరుస్తుంది?
+o: PostgreSQL data source connector తో Athena federated query, ఒకే SQL లో S3 table తో join || Federated query Lambda-based connector ద్వారా query సమయంలో RDS ని చదువుతుంది; copy లేదా schedule ఏమీ లేదు.
+o: Customer table ని S3 కి copy చేసే nightly Glue job || వాళ్లు వద్దన్న pipeline, data ఒక రోజు పాతది.
+o: రెండు datasets ని కొత్త Redshift cluster లో load చేయండి || వారానికి కొన్ని ad hoc joins కోసం warehouse, రెండు pipelines.
+o: ప్రతి analysis ముందు RDS table ని చేతితో CSV కి export చేయండి || Manual, తప్పులకు అవకాశం, పాత data.
+g: “ad hoc … RDS data ని copy చేసే pipeline వద్దు”.
+t: Data ఉన్న చోటే query చేయండి: Athena federated query (Redshift నుంచి అయితే Redshift federated query).

@@ -1,0 +1,251 @@
+@ id=d2-01 | task=2.1 | src=v | trap=limit | keys=existing table, new access pattern, index
+S: A DynamoDB orders table has partition key customer_id and sort key order_date. It has been in production for a year. A new screen needs to list orders by status (for example all “SHIPPED” orders) sorted by date, without scanning the table.
+Q: What should the data engineer add?
++ A global secondary index with status as partition key and order_date as sort key || GSIs can be added to an existing table at any time and support a different partition key, which is what “by status” needs.
+- A local secondary index on status || LSIs can only be created when the table is created, and they keep the same partition key (customer_id).
+- A Scan with a filter expression on status || Reads the whole table on every request, which is what they want to avoid.
+- Change the table’s partition key to status || Key schema can’t be changed in place, and it would break the existing customer lookups.
+G: “in production for a year … without scanning”.
+T: New access pattern on an existing DynamoDB table: GSI. LSI only at table creation and same partition key.
+s: ఒక DynamoDB orders table కి partition key customer_id, sort key order_date. ఒక సంవత్సరంగా production లో ఉంది. కొత్త screen orders ని status ప్రకారం (ఉదా. అన్ని “SHIPPED” orders) date తో sort చేసి, table scan చేయకుండా చూపించాలి.
+q: Data engineer ఏం జోడించాలి?
+o: Status partition key గా, order_date sort key గా global secondary index || GSIs ఉన్న table కి ఎప్పుడైనా జోడించవచ్చు, వేరే partition key support చేస్తాయి; “status ప్రకారం” కి అదే కావాలి.
+o: Status మీద local secondary index || LSIs table create చేసేటప్పుడే create చేయగలరు, అదే partition key (customer_id) ఉంచుతాయి.
+o: Status మీద filter expression తో Scan || ప్రతి request కి table మొత్తం చదువుతుంది, వాళ్లు తప్పించాలనుకున్నది అదే.
+o: Table partition key ని status కి మార్చండి || Key schema ని అక్కడే మార్చలేరు, ఉన్న customer lookups విరిగిపోతాయి.
+g: “ఒక సంవత్సరంగా production లో … scan చేయకుండా”.
+t: ఉన్న DynamoDB table మీద కొత్త access pattern: GSI. LSI table creation లోనే, అదే partition key.
+
+@ id=d2-02 | task=2.1 | src=v | trap=moveaway | keys=MongoDB, JSON documents, compatible, managed
+S: An application stores product catalogues as nested JSON documents in a self-managed MongoDB cluster and uses MongoDB drivers and queries. The team wants a managed AWS database with minimal application changes.
+Q: Which service fits?
++ Amazon DocumentDB (with MongoDB compatibility) || A managed document database that works with MongoDB drivers and query APIs, so the application changes little.
+- Amazon DynamoDB || Stores JSON items but has a different API and query model; the application would need rewriting.
+- Amazon RDS for PostgreSQL with JSONB columns || Possible, but every query moves from MongoDB’s API to SQL.
+- Amazon Keyspaces || Compatible with Apache Cassandra, not MongoDB.
+G: “uses MongoDB drivers and queries … minimal application changes”.
+T: Match the compatibility the app already speaks: MongoDB → DocumentDB, Cassandra → Keyspaces, Redis-style durable store → MemoryDB.
+s: ఒక application product catalogues ని nested JSON documents గా self-managed MongoDB cluster లో ఉంచుతుంది, MongoDB drivers, queries వాడుతుంది. అతి తక్కువ application మార్పులతో managed AWS database team కి కావాలి.
+q: ఏ service సరిపోతుంది?
+o: Amazon DocumentDB (with MongoDB compatibility) || MongoDB drivers, query APIs తో పనిచేసే managed document database; application కొద్దిగానే మారుతుంది.
+o: Amazon DynamoDB || JSON items ఉంచుతుంది కానీ API, query model వేరు; application మళ్లీ రాయాలి.
+o: JSONB columns తో Amazon RDS for PostgreSQL || వీలే, కానీ ప్రతి query MongoDB API నుంచి SQL కి మారాలి.
+o: Amazon Keyspaces || Apache Cassandra compatible, MongoDB కాదు.
+g: “MongoDB drivers, queries వాడుతుంది … అతి తక్కువ application మార్పులు”.
+t: App మాట్లాడే compatibility కి match చేయండి: MongoDB → DocumentDB, Cassandra → Keyspaces, Redis-style durable store → MemoryDB.
+
+@ id=d2-03 | task=2.1 | src=v | trap=namesounds | keys=microsecond reads, durable, primary database, Redis API
+S: A gaming company needs a Redis-compatible in-memory database for player sessions and leaderboards with microsecond reads. This data is the only copy, so it must survive node failures and restarts without loss.
+Q: Which service should the data engineer choose?
++ Amazon MemoryDB || MemoryDB is a durable, Redis-compatible in-memory database. Writes go to a Multi-AZ transaction log, so it can be the primary store, not just a cache.
+- Amazon ElastiCache for Redis as the only copy || Built as a cache in front of another database; it isn’t designed as the durable system of record, and it is outside this exam’s in-scope list.
+- Amazon DynamoDB with DAX || DAX is a cache for DynamoDB’s API, not Redis-compatible.
+- Amazon RDS for MySQL with a memory-optimised instance || Fast, but not microsecond, and not Redis-compatible.
+G: “the only copy, so it must survive node failures … without loss”.
+T: Cache in front of a database vs durable in-memory primary store: MemoryDB is the durable one.
+s: ఒక gaming company కి player sessions, leaderboards కోసం microsecond reads తో Redis-compatible in-memory database కావాలి. ఈ data ఒకే copy, కాబట్టి node failures, restarts లో నష్టం లేకుండా ఉండాలి.
+q: Data engineer ఏ service ఎంచుకోవాలి?
+o: Amazon MemoryDB || MemoryDB durable, Redis-compatible in-memory database. Writes Multi-AZ transaction log కి వెళ్తాయి, cache మాత్రమే కాకుండా primary store కావచ్చు.
+o: ఒకే copy గా Amazon ElastiCache for Redis || ఇంకో database ముందు cache గా build అయింది; durable system of record కోసం కాదు, ఈ exam in-scope list లో కూడా లేదు.
+o: DAX తో Amazon DynamoDB || DAX DynamoDB API కి cache, Redis-compatible కాదు.
+o: Memory-optimised instance తో Amazon RDS for MySQL || వేగమే, కానీ microsecond కాదు, Redis-compatible కాదు.
+g: “ఒకే copy, కాబట్టి node failures లో … నష్టం లేకుండా”.
+t: Database ముందు cache vs durable in-memory primary store: durable అయింది MemoryDB.
+
+@ id=d2-04 | task=2.1 | src=v | trap=capacity | keys=large join, data shuffled, distribution, sort key
+S: In Redshift, a 4-billion-row events table is joined to a 2,000-row campaigns table on campaign_id, and most queries filter on event_date. Query plans show large data redistribution (DS_BCAST_INNER and DS_DIST_BOTH) and every block being scanned.
+Q: Which table design fixes this?
++ Distribute events by KEY on campaign_id, use DISTSTYLE ALL for campaigns, and give events a sort key on event_date || Co-locating join keys (and copying the small table to every node) removes redistribution; the sort key lets zone maps skip blocks outside the date filter.
+- Add nodes to the cluster || More nodes move the same data around; the design still forces shuffles and full scans.
+- Distribute both tables EVEN || EVEN spreads rows evenly but guarantees redistribution on joins.
+- Use AUTO distribution and add an interleaved sort key on campaign_id || The filter is on date, not campaign, and interleaved keys are costly to maintain for a growing table.
+G: “large data redistribution … every block being scanned”.
+T: Redshift: distribution key for joins, ALL for small dimensions, sort key for filters.
+s: Redshift లో 4-billion-row events table ని 2,000-row campaigns table తో campaign_id మీద join చేస్తారు, చాలా queries event_date మీద filter చేస్తాయి. Query plans పెద్ద data redistribution (DS_BCAST_INNER, DS_DIST_BOTH), ప్రతి block scan అవ్వడం చూపిస్తాయి.
+q: ఏ table design దీన్ని సరిచేస్తుంది?
+o: Events ని campaign_id మీద KEY distribute చేయండి, campaigns కి DISTSTYLE ALL, events కి event_date మీద sort key || Join keys ఒకే చోట ఉంచడం (చిన్న table ని ప్రతి node కి copy) redistribution తీసేస్తుంది; sort key తో zone maps date filter బయటి blocks ని skip చేస్తాయి.
+o: Cluster కి nodes జోడించండి || ఎక్కువ nodes అదే data ని తిప్పుతాయి; design ఇంకా shuffles, full scans చేయిస్తుంది.
+o: రెండు tables ని EVEN distribute చేయండి || EVEN rows ని సమానంగా పంచుతుంది, joins లో redistribution ఖాయం.
+o: AUTO distribution, campaign_id మీద interleaved sort key || Filter date మీద, campaign మీద కాదు; పెరుగుతున్న table కి interleaved keys maintain చేయడం ఖరీదు.
+g: “పెద్ద data redistribution … ప్రతి block scan”.
+t: Redshift: joins కి distribution key, చిన్న dimensions కి ALL, filters కి sort key.
+
+@ id=d2-05 | task=2.1 | src=v | trap=lossy | keys=old data rarely queried, cluster full, still query with SQL
+S: A Redshift cluster is nearly full. Seventy percent of the data is more than two years old and is queried a few times a month, but it must stay queryable with SQL alongside current data.
+Q: What is the most cost-effective approach?
++ UNLOAD the old data to S3 as partitioned Parquet, drop it from the local tables, and query it with Redshift Spectrum (joining with current data where needed) || Old data moves to cheap S3 storage and stays queryable from the same SQL, so the cluster no longer has to grow for cold data.
+- Add nodes to hold all the data || Pays for compute to store cold data.
+- Delete data older than two years || Loses data that must stay queryable.
+- Take a snapshot and restore it to a second cluster for history queries || Pays for a second cluster to answer a few queries a month.
+G: “queried a few times a month, but it must stay queryable with SQL”.
+T: Hot in Redshift, cold in S3 via Spectrum. RA3 managed storage also separates compute from storage.
+s: ఒక Redshift cluster దాదాపు నిండిపోయింది. Data లో డెబ్బై శాతం రెండేళ్ల కంటే పాతది, నెలకు కొన్నిసార్లే query అవుతుంది, కానీ current data తో పాటు SQL తో query చేయగలిగేలా ఉండాలి.
+q: అతి cost-effective approach ఏది?
+o: పాత data ని partitioned Parquet గా S3 కి UNLOAD చేసి, local tables నుంచి drop చేసి, Redshift Spectrum తో query చేయండి (అవసరమైతే current data తో join) || పాత data చవక S3 storage కి వెళ్తుంది, అదే SQL తో query చేయవచ్చు; cold data కోసం cluster పెంచాల్సిన అవసరం లేదు.
+o: Data అంతా పట్టేలా nodes జోడించండి || Cold data ఉంచడానికి compute కి చెల్లింపు.
+o: రెండేళ్ల కంటే పాత data delete చేయండి || Query చేయగలిగేలా ఉండాల్సిన data పోతుంది.
+o: Snapshot తీసి history queries కోసం రెండో cluster లో restore చేయండి || నెలకు కొన్ని queries కోసం రెండో cluster కి చెల్లింపు.
+g: “నెలకు కొన్నిసార్లే query అవుతుంది, కానీ SQL తో query చేయగలిగేలా ఉండాలి”.
+t: Hot data Redshift లో, cold data Spectrum ద్వారా S3 లో. RA3 managed storage కూడా compute, storage ని వేరు చేస్తుంది.
+
+@ id=d2-06 | task=2.1 | src=v | trap=automate | keys=Iceberg, compaction, snapshot cleanup, no maintenance jobs
+S: A team runs Apache Iceberg tables on general purpose S3 buckets and maintains them with scheduled Glue jobs for compaction, snapshot expiry and orphan file cleanup. The jobs break regularly. They want tabular storage on S3 where this maintenance happens automatically.
+Q: What should they use?
++ Amazon S3 Tables (table buckets) || Table buckets store Iceberg tables with automatic compaction, snapshot management and unreferenced file removal built in, and work with Athena, Redshift, EMR and Glue.
+- S3 Intelligent-Tiering on the existing buckets || Moves objects between access tiers; it does nothing for Iceberg file maintenance.
+- More reliable cron schedules for the Glue jobs || Keeps hand-built maintenance running instead of using the built-in feature.
+- Convert the tables to plain Parquet without Iceberg || Loses ACID updates, deletes, time travel and schema evolution.
+G: “where this maintenance happens automatically”.
+T: Iceberg on S3 with managed maintenance: S3 Tables.
+s: ఒక team general purpose S3 buckets మీద Apache Iceberg tables నడుపుతోంది, compaction, snapshot expiry, orphan file cleanup కోసం scheduled Glue jobs తో maintain చేస్తోంది. Jobs తరచూ విరిగిపోతాయి. ఈ maintenance automatic గా జరిగే S3 tabular storage వాళ్లకు కావాలి.
+q: వాళ్లు ఏం వాడాలి?
+o: Amazon S3 Tables (table buckets) || Table buckets Iceberg tables ని automatic compaction, snapshot management, unreferenced file removal తో ఉంచుతాయి; Athena, Redshift, EMR, Glue తో పనిచేస్తాయి.
+o: ఉన్న buckets మీద S3 Intelligent-Tiering || Objects ని access tiers మధ్య మారుస్తుంది; Iceberg file maintenance కి ఏమీ చేయదు.
+o: Glue jobs కి మరింత నమ్మదగిన cron schedules || Built-in feature వాడకుండా చేతితో చేసిన maintenance నడుపుతూ ఉంటుంది.
+o: Tables ని Iceberg లేకుండా plain Parquet కి మార్చండి || ACID updates, deletes, time travel, schema evolution పోతాయి.
+g: “ఈ maintenance automatic గా జరిగే”.
+t: Managed maintenance తో S3 మీద Iceberg: S3 Tables.
+
+@ id=d2-07 | task=2.1 | src=v | trap=lossy | keys=GDPR erasure, delete rows in data lake, without rewriting everything
+S: A data lake holds customer events as Parquet in S3. Under GDPR, the company must delete one customer’s records within 30 days of a request, several times a week. Today they rewrite whole partitions by hand, which is slow and risky.
+Q: What is the best long-term approach?
++ Store the data as Apache Iceberg tables and run DELETE statements (for example from Athena), then expire old snapshots so the deleted data is physically removed || Iceberg supports row-level deletes with ACID guarantees; expiring snapshots removes the old files that still held the data.
+- Add an is_deleted flag and filter it in every query || The personal data still exists, which doesn’t meet an erasure request.
+- Move the data to Glacier Deep Archive || Cheaper storage; the records are still there.
+- Use S3 Object Lock so nobody can change the data || Prevents deletion, the opposite of what’s required.
+G: “must delete one customer’s records … several times a week”.
+T: Row-level updates and deletes in a lake: Iceberg (or other open table formats). Remember snapshot expiry for true erasure.
+s: ఒక data lake customer events ని S3 లో Parquet గా ఉంచుతుంది. GDPR ప్రకారం request వచ్చిన 30 రోజుల్లో ఒక customer records ని delete చేయాలి, వారానికి కొన్నిసార్లు. ఇప్పుడు పూర్తి partitions ని చేతితో మళ్లీ రాస్తున్నారు, అది నెమ్మది, ప్రమాదకరం.
+q: దీర్ఘకాలానికి ఉత్తమ approach ఏది?
+o: Data ని Apache Iceberg tables గా ఉంచి DELETE statements (ఉదా. Athena నుంచి) నడపండి, తర్వాత పాత snapshots expire చేయండి, delete అయిన data భౌతికంగా తొలగిపోతుంది || Iceberg ACID guarantees తో row-level deletes support చేస్తుంది; snapshots expire చేస్తే data ఇంకా ఉన్న పాత files తొలగుతాయి.
+o: is_deleted flag జోడించి ప్రతి query లో filter చేయండి || Personal data ఇంకా ఉంటుంది, erasure request తీరదు.
+o: Data ని Glacier Deep Archive కి మార్చండి || చవక storage; records ఇంకా ఉన్నాయి.
+o: ఎవరూ data మార్చకుండా S3 Object Lock || Deletion ని ఆపుతుంది, కావాల్సిన దానికి వ్యతిరేకం.
+g: “ఒక customer records ని delete చేయాలి … వారానికి కొన్నిసార్లు”.
+t: Lake లో row-level updates, deletes: Iceberg (లేదా ఇతర open table formats). నిజమైన erasure కి snapshot expiry గుర్తుంచుకోండి.
+
+@ id=d2-08 | task=2.1 | src=n | trap=lossy | keys=vector search, recall, memory, HNSW, IVF
+S: A team stores 20 million document embeddings in Aurora PostgreSQL with pgvector for a retrieval app. They need low-latency similarity search with high recall, and they can afford extra memory and slower index builds.
+Q: Which index should they create?
++ An HNSW index || HNSW (hierarchical navigable small world) gives the best speed and recall for queries, at the cost of more memory and slower builds, which they can afford.
+- An IVFFlat index with few lists || IVF builds faster and uses less memory, but recall drops unless you probe many lists, which slows queries.
+- A B-tree index on the embedding column || B-trees order scalar values; they can’t do nearest-neighbour search on vectors.
+- No index, exact search on every query || Exact search on 20 million vectors is too slow for low latency.
+G: “low-latency … high recall … can afford extra memory and slower index builds”.
+T: HNSW: faster queries and better recall, more memory. IVF: faster builds and less memory, recall depends on lists probed.
+s: ఒక team retrieval app కోసం 20 million document embeddings ని pgvector తో Aurora PostgreSQL లో ఉంచుతోంది. High recall తో low-latency similarity search కావాలి, ఎక్కువ memory, నెమ్మదైన index builds భరించగలరు.
+q: వాళ్లు ఏ index create చేయాలి?
+o: HNSW index || HNSW (hierarchical navigable small world) queries కి ఉత్తమ వేగం, recall ఇస్తుంది, బదులుగా ఎక్కువ memory, నెమ్మదైన builds, అవి భరించగలరు.
+o: కొన్ని lists తో IVFFlat index || IVF త్వరగా build అవుతుంది, తక్కువ memory, కానీ చాలా lists probe చేయకపోతే recall తగ్గుతుంది, అది queries ని నెమ్మదిస్తుంది.
+o: Embedding column మీద B-tree index || B-trees scalar values ని order చేస్తాయి; vectors మీద nearest-neighbour search చేయలేవు.
+o: Index లేకుండా ప్రతి query కి exact search || 20 million vectors మీద exact search low latency కి చాలా నెమ్మది.
+g: “low-latency … high recall … ఎక్కువ memory, నెమ్మదైన index builds భరించగలరు”.
+t: HNSW: వేగవంతమైన queries, మెరుగైన recall, ఎక్కువ memory. IVF: వేగవంతమైన builds, తక్కువ memory, recall probe చేసిన lists మీద ఆధారం.
+
+@ id=d2-09 | task=2.1 | src=n | trap=moveaway | keys=relationships, many hops, fraud ring
+S: A fraud team wants to find rings of accounts connected through shared devices, addresses and cards, several hops apart, with queries that return in milliseconds. In the relational database these queries need many self-joins and time out.
+Q: Which data store fits this access pattern?
++ Amazon Neptune, modelling accounts, devices and cards as vertices and their links as edges || Graph databases traverse relationships hop by hop without joins, which is exactly this query shape.
+- Amazon Redshift with more nodes || Still a join-heavy plan; more compute doesn’t change the shape of the problem.
+- Amazon DynamoDB with a GSI per relationship type || Good for known key lookups, not variable-depth traversals.
+- Amazon OpenSearch Service || Built for search and log analytics, not multi-hop relationship traversal.
+G: “connected through shared devices … several hops apart”.
+T: Highly connected data and multi-hop questions: a graph database (Neptune).
+s: Shared devices, addresses, cards ద్వారా అనేక hops దూరంలో connect అయిన accounts rings ని milliseconds లో return అయ్యే queries తో fraud team కనుగొనాలనుకుంటోంది. Relational database లో ఈ queries కి చాలా self-joins కావాలి, timeout అవుతాయి.
+q: ఈ access pattern కి ఏ data store సరిపోతుంది?
+o: Accounts, devices, cards ని vertices గా, links ని edges గా model చేసిన Amazon Neptune || Graph databases joins లేకుండా relationships ని hop వారీగా traverse చేస్తాయి, ఈ query రూపం సరిగ్గా అదే.
+o: ఎక్కువ nodes తో Amazon Redshift || ఇంకా join-heavy plan; ఎక్కువ compute సమస్య రూపాన్ని మార్చదు.
+o: ప్రతి relationship type కి GSI తో Amazon DynamoDB || తెలిసిన key lookups కి బాగుంటుంది, మారుతూ ఉండే depth traversals కి కాదు.
+o: Amazon OpenSearch Service || Search, log analytics కోసం, multi-hop relationship traversal కోసం కాదు.
+g: “shared devices ద్వారా connect అయిన … అనేక hops దూరంలో”.
+t: బాగా connect అయిన data, multi-hop ప్రశ్నలు: graph database (Neptune).
+
+@ id=d2-10 | task=2.1 | src=n | trap=custom | keys=Cassandra, CQL, serverless, managed
+S: An IoT team runs Apache Cassandra on EC2 for time-series device data and uses CQL drivers everywhere. They want a serverless, managed service without rewriting queries.
+Q: Which service should they move to?
++ Amazon Keyspaces (for Apache Cassandra) || Keyspaces is serverless and Cassandra-compatible, so existing CQL code and drivers keep working.
+- Amazon DynamoDB || Similar wide-column ideas, but a different API; every query would need rewriting.
+- Amazon Timestream || Built for time series, but it doesn’t speak CQL.
+- Amazon DocumentDB || MongoDB-compatible, not Cassandra.
+G: “uses CQL drivers everywhere … without rewriting queries”.
+T: Cassandra/CQL compatibility, serverless: Amazon Keyspaces.
+s: ఒక IoT team time-series device data కోసం EC2 మీద Apache Cassandra నడుపుతోంది, ప్రతి చోటా CQL drivers వాడుతుంది. Queries మళ్లీ రాయకుండా serverless, managed service కావాలి.
+q: వాళ్లు దేనికి మారాలి?
+o: Amazon Keyspaces (for Apache Cassandra) || Keyspaces serverless, Cassandra-compatible; ఉన్న CQL code, drivers పనిచేస్తూనే ఉంటాయి.
+o: Amazon DynamoDB || ఇలాంటి wide-column ఆలోచనలే, కానీ API వేరు; ప్రతి query మళ్లీ రాయాలి.
+o: Amazon Timestream || Time series కోసమే, కానీ CQL మాట్లాడదు.
+o: Amazon DocumentDB || MongoDB-compatible, Cassandra కాదు.
+g: “ప్రతి చోటా CQL drivers … queries మళ్లీ రాయకుండా”.
+t: Cassandra/CQL compatibility, serverless: Amazon Keyspaces.
+
+@ id=d2-11 | task=2.1 | src=n | trap=moveaway | keys=Redshift, live operational data, Aurora, join without copy
+S: Analysts in Redshift need to join warehouse fact tables with the current order status that lives in an Aurora PostgreSQL database. The status changes all day, and copying it nightly makes reports stale.
+Q: Which Redshift feature fits best?
++ Redshift federated query, creating an external schema that points to the Aurora PostgreSQL database || Federated queries read live data from Aurora or RDS PostgreSQL and MySQL at query time and join it with local Redshift tables.
+- Redshift Spectrum || Spectrum reads files in S3, not a live Aurora database.
+- A nightly COPY from an Aurora export || That’s the stale nightly copy they want to stop.
+- Redshift data sharing || Shares data between Redshift warehouses, not from Aurora.
+G: “current order status … copying it nightly makes reports stale”.
+T: Redshift reaching live operational databases: federated query. (For near real-time replication instead, consider Aurora zero-ETL integration with Redshift.)
+s: Redshift లోని analysts warehouse fact tables ని Aurora PostgreSQL database లో ఉన్న current order status తో join చేయాలి. Status రోజంతా మారుతుంది, రాత్రి copy చేస్తే reports పాతబడతాయి.
+q: ఏ Redshift feature బాగా సరిపోతుంది?
+o: Aurora PostgreSQL database ని చూపించే external schema తో Redshift federated query || Federated queries Aurora లేదా RDS PostgreSQL, MySQL నుంచి live data ని query సమయంలో చదివి local Redshift tables తో join చేస్తాయి.
+o: Redshift Spectrum || Spectrum S3 లోని files చదువుతుంది, live Aurora database కాదు.
+o: Aurora export నుంచి nightly COPY || వాళ్లు ఆపాలనుకుంటున్న పాత nightly copy అదే.
+o: Redshift data sharing || Redshift warehouses మధ్య data పంచుతుంది, Aurora నుంచి కాదు.
+g: “current order status … రాత్రి copy చేస్తే reports పాతబడతాయి”.
+t: Live operational databases ని Redshift చేరడం: federated query. (Near real-time replication కావాలంటే Aurora zero-ETL integration with Redshift.)
+
+@ id=d2-12 | task=2.1 | src=n | trap=automate | keys=same aggregation, dashboards, recompute, refresh
+S: Fifty dashboards run the same heavy aggregation over a 2-billion-row sales table in Redshift every few minutes. The underlying table receives loads every hour. Queries are slow and cluster CPU is high.
+Q: What should the data engineer do?
++ Create a materialized view for the aggregation with AUTO REFRESH, and point the dashboards at it || The aggregation is computed once and refreshed after loads (incrementally where possible), so dashboards read a small precomputed result.
+- Run the aggregation into a new table with a cron job every five minutes || Rebuilds the full result on a timer whether or not data changed; a materialized view does this as a feature.
+- Enable concurrency scaling || Adds clusters to run the same heavy query 50 times.
+- Create a regular view || A view is just a saved query; the work still runs every time.
+G: “same heavy aggregation … every few minutes … loads every hour”.
+T: Repeated expensive aggregations: materialized views with auto refresh. Regular views don’t store results.
+s: యాభై dashboards Redshift లోని 2-billion-row sales table మీద ప్రతి కొన్ని నిమిషాలకు అదే heavy aggregation నడుపుతాయి. Table కి ప్రతి గంట loads వస్తాయి. Queries నెమ్మది, cluster CPU ఎక్కువ.
+q: Data engineer ఏం చేయాలి?
+o: Aggregation కి AUTO REFRESH తో materialized view create చేసి dashboards ని దానికి చూపించండి || Aggregation ఒకసారి compute అయి loads తర్వాత (వీలైతే incremental గా) refresh అవుతుంది; dashboards చిన్న precomputed result చదువుతాయి.
+o: ప్రతి ఐదు నిమిషాలకు cron job తో aggregation ని కొత్త table లోకి నడపండి || Data మారినా మారకపోయినా timer మీద పూర్తి result మళ్లీ build; materialized view దీన్ని feature గా చేస్తుంది.
+o: Concurrency scaling enable చేయండి || అదే heavy query ని 50 సార్లు నడపడానికి clusters జోడిస్తుంది.
+o: సాధారణ view create చేయండి || View కేవలం saved query; పని ప్రతిసారీ నడుస్తుంది.
+g: “అదే heavy aggregation … ప్రతి కొన్ని నిమిషాలకు … ప్రతి గంట loads”.
+t: మళ్లీ మళ్లీ నడిచే ఖరీదైన aggregations: auto refresh తో materialized views. సాధారణ views results ఉంచవు.
+
+@ id=d2-13 | task=2.1 | src=n | trap=capacity | keys=query waiting, lock, blocking session
+S: In Redshift, an ETL job’s ALTER TABLE has been waiting for 40 minutes. Other queries on the same table are also stuck. Nothing is using much CPU.
+Q: What should the data engineer do first?
++ Check STV_LOCKS and SVV_TRANSACTIONS to find the session holding the lock (often an idle transaction that never committed), then end it with PG_TERMINATE_BACKEND if appropriate || Waiting with no CPU use points to a lock; the system views show who holds it, and ending the blocking session releases it.
+- Resize the cluster || A lock isn’t a capacity problem; a bigger cluster waits just the same.
+- Enable concurrency scaling || Extra clusters can’t take a lock held on the main cluster’s table.
+- Vacuum the table || VACUUM needs locks too and would join the queue.
+G: “waiting for 40 minutes … Nothing is using much CPU”.
+T: Stuck but idle usually means locks. Find the holder in STV_LOCKS / SVV_TRANSACTIONS; use short transactions.
+s: Redshift లో ఒక ETL job ALTER TABLE 40 నిమిషాలుగా ఎదురుచూస్తోంది. అదే table మీద ఇతర queries కూడా ఆగిపోయాయి. ఏదీ ఎక్కువ CPU వాడటం లేదు.
+q: Data engineer ముందు ఏం చేయాలి?
+o: Lock పట్టుకున్న session ని (తరచూ commit కాని idle transaction) కనుగొనడానికి STV_LOCKS, SVV_TRANSACTIONS చూడండి, సరైనది అయితే PG_TERMINATE_BACKEND తో ముగించండి || CPU లేకుండా ఎదురుచూపు lock ని సూచిస్తుంది; system views ఎవరు పట్టుకున్నారో చూపిస్తాయి, blocking session ముగిస్తే lock విడుదల అవుతుంది.
+o: Cluster resize చేయండి || Lock capacity సమస్య కాదు; పెద్ద cluster కూడా అలాగే ఎదురుచూస్తుంది.
+o: Concurrency scaling enable చేయండి || Main cluster table మీది lock ని అదనపు clusters తీసుకోలేవు.
+o: Table ని vacuum చేయండి || VACUUM కి కూడా locks కావాలి, queue లో చేరుతుంది.
+g: “40 నిమిషాలుగా ఎదురుచూస్తోంది … ఏదీ ఎక్కువ CPU వాడటం లేదు”.
+t: ఆగిపోయి idle గా ఉంటే సాధారణంగా locks. STV_LOCKS / SVV_TRANSACTIONS లో holder ని కనుగొనండి; transactions చిన్నగా ఉంచండి.
+
+@ id=d2-14 | task=2.1 | src=n | trap=lossy | keys=bad load, see table as of yesterday, roll back
+S: A faulty job overwrote half the rows of an Iceberg sales table this morning. Analysts need yesterday’s numbers right now, and the team wants to restore the table to its state before the bad write.
+Q: Which Iceberg capability helps most?
++ Time travel and rollback: query the table FOR TIMESTAMP AS OF yesterday, then roll the table back to the snapshot before the faulty write || Iceberg keeps snapshots, so you can read an earlier version and restore it without a separate backup.
+- Restore the S3 bucket from versioning, object by object || Possible in theory, but slow and error-prone across thousands of files and manifests.
+- Re-run every job since the beginning of the year || Hours of work to rebuild what a snapshot already holds.
+- Enable S3 Object Lock now || Protects future objects from deletion; doesn’t undo this morning.
+G: “restore the table to its state before the bad write”.
+T: Open table formats keep snapshots: time travel to read the past, rollback to restore it. Expire old snapshots on a schedule.
+s: ఈ ఉదయం ఒక తప్పు job Iceberg sales table లో సగం rows ని overwrite చేసింది. Analysts కి నిన్నటి numbers ఇప్పుడే కావాలి, team table ని తప్పు write ముందు ఉన్న స్థితికి restore చేయాలనుకుంటోంది.
+q: ఏ Iceberg సామర్థ్యం ఎక్కువ సాయపడుతుంది?
+o: Time travel, rollback: table ని FOR TIMESTAMP AS OF నిన్న query చేసి, తప్పు write ముందు snapshot కి table ని roll back చేయండి || Iceberg snapshots ఉంచుతుంది, ప్రత్యేక backup లేకుండా పాత version చదివి restore చేయవచ్చు.
+o: S3 bucket ని versioning నుంచి object వారీగా restore చేయండి || సిద్ధాంతంలో వీలే, కానీ వేల files, manifests మీద నెమ్మది, తప్పులకు అవకాశం.
+o: సంవత్సరం మొదటి నుంచి ప్రతి job మళ్లీ నడపండి || Snapshot లో ఇప్పటికే ఉన్న దాన్ని మళ్లీ build చేయడానికి గంటల పని.
+o: ఇప్పుడు S3 Object Lock enable చేయండి || భవిష్యత్ objects ని deletion నుంచి కాపాడుతుంది; ఈ ఉదయం జరిగింది undo చేయదు.
+g: “తప్పు write ముందు ఉన్న స్థితికి table ని restore చేయాలి”.
+t: Open table formats snapshots ఉంచుతాయి: గతం చదవడానికి time travel, restore చేయడానికి rollback. పాత snapshots ని schedule మీద expire చేయండి.

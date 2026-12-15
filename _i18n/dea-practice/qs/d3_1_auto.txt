@@ -1,0 +1,125 @@
+@ id=d3-01 | task=3.1 | src=n | trap=custom | keys=business analysts, no code, clean and profile, visual
+S: Business analysts need to clean a messy customer CSV every week: trim spaces, standardise country names, split a full-name column and remove duplicates. They don’t write code and want to save the steps and rerun them on next week’s file.
+Q: Which service fits best?
++ AWS Glue DataBrew, building a recipe in the visual editor and running it as a scheduled job || DataBrew offers hundreds of point-and-click transformations, saves them as a reusable recipe, and runs that recipe on new files on a schedule.
+- A Glue Spark job written by the data engineering team || Works, but every change becomes a ticket for engineers instead of a self-service edit.
+- Amazon Athena CTAS queries || Requires SQL, and splitting and standardising messy text is awkward in SQL for non-coders.
+- Amazon EMR Studio notebooks || Code-first notebooks for engineers and data scientists.
+G: “don’t write code and want to save the steps and rerun them”.
+T: No-code, repeatable data preparation: DataBrew recipes and jobs. (SageMaker Unified Studio also offers visual data prep for teams working there.)
+s: Business analysts ప్రతి వారం ఒక messy customer CSV ని clean చేయాలి: spaces trim, country names standardise, full-name column split, duplicates తొలగింపు. వాళ్లు code రాయరు, steps save చేసి తర్వాతి వారం file మీద మళ్లీ నడపాలనుకుంటున్నారు.
+q: ఏ service బాగా సరిపోతుంది?
+o: Visual editor లో recipe build చేసి scheduled job గా నడిపే AWS Glue DataBrew || DataBrew వందల point-and-click transformations ఇస్తుంది, reusable recipe గా save చేస్తుంది, కొత్త files మీద schedule తో నడుపుతుంది.
+o: Data engineering team రాసిన Glue Spark job || పనిచేస్తుంది, కానీ ప్రతి మార్పు self-service edit బదులు engineers కి ticket.
+o: Amazon Athena CTAS queries || SQL కావాలి, messy text split, standardise చేయడం non-coders కి SQL లో కష్టం.
+o: Amazon EMR Studio notebooks || Engineers, data scientists కోసం code-first notebooks.
+g: “code రాయరు, steps save చేసి మళ్లీ నడపాలి”.
+t: No-code, మళ్లీ చేయగల data preparation: DataBrew recipes, jobs. (SageMaker Unified Studio లో పనిచేసే teams కి అక్కడా visual data prep ఉంది.)
+
+@ id=d3-02 | task=3.1 | src=n | trap=limit | keys=only first 1,000 objects, list, SDK
+S: A Python script using boto3 lists objects under a prefix and processes them, but it only ever handles the first 1,000 objects although the prefix holds 250,000.
+Q: What should the data engineer fix?
++ Use a boto3 paginator for list_objects_v2 (or loop on ContinuationToken) so every page of results is read || S3 returns at most 1,000 keys per call; the SDK paginator requests the following pages until none remain.
+- Increase MaxKeys to 250,000 || MaxKeys can’t exceed 1,000 per page.
+- Ask AWS Support to raise the list limit || It’s an API page size, not a quota.
+- Switch to the S3 console to download all keys || Manual and doesn’t fix the script.
+G: “only ever handles the first 1,000 objects”.
+T: Most AWS list and describe APIs are paginated. Use SDK paginators. For huge buckets, S3 Inventory is cheaper than listing.
+s: boto3 వాడే ఒక Python script ఒక prefix కింద objects list చేసి process చేస్తుంది, కానీ prefix లో 250,000 ఉన్నా ఎప్పుడూ మొదటి 1,000 objects మాత్రమే handle చేస్తుంది.
+q: Data engineer ఏం సరిచేయాలి?
+o: list_objects_v2 కి boto3 paginator (లేదా ContinuationToken మీద loop) వాడండి, results ప్రతి page చదవబడుతుంది || S3 ఒక call కి గరిష్టంగా 1,000 keys ఇస్తుంది; SDK paginator మిగిలినవి అయిపోయేవరకు తర్వాతి pages అడుగుతుంది.
+o: MaxKeys ని 250,000 కి పెంచండి || MaxKeys ఒక page కి 1,000 దాటదు.
+o: List limit పెంచమని AWS Support ని అడగండి || ఇది API page size, quota కాదు.
+o: అన్ని keys download చేయడానికి S3 console కి మారండి || Manual, script సరికాదు.
+g: “ఎప్పుడూ మొదటి 1,000 objects మాత్రమే”.
+t: చాలా AWS list, describe APIs paginated. SDK paginators వాడండి. చాలా పెద్ద buckets కి listing కంటే S3 Inventory చవక.
+
+@ id=d3-03 | task=3.1 | src=n | trap=wronglayer | keys=MWAA, DAG not showing, import error, Python package
+S: After adding a new DAG that imports a third-party Python package, the DAG never appears in the Amazon MWAA Airflow UI. Other DAGs keep running normally.
+Q: What should the data engineer check and fix?
++ Check the DAG processing logs in CloudWatch for an import error, then add the package to requirements.txt in the environment’s S3 bucket and update the environment || A DAG that fails to import never registers. MWAA installs packages only from requirements.txt (or a plugins file), which must be referenced in the environment.
+- Restart the scheduler by increasing the environment size || A bigger environment still can’t import a missing package.
+- Copy the package files into the dags folder || Not the supported way to install dependencies, and it often fails on compiled packages.
+- Recreate the environment from scratch || Heavy, and the same missing dependency would fail again.
+G: “imports a third-party Python package … never appears”.
+T: MWAA troubleshooting: DAG processing and scheduler logs in CloudWatch; dependencies through requirements.txt or plugins.
+s: Third-party Python package import చేసే కొత్త DAG జోడించాక, ఆ DAG Amazon MWAA Airflow UI లో ఎప్పుడూ కనిపించడం లేదు. ఇతర DAGs సాధారణంగా నడుస్తున్నాయి.
+q: Data engineer ఏం check చేసి సరిచేయాలి?
+o: CloudWatch లో DAG processing logs లో import error చూడండి, తర్వాత environment S3 bucket లోని requirements.txt కి package జోడించి environment update చేయండి || Import fail అయిన DAG ఎప్పుడూ register కాదు. MWAA packages ని requirements.txt (లేదా plugins file) నుంచే install చేస్తుంది, దాన్ని environment లో reference చేయాలి.
+o: Environment size పెంచి scheduler restart చేయండి || పెద్ద environment కూడా లేని package ని import చేయలేదు.
+o: Package files ని dags folder లోకి copy చేయండి || Dependencies install చేసే supported మార్గం కాదు, compiled packages తో తరచూ fail.
+o: Environment ని మొదటి నుంచి మళ్లీ create చేయండి || భారీ పని, అదే missing dependency మళ్లీ fail అవుతుంది.
+g: “third-party Python package import చేస్తుంది … ఎప్పుడూ కనిపించడం లేదు”.
+t: MWAA troubleshooting: CloudWatch లో DAG processing, scheduler logs; requirements.txt లేదా plugins ద్వారా dependencies.
+
+@ id=d3-04 | task=3.1 | src=n | trap=timing | keys=local time, daylight saving, schedule, one-time
+S: A report job must run at 6:00 a.m. New York time every weekday, including across daylight saving changes. An EventBridge rule with a cron expression in UTC runs an hour off for half the year.
+Q: What should the data engineer use?
++ Amazon EventBridge Scheduler with a cron schedule and the America/New_York time zone || Scheduler supports time zones and adjusts for daylight saving, so 6:00 a.m. local stays 6:00 a.m.
+- Two EventBridge rules, switched by hand each March and November || Manual work that someone will forget.
+- A rate(1 hour) rule and a Lambda that checks the local time || Runs 24 times a day to decide once, adding code and cost.
+- Move the job’s logic to a Step Functions Wait state until 6 a.m. || Needs something to start it first, and a long wait every day.
+G: “6:00 a.m. New York time … across daylight saving changes”.
+T: Time-zone-aware and one-time schedules: EventBridge Scheduler. EventBridge rules’ cron is UTC.
+s: ఒక report job ప్రతి వారపు రోజు New York సమయం ఉదయం 6:00 కి, daylight saving మార్పుల సమయంలో కూడా నడవాలి. UTC cron expression తో EventBridge rule సంవత్సరంలో సగం రోజులు ఒక గంట తేడాతో నడుస్తోంది.
+q: Data engineer ఏం వాడాలి?
+o: Cron schedule, America/New_York time zone తో Amazon EventBridge Scheduler || Scheduler time zones support చేసి daylight saving కి సర్దుకుంటుంది; local 6:00 a.m. ఎప్పుడూ 6:00 a.m.
+o: ప్రతి March, November లో చేతితో మార్చే రెండు EventBridge rules || ఎవరో మర్చిపోయే manual పని.
+o: rate(1 hour) rule, local time check చేసే Lambda || ఒకసారి నిర్ణయించడానికి రోజుకు 24 సార్లు నడుస్తుంది, code, ఖర్చు.
+o: Job logic ని 6 a.m. వరకు Step Functions Wait state కి మార్చండి || దాన్ని మొదలుపెట్టడానికి ముందు ఏదో కావాలి, ప్రతి రోజు పెద్ద wait.
+g: “New York సమయం ఉదయం 6:00 … daylight saving మార్పుల సమయంలో”.
+t: Time-zone aware, one-time schedules: EventBridge Scheduler. EventBridge rules cron UTC లో.
+
+@ id=d3-05 | task=3.1 | src=n | trap=limit | keys=Lambda writes to same bucket, runs forever, cost spike
+S: A Lambda function triggered by object creation in s3://data/ converts each file and writes the result back to s3://data/. Within minutes, invocations and costs explode.
+Q: What caused this and how should it be fixed?
++ The output triggers the function again in a loop; write output to a different bucket, or to a prefix the trigger doesn’t match (with a prefix or suffix filter on the event) || Each write is a new object-created event, so the function keeps invoking itself.
+- Lambda concurrency is too high; set it to 1 || Slows the loop but doesn’t end it, and still pays forever.
+- S3 sends duplicate events; enable idempotency || Duplicates aren’t the cause; every output is genuinely new.
+- The function’s timeout is too long || Timeout doesn’t affect how often the function is triggered.
+G: “writes the result back to s3://data/”.
+T: Never let a function’s output match its own trigger. Separate buckets or prefixes, plus filters.
+s: s3://data/ లో object create అయినప్పుడు trigger అయ్యే ఒక Lambda function ప్రతి file ని convert చేసి result ని మళ్లీ s3://data/ కి రాస్తుంది. నిమిషాల్లోనే invocations, ఖర్చు విపరీతంగా పెరుగుతాయి.
+q: దీనికి కారణం ఏది, ఎలా సరిచేయాలి?
+o: Output function ని మళ్లీ trigger చేస్తూ loop అవుతోంది; output ని వేరే bucket కి, లేదా trigger match కాని prefix కి రాయండి (event మీద prefix లేదా suffix filter తో) || ప్రతి write కొత్త object-created event, function తనను తాను invoke చేస్తూనే ఉంటుంది.
+o: Lambda concurrency ఎక్కువ; 1 కి set చేయండి || Loop నెమ్మదిస్తుంది, ఆగదు, ఎప్పటికీ చెల్లిస్తూనే ఉంటారు.
+o: S3 duplicate events పంపుతుంది; idempotency enable చేయండి || Duplicates కారణం కాదు; ప్రతి output నిజంగా కొత్తది.
+o: Function timeout చాలా ఎక్కువ || Function ఎంత తరచుగా trigger అవుతుందో timeout ప్రభావితం చేయదు.
+g: “result ని మళ్లీ s3://data/ కి రాస్తుంది”.
+t: Function output దాని సొంత trigger కి ఎప్పుడూ match కాకూడదు. వేర్వేరు buckets లేదా prefixes, filters తో.
+
+@ id=d3-06 | task=3.1 | src=n | trap=custom | keys=Lambda runs SQL on Redshift, no drivers, no connection management
+S: A Lambda function must run a stored procedure in Amazon Redshift after each load. The team doesn’t want to package JDBC drivers, manage database passwords in code, or keep connections open while long queries run.
+Q: Which approach fits?
++ Call the Redshift Data API (ExecuteStatement, then DescribeStatement for status) with IAM or Secrets Manager authentication || The Data API runs SQL over HTTPS asynchronously, with no drivers or persistent connections, and works well from Lambda and Step Functions.
+- Package psycopg2 in a layer and open a connection in the handler || Drivers to maintain and a connection held open for the whole query.
+- Store the database password in an environment variable and use JDBC || Exposes a secret and still needs drivers and open connections.
+- Run the procedure from an EC2 instance on a cron schedule || A server to manage, and the timing isn’t tied to the load.
+G: “doesn’t want to package JDBC drivers, manage database passwords … or keep connections open”.
+T: Programmatic SQL on Redshift without drivers: Redshift Data API (also the native Step Functions integration).
+s: ప్రతి load తర్వాత ఒక Lambda function Amazon Redshift లో stored procedure నడపాలి. JDBC drivers package చేయడం, code లో database passwords manage చేయడం, పెద్ద queries నడిచేటప్పుడు connections తెరిచి ఉంచడం team కి ఇష్టం లేదు.
+q: ఏ approach సరిపోతుంది?
+o: IAM లేదా Secrets Manager authentication తో Redshift Data API call చేయండి (ExecuteStatement, status కోసం DescribeStatement) || Data API SQL ని HTTPS మీద asynchronous గా నడుపుతుంది, drivers లేదా persistent connections లేకుండా; Lambda, Step Functions నుంచి బాగా పనిచేస్తుంది.
+o: psycopg2 ని layer లో package చేసి handler లో connection తెరవండి || Maintain చేయాల్సిన drivers, query మొత్తం connection తెరిచే ఉంటుంది.
+o: Database password ని environment variable లో ఉంచి JDBC వాడండి || Secret బయటపడుతుంది, ఇంకా drivers, open connections కావాలి.
+o: Cron schedule మీద EC2 instance నుంచి procedure నడపండి || Manage చేయాల్సిన server, timing load కి కనెక్ట్ కాదు.
+g: “JDBC drivers package చేయడం, passwords manage చేయడం … connections తెరిచి ఉంచడం ఇష్టం లేదు”.
+t: Drivers లేకుండా Redshift మీద programmatic SQL: Redshift Data API (native Step Functions integration కూడా).
+
+@ id=d3-07 | task=3.1 | src=n | trap=overkill | keys=one-off SQL on S3, ad hoc, no infrastructure
+S: An analyst needs to answer a one-off question by running SQL over two years of Parquet files already catalogued in Glue. No pipeline or infrastructure should be created for it.
+Q: What should they use?
++ Amazon Athena || Serverless SQL directly on S3 through the Glue Data Catalog, paying only for data scanned.
+- A new Redshift provisioned cluster || Creates and pays for a warehouse to answer one question.
+- An EMR cluster with Hive || Cluster startup and management for a single query.
+- A Glue ETL job that exports the answer to CSV || Builds a pipeline for something SQL answers directly.
+G: “one-off question … No pipeline or infrastructure”.
+T: Ad hoc SQL on the lake: Athena.
+s: Glue లో ఇప్పటికే catalog అయిన రెండేళ్ల Parquet files మీద SQL నడిపి ఒక్కసారి ప్రశ్నకు analyst జవాబు కనుగొనాలి. దీని కోసం pipeline లేదా infrastructure create చేయకూడదు.
+q: వాళ్లు ఏం వాడాలి?
+o: Amazon Athena || Glue Data Catalog ద్వారా S3 మీద నేరుగా serverless SQL, scan చేసిన data కే చెల్లింపు.
+o: కొత్త Redshift provisioned cluster || ఒక ప్రశ్నకు warehouse create చేసి చెల్లించడం.
+o: Hive తో EMR cluster || ఒక query కోసం cluster startup, management.
+o: Answer ని CSV కి export చేసే Glue ETL job || SQL నేరుగా చెప్పే దానికి pipeline build.
+g: “ఒక్కసారి ప్రశ్న … pipeline లేదా infrastructure వద్దు”.
+t: Lake మీద ad hoc SQL: Athena.

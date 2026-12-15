@@ -1,0 +1,71 @@
+@ id=d4-30 | task=4.4 | src=n | trap=namesounds | keys=who read objects, S3, object-level, audit
+S: Auditors want to know which IAM principals read objects under s3://payroll/ over the last quarter. The account’s CloudTrail trail logs management events only.
+Q: What should the data engineer enable for the future, and why can’t the current trail answer this?
++ Enable CloudTrail data events for S3 on that bucket or prefix (GetObject and others); the current trail lacks them because object-level reads are data events, not management events || Management events cover operations on resources (like creating a bucket); reading objects is a data event that must be turned on and is billed separately.
+- Turn on S3 versioning || Keeps object versions, not who read them.
+- Enable AWS Config for the bucket || Records configuration changes, not object reads.
+- Use VPC Flow Logs || Show network flows without identity or object names.
+G: “which IAM principals read objects … logs management events only”.
+T: CloudTrail: management events (control plane) on by default; data events (S3 object, Lambda invoke, DynamoDB item) must be enabled.
+s: గత quarter లో s3://payroll/ కింద objects ని ఏ IAM principals చదివారో auditors తెలుసుకోవాలనుకుంటున్నారు. Account CloudTrail trail management events మాత్రమే log చేస్తుంది.
+q: భవిష్యత్తు కోసం data engineer ఏం enable చేయాలి, ఇప్పుడున్న trail ఎందుకు జవాబు ఇవ్వలేదు?
+o: ఆ bucket లేదా prefix మీద S3 కి CloudTrail data events (GetObject మొదలైనవి) enable చేయండి; object-level reads data events, management events కావు, అందుకే ఇప్పుడున్న trail లో అవి లేవు || Management events resources మీద operations (bucket create లాంటివి) కవర్ చేస్తాయి; objects చదవడం data event, దాన్ని on చేయాలి, వేరుగా bill అవుతుంది.
+o: S3 versioning on చేయండి || Object versions ఉంచుతుంది, ఎవరు చదివారో కాదు.
+o: Bucket కి AWS Config enable చేయండి || Configuration మార్పులు record చేస్తుంది, object reads కాదు.
+o: VPC Flow Logs వాడండి || Identity లేదా object names లేకుండా network flows చూపిస్తాయి.
+g: “objects ని ఏ IAM principals చదివారో … management events మాత్రమే”.
+t: CloudTrail: management events (control plane) default గా on; data events (S3 object, Lambda invoke, DynamoDB item) enable చేయాలి.
+
+@ id=d4-31 | task=4.4 | src=n | trap=custom | keys=SQL over a year of audit events, multiple accounts, immutable
+S: The security team wants to run SQL over a year of CloudTrail events from all accounts in the organization, with the events stored immutably, without building their own pipeline from trail files in S3.
+Q: Which option fits best?
++ AWS CloudTrail Lake with an organization event data store and the chosen retention, queried with its built-in SQL || CloudTrail Lake collects events into an immutable, queryable store across the organization; no ETL is needed.
+- Export trail files to S3 and build Glue crawlers and Athena tables || Works and is common, but it’s the pipeline they want to avoid.
+- CloudTrail event history in the console || Only 90 days of management events per Region and account, with simple filters.
+- Send events to CloudWatch Logs and search them manually || Not built for a year of SQL analysis across accounts.
+G: “SQL over a year … all accounts … stored immutably, without building their own pipeline”.
+T: CloudTrail options: event history (90 days, free, management events), trails to S3/CloudWatch Logs (you analyse), CloudTrail Lake (managed SQL store).
+s: Organization లోని అన్ని accounts నుంచి ఒక సంవత్సరం CloudTrail events మీద SQL నడపాలని, events immutable గా ఉండాలని, S3 లోని trail files నుంచి సొంత pipeline build చేయకుండా security team కోరుకుంటోంది.
+q: ఏ option బాగా సరిపోతుంది?
+o: Organization event data store, ఎంచుకున్న retention తో AWS CloudTrail Lake, built-in SQL తో query || CloudTrail Lake organization అంతటా events ని immutable, query చేయగల store లో సేకరిస్తుంది; ETL అవసరం లేదు.
+o: Trail files ని S3 కి export చేసి Glue crawlers, Athena tables build చేయండి || పనిచేస్తుంది, సాధారణమే, కానీ వాళ్లు తప్పించాలనుకున్న pipeline అదే.
+o: Console లో CloudTrail event history || Region, account కి 90 రోజుల management events మాత్రమే, సాధారణ filters.
+o: Events ని CloudWatch Logs కి పంపి manual గా search చేయండి || Accounts అంతటా సంవత్సరం SQL analysis కోసం build కాలేదు.
+g: “సంవత్సరం మీద SQL … అన్ని accounts … immutable, సొంత pipeline లేకుండా”.
+t: CloudTrail options: event history (90 రోజులు, ఉచితం, management events), S3/CloudWatch Logs కి trails (మీరే analyse), CloudTrail Lake (managed SQL store).
+
+@ id=d4-32 | task=4.4 | src=n | trap=overkill | keys=table deleted yesterday, who, quick
+S: A Glue Data Catalog table disappeared yesterday afternoon. The team lead wants to know, within minutes, who deleted it. No special logging has been set up.
+Q: What is the quickest way to find out?
++ Look up the DeleteTable event in CloudTrail event history in the console for that Region || Event history keeps the last 90 days of management events by default, searchable by event name, with the identity that made the call.
+- Create a new trail and wait for the next deletion || Only captures future events.
+- Query Glue job logs in CloudWatch || The deletion wasn’t made by a job run’s code necessarily, and logs don’t record catalog API callers.
+- Set up CloudTrail Lake and import last year’s logs || Far more than a one-off lookup needs.
+G: “yesterday … within minutes … No special logging has been set up”.
+T: Recent management API activity (90 days): CloudTrail event history, available with no setup.
+s: ఒక Glue Data Catalog table నిన్న మధ్యాహ్నం మాయమైంది. ఎవరు delete చేశారో నిమిషాల్లో తెలుసుకోవాలని team lead కోరుకుంటున్నారు. ప్రత్యేక logging ఏదీ set up చేయలేదు.
+q: తెలుసుకోవడానికి అతి వేగవంతమైన మార్గం ఏది?
+o: ఆ Region లో console లో CloudTrail event history లో DeleteTable event చూడండి || Event history default గా గత 90 రోజుల management events ఉంచుతుంది, event name తో search చేయవచ్చు, call చేసిన identity తో.
+o: కొత్త trail create చేసి తర్వాతి deletion కోసం ఎదురుచూడండి || భవిష్యత్ events మాత్రమే పట్టుకుంటుంది.
+o: CloudWatch లో Glue job logs query చేయండి || Deletion తప్పనిసరిగా job run code చేసింది కాదు, logs catalog API callers ని record చేయవు.
+o: CloudTrail Lake set up చేసి గత సంవత్సరం logs import చేయండి || ఒక్కసారి lookup కి చాలా ఎక్కువ.
+g: “నిన్న … నిమిషాల్లో … ప్రత్యేక logging set up చేయలేదు”.
+t: ఇటీవలి management API activity (90 రోజులు): CloudTrail event history, setup లేకుండా అందుబాటులో.
+
+@ id=d4-33 | task=4.4 | src=n | trap=custom | keys=terabytes of logs, full-text search, dashboards, near real time
+S: The platform team wants to search terabytes of application and VPC logs with free text, build near real-time dashboards, and keep 30 days hot for investigations.
+Q: Which service fits this analysis pattern best?
++ Amazon OpenSearch Service (or OpenSearch Serverless), ingesting logs through Firehose or OpenSearch Ingestion and using OpenSearch Dashboards || Built for full-text search and log analytics with near real-time indexing and dashboards.
+- Athena over raw log files in S3 || Great for periodic SQL analysis, but not free-text search with interactive dashboards on fresh data.
+- Redshift with a VARCHAR column per log line || Warehouses aren’t built for free-text log search.
+- DynamoDB with a GSI on timestamp || Key-value lookups, not search.
+G: “free text … near real-time dashboards … 30 days hot”.
+T: Log analysis choices: Logs Insights (quick, within CloudWatch), Athena (SQL on S3, cheap, periodic), OpenSearch (search and live dashboards), EMR (very large custom processing).
+s: Platform team terabytes application, VPC logs ని free text తో search చేయాలని, near real-time dashboards build చేయాలని, investigations కోసం 30 రోజులు hot గా ఉంచాలని కోరుకుంటోంది.
+q: ఈ analysis pattern కి ఏ service బాగా సరిపోతుంది?
+o: Firehose లేదా OpenSearch Ingestion ద్వారా logs ingest చేసి OpenSearch Dashboards వాడే Amazon OpenSearch Service (లేదా OpenSearch Serverless) || Near real-time indexing, dashboards తో full-text search, log analytics కోసమే build అయింది.
+o: S3 లోని raw log files మీద Athena || Periodic SQL analysis కి బాగుంది, కానీ తాజా data మీద interactive dashboards తో free-text search కాదు.
+o: ప్రతి log line కి VARCHAR column తో Redshift || Warehouses free-text log search కోసం కాదు.
+o: Timestamp మీద GSI తో DynamoDB || Key-value lookups, search కాదు.
+g: “free text … near real-time dashboards … 30 రోజులు hot”.
+t: Log analysis ఎంపికలు: Logs Insights (త్వరగా, CloudWatch లోనే), Athena (S3 మీద SQL, చవక, periodic), OpenSearch (search, live dashboards), EMR (చాలా పెద్ద custom processing).

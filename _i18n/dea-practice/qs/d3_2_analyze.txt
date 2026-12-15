@@ -1,0 +1,165 @@
+@ id=d3-10 | task=3.2 | src=v | trap=capacity | keys=SELECT *, two columns, repeated query, cost
+S: Analysts run the same Athena dashboard query dozens of times an hour. It uses SELECT * on a wide Parquet table but the dashboard shows only three columns. The table changes once a day. Costs are climbing.
+Q: Which TWO actions cut cost the most? (Choose two.)
++ Select only the three needed columns instead of SELECT * || Parquet is columnar; Athena reads only the columns named, so data scanned (and billed) drops sharply.
++ Enable Athena query result reuse with a maximum age that fits the daily refresh || Repeated identical queries return the stored result without scanning again.
+- Convert the table to CSV || CSV is row-based and uncompressed, so every query reads everything.
+- Increase the workgroup’s concurrency limit || Lets more queries run at once; each still scans the same data.
+- Move the table to S3 Glacier Instant Retrieval || Adds retrieval charges to every query.
+G: “SELECT * … shows only three columns … dozens of times an hour … changes once a day”.
+T: Athena cost = data scanned. Name columns, use columnar formats and partitions, reuse results for repeated queries.
+s: Analysts అదే Athena dashboard query ని గంటకు పదుల సార్లు నడుపుతారు. అది wide Parquet table మీద SELECT * వాడుతుంది, కానీ dashboard మూడు columns మాత్రమే చూపిస్తుంది. Table రోజుకు ఒకసారి మారుతుంది. ఖర్చు పెరుగుతోంది.
+q: ఖర్చు ఎక్కువగా తగ్గించే రెండు actions ఏవి? (రెండు ఎంచుకోండి.)
+o: SELECT * బదులు అవసరమైన మూడు columns మాత్రమే select చేయండి || Parquet columnar; Athena పేరు చెప్పిన columns మాత్రమే చదువుతుంది, scan (bill) చాలా తగ్గుతుంది.
+o: Daily refresh కి సరిపోయే maximum age తో Athena query result reuse enable చేయండి || అవే queries మళ్లీ scan చేయకుండా store అయిన result ఇస్తాయి.
+o: Table ని CSV కి మార్చండి || CSV row-based, uncompressed, ప్రతి query అంతా చదువుతుంది.
+o: Workgroup concurrency limit పెంచండి || ఒకేసారి ఎక్కువ queries నడుస్తాయి; ప్రతిదీ అదే data scan చేస్తుంది.
+o: Table ని S3 Glacier Instant Retrieval కి మార్చండి || ప్రతి query కి retrieval charges జోడిస్తుంది.
+g: “SELECT * … మూడు columns మాత్రమే … గంటకు పదుల సార్లు … రోజుకు ఒకసారి మారుతుంది”.
+t: Athena ఖర్చు = scan చేసిన data. Columns పేర్లు చెప్పండి, columnar formats, partitions వాడండి, మళ్లీ వచ్చే queries కి results reuse చేయండి.
+
+@ id=d3-11 | task=3.2 | src=v | trap=namesounds | keys=partitioned by date, function on column, full scan
+S: A table is partitioned by event_date (string ‘YYYY-MM-DD’). A query filters with WHERE date_format(event_ts, '%Y-%m') = '2026-11', where event_ts is a regular timestamp column. It scans the whole table.
+Q: Why, and what fixes it?
++ The filter is on a non-partition column, so Athena can’t prune partitions; filter on the partition column instead, for example event_date BETWEEN '2026-11-01' AND '2026-11-30' || Pruning only happens when the predicate is on partition keys in a form the engine can evaluate against partition values.
+- Athena never prunes string partitions; convert event_date to integer || String partitions prune fine when filtered directly.
+- Run MSCK REPAIR TABLE first || Partitions are registered; the problem is the predicate.
+- Add more partitions by hour || More partitions don’t help a filter that doesn’t touch partition keys.
+G: “filters with … event_ts … a regular timestamp column”.
+T: Partition pruning needs a filter on the partition column itself.
+s: ఒక table event_date (string ‘YYYY-MM-DD’) తో partition అయింది. ఒక query WHERE date_format(event_ts, '%Y-%m') = '2026-11' తో filter చేస్తుంది, event_ts సాధారణ timestamp column. అది table మొత్తం scan చేస్తుంది.
+q: ఎందుకు, ఏది సరిచేస్తుంది?
+o: Filter non-partition column మీద ఉంది, Athena partitions prune చేయలేదు; partition column మీద filter చేయండి, ఉదా. event_date BETWEEN '2026-11-01' AND '2026-11-30' || Partition keys మీద, partition values కి వ్యతిరేకంగా engine evaluate చేయగల రూపంలో predicate ఉంటేనే pruning జరుగుతుంది.
+o: Athena string partitions ని ఎప్పుడూ prune చేయదు; event_date ని integer కి మార్చండి || నేరుగా filter చేస్తే string partitions బాగానే prune అవుతాయి.
+o: ముందు MSCK REPAIR TABLE నడపండి || Partitions register అయ్యాయి; సమస్య predicate.
+o: Hour వారీగా ఎక్కువ partitions జోడించండి || Partition keys ని తాకని filter కి ఎక్కువ partitions సాయపడవు.
+g: “event_ts … సాధారణ timestamp column తో filter”.
+t: Partition pruning కి partition column మీదే filter కావాలి.
+
+@ id=d3-12 | task=3.2 | src=v | trap=capacity | keys=dashboards slow, morning, warehouse queries, repeated
+S: Two hundred managers open the same Amazon Quick (QuickSight) dashboards between 8 and 9 a.m. Each visual runs a direct query against Redshift, which slows to a crawl that hour. The data is loaded once overnight.
+Q: What is the most efficient fix?
++ Import the dashboard datasets into SPICE and schedule a refresh after the overnight load || SPICE holds the data in Quick’s in-memory engine, so opening dashboards no longer queries Redshift at all.
+- Enable Redshift concurrency scaling for the morning peak || Pays for extra clusters to run the same queries repeatedly.
+- Resize Redshift to more nodes || Permanently pays for capacity used one hour a day.
+- Ask managers to open dashboards at different times || Not a technical solution, and it won’t hold.
+G: “same dashboards … loaded once overnight”.
+T: Dashboards on data that changes on a schedule: SPICE with scheduled refresh. Direct query only when freshness needs it.
+s: రెండు వందల managers ఉదయం 8 నుంచి 9 మధ్య అవే Amazon Quick (QuickSight) dashboards తెరుస్తారు. ప్రతి visual Redshift మీద direct query నడుపుతుంది, ఆ గంట Redshift చాలా నెమ్మది అవుతుంది. Data రాత్రి ఒకసారి load అవుతుంది.
+q: అతి సమర్థవంతమైన fix ఏది?
+o: Dashboard datasets ని SPICE లోకి import చేసి overnight load తర్వాత refresh schedule చేయండి || SPICE data ని Quick in-memory engine లో ఉంచుతుంది, dashboards తెరిచినప్పుడు Redshift query కాదు.
+o: Morning peak కోసం Redshift concurrency scaling enable చేయండి || అవే queries మళ్లీ మళ్లీ నడపడానికి అదనపు clusters కి చెల్లింపు.
+o: Redshift ని ఎక్కువ nodes కి resize చేయండి || రోజుకు ఒక గంట వాడే capacity కి శాశ్వతంగా చెల్లింపు.
+o: Managers ని వేర్వేరు సమయాల్లో dashboards తెరవమనండి || Technical పరిష్కారం కాదు, నిలవదు.
+g: “అవే dashboards … రాత్రి ఒకసారి load”.
+t: Schedule మీద మారే data పై dashboards: scheduled refresh తో SPICE. Freshness అవసరమైతేనే direct query.
+
+@ id=d3-13 | task=3.2 | src=v | trap=wronglayer | keys=Athena cost, CSV, scans everything, before reserving capacity
+S: An Athena table of raw CSV logs is queried by date range all day, and monthly Athena costs are high. A colleague proposes buying Athena provisioned capacity to control spend.
+Q: Which TWO changes should come first? (Choose two.)
++ Convert the data to a columnar format such as Parquet with Snappy compression || Queries read only the needed columns from compressed files, cutting bytes scanned by large factors.
++ Partition the data by date || Date-range queries read only matching partitions instead of every file.
+- Buy provisioned capacity immediately || Locks in cost for a workload that still scans far more data than needed.
+- Increase the query timeout || Doesn’t change how much data is read.
+- Move results to a different bucket || Result location has no effect on scan cost.
+G: “raw CSV … queried by date range”.
+T: Fix the data layout (format, compression, partitions) before buying capacity.
+s: Raw CSV logs ఉన్న ఒక Athena table రోజంతా date range తో query అవుతుంది, నెల Athena ఖర్చు ఎక్కువ. ఖర్చు నియంత్రించడానికి Athena provisioned capacity కొనమని ఒక colleague సూచిస్తున్నారు.
+q: ముందు ఏ రెండు మార్పులు చేయాలి? (రెండు ఎంచుకోండి.)
+o: Data ని Snappy compression తో Parquet లాంటి columnar format కి మార్చండి || Queries compressed files నుంచి అవసరమైన columns మాత్రమే చదువుతాయి, scan bytes చాలా రెట్లు తగ్గుతాయి.
+o: Data ని date తో partition చేయండి || Date-range queries ప్రతి file బదులు match అయ్యే partitions మాత్రమే చదువుతాయి.
+o: వెంటనే provisioned capacity కొనండి || అవసరానికి మించి scan చేసే workload కి ఖర్చు lock అవుతుంది.
+o: Query timeout పెంచండి || ఎంత data చదువుతారో మారదు.
+o: Results ని వేరే bucket కి మార్చండి || Result location scan ఖర్చు మీద ప్రభావం లేదు.
+g: “raw CSV … date range తో query”.
+t: Capacity కొనే ముందు data layout (format, compression, partitions) సరిచేయండి.
+
+@ id=d3-14 | task=3.2 | src=v | trap=detect | keys=stop runaway queries, per query limit, prevent
+S: A junior analyst accidentally ran an Athena query that scanned 40 TB. Management wants to make sure no single query in the analysts’ workgroup can scan more than 1 TB again.
+Q: What should the data engineer configure?
++ A per-query data usage control (bytes scanned cutoff) of 1 TB on the analysts’ Athena workgroup, with the workgroup settings enforced || Athena cancels any query that exceeds the limit, so the expensive scan can’t happen.
+- An AWS Budgets alert on Athena spend || Tells you after the money is spent.
+- A CloudWatch alarm on the workgroup’s data scanned metric || Alerts on the trend; the 40 TB query still runs.
+- A Service Control Policy denying athena:StartQueryExecution || Stops all queries, not just big ones.
+G: “make sure no single query … can scan more than 1 TB”.
+T: Prevent vs detect. Athena workgroup per-query limits prevent; budgets and alarms detect. Workgroup-wide limits alert or stop on totals over time.
+s: ఒక junior analyst పొరపాటున 40 TB scan చేసిన Athena query నడిపారు. Analysts workgroup లో ఏ ఒక్క query కూడా మళ్లీ 1 TB కంటే ఎక్కువ scan చేయకుండా చూడాలని management కోరుకుంటోంది.
+q: Data engineer ఏం configure చేయాలి?
+o: Analysts Athena workgroup మీద 1 TB per-query data usage control (bytes scanned cutoff), workgroup settings enforce చేసి || Limit దాటే ఏ query నైనా Athena cancel చేస్తుంది, ఖరీదైన scan జరగదు.
+o: Athena ఖర్చు మీద AWS Budgets alert || డబ్బు ఖర్చయ్యాక చెబుతుంది.
+o: Workgroup data scanned metric మీద CloudWatch alarm || Trend మీద alert; 40 TB query ఇంకా నడుస్తుంది.
+o: athena:StartQueryExecution ని deny చేసే Service Control Policy || పెద్దవి మాత్రమే కాదు, అన్ని queries ఆగుతాయి.
+g: “ఏ ఒక్క query కూడా … 1 TB కంటే ఎక్కువ scan చేయకుండా”.
+t: Prevent vs detect. Athena workgroup per-query limits నిరోధిస్తాయి; budgets, alarms గుర్తిస్తాయి. Workgroup-wide limits కాలంలో మొత్తం మీద alert లేదా stop చేస్తాయి.
+
+@ id=d3-15 | task=3.2 | src=n | trap=custom | keys=7-day moving average, per store, SQL
+S: An analyst needs, for each store and day, the average of daily sales over that day and the six days before it, in Athena or Redshift SQL.
+Q: Which SQL construct produces this directly?
++ AVG(daily_sales) OVER (PARTITION BY store_id ORDER BY sales_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) || A window function with a frame of the current row and the six before it computes a rolling seven-day average per store in one pass.
+- GROUP BY store_id with AVG(daily_sales) || Gives one average per store, not one per day.
+- A self-join of the table to itself seven times || Works in principle but is slow and hard to read.
+- PIVOT the days into columns and average them || Pivot reshapes rows into columns; it doesn’t create a moving window.
+G: “average … over that day and the six days before it”.
+T: Rolling calculations: window functions with PARTITION BY, ORDER BY and a ROWS frame. GROUP BY collapses rows; windows keep them.
+s: ఒక analyst కి ప్రతి store, ప్రతి రోజు కోసం ఆ రోజు, దానికి ముందటి ఆరు రోజుల daily sales సగటు Athena లేదా Redshift SQL లో కావాలి.
+q: ఏ SQL construct దీన్ని నేరుగా ఇస్తుంది?
+o: AVG(daily_sales) OVER (PARTITION BY store_id ORDER BY sales_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) || Current row, ముందటి ఆరు rows frame తో window function ఒకే pass లో store వారీగా rolling ఏడు రోజుల సగటు లెక్కిస్తుంది.
+o: AVG(daily_sales) తో GROUP BY store_id || Store కి ఒక సగటు ఇస్తుంది, రోజుకు ఒకటి కాదు.
+o: Table ని తనతో ఏడుసార్లు self-join చేయండి || సిద్ధాంతంలో పనిచేస్తుంది, కానీ నెమ్మది, చదవడం కష్టం.
+o: రోజులను columns గా PIVOT చేసి సగటు తీయండి || Pivot rows ని columns గా మారుస్తుంది; moving window సృష్టించదు.
+g: “ఆ రోజు, ముందటి ఆరు రోజుల … సగటు”.
+t: Rolling లెక్కలు: PARTITION BY, ORDER BY, ROWS frame తో window functions. GROUP BY rows ని కలిపేస్తుంది; windows ఉంచుతాయి.
+
+@ id=d3-16 | task=3.2 | src=n | trap=overkill | keys=Spark, notebook, interactive, no cluster
+S: A data scientist wants to explore lake data interactively with PySpark in a notebook for a few hours a week, without provisioning or managing any cluster.
+Q: Which option fits?
++ Amazon Athena for Apache Spark notebooks || Serverless Spark sessions that start in seconds, billed for what you use, with the Glue Data Catalog available.
+- A long-running EMR cluster with JupyterHub || A cluster to size, patch and pay for all week.
+- Athena SQL queries only || SQL works for many questions, but they specifically want PySpark.
+- An EC2 instance with Spark installed by hand || Infrastructure to manage, which they want to avoid.
+G: “interactively with PySpark … without provisioning or managing any cluster”.
+T: Serverless interactive Spark: Athena for Apache Spark (or Glue interactive sessions, EMR Serverless).
+s: ఒక data scientist వారానికి కొన్ని గంటలు notebook లో PySpark తో lake data ని interactive గా explore చేయాలనుకుంటున్నారు, ఏ cluster provision లేదా manage చేయకుండా.
+q: ఏ option సరిపోతుంది?
+o: Amazon Athena for Apache Spark notebooks || Seconds లో మొదలయ్యే serverless Spark sessions, వాడినదానికే bill, Glue Data Catalog అందుబాటులో.
+o: JupyterHub తో long-running EMR cluster || వారమంతా size, patch, చెల్లించాల్సిన cluster.
+o: Athena SQL queries మాత్రమే || చాలా ప్రశ్నలకు SQL సరిపోతుంది, కానీ వాళ్లకు ప్రత్యేకంగా PySpark కావాలి.
+o: Spark చేతితో install చేసిన EC2 instance || Manage చేయాల్సిన infrastructure, వాళ్లు తప్పించాలనుకున్నది.
+g: “PySpark తో interactive గా … cluster provision లేదా manage చేయకుండా”.
+t: Serverless interactive Spark: Athena for Apache Spark (లేదా Glue interactive sessions, EMR Serverless).
+
+@ id=d3-17 | task=3.2 | src=n | trap=mode | keys=spiky, unpredictable, nights idle, Redshift
+S: A new analytics team’s Redshift workload is unpredictable: heavy for a few hours on some days, idle on others and overnight. They want to avoid paying for idle capacity and don’t want to manage cluster sizing.
+Q: Which deployment option fits?
++ Amazon Redshift Serverless || It scales compute with demand and charges only while queries run, with no nodes to size.
+- A provisioned RA3 cluster sized for peak || Pays for peak capacity during idle days and nights.
+- A provisioned cluster with reserved nodes || Cheaper per hour, still billed around the clock.
+- Concurrency scaling on a small provisioned cluster || Helps with many concurrent queries, but the base cluster runs all the time.
+G: “unpredictable … idle … avoid paying for idle capacity … don’t want to manage cluster sizing”.
+T: Spiky or unknown Redshift workloads: Serverless. Steady, predictable, heavily used: provisioned (with reservations).
+s: ఒక కొత్త analytics team Redshift workload అంచనా వేయలేనిది: కొన్ని రోజులు కొన్ని గంటలు భారీగా, మరికొన్ని రోజులు, రాత్రులు idle. Idle capacity కి చెల్లించడం, cluster sizing manage చేయడం వాళ్లకు ఇష్టం లేదు.
+q: ఏ deployment option సరిపోతుంది?
+o: Amazon Redshift Serverless || Demand కి తగ్గట్టు compute scale అవుతుంది, queries నడిచేటప్పుడే charge, size చేయాల్సిన nodes లేవు.
+o: Peak కి size చేసిన provisioned RA3 cluster || Idle రోజులు, రాత్రులు peak capacity కి చెల్లింపు.
+o: Reserved nodes తో provisioned cluster || గంటకు చవక, ఇంకా రోజంతా bill.
+o: చిన్న provisioned cluster మీద concurrency scaling || చాలా concurrent queries కి సాయం, కానీ base cluster ఎప్పుడూ నడుస్తుంది.
+g: “అంచనా వేయలేనిది … idle … idle capacity కి చెల్లించడం ఇష్టం లేదు … sizing manage చేయడం వద్దు”.
+t: Spiky లేదా తెలియని Redshift workloads: Serverless. స్థిరమైన, అంచనా వేయగల, ఎక్కువ వాడకం: provisioned (reservations తో).
+
+@ id=d3-18 | task=3.2 | src=n | trap=automate | keys=analysts, cleaned subset, without copying, hide raw columns
+S: Analysts should query only cleaned, renamed columns and only active customers from a raw Athena table that also contains internal fields. The team doesn’t want to maintain a second copy of the data.
+Q: What is the simplest approach?
++ Create a SQL view that selects, renames and filters the needed columns and rows, and give analysts access to the view || A view presents a clean, filtered shape over the same data with no copy to keep in sync.
+- A nightly CTAS that writes a cleaned copy || The second copy they don’t want, and stale between runs.
+- Delete the internal fields from the raw table || Other users and pipelines still need them.
+- Give analysts the raw table and a document explaining which columns to ignore || Doesn’t control what they see or query.
+G: “only cleaned, renamed columns … doesn’t want to maintain a second copy”.
+T: Shape data for consumers without copying: views (materialized views when the work is heavy and repeated).
+s: Internal fields కూడా ఉన్న raw Athena table నుంచి clean, rename చేసిన columns, active customers మాత్రమే analysts query చేయాలి. Data రెండో copy maintain చేయడం team కి ఇష్టం లేదు.
+q: అతి సులభమైన approach ఏది?
+o: అవసరమైన columns, rows ని select, rename, filter చేసే SQL view create చేసి analysts కి view access ఇవ్వండి || Sync లో ఉంచాల్సిన copy లేకుండా అదే data మీద clean, filtered రూపం view చూపిస్తుంది.
+o: Clean copy రాసే nightly CTAS || వాళ్లు వద్దన్న రెండో copy, runs మధ్య పాతది.
+o: Raw table నుంచి internal fields delete చేయండి || ఇతర users, pipelines కి అవి ఇంకా అవసరం.
+o: Analysts కి raw table, ఏ columns పట్టించుకోవద్దో document ఇవ్వండి || వాళ్లు ఏం చూస్తారో, query చేస్తారో నియంత్రించదు.
+g: “clean, rename చేసిన columns మాత్రమే … రెండో copy maintain చేయడం ఇష్టం లేదు”.
+t: Copy లేకుండా consumers కోసం data రూపం: views (పని భారీగా, మళ్లీ మళ్లీ అయితే materialized views).

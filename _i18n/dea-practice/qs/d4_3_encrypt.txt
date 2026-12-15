@@ -1,0 +1,89 @@
+@ id=d4-20 | task=4.3 | src=v | trap=removectl | keys=partner account, AccessDenied, KMS, encrypted bucket
+S: A partner account’s role has been given s3:GetObject on a bucket by bucket policy, but reads fail with AccessDenied. Objects are encrypted with SSE-KMS using a customer managed key in the data owner’s account.
+Q: What must the data owner add?
++ A statement in the KMS key policy allowing the partner role kms:Decrypt (and kms:DescribeKey), with the partner granting the same in its IAM policy || Cross-account reads of SSE-KMS objects need permission on the key as well as the bucket; key policies are the gate for other accounts.
+- Switch the bucket to SSE-S3 || Removes the customer managed key and its control, which the owner chose on purpose.
+- Make the bucket public || Exposes the data, and KMS would still block decryption.
+- Add the partner to the bucket’s ACL || The bucket already allows reads; the block is on the key.
+G: “s3:GetObject … granted … SSE-KMS using a customer managed key”.
+T: Cross-account SSE-KMS: bucket policy + key policy + caller’s IAM policy. Miss one and it’s AccessDenied.
+s: ఒక partner account role కి bucket policy ద్వారా ఒక bucket మీద s3:GetObject ఇచ్చారు, కానీ reads AccessDenied తో fail అవుతున్నాయి. Objects data owner account లోని customer managed key తో SSE-KMS encrypt అయ్యాయి.
+q: Data owner ఏం జోడించాలి?
+o: KMS key policy లో partner role కి kms:Decrypt (kms:DescribeKey) అనుమతించే statement, partner తన IAM policy లో అదే ఇవ్వాలి || SSE-KMS objects cross-account reads కి bucket తో పాటు key మీద కూడా permission కావాలి; ఇతర accounts కి key policies నే gate.
+o: Bucket ని SSE-S3 కి మార్చండి || Owner ఉద్దేశపూర్వకంగా ఎంచుకున్న customer managed key, దాని control పోతాయి.
+o: Bucket ని public చేయండి || Data బయటపడుతుంది, KMS ఇంకా decryption ని ఆపుతుంది.
+o: Partner ని bucket ACL లో చేర్చండి || Bucket ఇప్పటికే reads అనుమతిస్తోంది; block key మీద.
+g: “s3:GetObject … ఇచ్చారు … customer managed key తో SSE-KMS”.
+t: Cross-account SSE-KMS: bucket policy + key policy + caller IAM policy. ఒకటి తప్పినా AccessDenied.
+
+@ id=d4-21 | task=4.3 | src=v | trap=removectl | keys=KMS throttling, request costs, many objects, keep KMS
+S: A bucket receives millions of small objects a day encrypted with SSE-KMS. KMS request costs are high and some writes are throttled by the KMS request quota. Compliance requires keeping the customer managed key.
+Q: What should the data engineer do?
++ Enable S3 Bucket Keys on the bucket || S3 uses a bucket-level key derived from the KMS key for a period, cutting KMS requests (and cost) by up to 99% while keeping the same customer managed key.
+- Switch to SSE-S3 || Drops the customer managed key that compliance requires.
+- Request a KMS quota increase || Helps throttling but keeps paying per request for millions of calls.
+- Encrypt objects client-side with a hard-coded key || Weakens key management and audit.
+G: “KMS request costs are high … must keep the customer managed key”.
+T: Lots of SSE-KMS objects: S3 Bucket Keys. Same key, far fewer KMS calls.
+s: ఒక bucket కి రోజుకు millions చిన్న objects SSE-KMS తో encrypt అయి వస్తాయి. KMS request ఖర్చు ఎక్కువ, కొన్ని writes KMS request quota వల్ల throttle అవుతున్నాయి. Customer managed key ఉంచాలని compliance కోరుతోంది.
+q: Data engineer ఏం చేయాలి?
+o: Bucket మీద S3 Bucket Keys enable చేయండి || KMS key నుంచి తయారైన bucket-level key ని S3 కొంతకాలం వాడుతుంది, అదే customer managed key ఉంచుతూ KMS requests (ఖర్చు) 99% వరకు తగ్గుతాయి.
+o: SSE-S3 కి మారండి || Compliance కోరే customer managed key పోతుంది.
+o: KMS quota increase అడగండి || Throttling కి సాయం, కానీ millions calls కి request వారీగా చెల్లిస్తూనే ఉంటారు.
+o: Hard-coded key తో objects ని client-side encrypt చేయండి || Key management, audit బలహీనమవుతాయి.
+g: “KMS request ఖర్చు ఎక్కువ … customer managed key ఉంచాలి”.
+t: చాలా SSE-KMS objects: S3 Bucket Keys. అదే key, చాలా తక్కువ KMS calls.
+
+@ id=d4-22 | task=4.3 | src=v | trap=moveaway | keys=Redshift, region managers see own rows, mask card numbers
+S: In Redshift, regional managers must see only sales rows for their own region, and only the finance team may see full card numbers; everyone else sees them masked except the last four digits. The data must stay in Redshift.
+Q: What should the data engineer use?
++ Redshift row-level security policies attached to roles for the regional filter, and dynamic data masking policies on the card number column || Both are enforced by Redshift at query time on the same tables, by role.
+- Unload the data to S3 and use Lake Formation || Moves data away from Redshift to get controls Redshift already has.
+- Create a view per region and a masked copy of the table || Many objects to maintain, and the base table still needs locking down.
+- Encrypt the card column with a KMS key || Encryption at rest doesn’t change what an authorised query returns.
+G: “only sales rows for their own region … masked except the last four digits … must stay in Redshift”.
+T: Redshift fine-grained controls: RLS for rows, dynamic data masking for values, column-level grants for columns.
+s: Redshift లో regional managers తమ region sales rows మాత్రమే చూడాలి, finance team మాత్రమే full card numbers చూడాలి; మిగతావాళ్లు చివరి నాలుగు అంకెలు తప్ప masked గా చూడాలి. Data Redshift లోనే ఉండాలి.
+q: Data engineer ఏం వాడాలి?
+o: Regional filter కి roles కి attach చేసిన Redshift row-level security policies, card number column మీద dynamic data masking policies || రెండూ అదే tables మీద role ప్రకారం query సమయంలో Redshift enforce చేస్తుంది.
+o: Data ని S3 కి unload చేసి Lake Formation వాడండి || Redshift లో ఇప్పటికే ఉన్న controls కోసం data ని దూరంగా మారుస్తుంది.
+o: ప్రతి region కి view, table masked copy create చేయండి || Maintain చేయాల్సిన చాలా objects, base table ఇంకా lock చేయాలి.
+o: Card column ని KMS key తో encrypt చేయండి || At rest encryption authorised query ఏం return చేస్తుందో మార్చదు.
+g: “తమ region sales rows మాత్రమే … చివరి నాలుగు అంకెలు తప్ప masked … Redshift లోనే ఉండాలి”.
+t: Redshift సూక్ష్మ controls: rows కి RLS, values కి dynamic data masking, columns కి column-level grants.
+
+@ id=d4-23 | task=4.3 | src=n | trap=detect | keys=refuse unencrypted connections, HTTPS only, bucket
+S: Security requires that every request to a sensitive S3 bucket uses TLS. A scan found some legacy tools still using plain HTTP endpoints.
+Q: What enforces encryption in transit for this bucket?
++ A bucket policy statement that denies all s3:* actions when aws:SecureTransport is false || S3 rejects any request that doesn’t arrive over HTTPS, whatever the caller’s permissions.
+- Enable default encryption with SSE-KMS || Protects data at rest, not the connection.
+- A CloudTrail trail to log HTTP requests || Records the problem after it happens.
+- S3 Block Public Access || Prevents public access; it doesn’t require TLS.
+G: “every request … uses TLS”.
+T: In transit: deny aws:SecureTransport=false. At rest: SSE-S3, SSE-KMS (or DSSE-KMS). They are separate controls.
+s: Sensitive S3 bucket కి ప్రతి request TLS వాడాలని security కోరుతోంది. కొన్ని legacy tools ఇంకా plain HTTP endpoints వాడుతున్నాయని scan చూపించింది.
+q: ఈ bucket కి in transit encryption ని ఏది enforce చేస్తుంది?
+o: aws:SecureTransport false అయినప్పుడు అన్ని s3:* actions ని deny చేసే bucket policy statement || Caller permissions ఏవైనా HTTPS మీద రాని ఏ request నైనా S3 reject చేస్తుంది.
+o: SSE-KMS తో default encryption enable చేయండి || At rest data ని కాపాడుతుంది, connection ని కాదు.
+o: HTTP requests log చేయడానికి CloudTrail trail || సమస్య జరిగాక record చేస్తుంది.
+o: S3 Block Public Access || Public access ఆపుతుంది; TLS తప్పనిసరి చేయదు.
+g: “ప్రతి request … TLS వాడాలి”.
+t: In transit: aws:SecureTransport=false deny. At rest: SSE-S3, SSE-KMS (లేదా DSSE-KMS). ఇవి వేర్వేరు controls.
+
+@ id=d4-24 | task=4.3 | src=n | trap=lossy | keys=analysts join on customer, can't see email, consistent
+S: Analysts need to count and join customers across three datasets by email address, but must never see real email addresses. The same email must always map to the same value so joins still work.
+Q: Which technique fits?
++ Replace emails with a keyed hash (for example HMAC-SHA-256 with a secret salt kept in Secrets Manager) during ingestion, applied the same way in all three pipelines || Deterministic pseudonymisation preserves joins and counts; the secret key prevents simple dictionary reversal.
+- Mask emails as ***@domain.com || Different customers at the same domain collapse together, so joins and counts break.
+- Random UUID per row || Different value each time, so the same customer can’t be joined.
+- Drop the email column entirely || Removes the join key they need.
+G: “must never see real email addresses … the same email must always map to the same value”.
+T: Anonymise but keep joins: deterministic keyed hashing or tokenisation. Masking for display; dropping when the field isn’t needed.
+s: Analysts మూడు datasets అంతటా email address ద్వారా customers ని లెక్కించాలి, join చేయాలి, కానీ నిజమైన email addresses ఎప్పుడూ చూడకూడదు. Joins పనిచేయడానికి అదే email ఎప్పుడూ అదే value కి map కావాలి.
+q: ఏ technique సరిపోతుంది?
+o: Ingestion సమయంలో emails ని keyed hash తో (ఉదా. Secrets Manager లో ఉంచిన secret salt తో HMAC-SHA-256) మార్చండి, మూడు pipelines లోనూ ఒకే విధంగా || Deterministic pseudonymisation joins, counts ఉంచుతుంది; secret key సాధారణ dictionary reversal ని ఆపుతుంది.
+o: Emails ని ***@domain.com గా mask చేయండి || ఒకే domain లోని వేర్వేరు customers ఒకటిగా కలిసిపోతారు, joins, counts విరుగుతాయి.
+o: ప్రతి row కి random UUID || ప్రతిసారి వేరే value, అదే customer ని join చేయలేరు.
+o: Email column పూర్తిగా తీసేయండి || వాళ్లకు కావాల్సిన join key పోతుంది.
+g: “నిజమైన email addresses ఎప్పుడూ చూడకూడదు … అదే email ఎప్పుడూ అదే value”.
+t: Anonymise చేసి joins ఉంచాలంటే: deterministic keyed hashing లేదా tokenisation. Display కి masking; field అవసరం లేకపోతే drop.

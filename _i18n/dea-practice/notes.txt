@@ -1,0 +1,201 @@
+# 1.1
+- **Kinesis Data Streams**: you manage shards (1 MB/s or 1,000 records/s in per shard), replay up to 365 days, many consumers. On-demand mode removes shard sizing.
+~ **Kinesis Data Streams**: shards మీరే manage (shard కి 1 MB/s లేదా 1,000 records/s in), 365 రోజుల వరకు replay, చాలా consumers. On-demand mode shard sizing తీసేస్తుంది.
+- **Amazon Data Firehose**: no shards, buffers by size or time, delivers to S3, Redshift, OpenSearch, Splunk, Iceberg tables; can convert to Parquet. Near real time, no replay.
+~ **Amazon Data Firehose**: shards లేవు, size లేదా time ప్రకారం buffer, S3, Redshift, OpenSearch, Splunk, Iceberg tables కి deliver; Parquet కి మార్చగలదు. Near real time, replay లేదు.
+- **MSK** when the team already uses Kafka APIs or needs Kafka features; **Managed Service for Apache Flink** for windows, joins and stateful streaming (Kinesis Data Analytics for SQL is retired).
+~ Team ఇప్పటికే Kafka APIs వాడితే లేదా Kafka features కావాలంటే **MSK**; windows, joins, stateful streaming కి **Managed Service for Apache Flink** (Kinesis Data Analytics for SQL retire అయింది).
+- **Hot shard**: one partition key gets most traffic. Fix with a higher-cardinality key, not more shards.
+~ **Hot shard**: ఒక partition key కి ఎక్కువ traffic. ఎక్కువ shards కాదు, ఎక్కువ cardinality ఉన్న key తో సరిచేయండి.
+- **DMS**: full load + CDC for database moves; Schema Conversion for different engines. **DataSync** for NFS, SMB, HDFS to S3 (Snowball Edge is closed to new customers). **Transfer Family** for partners using SFTP. **AppFlow** for SaaS such as Salesforce.
+~ **DMS**: database moves కి full load + CDC; వేరే engines కి Schema Conversion. NFS, SMB, HDFS నుంచి S3 కి **DataSync** (Snowball Edge కొత్త customers కి మూసేశారు). SFTP వాడే partners కి **Transfer Family**. Salesforce లాంటి SaaS కి **AppFlow**.
+- **Event triggers**: S3 → EventBridge rule → Glue/Step Functions/Lambda. **Schedules**: EventBridge Scheduler (time zones), Glue triggers, MWAA.
+~ **Event triggers**: S3 → EventBridge rule → Glue/Step Functions/Lambda. **Schedules**: EventBridge Scheduler (time zones), Glue triggers, MWAA.
+- **Lambda + Kinesis**: bisect batch on error and an on-failure destination stop one bad record from blocking a shard. **Rate-limited API**: SQS + Lambda maximum concurrency.
+~ **Lambda + Kinesis**: error పై batch bisect, on-failure destination ఒక చెడ్డ record shard ని ఆపకుండా చేస్తాయి. **Rate-limited API**: SQS + Lambda maximum concurrency.
+- **Fixed IP for an allowlist**: NAT gateway with an Elastic IP in front of private-subnet jobs. **Change data from DynamoDB**: DynamoDB Streams.
+~ **Allowlist కి fixed IP**: private-subnet jobs ముందు Elastic IP తో NAT gateway. **DynamoDB మార్పుల data**: DynamoDB Streams.
+
+# 1.2
+- **Glue** (serverless Spark) for most ETL; **Flex** execution for non-urgent jobs at lower cost; **job bookmarks** to process only new data. Glue for Ray has reached end of support.
+~ చాలా ETL కి **Glue** (serverless Spark); అత్యవసరం కాని jobs కి తక్కువ ఖర్చుతో **Flex** execution; కొత్త data మాత్రమే process చేయడానికి **job bookmarks**. Glue for Ray end of support అయింది.
+- **EMR** when you need cluster control, open-source tools or very large jobs: transient clusters + EMRFS on S3, Spot for task nodes. **EMR on EKS** when the company already runs Kubernetes; **EMR Serverless** when it doesn't want clusters.
+~ Cluster control, open-source tools లేదా చాలా పెద్ద jobs కావాలంటే **EMR**: transient clusters + S3 మీద EMRFS, task nodes కి Spot. Company ఇప్పటికే Kubernetes నడిపితే **EMR on EKS**; clusters వద్దంటే **EMR Serverless**.
+- **Lambda** for small files and short work (15 minutes, 10 GB memory). **AWS Batch** for container jobs that run longer.
+~ చిన్న files, తక్కువ పని కి **Lambda** (15 నిమిషాలు, 10 GB memory). ఎక్కువసేపు నడిచే container jobs కి **AWS Batch**.
+- **Small files** slow everything: compact into 128 MB–1 GB Parquet files, use groupFiles in Glue.
+~ **చిన్న files** అన్నింటినీ నెమ్మదిస్తాయి: 128 MB–1 GB Parquet files గా compact చేయండి, Glue లో groupFiles వాడండి.
+- **Schema drift**: DynamicFrame resolveChoice for mixed types. **JDBC from Glue**: the connection's security group needs a self-referencing inbound rule.
+~ **Schema drift**: mixed types కి DynamicFrame resolveChoice. **Glue నుంచి JDBC**: connection security group కి self-referencing inbound rule కావాలి.
+- **Query data where it lives**: Athena federated query, Redshift federated query, Redshift Spectrum. **Gen AI over many records**: Bedrock batch inference.
+~ **Data ఉన్నచోటే query**: Athena federated query, Redshift federated query, Redshift Spectrum. **చాలా records మీద Gen AI**: Bedrock batch inference.
+- **Serve data to partners**: API Gateway with usage plans and API keys for throttling and quotas.
+~ **Partners కి data serve**: throttling, quotas కోసం usage plans, API keys తో API Gateway.
+
+# 1.3
+- **Step Functions**: use .sync integrations so the workflow waits for Glue, EMR or Batch to finish. Retry with backoff for transient errors, Catch to route failures (for example to SNS).
+~ **Step Functions**: Glue, EMR లేదా Batch పూర్తయ్యేవరకు workflow వేచి ఉండేలా .sync integrations. Transient errors కి backoff తో Retry, failures ని (ఉదా. SNS కి) పంపడానికి Catch.
+- **Distributed Map** fans out over millions of S3 objects in parallel.
+~ **Distributed Map** millions S3 objects మీద parallel గా fan out చేస్తుంది.
+- **MWAA** (managed Airflow) when the team already writes Airflow DAGs or needs many cross-system dependencies. Extra Python packages go in requirements.txt.
+~ Team ఇప్పటికే Airflow DAGs రాస్తే లేదా చాలా cross-system dependencies కావాలంటే **MWAA** (managed Airflow). Extra Python packages requirements.txt లో.
+- **Glue workflows** chain crawlers and Glue jobs when everything is in Glue.
+~ అంతా Glue లోనే ఉంటే crawlers, Glue jobs ని **Glue workflows** chain చేస్తాయి.
+- **Start when files are complete**: trigger on a _SUCCESS marker object with an EventBridge rule, not on every file.
+~ **Files పూర్తయినప్పుడు start**: ప్రతి file మీద కాదు, _SUCCESS marker object మీద EventBridge rule తో trigger.
+- **Notify many targets**: SNS fan-out to email, SQS and Lambda.
+~ **చాలా targets కి notify**: email, SQS, Lambda కి SNS fan-out.
+
+# 1.4
+- **Lambda memory** also sets CPU: raise it for CPU-bound work. **Reserved concurrency** caps a function; **RDS Proxy** pools database connections.
+~ **Lambda memory** CPU ని కూడా నిర్ణయిస్తుంది: CPU-bound పనికి పెంచండి. **Reserved concurrency** function ని పరిమితం చేస్తుంది; **RDS Proxy** database connections pool చేస్తుంది.
+- **Redshift Python UDFs** reach end of support after June 30, 2026: move logic to SQL UDFs or Lambda UDFs.
+~ **Redshift Python UDFs** June 30, 2026 తర్వాత end of support: logic ని SQL UDFs లేదా Lambda UDFs కి మార్చండి.
+- **Infrastructure as code**: AWS SAM for serverless apps, AWS CDK in a programming language, CloudFormation underneath. Deploy with CodePipeline/CodeBuild and Git.
+~ **Infrastructure as code**: serverless apps కి AWS SAM, programming language లో AWS CDK, కింద CloudFormation. CodePipeline/CodeBuild, Git తో deploy.
+- **Shared files for Lambda** beyond /tmp: mount EFS.
+~ /tmp కంటే ఎక్కువ **Lambda కి shared files**: EFS mount చేయండి.
+- **Algorithms you should recognise**: topological sort for task dependencies, hash partitioning, binary search on sorted data.
+~ **గుర్తించాల్సిన algorithms**: task dependencies కి topological sort, hash partitioning, sorted data మీద binary search.
+
+# 2.1
+- **Pick the store by access pattern**: DynamoDB (key lookups at scale), RDS/Aurora (relational OLTP), Redshift (analytics), S3 + Athena (data lake), OpenSearch (search, logs).
+~ **Access pattern ప్రకారం store**: DynamoDB (పెద్ద స్థాయి key lookups), RDS/Aurora (relational OLTP), Redshift (analytics), S3 + Athena (data lake), OpenSearch (search, logs).
+- **Special purpose**: DocumentDB (JSON documents, MongoDB API), MemoryDB (durable Redis-compatible in-memory), Neptune (graph), Keyspaces (Cassandra), Timestream (time series).
+~ **ప్రత్యేక అవసరాలు**: DocumentDB (JSON documents, MongoDB API), MemoryDB (durable Redis-compatible in-memory), Neptune (graph), Keyspaces (Cassandra), Timestream (time series).
+- **Redshift design**: DISTKEY on the big join column (or ALL for small dimensions), SORTKEY on the common filter, materialized views with auto refresh, UNLOAD old data to S3 and query with Spectrum.
+~ **Redshift design**: పెద్ద join column మీద DISTKEY (చిన్న dimensions కి ALL), సాధారణ filter మీద SORTKEY, auto refresh తో materialized views, పాత data ని S3 కి UNLOAD చేసి Spectrum తో query.
+- **Open table formats**: Apache Iceberg gives ACID, row-level DELETE (GDPR), schema evolution and time travel; S3 Tables manages Iceberg tables with automatic compaction.
+~ **Open table formats**: Apache Iceberg ACID, row-level DELETE (GDPR), schema evolution, time travel ఇస్తుంది; S3 Tables automatic compaction తో Iceberg tables manage చేస్తుంది.
+- **Vectors**: HNSW is faster with more memory; IVF uses less memory with lower recall. Aurora PostgreSQL pgvector, OpenSearch, S3 Vectors are vector stores.
+~ **Vectors**: HNSW ఎక్కువ memory తో వేగంగా; IVF తక్కువ memory, తక్కువ recall. Aurora PostgreSQL pgvector, OpenSearch, S3 Vectors vector stores.
+- **DynamoDB**: GSI for a new query pattern on another attribute; high-cardinality partition key; TTL to expire items free.
+~ **DynamoDB**: వేరే attribute మీద కొత్త query pattern కి GSI; ఎక్కువ cardinality partition key; items ని ఉచితంగా expire చేయడానికి TTL.
+- **Locks in Redshift**: find them in STV_LOCKS, end a blocking session with PG_TERMINATE_BACKEND.
+~ **Redshift లో locks**: STV_LOCKS లో కనుగొనండి, block చేస్తున్న session ని PG_TERMINATE_BACKEND తో ముగించండి.
+
+# 2.2
+- **Glue Data Catalog** is the shared Hive-compatible catalog for Athena, EMR, Redshift Spectrum and Glue.
+~ **Glue Data Catalog** Athena, EMR, Redshift Spectrum, Glue కి shared Hive-compatible catalog.
+- **Crawlers** infer schema; a custom classifier handles unusual formats; one table per path needs a consistent schema (use "create a single schema" grouping).
+~ **Crawlers** schema ఊహిస్తాయి; అసాధారణ formats కి custom classifier; path కి ఒక table కావాలంటే consistent schema ("single schema" grouping వాడండి).
+- **Keep the catalog current from ETL**: enableUpdateCatalog with partition keys in the Glue job, no extra crawler run.
+~ **ETL నుంచే catalog తాజాగా**: Glue job లో partition keys తో enableUpdateCatalog, extra crawler run అవసరం లేదు.
+- **Many partitions**: partition indexes speed lookups; partition projection computes partitions from the query and skips catalog calls.
+~ **చాలా partitions**: partition indexes lookups వేగవంతం చేస్తాయి; partition projection query నుంచి partitions లెక్కించి catalog calls తప్పిస్తుంది.
+- **Business catalog**: Amazon SageMaker Catalog (built on DataZone) for glossaries, metadata forms, publishing and subscription.
+~ **Business catalog**: glossaries, metadata forms, publishing, subscription కి Amazon SageMaker Catalog (DataZone మీద build).
+
+# 2.3
+- **S3 storage classes**: Standard-IA and One Zone-IA have a 128 KB minimum billed size and 30-day minimum; Glacier Instant/Flexible/Deep Archive for colder data; Intelligent-Tiering when access is unknown.
+~ **S3 storage classes**: Standard-IA, One Zone-IA కి 128 KB minimum billed size, 30 రోజుల minimum; చల్లని data కి Glacier Instant/Flexible/Deep Archive; access తెలియకపోతే Intelligent-Tiering.
+- **Lifecycle rules**: transition and expire by age, expire noncurrent versions, abort incomplete multipart uploads.
+~ **Lifecycle rules**: వయసు ప్రకారం transition, expire; noncurrent versions expire; అసంపూర్ణ multipart uploads abort.
+- **Object Lock** compliance mode: nobody, not even root, can delete before retention ends. Governance mode can be overridden with permission.
+~ **Object Lock** compliance mode: retention ముగిసేముందు root తో సహా ఎవరూ delete చేయలేరు. Governance mode permission తో override చేయవచ్చు.
+- **Replication**: CRR for another Region, with Replication Time Control for a 15-minute target. DynamoDB TTL and Redshift UNLOAD for lifecycle of database data.
+~ **Replication**: వేరే Region కి CRR, 15 నిమిషాల target కి Replication Time Control. Database data lifecycle కి DynamoDB TTL, Redshift UNLOAD.
+- **Redshift COPY**: split input into files that are a multiple of the slice count, compressed, roughly equal size.
+~ **Redshift COPY**: input ని slices సంఖ్యకు గుణకంగా, compress చేసిన, దాదాపు సమాన size files గా విడగొట్టండి.
+
+# 2.4
+- **Schema evolution**: Iceberg renames and adds columns as metadata changes; Glue Schema Registry checks compatibility for streams.
+~ **Schema evolution**: Iceberg metadata మార్పులుగా columns rename, add చేస్తుంది; streams కి Glue Schema Registry compatibility check చేస్తుంది.
+- **Redshift constraints are informational**: primary keys aren't enforced, so de-duplicate with MERGE or staging tables.
+~ **Redshift constraints informational**: primary keys enforce కావు, కాబట్టి MERGE లేదా staging tables తో duplicates తీసేయండి.
+- **SCD Type 2** keeps history with effective dates and a current flag; Type 1 overwrites.
+~ **SCD Type 2** effective dates, current flag తో history ఉంచుతుంది; Type 1 overwrite చేస్తుంది.
+- **Lineage**: SageMaker Catalog lineage (OpenLineage) shows where data came from. **Moving engines**: DMS Schema Conversion.
+~ **Lineage**: data ఎక్కడి నుంచి వచ్చిందో SageMaker Catalog lineage (OpenLineage) చూపిస్తుంది. **Engines మార్పు**: DMS Schema Conversion.
+- **Gen AI with your data**: Bedrock Knowledge Bases handle chunking, embeddings and the vector store for RAG.
+~ **మీ data తో Gen AI**: RAG కోసం chunking, embeddings, vector store ని Bedrock Knowledge Bases చూసుకుంటాయి.
+
+# 3.1
+- **No-code cleaning for analysts**: Glue DataBrew recipes. **Ad hoc SQL on S3**: Athena.
+~ **Analysts కి no-code cleaning**: Glue DataBrew recipes. **S3 మీద ad hoc SQL**: Athena.
+- **Redshift from Lambda or apps without drivers**: Redshift Data API (asynchronous, IAM auth).
+~ **Drivers లేకుండా Lambda లేదా apps నుంచి Redshift**: Redshift Data API (asynchronous, IAM auth).
+- **AWS SDK habits**: paginators for list calls, retries with backoff, never write output to the prefix that triggers the same Lambda (recursion).
+~ **AWS SDK అలవాట్లు**: list calls కి paginators, backoff తో retries, అదే Lambda ని trigger చేసే prefix కి output రాయకండి (recursion).
+- **Schedules in local time**: EventBridge Scheduler with a time zone handles daylight saving.
+~ **Local time లో schedules**: time zone తో EventBridge Scheduler daylight saving చూసుకుంటుంది.
+
+# 3.2
+- **Athena cost and speed**: columnar formats (Parquet/ORC), compression, partitions that match filters, select only needed columns, query result reuse.
+~ **Athena ఖర్చు, వేగం**: columnar formats (Parquet/ORC), compression, filters కి సరిపోయే partitions, కావాల్సిన columns మాత్రమే, query result reuse.
+- **Workgroups** separate teams, cap bytes scanned per query and send results to set locations.
+~ **Workgroups** teams ని వేరు చేస్తాయి, query కి bytes scanned పరిమితం చేస్తాయి, results నిర్ణీత locations కి పంపుతాయి.
+- **Amazon Quick** (formerly QuickSight) dashboards; import into SPICE for fast, repeated dashboard loads.
+~ **Amazon Quick** (గతంలో QuickSight) dashboards; వేగంగా, మళ్లీ మళ్లీ load కావడానికి SPICE లోకి import.
+- **SQL patterns**: window functions (rolling averages, ranking), views to reuse logic, CTEs.
+~ **SQL patterns**: window functions (rolling averages, ranking), logic reuse కి views, CTEs.
+- **Redshift Serverless** for spiky or unpredictable analytics; **Athena Spark notebooks** for interactive Python on the lake.
+~ అనూహ్య analytics కి **Redshift Serverless**; lake మీద interactive Python కి **Athena Spark notebooks**.
+
+# 3.3
+- **CloudWatch alarms** on metrics, including an alarm that fires when an expected success metric is missing (treat missing data as breaching).
+~ Metrics మీద **CloudWatch alarms**, ఆశించిన success metric రాకపోతే fire అయ్యే alarm తో సహా (missing data ని breaching గా treat).
+- **Metric filters** turn log lines into metrics; **Logs Insights** queries logs fast.
+~ **Metric filters** log lines ని metrics గా మారుస్తాయి; **Logs Insights** logs ని వేగంగా query చేస్తుంది.
+- **EMR troubleshooting**: logs to S3, persistent Spark History Server after the cluster ends.
+~ **EMR troubleshooting**: S3 కి logs, cluster ముగిశాక persistent Spark History Server.
+- **Redshift slow at peak**: WLM queues and concurrency scaling. **Who changed a job**: CloudTrail.
+~ **Peak సమయంలో Redshift నెమ్మది**: WLM queues, concurrency scaling. **Job ని ఎవరు మార్చారు**: CloudTrail.
+
+# 3.4
+- **Glue Data Quality** (DQDL rules): completeness, uniqueness, referential integrity, custom SQL; fail or stop the job on failure; anomaly detection learns normal ranges.
+~ **Glue Data Quality** (DQDL rules): completeness, uniqueness, referential integrity, custom SQL; fail అయితే job ఆపండి; anomaly detection సాధారణ ranges నేర్చుకుంటుంది.
+- **DataBrew data quality rulesets** for analyst-owned checks without code.
+~ Code లేకుండా analysts చేసే checks కి **DataBrew data quality rulesets**.
+- **Data skew** in Spark: salt the hot key, enable adaptive query execution.
+~ Spark లో **data skew**: hot key ని salt చేయండి, adaptive query execution enable చేయండి.
+- **Sampling**: stratified sampling keeps small groups represented.
+~ **Sampling**: stratified sampling చిన్న groups ని కూడా ప్రతినిధ్యం చేస్తుంది.
+
+# 4.1
+- **Security groups**: reference another security group by ID instead of IP ranges; Glue JDBC needs a self-referencing rule.
+~ **Security groups**: IP ranges బదులు మరో security group ని ID తో reference చేయండి; Glue JDBC కి self-referencing rule కావాలి.
+- **VPC endpoints**: gateway for S3 and DynamoDB (free, with endpoint policies); interface (PrivateLink) for other services.
+~ **VPC endpoints**: S3, DynamoDB కి gateway (ఉచితం, endpoint policies తో); ఇతర services కి interface (PrivateLink).
+- **People**: IAM Identity Center with the corporate directory and permission sets. **Workloads**: IAM roles, never long-lived keys.
+~ **మనుషులు**: corporate directory, permission sets తో IAM Identity Center. **Workloads**: IAM roles, long-lived keys ఎప్పుడూ వద్దు.
+- **Credentials**: Secrets Manager when rotation is needed; Parameter Store for configuration.
+~ **Credentials**: rotation కావాలంటే Secrets Manager; configuration కి Parameter Store.
+- **S3 Access Points** give each consumer its own policy. **SageMaker Unified Studio**: domains, domain units and projects organise people and access.
+~ **S3 Access Points** ప్రతి consumer కి సొంత policy ఇస్తాయి. **SageMaker Unified Studio**: domains, domain units, projects మనుషులు, access ని organise చేస్తాయి.
+
+# 4.2
+- **Least privilege**: specific actions, resource ARNs and conditions; avoid "FullAccess" managed policies for jobs.
+~ **Least privilege**: నిర్దిష్ట actions, resource ARNs, conditions; jobs కి "FullAccess" managed policies వద్దు.
+- **Lake Formation**: column, row and cell permissions for Athena, Redshift Spectrum, EMR, Glue. Revoke IAMAllowedPrincipals (or use hybrid access mode) or IAM still decides.
+~ **Lake Formation**: Athena, Redshift Spectrum, EMR, Glue కి column, row, cell permissions. IAMAllowedPrincipals revoke చేయండి (లేదా hybrid access mode), లేకపోతే IAM నే నిర్ణయిస్తుంది.
+- **Scale**: LF-Tags (TBAC) for many tables; ABAC with principal and resource tags for many projects; Redshift roles (RBAC) for many users.
+~ **Scale**: చాలా tables కి LF-Tags (TBAC); చాలా projects కి principal, resource tags తో ABAC; చాలా users కి Redshift roles (RBAC).
+
+# 4.3
+- **At rest**: SSE-S3, SSE-KMS (customer managed keys for control and audit), DSSE-KMS. **Bucket Keys** cut KMS calls and cost.
+~ **At rest**: SSE-S3, SSE-KMS (control, audit కి customer managed keys), DSSE-KMS. **Bucket Keys** KMS calls, ఖర్చు తగ్గిస్తాయి.
+- **Cross-account KMS**: key policy + bucket policy + caller IAM policy all must allow.
+~ **Cross-account KMS**: key policy + bucket policy + caller IAM policy అన్నీ అనుమతించాలి.
+- **In transit**: deny requests where aws:SecureTransport is false; TLS to databases and Redshift.
+~ **In transit**: aws:SecureTransport false అయిన requests deny; databases, Redshift కి TLS.
+- **Masking and anonymisation**: Redshift dynamic data masking and row-level security; keyed hashing or tokenisation to keep joins; Glue sensitive data detection.
+~ **Masking, anonymisation**: Redshift dynamic data masking, row-level security; joins ఉంచడానికి keyed hashing లేదా tokenisation; Glue sensitive data detection.
+
+# 4.4
+- **CloudTrail**: management events on by default; data events (S3 objects, Lambda invokes) must be enabled. Event history keeps 90 days of management events.
+~ **CloudTrail**: management events default గా on; data events (S3 objects, Lambda invokes) enable చేయాలి. Event history 90 రోజుల management events ఉంచుతుంది.
+- **CloudTrail Lake** stores events immutably and queries them with SQL across the organization.
+~ **CloudTrail Lake** events ని immutable గా ఉంచి organization అంతటా SQL తో query చేస్తుంది.
+- **Analysing logs**: Logs Insights (quick, in CloudWatch), Athena (SQL on S3), OpenSearch (search and live dashboards), EMR (very large).
+~ **Logs analysis**: Logs Insights (త్వరగా, CloudWatch లో), Athena (S3 మీద SQL), OpenSearch (search, live dashboards), EMR (చాలా పెద్దవి).
+
+# 4.5
+- **Sharing**: Redshift data sharing (live, no copies), AWS Data Exchange (third-party data), SageMaker Catalog subscriptions with owner approval.
+~ **Sharing**: Redshift data sharing (live, copies లేవు), AWS Data Exchange (third-party data), owner approval తో SageMaker Catalog subscriptions.
+- **PII**: Macie finds it in S3 (give its role KMS decrypt for SSE-KMS buckets), then Lake Formation restricts it.
+~ **PII**: Macie S3 లో కనుగొంటుంది (SSE-KMS buckets కి దాని role కి KMS decrypt ఇవ్వండి), తర్వాత Lake Formation పరిమితం చేస్తుంది.
+- **Data residency**: stop snapshot copies, backups, replication and query results going to other Regions; enforce with SCPs.
+~ **Data residency**: snapshot copies, backups, replication, query results వేరే Regions కి వెళ్లకుండా ఆపండి; SCPs తో enforce.
+- **Compliance over time**: AWS Config records configuration history and checks rules; CloudTrail shows who changed it.
+~ **కాలక్రమంలో compliance**: AWS Config configuration history record చేసి rules check చేస్తుంది; ఎవరు మార్చారో CloudTrail చూపిస్తుంది.

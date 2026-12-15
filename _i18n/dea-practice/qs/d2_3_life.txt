@@ -1,0 +1,125 @@
+@ id=d2-30 | task=2.3 | src=v | trap=wronglayer | keys=tiny objects, Standard-IA, bill went up
+S: A team moved 400 million log objects, averaging 20 KB each, from S3 Standard to S3 Standard-IA to save money. The storage bill went up.
+Q: What explains this?
++ Standard-IA bills each object as at least 128 KB, so 20 KB objects are charged about six times their size, which outweighs the lower per-GB price || Standard-IA suits larger, rarely read objects; tiny objects are better combined first or left in Standard.
+- Standard-IA charges for data scanned by Athena || Athena charges are separate and the same for every storage class it can read.
+- The transition itself costs nothing but Standard-IA has no lifecycle support || Lifecycle works with Standard-IA; that’s not the cause.
+- Standard-IA stores three extra copies || All S3 classes except One Zone store data across AZs; the copies aren’t billed separately.
+G: “averaging 20 KB each”.
+T: Standard-IA and One Zone-IA: 128 KB minimum billable size and 30-day minimum. Glacier classes add their own minimums.
+s: ఒక team సగటు 20 KB ఉండే 400 million log objects ని ఖర్చు తగ్గించడానికి S3 Standard నుంచి S3 Standard-IA కి మార్చింది. Storage bill పెరిగింది.
+q: దీనికి కారణం ఏది?
+o: Standard-IA ప్రతి object ని కనీసం 128 KB గా bill చేస్తుంది, కాబట్టి 20 KB objects వాటి size కి సుమారు ఆరు రెట్లు charge అవుతాయి, తక్కువ per-GB ధర కంటే అది ఎక్కువ || Standard-IA పెద్ద, అరుదుగా చదివే objects కి; చిన్న objects ని ముందు కలపడం లేదా Standard లోనే ఉంచడం మెరుగు.
+o: Athena scan చేసిన data కి Standard-IA charge చేస్తుంది || Athena charges వేరు, అది చదివే ప్రతి storage class కి ఒకటే.
+o: Transition ఉచితమే కానీ Standard-IA కి lifecycle support లేదు || Standard-IA తో lifecycle పనిచేస్తుంది; కారణం అది కాదు.
+o: Standard-IA మూడు అదనపు copies ఉంచుతుంది || One Zone తప్ప అన్ని S3 classes AZs అంతటా data ఉంచుతాయి; copies కి ప్రత్యేక bill లేదు.
+g: “సగటు 20 KB ఉండే”.
+t: Standard-IA, One Zone-IA: 128 KB minimum billable size, 30-day minimum. Glacier classes కి వాటి సొంత minimums.
+
+@ id=d2-31 | task=2.3 | src=v | trap=half | keys=versioning, storage growing, old versions, failed uploads
+S: A versioned bucket receives nightly overwrites of the same keys and many large multipart uploads. Storage keeps growing even though the current data size is stable.
+Q: Which lifecycle configuration addresses both causes?
++ A rule that expires noncurrent versions after a set number of days, plus a rule that aborts incomplete multipart uploads after a few days || Overwrites leave old versions behind, and failed multipart uploads leave invisible parts; both are billed until removed.
+- Expire current versions after 30 days || Deletes the live data, which is still needed.
+- Suspend versioning on the bucket || Stops new versions but leaves all existing noncurrent versions and orphaned parts.
+- Transition current versions to Glacier || Moves the data people use, and noncurrent versions and parts still pile up.
+G: “versioned … nightly overwrites … many large multipart uploads”.
+T: Hidden S3 growth: noncurrent versions and incomplete multipart uploads. Lifecycle rules handle both.
+s: Versioning ఉన్న ఒక bucket కి ప్రతి రాత్రి అవే keys overwrite అవుతాయి, చాలా పెద్ద multipart uploads వస్తాయి. Current data size స్థిరంగా ఉన్నా storage పెరుగుతూనే ఉంది.
+q: రెండు కారణాలనూ పరిష్కరించే lifecycle configuration ఏది?
+o: కొన్ని రోజుల తర్వాత noncurrent versions ని expire చేసే rule, కొన్ని రోజుల తర్వాత incomplete multipart uploads ని abort చేసే rule || Overwrites పాత versions ని వదిలేస్తాయి, fail అయిన multipart uploads కనిపించని parts వదిలేస్తాయి; తీసేవరకు రెండింటికీ bill.
+o: 30 రోజుల తర్వాత current versions expire చేయండి || ఇంకా అవసరమైన live data ని delete చేస్తుంది.
+o: Bucket మీద versioning suspend చేయండి || కొత్త versions ఆగుతాయి, కానీ ఉన్న noncurrent versions, orphaned parts అలాగే.
+o: Current versions ని Glacier కి transition చేయండి || వాడుతున్న data ని మారుస్తుంది, noncurrent versions, parts పేరుకుపోతూనే ఉంటాయి.
+g: “versioning … ప్రతి రాత్రి overwrites … చాలా పెద్ద multipart uploads”.
+t: దాగి ఉన్న S3 పెరుగుదల: noncurrent versions, incomplete multipart uploads. Lifecycle rules రెండూ చూసుకుంటాయి.
+
+@ id=d2-32 | task=2.3 | src=v | trap=automate | keys=unknown access pattern, no retrieval fees, changing
+S: A data lake has thousands of datasets whose access changes unpredictably: some are hot for a week after a project starts and then untouched for months. The team can’t predict patterns per dataset and doesn’t want retrieval fees or manual rules.
+Q: Which storage class should they use?
++ S3 Intelligent-Tiering || It moves each object between access tiers automatically based on actual access, with no retrieval fees, for a small monitoring charge per object (objects under 128 KB aren’t monitored and stay in the frequent tier).
+- S3 Standard-IA for everything || Charges retrieval fees on the weeks when data is hot.
+- Lifecycle rules per dataset after studying access logs || Manual work for patterns they say can’t be predicted.
+- S3 Glacier Flexible Retrieval || Hours to retrieve and per-request fees when a dataset suddenly gets hot.
+G: “access changes unpredictably … doesn’t want retrieval fees or manual rules”.
+T: Unknown or changing access: Intelligent-Tiering. Known, steady patterns: lifecycle transitions.
+s: ఒక data lake లో వేల datasets ఉన్నాయి, వాటి access అంచనా వేయలేని విధంగా మారుతుంది: project మొదలైనప్పుడు ఒక వారం hot, తర్వాత నెలల తరబడి ఎవరూ తాకరు. Team dataset వారీగా pattern ఊహించలేదు, retrieval fees లేదా manual rules వద్దు.
+q: వాళ్లు ఏ storage class వాడాలి?
+o: S3 Intelligent-Tiering || నిజమైన access ఆధారంగా ప్రతి object ని access tiers మధ్య automatic గా మారుస్తుంది, retrieval fees లేవు, ప్రతి object కి చిన్న monitoring charge (128 KB కంటే చిన్న objects monitor కావు, frequent tier లోనే ఉంటాయి).
+o: అన్నింటికీ S3 Standard-IA || Data hot గా ఉన్న వారాల్లో retrieval fees.
+o: Access logs చూసి dataset వారీగా lifecycle rules || ఊహించలేమని చెప్పిన patterns కి manual పని.
+o: S3 Glacier Flexible Retrieval || Dataset హఠాత్తుగా hot అయితే retrieve చేయడానికి గంటలు, per-request fees.
+g: “access అంచనా వేయలేని విధంగా మారుతుంది … retrieval fees లేదా manual rules వద్దు”.
+t: తెలియని లేదా మారే access: Intelligent-Tiering. తెలిసిన, స్థిరమైన patterns: lifecycle transitions.
+
+@ id=d2-33 | task=2.3 | src=n | trap=custom | keys=delete old items, DynamoDB, no cost, no job
+S: A DynamoDB table stores session events that are useless after 30 days. A nightly Lambda scans the table and deletes old items, consuming write capacity and occasionally timing out.
+Q: What is the better approach?
++ Store an expiry timestamp attribute on each item and enable DynamoDB Time to Live (TTL) on it || DynamoDB deletes expired items in the background at no write cost. Deletion isn’t instant (typically within a few days), so queries should still filter on the expiry attribute if exactness matters.
+- Increase the Lambda timeout and write capacity || Keeps paying for a job DynamoDB can do for free.
+- Create a new table each month and drop old tables || Works for some designs but forces application changes for a built-in feature.
+- Enable DynamoDB Streams and delete items from a consumer || Streams capture changes; they don’t decide what to delete.
+G: “useless after 30 days … nightly Lambda scans the table and deletes”.
+T: Item expiry in DynamoDB: TTL. Free, background, not instant. Expired deletions also appear in Streams if you want to archive them.
+s: ఒక DynamoDB table 30 రోజుల తర్వాత ఉపయోగం లేని session events ఉంచుతుంది. ఒక nightly Lambda table ని scan చేసి పాత items delete చేస్తుంది, write capacity తింటుంది, అప్పుడప్పుడు timeout అవుతుంది.
+q: మెరుగైన approach ఏది?
+o: ప్రతి item మీద expiry timestamp attribute ఉంచి దానిపై DynamoDB Time to Live (TTL) enable చేయండి || DynamoDB expired items ని background లో write ఖర్చు లేకుండా delete చేస్తుంది. Deletion వెంటనే కాదు (సాధారణంగా కొన్ని రోజుల్లో), ఖచ్చితత్వం ముఖ్యమైతే queries expiry attribute మీద filter చేయాలి.
+o: Lambda timeout, write capacity పెంచండి || DynamoDB ఉచితంగా చేసే పనికి చెల్లిస్తూనే ఉంటారు.
+o: ప్రతి నెల కొత్త table create చేసి పాత tables drop చేయండి || కొన్ని designs కి పనిచేస్తుంది, కానీ built-in feature కోసం application మార్పులు.
+o: DynamoDB Streams enable చేసి consumer నుంచి items delete చేయండి || Streams changes ని capture చేస్తాయి; ఏది delete చేయాలో నిర్ణయించవు.
+g: “30 రోజుల తర్వాత ఉపయోగం లేదు … nightly Lambda scan చేసి delete చేస్తుంది”.
+t: DynamoDB లో item expiry: TTL. ఉచితం, background, వెంటనే కాదు. Archive చేయాలంటే expired deletions Streams లో కూడా కనిపిస్తాయి.
+
+@ id=d2-34 | task=2.3 | src=n | trap=capacity | keys=COPY slow, one big file, slices
+S: A nightly COPY loads one 80 GB gzip CSV file into a Redshift cluster with 16 slices. Only one slice does any work during the load, and it takes over an hour.
+Q: What should the data engineer change?
++ Split the input into multiple files of similar size, a multiple of the number of slices (for example 32 or 64 files of 1–2 GB compressed), and COPY from the common prefix or a manifest || COPY loads files in parallel, one per slice at a time; a single gzip file can’t be split, so only one slice works.
+- Resize the cluster to more nodes || More slices sit idle while one file loads on one slice.
+- Use INSERT statements in batches instead of COPY || Much slower than COPY for bulk loads.
+- Turn off compression on the file || Bigger file, still one file, still one slice.
+G: “Only one slice does any work”.
+T: Redshift COPY: many equal files, a multiple of slices, compressed. Columnar formats like Parquet also load in parallel.
+s: ఒక nightly COPY ఒకే 80 GB gzip CSV file ని 16 slices ఉన్న Redshift cluster లో load చేస్తుంది. Load సమయంలో ఒకే slice పని చేస్తుంది, గంట కంటే ఎక్కువ పడుతుంది.
+q: Data engineer ఏం మార్చాలి?
+o: Input ని సమాన size ఉన్న చాలా files గా, slices సంఖ్యకు multiple గా విడగొట్టండి (ఉదా. 1–2 GB compressed ఉన్న 32 లేదా 64 files), common prefix లేదా manifest నుంచి COPY చేయండి || COPY files ని parallel గా, ఒక slice కి ఒకసారి ఒకటి load చేస్తుంది; ఒకే gzip file విడగొట్టలేరు, కాబట్టి ఒక slice మాత్రమే పనిచేస్తుంది.
+o: Cluster ని ఎక్కువ nodes కి resize చేయండి || ఒక file ఒక slice లో load అవుతుంటే ఎక్కువ slices ఖాళీగా ఉంటాయి.
+o: COPY బదులు batches గా INSERT statements || Bulk loads కి COPY కంటే చాలా నెమ్మది.
+o: File మీద compression off చేయండి || పెద్ద file, ఇంకా ఒకే file, ఒకే slice.
+g: “ఒకే slice పని చేస్తుంది”.
+t: Redshift COPY: చాలా సమాన files, slices కి multiple, compressed. Parquet లాంటి columnar formats కూడా parallel గా load అవుతాయి.
+
+@ id=d2-35 | task=2.3 | src=n | trap=namesounds | keys=regulator, cannot be deleted, even by root, 7 years
+S: A regulator requires trade records to be kept for seven years in a form that nobody, including the account root user, can delete or overwrite before the period ends.
+Q: How should the data engineer store them?
++ An S3 bucket with Object Lock in compliance mode and a seven-year retention period (versioning is enabled automatically) || In compliance mode no user, including root, can delete or shorten retention on a locked object version until it expires.
+- Object Lock in governance mode || Users with special permission can bypass governance mode, which doesn’t meet “nobody”.
+- A bucket policy denying s3:DeleteObject || An administrator can change the policy at any time.
+- S3 versioning with MFA Delete || Makes deletion harder, but a root user with MFA can still delete.
+G: “nobody, including the account root user, can delete”.
+T: WORM storage: Object Lock. Compliance mode = nobody can bypass. Governance mode = privileged users can. Legal hold = no fixed end date.
+s: Trade records ని ఏడు సంవత్సరాలు ఉంచాలి, ఆ కాలం ముగిసే వరకు account root user తో సహా ఎవరూ delete లేదా overwrite చేయలేని రూపంలో అని regulator అడుగుతోంది.
+q: Data engineer వాటిని ఎలా store చేయాలి?
+o: Compliance mode లో Object Lock, ఏడు సంవత్సరాల retention period ఉన్న S3 bucket (versioning automatic గా enable అవుతుంది) || Compliance mode లో locked object version ని expire అయ్యేవరకు root తో సహా ఏ user delete చేయలేరు, retention తగ్గించలేరు.
+o: Governance mode లో Object Lock || ప్రత్యేక permission ఉన్న users governance mode ని bypass చేయగలరు, “ఎవరూ” కి సరిపోదు.
+o: s3:DeleteObject ని deny చేసే bucket policy || Administrator ఎప్పుడైనా policy మార్చగలరు.
+o: MFA Delete తో S3 versioning || Deletion కష్టం చేస్తుంది, కానీ MFA ఉన్న root user ఇంకా delete చేయగలరు.
+g: “account root user తో సహా ఎవరూ delete చేయలేని”.
+t: WORM storage: Object Lock. Compliance mode = ఎవరూ bypass చేయలేరు. Governance mode = privileged users చేయగలరు. Legal hold = fixed end date లేదు.
+
+@ id=d2-36 | task=2.3 | src=n | trap=namesounds | keys=second Region copy, 15 minutes, predictable replication
+S: For disaster recovery, a bank must keep a copy of a critical S3 dataset in a second Region, and 99.99% of new objects must be copied within 15 minutes, with alerts if replication falls behind.
+Q: What should the data engineer configure?
++ S3 Cross-Region Replication with S3 Replication Time Control (RTC) and replication metrics and notifications || RTC is backed by an SLA to replicate 99.99% of objects within 15 minutes and publishes metrics and events when it doesn’t.
+- S3 Cross-Region Replication without RTC || Most objects copy quickly, but there is no time guarantee or built-in lateness alerts.
+- S3 Same-Region Replication || Stays in one Region, which doesn’t meet disaster recovery across Regions.
+- A nightly AWS DataSync task between Regions || Daily, not within 15 minutes.
+G: “99.99% … within 15 minutes, with alerts”.
+T: Predictable replication time: CRR + Replication Time Control. Batch Replication copies objects that existed before the rule.
+s: Disaster recovery కోసం ఒక bank critical S3 dataset copy ని రెండో Region లో ఉంచాలి, కొత్త objects లో 99.99% 15 నిమిషాల్లో copy అవ్వాలి, replication వెనకబడితే alerts రావాలి.
+q: Data engineer ఏం configure చేయాలి?
+o: S3 Replication Time Control (RTC), replication metrics, notifications తో S3 Cross-Region Replication || 99.99% objects ని 15 నిమిషాల్లో replicate చేయడానికి RTC కి SLA ఉంది, కాకపోతే metrics, events publish చేస్తుంది.
+o: RTC లేకుండా S3 Cross-Region Replication || చాలా objects త్వరగా copy అవుతాయి, కానీ time guarantee, built-in ఆలస్యం alerts లేవు.
+o: S3 Same-Region Replication || ఒకే Region లో ఉంటుంది, Regions అంతటా disaster recovery కి సరిపోదు.
+o: Regions మధ్య nightly AWS DataSync task || రోజుకు ఒకసారి, 15 నిమిషాల్లో కాదు.
+g: “99.99% … 15 నిమిషాల్లో, alerts తో”.
+t: అంచనా వేయగల replication సమయం: CRR + Replication Time Control. Rule ముందు ఉన్న objects ని Batch Replication copy చేస్తుంది.

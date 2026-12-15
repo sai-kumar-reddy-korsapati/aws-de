@@ -1,0 +1,107 @@
+@ id=d4-40 | task=4.5 | src=v | trap=half | keys=data must stay in region, snapshots, query results, copies elsewhere
+S: A regulator requires that a bank’s customer data never leaves eu-central-1. An audit finds automated Redshift snapshot copies going to eu-west-1 and Athena query results written to a bucket in us-east-1.
+Q: What should the data engineer do?
++ Point snapshot copies and Athena result locations at eu-central-1 (or disable cross-Region copy), and add an SCP that denies actions outside eu-central-1 for these accounts (with needed global-service exceptions) || Fixing today’s copies and preventing new ones both matter; the SCP blocks any future resource or copy in another Region.
+- Encrypt the snapshots and results with KMS || Encrypted data is still stored in another Region.
+- Delete the copies once a month || Data still leaves the Region in between.
+- Set up an AWS Config rule that reports cross-Region copies || Detects after the fact; the requirement is that it never leaves.
+G: “never leaves eu-central-1 … snapshot copies … query results”.
+T: Data sovereignty: watch the side copies (snapshots, backups, replication, query results) and prevent with SCPs.
+s: ఒక bank customer data eu-central-1 నుంచి ఎప్పుడూ బయటకు వెళ్లకూడదని regulator కోరుతున్నారు. Automated Redshift snapshot copies eu-west-1 కి, Athena query results us-east-1 లోని bucket కి వెళ్తున్నాయని audit కనుగొంది.
+q: Data engineer ఏం చేయాలి?
+o: Snapshot copies, Athena result locations ని eu-central-1 కి మార్చండి (లేదా cross-Region copy disable చేయండి), ఈ accounts కి eu-central-1 బయట actions deny చేసే SCP జోడించండి (అవసరమైన global-service మినహాయింపులతో) || ఇప్పటి copies సరిచేయడం, కొత్తవి ఆపడం రెండూ ముఖ్యం; SCP భవిష్యత్తులో వేరే Region లో ఏ resource లేదా copy నైనా ఆపుతుంది.
+o: Snapshots, results ని KMS తో encrypt చేయండి || Encrypt అయిన data ఇంకా వేరే Region లోనే ఉంటుంది.
+o: నెలకు ఒకసారి copies delete చేయండి || మధ్యలో data Region బయటికి వెళ్తూనే ఉంటుంది.
+o: Cross-Region copies report చేసే AWS Config rule || జరిగాక గుర్తిస్తుంది; అవసరం ఏమిటంటే ఎప్పుడూ బయటకు వెళ్లకూడదు.
+g: “eu-central-1 నుంచి ఎప్పుడూ బయటకు వెళ్లకూడదు … snapshot copies … query results”.
+t: Data sovereignty: side copies (snapshots, backups, replication, query results) గమనించండి, SCPs తో నిరోధించండి.
+
+@ id=d4-41 | task=4.5 | src=v | trap=removectl | keys=Macie, job fails on some buckets, KMS encrypted, PII
+S: An Amazon Macie sensitive data discovery job covers 40 buckets to find PII before data is shared through Lake Formation. Objects in six buckets are reported as unclassifiable. Those six buckets use SSE-KMS with customer managed keys.
+Q: What should the data engineer fix?
++ Allow Macie’s service-linked role to use those keys by adding kms:Decrypt for it in the key policies || Macie can’t read objects it can’t decrypt; the key policy must allow its role.
+- Switch the six buckets to SSE-S3 || Weakens key control to fix a missing grant.
+- Exclude the six buckets from the job || Leaves exactly the protected data unscanned.
+- Run the job more often || The same permission error repeats.
+G: “six buckets use SSE-KMS with customer managed keys”.
+T: Macie + SSE-KMS: grant Macie’s role decrypt in the key policy. Use Macie findings to tag PII and drive Lake Formation permissions.
+s: Lake Formation ద్వారా data పంచుకునే ముందు PII కనుగొనడానికి ఒక Amazon Macie sensitive data discovery job 40 buckets ని కవర్ చేస్తుంది. ఆరు buckets లోని objects unclassifiable గా report అవుతున్నాయి. ఆ ఆరు buckets customer managed keys తో SSE-KMS వాడతాయి.
+q: Data engineer ఏం సరిచేయాలి?
+o: Key policies లో Macie service-linked role కి kms:Decrypt జోడించి ఆ keys వాడనివ్వండి || Decrypt చేయలేని objects ని Macie చదవలేదు; key policy దాని role ని అనుమతించాలి.
+o: ఆరు buckets ని SSE-S3 కి మార్చండి || లేని grant సరిచేయడానికి key control బలహీనపరుస్తుంది.
+o: ఆరు buckets ని job నుంచి మినహాయించండి || రక్షించాల్సిన data నే scan కాకుండా వదిలేస్తుంది.
+o: Job ఎక్కువసార్లు నడపండి || అదే permission error మళ్లీ వస్తుంది.
+g: “ఆరు buckets customer managed keys తో SSE-KMS వాడతాయి”.
+t: Macie + SSE-KMS: key policy లో Macie role కి decrypt ఇవ్వండి. Macie findings తో PII ని tag చేసి Lake Formation permissions నడపండి.
+
+@ id=d4-42 | task=4.5 | src=v | trap=custom | keys=buy third-party data, subscribe, updates delivered
+S: The marketing team wants to subscribe to a third-party demographic dataset that the provider updates monthly, and have new revisions delivered into their S3 bucket automatically, with licensing handled through AWS billing.
+Q: Which service fits?
++ AWS Data Exchange, subscribing to the product and enabling auto-export of new revisions to S3 || Data Exchange handles finding, licensing and billing for third-party data, and can deliver each new revision automatically.
+- Ask the provider to email CSV files monthly || Manual, insecure, and no licensing controls.
+- AWS DataSync from the provider’s servers || Needs access to their systems and does nothing for licensing.
+- Amazon AppFlow || Connects to SaaS apps, not data marketplaces.
+G: “subscribe to a third-party dataset … revisions delivered … licensing through AWS billing”.
+T: Third-party data products: AWS Data Exchange (files, APIs, Redshift data shares, Lake Formation tables).
+s: Provider ప్రతి నెల update చేసే third-party demographic dataset కి subscribe అయి, కొత్త revisions automatic గా తమ S3 bucket కి రావాలని, licensing AWS billing ద్వారా జరగాలని marketing team కోరుకుంటోంది.
+q: ఏ service సరిపోతుంది?
+o: Product కి subscribe అయి కొత్త revisions ని S3 కి auto-export enable చేసిన AWS Data Exchange || Third-party data కనుగొనడం, licensing, billing Data Exchange చూసుకుంటుంది, ప్రతి కొత్త revision ని automatic గా deliver చేయగలదు.
+o: ప్రతి నెల CSV files email చేయమని provider ని అడగండి || Manual, సురక్షితం కాదు, licensing controls లేవు.
+o: Provider servers నుంచి AWS DataSync || వాళ్ల systems access కావాలి, licensing కి ఏమీ చేయదు.
+o: Amazon AppFlow || SaaS apps కి connect అవుతుంది, data marketplaces కి కాదు.
+g: “third-party dataset కి subscribe … revisions deliver … AWS billing ద్వారా licensing”.
+t: Third-party data products: AWS Data Exchange (files, APIs, Redshift data shares, Lake Formation tables).
+
+@ id=d4-43 | task=4.5 | src=v | trap=removectl | keys=request access, owner approves, audit trail, self-service
+S: Data consumers across the company keep asking engineers on chat for access to datasets, and engineers grant it by hand with no record of who approved what. Leadership wants self-service requests, approval by the data owner, and an audit trail.
+Q: What should the data engineer set up?
++ Publish datasets as assets in Amazon SageMaker Catalog and use its subscription workflow, where consumers request access and owners approve, with grants fulfilled automatically and recorded || Requests, approvals and fulfilment are built in, with a record of who asked and who approved.
+- Add more engineers to handle access tickets faster || Faster manual work still has no owner approval or audit trail.
+- Give all consumers read access to the whole lake || Removes the control entirely.
+- A shared spreadsheet where requests are logged || Manual, easy to bypass, and not connected to the actual grants.
+G: “self-service requests, approval by the data owner, and an audit trail”.
+T: Governed sharing: SageMaker Catalog publish → subscribe → owner approval → automatic grant.
+s: Company అంతటా data consumers datasets access కోసం chat లో engineers ని అడుగుతూనే ఉన్నారు, ఎవరు approve చేశారో record లేకుండా engineers చేతితో grant చేస్తున్నారు. Self-service requests, data owner approval, audit trail కావాలని నాయకత్వం కోరుకుంటోంది.
+q: Data engineer ఏం set up చేయాలి?
+o: Datasets ని Amazon SageMaker Catalog లో assets గా publish చేసి దాని subscription workflow వాడండి; consumers access అడుగుతారు, owners approve చేస్తారు, grants automatic గా జరిగి record అవుతాయి || Requests, approvals, fulfilment built-in, ఎవరు అడిగారో, ఎవరు approve చేశారో record తో.
+o: Access tickets త్వరగా handle చేయడానికి ఎక్కువ engineers ని చేర్చండి || వేగవంతమైన manual పనికి కూడా owner approval, audit trail లేవు.
+o: అన్ని consumers కి lake మొత్తం read access || Control పూర్తిగా పోతుంది.
+o: Requests log చేసే shared spreadsheet || Manual, తప్పించుకోవడం సులభం, నిజమైన grants కి కనెక్ట్ కాదు.
+g: “self-service requests, data owner approval, audit trail”.
+t: Governed sharing: SageMaker Catalog publish → subscribe → owner approval → automatic grant.
+
+@ id=d4-44 | task=4.5 | src=n | trap=moveaway | keys=share live Redshift data with another team, no copy, other account
+S: The finance team’s Redshift warehouse holds curated tables that a separate analytics team in another AWS account needs to query, always up to date, without copying data or loading it into their own cluster.
+Q: Which feature fits?
++ Amazon Redshift data sharing: create a datashare with the tables and grant it to the consumer account || Consumers query live, transactionally consistent data from their own warehouse, with no copies or ETL.
+- UNLOAD the tables to S3 nightly and let the other team COPY them || Copies data and leaves it a day old.
+- Take snapshots and share them with the other account || The other team must restore a whole cluster, and the data is a point-in-time copy.
+- Give the other team database credentials for the finance cluster || Their queries run on finance’s compute, and access crosses team boundaries without governance.
+G: “always up to date, without copying data”.
+T: Live sharing between Redshift warehouses, same or different accounts and Regions: data sharing (can be governed with Lake Formation).
+s: Finance team Redshift warehouse లో curated tables ఉన్నాయి; వేరే AWS account లోని analytics team వాటిని data copy చేయకుండా, తమ cluster లో load చేయకుండా, ఎప్పుడూ తాజాగా query చేయాలి.
+q: ఏ feature సరిపోతుంది?
+o: Amazon Redshift data sharing: tables తో datashare create చేసి consumer account కి grant చేయండి || Consumers తమ warehouse నుంచి live, transactionally consistent data query చేస్తారు, copies లేదా ETL లేకుండా.
+o: ప్రతి రాత్రి tables ని S3 కి UNLOAD చేసి ఇంకో team COPY చేయాలి || Data copy అవుతుంది, ఒక రోజు పాతది.
+o: Snapshots తీసి ఇంకో account తో share చేయండి || ఇంకో team cluster మొత్తం restore చేయాలి, data ఒక సమయపు copy.
+o: Finance cluster కి database credentials ఇంకో team కి ఇవ్వండి || వాళ్ల queries finance compute మీద నడుస్తాయి, governance లేకుండా team హద్దులు దాటుతుంది.
+g: “ఎప్పుడూ తాజాగా, data copy చేయకుండా”.
+t: Redshift warehouses మధ్య live sharing, అదే లేదా వేరే accounts, Regions: data sharing (Lake Formation తో govern చేయవచ్చు).
+
+@ id=d4-45 | task=4.5 | src=n | trap=detect | keys=bucket was public last month, configuration history, compliance
+S: An auditor asks whether any S3 bucket holding customer data was configured to allow public access at any time in the last six months, and when it changed.
+Q: Which service answers this best?
++ AWS Config, with S3 bucket configuration history and managed rules such as s3-bucket-public-read-prohibited || Config records each resource’s configuration over time and evaluates it against rules, so you can show when a bucket became non-compliant and when it was fixed.
+- Amazon Macie || Finds sensitive data and reports bucket security posture now, but the configuration timeline comes from Config.
+- CloudWatch metrics for the buckets || Storage and request metrics, not configuration.
+- S3 Storage Lens || Usage and activity analytics, not a configuration history.
+G: “at any time in the last six months, and when it changed”.
+T: Configuration history and compliance over time: AWS Config. Who made the change: CloudTrail.
+s: Customer data ఉన్న ఏ S3 bucket అయినా గత ఆరు నెలల్లో ఎప్పుడైనా public access అనుమతించేలా configure అయిందా, ఎప్పుడు మారిందో auditor అడుగుతున్నారు.
+q: దీనికి ఏ service బాగా జవాబిస్తుంది?
+o: S3 bucket configuration history, s3-bucket-public-read-prohibited లాంటి managed rules తో AWS Config || Config ప్రతి resource configuration ని కాలక్రమంలో record చేసి rules తో evaluate చేస్తుంది; bucket ఎప్పుడు non-compliant అయింది, ఎప్పుడు సరిచేశారో చూపించవచ్చు.
+o: Amazon Macie || Sensitive data కనుగొని ఇప్పటి bucket security స్థితి report చేస్తుంది, కానీ configuration timeline Config నుంచే.
+o: Buckets కి CloudWatch metrics || Storage, request metrics, configuration కాదు.
+o: S3 Storage Lens || Usage, activity analytics, configuration history కాదు.
+g: “గత ఆరు నెలల్లో ఎప్పుడైనా, ఎప్పుడు మారిందో”.
+t: కాలక్రమంలో configuration history, compliance: AWS Config. మార్పు ఎవరు చేశారు: CloudTrail.

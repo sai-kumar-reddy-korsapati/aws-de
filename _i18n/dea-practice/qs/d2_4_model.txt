@@ -1,0 +1,125 @@
+@ id=d2-40 | task=2.4 | src=v | trap=lossy | keys=rename column, Iceberg, readers break, history
+S: An Iceberg table has a column cust_nm that the business wants renamed to customer_name. Several jobs and dashboards read the table, and history going back three years must stay intact.
+Q: What is the best approach?
++ Run ALTER TABLE … RENAME COLUMN on the Iceberg table, then update readers to the new name || Iceberg tracks columns by ID, so a rename is a metadata change: no files are rewritten and all history reads correctly under the new name.
+- Create a view that aliases cust_nm as customer_name, leaving the table unchanged || A workable stopgap, but it adds a second object to maintain and doesn’t change the table people query directly.
+- Rewrite the whole table with a CTAS into a new table with the new name || Rewrites three years of data for a metadata change and breaks time travel on the original.
+- Add a new column customer_name and copy values into it || Duplicates data and leaves two columns to keep in sync.
+G: “Iceberg table … history going back three years must stay intact”.
+T: Iceberg schema evolution (add, drop, rename, reorder, widen) is metadata-only because columns have IDs. Plain Hive tables map columns by name or position, so renames there break reads.
+s: ఒక Iceberg table లో cust_nm column ని customer_name గా మార్చాలని business కోరుకుంటోంది. కొన్ని jobs, dashboards table చదువుతాయి, మూడేళ్ల history అలాగే ఉండాలి.
+q: ఉత్తమ approach ఏది?
+o: Iceberg table మీద ALTER TABLE … RENAME COLUMN నడిపి, readers ని కొత్త పేరుకు update చేయండి || Iceberg columns ని ID తో track చేస్తుంది, rename metadata మార్పు మాత్రమే: files మళ్లీ రాయరు, history అంతా కొత్త పేరుతో సరిగ్గా చదువుతారు.
+o: Table మార్చకుండా cust_nm ని customer_name గా alias చేసే view || తాత్కాలికంగా పనిచేస్తుంది, కానీ maintain చేయాల్సిన రెండో object, నేరుగా query చేసే table మారదు.
+o: కొత్త పేరుతో CTAS ద్వారా table మొత్తాన్ని కొత్త table లోకి మళ్లీ రాయండి || Metadata మార్పు కోసం మూడేళ్ల data మళ్లీ రాయడం, original మీద time travel విరిగిపోతుంది.
+o: customer_name కొత్త column జోడించి values copy చేయండి || Data duplicate అవుతుంది, sync లో ఉంచాల్సిన రెండు columns.
+g: “Iceberg table … మూడేళ్ల history అలాగే ఉండాలి”.
+t: Iceberg schema evolution (add, drop, rename, reorder, widen) metadata-only, ఎందుకంటే columns కి IDs ఉన్నాయి. Plain Hive tables columns ని పేరు లేదా position తో map చేస్తాయి, అక్కడ renames reads ని విరగ్గొడతాయి.
+
+@ id=d2-41 | task=2.4 | src=v | trap=namesounds | keys=primary key not enforced, duplicates, upsert
+S: A Redshift table declares order_id as PRIMARY KEY. A nightly load re-sends some orders that already exist with updated amounts, and the table now holds duplicate order_id rows.
+Q: How should the data engineer load the data so each order appears once with its latest values?
++ COPY into a staging table, then MERGE (or delete matching rows and insert) into the target on order_id inside one transaction || Redshift primary keys are informational only and aren’t enforced; deduplication must be done in the load logic.
+- Rely on the PRIMARY KEY constraint to reject duplicates || Redshift doesn’t enforce it; it only helps the planner.
+- Add a UNIQUE constraint on order_id || Also not enforced in Redshift.
+- Truncate and reload the whole table every night || Works for small tables, but reloads years of history to update a few rows.
+G: “declares order_id as PRIMARY KEY … now holds duplicate order_id rows”.
+T: Redshift constraints are informational. Upserts: staging table + MERGE.
+s: ఒక Redshift table order_id ని PRIMARY KEY గా declare చేసింది. Nightly load ఇప్పటికే ఉన్న కొన్ని orders ని update అయిన amounts తో మళ్లీ పంపుతుంది, table లో ఇప్పుడు duplicate order_id rows ఉన్నాయి.
+q: ప్రతి order తాజా values తో ఒకసారే ఉండేలా data ఎలా load చేయాలి?
+o: Staging table లోకి COPY చేసి, ఒకే transaction లో order_id మీద target లోకి MERGE (లేదా match అయిన rows delete చేసి insert) || Redshift primary keys informational మాత్రమే, enforce కావు; deduplication load logic లోనే చేయాలి.
+o: Duplicates ని reject చేయడానికి PRIMARY KEY constraint మీద ఆధారపడండి || Redshift దాన్ని enforce చేయదు; planner కి మాత్రమే సాయం.
+o: order_id మీద UNIQUE constraint జోడించండి || Redshift లో అదీ enforce కాదు.
+o: ప్రతి రాత్రి table మొత్తం truncate చేసి reload చేయండి || చిన్న tables కి పనిచేస్తుంది, కానీ కొన్ని rows update కోసం సంవత్సరాల history reload.
+g: “order_id ని PRIMARY KEY గా declare చేసింది … duplicate order_id rows ఉన్నాయి”.
+t: Redshift constraints informational. Upserts: staging table + MERGE.
+
+@ id=d2-42 | task=2.4 | src=n | trap=capacity | keys=partition key, low cardinality, throttling, DynamoDB
+S: A DynamoDB table for IoT readings uses device_type (five possible values) as the partition key and timestamp as sort key. Writes are throttled even though the table’s total capacity is far from used.
+Q: What design change fixes this?
++ Use a high-cardinality partition key such as device_id (optionally with a date bucket), and keep device_type as an attribute or in a GSI if needed || Many distinct key values spread writes evenly across partitions; five values concentrate them on a few.
+- Switch the table to on-demand capacity || On-demand still has per-partition limits; five hot keys stay hot.
+- Increase provisioned write capacity || Capacity is shared across partitions, so most of it stays unused while hot partitions throttle.
+- Add a local secondary index on device_id || LSIs share the base table’s partition key, so writes still land on the same five keys.
+G: “five possible values … throttled even though total capacity is far from used”.
+T: DynamoDB keys need high cardinality and even access. Low-cardinality keys create hot partitions.
+s: IoT readings కోసం ఒక DynamoDB table device_type (ఐదు values మాత్రమే) ని partition key గా, timestamp ని sort key గా వాడుతుంది. Table మొత్తం capacity చాలా మిగిలి ఉన్నా writes throttle అవుతున్నాయి.
+q: ఏ design మార్పు దీన్ని సరిచేస్తుంది?
+o: device_id లాంటి high-cardinality partition key (కావాలంటే date bucket తో) వాడండి, device_type ని attribute గా లేదా అవసరమైతే GSI లో ఉంచండి || చాలా వేర్వేరు key values writes ని partitions అంతటా సమానంగా పంచుతాయి; ఐదు values కొన్నింటి మీదే కేంద్రీకరిస్తాయి.
+o: Table ని on-demand capacity కి మార్చండి || On-demand లో కూడా per-partition limits; ఐదు hot keys hot గానే.
+o: Provisioned write capacity పెంచండి || Capacity partitions అంతటా పంచబడుతుంది; hot partitions throttle అవుతుంటే చాలా భాగం వాడకుండా ఉంటుంది.
+o: device_id మీద local secondary index || LSIs base table partition key నే పంచుకుంటాయి; writes ఇంకా అవే ఐదు keys మీద.
+g: “ఐదు values మాత్రమే … మొత్తం capacity చాలా మిగిలి ఉన్నా throttle”.
+t: DynamoDB keys కి high cardinality, సమానమైన access కావాలి. Low-cardinality keys hot partitions సృష్టిస్తాయి.
+
+@ id=d2-43 | task=2.4 | src=n | trap=custom | keys=lineage, where did this column come from, impact of change
+S: Auditors ask where each column of the finance reporting tables comes from and which upstream jobs would be affected if a source table changes. Today this is answered from tribal knowledge.
+Q: Which approach gives this with the least custom work?
++ Capture data lineage in Amazon SageMaker Catalog (with lineage from Glue and Redshift jobs, OpenLineage-compatible) and use its lineage graph || The catalog records how assets are produced and consumed and shows the upstream and downstream graph for impact analysis.
+- Keep a spreadsheet of source-to-target mappings || Manual, quickly stale, and nobody trusts it in an audit.
+- Turn on CloudTrail data events for the S3 buckets || Shows who touched objects, not how columns derive from each other.
+- Add comments to each SQL file || Not queryable, not visual, and drifts from the actual jobs.
+G: “where each column … comes from and which upstream jobs would be affected”.
+T: Lineage for governance and impact analysis: SageMaker Catalog lineage (SageMaker ML Lineage Tracking for ML workflows).
+s: Finance reporting tables లోని ప్రతి column ఎక్కడి నుంచి వస్తుందో, ఒక source table మారితే ఏ upstream jobs ప్రభావితమవుతాయో auditors అడుగుతున్నారు. ఇప్పుడు ఇది కొందరి జ్ఞాపకం మీద ఆధారపడి ఉంది.
+q: అతి తక్కువ custom పనితో ఏ approach దీన్ని ఇస్తుంది?
+o: Amazon SageMaker Catalog లో data lineage capture చేసి (Glue, Redshift jobs నుంచి lineage, OpenLineage-compatible) దాని lineage graph వాడండి || Assets ఎలా తయారవుతాయో, ఎలా వాడబడతాయో catalog record చేస్తుంది, impact analysis కి upstream, downstream graph చూపిస్తుంది.
+o: Source-to-target mappings spreadsheet ఉంచండి || Manual, త్వరగా పాతబడుతుంది, audit లో ఎవరూ నమ్మరు.
+o: S3 buckets కి CloudTrail data events on చేయండి || Objects ని ఎవరు తాకారో చూపిస్తుంది, columns ఒకదాని నుంచి మరొకటి ఎలా వస్తాయో కాదు.
+o: ప్రతి SQL file కి comments జోడించండి || Query చేయలేరు, visual కాదు, నిజమైన jobs నుంచి దూరమవుతుంది.
+g: “ప్రతి column ఎక్కడి నుంచి వస్తుందో … ఏ upstream jobs ప్రభావితమవుతాయో”.
+t: Governance, impact analysis కి lineage: SageMaker Catalog lineage (ML workflows కి SageMaker ML Lineage Tracking).
+
+@ id=d2-44 | task=2.4 | src=n | trap=custom | keys=chatbot, answer from company documents, embeddings, managed
+S: The support team wants a chatbot that answers questions using 50,000 internal PDF manuals stored in S3. The data engineer must chunk the documents, create embeddings, store them in a vector index and keep them in sync as manuals change, with as little custom code as possible.
+Q: Which approach fits?
++ An Amazon Bedrock Knowledge Base with the S3 bucket as data source, an embedding model, and a managed vector store (for example OpenSearch Serverless or Aurora PostgreSQL with pgvector), syncing on changes || Knowledge Bases handle chunking, embedding, storage and retrieval for RAG, and re-sync when documents change.
+- Fine-tune a foundation model on the PDFs every month || Training is costly, out of the data engineer’s scope, and stale between runs; retrieval is the standard pattern here.
+- Write Lambda functions to split PDFs, call an embedding model and write vectors to DynamoDB || Lots of custom code, and DynamoDB has no vector similarity search.
+- Load the PDFs’ text into Redshift and query with LIKE || Keyword matching, not semantic retrieval.
+G: “chunk … create embeddings … vector index … keep them in sync … as little custom code as possible”.
+T: Retrieval-augmented generation on your documents, managed: Bedrock Knowledge Bases (vectorization is in the data engineer’s scope; model training isn’t).
+s: S3 లో ఉన్న 50,000 internal PDF manuals ఆధారంగా ప్రశ్నలకు జవాబిచ్చే chatbot support team కి కావాలి. Data engineer documents ని chunk చేసి, embeddings create చేసి, vector index లో ఉంచి, manuals మారినప్పుడు sync లో ఉంచాలి, వీలైనంత తక్కువ custom code తో.
+q: ఏ approach సరిపోతుంది?
+o: S3 bucket data source గా, embedding model, managed vector store (ఉదా. OpenSearch Serverless లేదా pgvector తో Aurora PostgreSQL) తో Amazon Bedrock Knowledge Base, మార్పులపై sync || Knowledge Bases RAG కోసం chunking, embedding, storage, retrieval చూసుకుంటాయి, documents మారినప్పుడు re-sync అవుతాయి.
+o: ప్రతి నెల PDFs మీద foundation model ని fine-tune చేయండి || Training ఖరీదు, data engineer scope బయట, runs మధ్య పాతది; ఇక్కడ standard pattern retrieval.
+o: PDFs విడగొట్టి, embedding model call చేసి, vectors ని DynamoDB లో రాసే Lambda functions || చాలా custom code, DynamoDB కి vector similarity search లేదు.
+o: PDFs text ని Redshift లో load చేసి LIKE తో query చేయండి || Keyword matching, semantic retrieval కాదు.
+g: “chunk … embeddings … vector index … sync లో ఉంచాలి … వీలైనంత తక్కువ custom code”.
+t: మీ documents మీద retrieval-augmented generation, managed: Bedrock Knowledge Bases (vectorization data engineer scope లో ఉంది; model training లేదు).
+
+@ id=d2-45 | task=2.4 | src=n | trap=lossy | keys=customer address changes, report as of order date, history
+S: In the sales warehouse, a customer’s region sometimes changes. Finance needs each historical order reported under the region the customer had at the time of the order, while current reports use the latest region.
+Q: How should the customer dimension be modelled?
++ As a Slowly Changing Dimension Type 2: add a new row with effective-from and effective-to dates (and a current flag) when the region changes, and join orders on the surrogate key valid at order time || Type 2 keeps every version of the attribute, so history and current views both stay correct.
+- Type 1: overwrite the region in place || Rewrites history: past orders move to the new region.
+- Store the region only on the orders fact table at load time and drop it from the dimension || Loses the current region view and duplicates attributes on every fact row.
+- Keep only the original region and ignore changes || Current reports would be wrong.
+G: “under the region the customer had at the time of the order, while current reports use the latest”.
+T: SCD Type 1 overwrites, Type 2 keeps history with new rows and dates. Changing data characteristics need a deliberate model.
+s: Sales warehouse లో customer region అప్పుడప్పుడు మారుతుంది. ప్రతి పాత order ని order సమయంలో customer కి ఉన్న region కింద finance report చేయాలి, current reports తాజా region వాడాలి.
+q: Customer dimension ని ఎలా model చేయాలి?
+o: Slowly Changing Dimension Type 2 గా: region మారినప్పుడు effective-from, effective-to dates (current flag తో) ఉన్న కొత్త row జోడించి, order సమయంలో valid అయిన surrogate key మీద orders join చేయండి || Type 2 attribute ప్రతి version ఉంచుతుంది, history, current views రెండూ సరిగ్గా ఉంటాయి.
+o: Type 1: region ని అక్కడే overwrite చేయండి || History మళ్లీ రాస్తుంది: పాత orders కొత్త region కి వెళ్తాయి.
+o: Load సమయంలో region ని orders fact table మీదే ఉంచి dimension నుంచి తీసేయండి || Current region view పోతుంది, ప్రతి fact row మీద attributes duplicate.
+o: Original region మాత్రమే ఉంచి మార్పులు పట్టించుకోకండి || Current reports తప్పుగా ఉంటాయి.
+g: “order సమయంలో customer కి ఉన్న region కింద, current reports తాజాది వాడాలి”.
+t: SCD Type 1 overwrite చేస్తుంది, Type 2 కొత్త rows, dates తో history ఉంచుతుంది. మారే data లక్షణాలకు ఆలోచించిన model కావాలి.
+
+@ id=d2-46 | task=2.4 | src=n | trap=wronglayer | keys=heterogeneous migration, schema conversion, assessment
+S: Before moving a SQL Server data warehouse to Amazon Redshift, the team wants a report of which tables, views and procedures will convert automatically and which need manual work, and then wants the schema converted.
+Q: Which tool should they use?
++ AWS DMS Schema Conversion (or the AWS Schema Conversion Tool) || It assesses source schemas, reports conversion complexity and converts the schema and code to the target engine.
+- AWS DMS replication tasks alone || Replication moves data; it doesn’t assess or convert procedures and views.
+- AWS DataSync || Moves files, not database schemas.
+- AWS Glue crawlers on the SQL Server database || Crawlers catalog table metadata; they don’t convert schemas or code.
+G: “a report of which tables, views and procedures will convert automatically … then … converted”.
+T: Heterogeneous migrations: Schema Conversion for structure and code, DMS for the data (full load + CDC).
+s: SQL Server data warehouse ని Amazon Redshift కి మార్చే ముందు, ఏ tables, views, procedures automatic గా convert అవుతాయో, ఏవి manual పని కావాలో report, తర్వాత schema convert కావాలని team కోరుకుంటోంది.
+q: వాళ్లు ఏ tool వాడాలి?
+o: AWS DMS Schema Conversion (లేదా AWS Schema Conversion Tool) || Source schemas ని assess చేసి, conversion complexity report ఇచ్చి, schema, code ని target engine కి convert చేస్తుంది.
+o: AWS DMS replication tasks మాత్రమే || Replication data ని మారుస్తుంది; procedures, views ని assess లేదా convert చేయదు.
+o: AWS DataSync || Files ని మారుస్తుంది, database schemas కాదు.
+o: SQL Server database మీద AWS Glue crawlers || Crawlers table metadata catalog చేస్తాయి; schemas లేదా code convert చేయవు.
+g: “ఏ tables, views, procedures automatic గా convert అవుతాయో report … తర్వాత convert”.
+t: Heterogeneous migrations: structure, code కి Schema Conversion, data కి DMS (full load + CDC).
