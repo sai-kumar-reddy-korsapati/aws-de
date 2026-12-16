@@ -1,0 +1,161 @@
+@ id=d1-1a | task=1.1 | src=n | trap=namesounds | keys=replay 7 days, several consumers, same records
+S: Clickstream events arrive at 20 MB/s. Three teams consume the same events independently, and one of them must be able to reprocess the last seven days after a bug fix.
+Q: Which ingestion service fits?
++ Amazon Kinesis Data Streams with retention extended to 7 days and enhanced fan-out consumers || Records stay readable for the retention period, each consumer reads at its own pace, and any consumer can replay from an earlier point.
+- Amazon Data Firehose to S3 || Delivers to destinations; consumers can’t read or replay from the stream itself.
+- Amazon SQS standard queue || A message is gone once one consumer deletes it; it doesn’t fan out the same record to three teams.
+- Amazon SNS topic || Pushes messages but keeps nothing to replay.
+G: “three teams consume the same events … reprocess the last seven days”.
+T: Many consumers plus replay: Kinesis Data Streams (or MSK). Firehose is delivery only.
+s: Clickstream events 20 MB/s వేగంతో వస్తాయి. మూడు teams అవే events ని విడివిడిగా వాడతాయి, ఒక team bug fix తర్వాత గత ఏడు రోజులు మళ్లీ process చేయగలగాలి.
+q: ఏ ingestion service సరిపోతుంది?
+o: Retention 7 రోజులకు పెంచిన Amazon Kinesis Data Streams, enhanced fan-out consumers తో || Retention కాలంలో records చదవవచ్చు, ప్రతి consumer తన వేగంతో చదువుతుంది, ఏ consumer అయినా ముందటి point నుంచి replay చేయవచ్చు.
+o: S3 కి Amazon Data Firehose || Destinations కి deliver చేస్తుంది; consumers stream నుంచి చదవలేరు, replay చేయలేరు.
+o: Amazon SQS standard queue || ఒక consumer delete చేస్తే message పోతుంది; అదే record ని మూడు teams కి ఇవ్వదు.
+o: Amazon SNS topic || Messages push చేస్తుంది కానీ replay కోసం ఏమీ ఉంచదు.
+g: “మూడు teams అవే events … గత ఏడు రోజులు మళ్లీ process”.
+t: చాలా consumers తో replay: Kinesis Data Streams (లేదా MSK). Firehose delivery కి మాత్రమే.
+
+@ id=d1-1b | task=1.1 | src=n | trap=custom | keys=Salesforce, SaaS, no code, schedule, S3
+S: Sales data lives in Salesforce. The team wants it copied to S3 every hour, only changed records, with no code to maintain.
+Q: What is the simplest solution?
++ An Amazon AppFlow flow from Salesforce to S3, scheduled hourly with incremental transfer || AppFlow is a managed SaaS connector with schedules and incremental pulls built in.
+- A Lambda function that calls the Salesforce API every hour || Works, but it is custom code for paging, tokens and retries.
+- AWS DMS from Salesforce || DMS migrates databases; Salesforce isn’t a DMS source.
+- An EMR cluster running a Spark job against the API || A cluster for a simple scheduled copy.
+G: “Salesforce … every hour … no code to maintain”.
+T: SaaS apps (Salesforce, ServiceNow, Zendesk and so on) to AWS without code: Amazon AppFlow.
+s: Sales data Salesforce లో ఉంది. ప్రతి గంటకు మారిన records మాత్రమే S3 కి copy కావాలి, maintain చేయాల్సిన code లేకుండా.
+q: అతి సులభమైన solution ఏది?
+o: Salesforce నుంచి S3 కి Amazon AppFlow flow, గంటకు ఒకసారి schedule, incremental transfer తో || AppFlow schedules, incremental pulls built in ఉన్న managed SaaS connector.
+o: ప్రతి గంటకు Salesforce API ని పిలిచే Lambda function || పనిచేస్తుంది, కానీ paging, tokens, retries కోసం custom code.
+o: Salesforce నుంచి AWS DMS || DMS databases migrate చేస్తుంది; Salesforce DMS source కాదు.
+o: API మీద Spark job నడిపే EMR cluster || సాధారణ scheduled copy కి ఒక cluster.
+g: “Salesforce … ప్రతి గంటకు … maintain చేయాల్సిన code లేకుండా”.
+t: Code లేకుండా SaaS apps (Salesforce, ServiceNow, Zendesk వంటివి) నుంచి AWS కి: Amazon AppFlow.
+
+@ id=d1-2a | task=1.2 | src=n | trap=capacity | keys=millions of small files, driver out of memory, Glue
+S: A Glue Spark job reads a folder with 3 million small JSON files (a few KB each). The driver runs out of memory while listing and planning, and adding more workers doesn’t help.
+Q: What should the data engineer change?
++ Enable file grouping when reading from S3 (groupFiles set to inPartition with a suitable groupSize), and compact the small files over time || Glue then reads many small files as larger groups, so the driver tracks far fewer tasks.
+- Switch to more G.8X workers || The driver is the bottleneck, not executor memory.
+- Increase the job timeout || It still runs out of memory, just later.
+- Convert the job to a Python shell job || Python shell is single-node and not meant for millions of files.
+G: “3 million small files … adding more workers doesn’t help”.
+T: Small-files problem in Glue: groupFiles and groupSize when reading; compact files when writing.
+s: ఒక Glue Spark job 3 million చిన్న JSON files (ఒక్కొక్కటి కొన్ని KB) ఉన్న folder చదువుతుంది. Listing, planning సమయంలో driver memory అయిపోతుంది, ఎక్కువ workers జోడించినా లాభం లేదు.
+q: Data engineer ఏం మార్చాలి?
+o: S3 నుంచి చదివేటప్పుడు file grouping enable చేయండి (groupFiles ని inPartition, తగిన groupSize తో), కాలక్రమంలో చిన్న files compact చేయండి || అప్పుడు Glue చాలా చిన్న files ని పెద్ద groups గా చదువుతుంది, driver చాలా తక్కువ tasks track చేస్తుంది.
+o: ఎక్కువ G.8X workers కి మారండి || Bottleneck driver, executor memory కాదు.
+o: Job timeout పెంచండి || ఇంకా memory అయిపోతుంది, ఆలస్యంగా అంతే.
+o: Job ని Python shell job గా మార్చండి || Python shell single-node, millions of files కోసం కాదు.
+g: “3 million చిన్న files … ఎక్కువ workers జోడించినా లాభం లేదు”.
+t: Glue లో small-files సమస్య: చదివేటప్పుడు groupFiles, groupSize; రాసేటప్పుడు files compact.
+
+@ id=d1-2b | task=1.2 | src=n | trap=custom | keys=reprocesses everything, only new files, Glue rerun
+S: A daily Glue job reads an S3 folder that keeps growing. Every run processes all files from the beginning, so runtime and cost grow each day. Only files added since the last run need processing.
+Q: What is the simplest fix?
++ Enable Glue job bookmarks (with transformation_ctx set on the source) || Glue remembers what it already processed and reads only new data on the next run.
+- Keep a DynamoDB table of processed file names and filter in code || Rebuilds what bookmarks already do.
+- Move processed files to another folder with a Lambda function after each run || Extra moving parts and risk of losing files mid-run.
+- Double the number of workers || Faster, but still reprocesses everything.
+G: “every run processes all files … only files added since the last run”.
+T: Incremental reads in Glue: job bookmarks.
+s: ఒక daily Glue job పెరుగుతూ ఉండే S3 folder చదువుతుంది. ప్రతి run మొదటి నుంచి అన్ని files process చేస్తుంది, runtime, ఖర్చు రోజూ పెరుగుతున్నాయి. గత run తర్వాత వచ్చిన files మాత్రమే process కావాలి.
+q: అతి సులభమైన fix ఏది?
+o: Glue job bookmarks enable చేయండి (source మీద transformation_ctx set చేసి) || Glue ఇప్పటికే process చేసినది గుర్తుంచుకుని తర్వాతి run లో కొత్త data మాత్రమే చదువుతుంది.
+o: Process చేసిన file names DynamoDB table లో ఉంచి code లో filter చేయండి || Bookmarks ఇప్పటికే చేసే పనిని మళ్లీ కట్టడం.
+o: ప్రతి run తర్వాత Lambda function తో process చేసిన files ని వేరే folder కి మార్చండి || అదనపు భాగాలు, run మధ్యలో files పోయే ప్రమాదం.
+o: Workers సంఖ్య రెట్టింపు చేయండి || వేగం పెరుగుతుంది, కానీ ఇంకా అంతా మళ్లీ process చేస్తుంది.
+g: “ప్రతి run అన్ని files … గత run తర్వాత వచ్చిన files మాత్రమే”.
+t: Glue లో incremental reads: job bookmarks.
+
+@ id=d1-3a | task=1.3 | src=n | trap=moveaway | keys=existing Airflow DAGs, migrate, minimal changes
+S: A team runs 150 Apache Airflow DAGs on self-managed EC2 servers. They want AWS to run Airflow for them, with as few changes to the DAGs as possible.
+Q: Which service should they use?
++ Amazon Managed Workflows for Apache Airflow (MWAA) || Runs Airflow itself, so the DAGs move with little or no change.
+- AWS Step Functions || Would mean rewriting 150 DAGs as state machines.
+- AWS Glue workflows || Only orchestrates Glue jobs and crawlers; it can’t run Airflow DAGs.
+- Amazon EventBridge Scheduler || Schedules single targets; no DAG dependencies.
+G: “150 Apache Airflow DAGs … as few changes as possible”.
+T: Already on Airflow: MWAA. New, AWS-native, serverless workflows: Step Functions.
+s: ఒక team self-managed EC2 servers మీద 150 Apache Airflow DAGs నడుపుతోంది. DAGs లో వీలైనంత తక్కువ మార్పులతో AWS Airflow నడపాలని కోరుకుంటున్నారు.
+q: వాళ్లు ఏ service వాడాలి?
+o: Amazon Managed Workflows for Apache Airflow (MWAA) || Airflow నే నడుపుతుంది, కాబట్టి DAGs మార్పు లేకుండా లేదా కొద్ది మార్పులతో వెళ్తాయి.
+o: AWS Step Functions || 150 DAGs ని state machines గా మళ్లీ రాయాలి.
+o: AWS Glue workflows || Glue jobs, crawlers మాత్రమే orchestrate చేస్తుంది; Airflow DAGs నడపలేదు.
+o: Amazon EventBridge Scheduler || ఒక్కో target schedule చేస్తుంది; DAG dependencies లేవు.
+g: “150 Apache Airflow DAGs … వీలైనంత తక్కువ మార్పులు”.
+t: ఇప్పటికే Airflow: MWAA. కొత్త, AWS-native, serverless workflows: Step Functions.
+
+@ id=d1-3b | task=1.3 | src=n | trap=custom | keys=thousands of files, parallel, Step Functions, each file
+S: Each night 50,000 CSV files land in an S3 prefix. Each file must be validated by a Lambda function, in parallel, and the workflow must report how many failed.
+Q: What is the most efficient orchestration?
++ A Step Functions Distributed Map state that iterates over the S3 prefix and runs the Lambda function for each file, with a tolerated failure threshold and results written to S3 || Distributed Map runs up to thousands of child executions in parallel straight from an S3 listing and tracks failures.
+- A single Lambda function that loops over all files || Hits the 15-minute limit and runs one file at a time.
+- An inline Map state with the file list passed in the state input || Inline Map is limited by the 256 KB state payload and lower concurrency.
+- One SQS message per file and a cron job that counts results || Works, but hand-built tracking of failures and completion.
+G: “50,000 files … in parallel … report how many failed”.
+T: Large fan-out over S3 objects: Step Functions Distributed Map.
+s: ప్రతి రాత్రి 50,000 CSV files ఒక S3 prefix లోకి వస్తాయి. ప్రతి file ని ఒక Lambda function parallel గా validate చేయాలి, ఎన్ని fail అయ్యాయో workflow చెప్పాలి.
+q: అత్యంత efficient orchestration ఏది?
+o: S3 prefix మీద iterate చేసి ప్రతి file కి Lambda function నడిపే Step Functions Distributed Map state, tolerated failure threshold తో, results S3 కి || Distributed Map నేరుగా S3 listing నుంచి వేల child executions parallel గా నడిపి failures track చేస్తుంది.
+o: అన్ని files మీద loop చేసే ఒకే Lambda function || 15 నిమిషాల limit తాకుతుంది, ఒక్కో file వరుసగా.
+o: State input లో file list పంపే inline Map state || Inline Map 256 KB state payload, తక్కువ concurrency తో పరిమితం.
+o: ప్రతి file కి ఒక SQS message, results లెక్కించే cron job || పనిచేస్తుంది, కానీ failures, completion tracking చేతితో కట్టాలి.
+g: “50,000 files … parallel గా … ఎన్ని fail అయ్యాయో”.
+t: S3 objects మీద పెద్ద fan-out: Step Functions Distributed Map.
+
+@ id=d1-3c | task=1.3 | src=n | trap=custom | keys=transient failure, retry, backoff, then alert
+S: A Step Functions workflow calls an external API that sometimes returns throttling errors. The step should retry a few times with growing waits, and if it still fails, notify the on-call team and stop cleanly.
+Q: How should the data engineer build this?
++ Add a Retry block on the task (error names, MaxAttempts, IntervalSeconds, BackoffRate) and a Catch block that routes to an SNS publish step and then a Fail state || Retries with exponential backoff and failure handling are built into the state machine definition.
+- Write a retry loop with sleep inside the Lambda function || Pays for idle Lambda time and hides retries from the workflow history.
+- Re-run the whole workflow from EventBridge every 5 minutes || Repeats steps that already succeeded.
+- Raise the Lambda timeout to 15 minutes || Waiting longer doesn’t retry anything.
+G: “retry a few times with growing waits … if it still fails, notify”.
+T: Step Functions error handling: Retry (with BackoffRate) for transient errors, Catch for the fallback path.
+s: ఒక Step Functions workflow కొన్నిసార్లు throttling errors ఇచ్చే external API ని పిలుస్తుంది. Step పెరిగే wait తో కొన్నిసార్లు retry చేయాలి, ఇంకా fail అయితే on-call team కి తెలియజేసి శుభ్రంగా ఆగాలి.
+q: Data engineer దీన్ని ఎలా కట్టాలి?
+o: Task మీద Retry block (error names, MaxAttempts, IntervalSeconds, BackoffRate), SNS publish step కి ఆ తర్వాత Fail state కి వెళ్లే Catch block జోడించండి || Exponential backoff తో retries, failure handling state machine definition లోనే ఉంటాయి.
+o: Lambda function లోపల sleep తో retry loop రాయండి || Idle Lambda సమయానికి డబ్బు, workflow history లో retries కనిపించవు.
+o: EventBridge నుంచి ప్రతి 5 నిమిషాలకు workflow మొత్తం మళ్లీ నడపండి || ఇప్పటికే విజయవంతమైన steps మళ్లీ నడుస్తాయి.
+o: Lambda timeout 15 నిమిషాలకు పెంచండి || ఎక్కువసేపు వేచి ఉండటం retry కాదు.
+g: “పెరిగే wait తో కొన్నిసార్లు retry … ఇంకా fail అయితే తెలియజేయాలి”.
+t: Step Functions error handling: transient errors కి Retry (BackoffRate తో), fallback path కి Catch.
+
+@ id=d1-4a | task=1.4 | src=n | trap=limit | keys=Lambda times out, 15 minutes, large file
+S: A Lambda function transforms a 40 GB file each night. It now times out at 15 minutes as the file grows.
+Q: What should the data engineer do?
++ Move the transformation to an AWS Glue job (or split the file and process the parts in parallel) || 15 minutes is Lambda’s hard maximum; Glue runs long Spark or Python jobs that scale out.
+- Raise the Lambda timeout to 60 minutes || The maximum is 15 minutes.
+- Increase Lambda memory to the maximum || More CPU helps a little but doesn’t remove the 15-minute ceiling for a growing file.
+- Add reserved concurrency || Controls how many copies run, not how long one runs.
+G: “times out at 15 minutes as the file grows”.
+T: Lambda limits to remember: 15 minutes, 10 GB memory, 10 GB /tmp, 6 MB synchronous payload. Long or heavy jobs: Glue, EMR, ECS or Batch.
+s: ఒక Lambda function ప్రతి రాత్రి 40 GB file ని transform చేస్తుంది. File పెరగడంతో ఇప్పుడు 15 నిమిషాల వద్ద timeout అవుతోంది.
+q: Data engineer ఏం చేయాలి?
+o: Transformation ని AWS Glue job కి మార్చండి (లేదా file ని విభజించి భాగాలను parallel గా process చేయండి) || 15 నిమిషాలు Lambda hard maximum; Glue పెద్ద Spark లేదా Python jobs scale out చేసి నడుపుతుంది.
+o: Lambda timeout 60 నిమిషాలకు పెంచండి || Maximum 15 నిమిషాలు.
+o: Lambda memory maximum కి పెంచండి || ఎక్కువ CPU కొంచెం సహాయం చేస్తుంది, కానీ పెరిగే file కి 15 నిమిషాల పరిమితి పోదు.
+o: Reserved concurrency జోడించండి || ఎన్ని copies నడుస్తాయో నియంత్రిస్తుంది, ఒకటి ఎంతసేపు నడుస్తుందో కాదు.
+g: “File పెరగడంతో 15 నిమిషాల వద్ద timeout”.
+t: గుర్తుంచుకోవాల్సిన Lambda limits: 15 నిమిషాలు, 10 GB memory, 10 GB /tmp, 6 MB synchronous payload. పొడవైన లేదా భారీ jobs: Glue, EMR, ECS లేదా Batch.
+
+@ id=d1-4b | task=1.4 | src=n | trap=automate | keys=same pipeline in dev test prod, repeatable, review changes
+S: A team builds Glue jobs, Step Functions and IAM roles by clicking in the console. Copies in dev, test and prod have drifted apart, and nobody can tell what changed.
+Q: What should the data engineer introduce?
++ Define the pipeline as infrastructure as code (AWS CDK or CloudFormation) in Git and deploy it to each environment with a CI/CD pipeline such as CodePipeline || Every environment comes from the same reviewed template, and changes are tracked in Git.
+- Export screenshots of each console page as documentation || Doesn’t stop drift or deploy anything.
+- Give every developer admin rights in prod so they can fix differences quickly || Makes drift worse and weakens security.
+- Copy resources between accounts by hand once a month || Still manual and error-prone.
+G: “clicking in the console … drifted apart … nobody can tell what changed”.
+T: Repeatable environments: IaC (CDK, CloudFormation, SAM) plus CI/CD (CodePipeline, CodeBuild).
+s: ఒక team console లో click చేసి Glue jobs, Step Functions, IAM roles కడుతోంది. Dev, test, prod లోని copies తేడాగా మారాయి, ఏం మారిందో ఎవరూ చెప్పలేరు.
+q: Data engineer ఏం ప్రవేశపెట్టాలి?
+o: Pipeline ని Git లో infrastructure as code (AWS CDK లేదా CloudFormation) గా define చేసి, CodePipeline లాంటి CI/CD pipeline తో ప్రతి environment కి deploy చేయండి || ప్రతి environment అదే review చేసిన template నుంచి వస్తుంది, మార్పులు Git లో track అవుతాయి.
+o: ప్రతి console page screenshots ని documentation గా export చేయండి || Drift ఆపదు, ఏమీ deploy చేయదు.
+o: తేడాలు త్వరగా సరిచేయడానికి ప్రతి developer కి prod లో admin rights ఇవ్వండి || Drift ఇంకా పెరుగుతుంది, security బలహీనపడుతుంది.
+o: నెలకు ఒకసారి accounts మధ్య resources చేతితో copy చేయండి || ఇంకా manual, తప్పులు జరుగుతాయి.
+g: “console లో click … తేడాగా మారాయి … ఏం మారిందో ఎవరూ చెప్పలేరు”.
+t: ఒకేలా ఉండే environments: IaC (CDK, CloudFormation, SAM) తో CI/CD (CodePipeline, CodeBuild).

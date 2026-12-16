@@ -1,0 +1,107 @@
+@ id=d2-2a | task=2.2 | src=n | trap=overkill | keys=crawler takes hours, huge bucket, only new files
+S: A crawler scans a bucket with millions of objects every hour to pick up new partitions. Each run takes over an hour and costs more every month, though only a few hundred new files arrive per hour.
+Q: How should the data engineer make cataloging faster and cheaper?
++ Switch the crawler to S3 event mode, where S3 event notifications go to an SQS queue and the crawler reads only the changed folders || Event mode crawls only what changed since the last run instead of listing the whole bucket.
+- Run the crawler every 10 minutes instead || More runs of a full scan cost more, not less.
+- Add more DPUs to the crawler || Crawlers don’t take a DPU setting you size up; the problem is scanning everything.
+- Replace the crawler with an EMR cluster that lists the bucket || A cluster to do the same full listing.
+G: “millions of objects … only a few hundred new files”.
+T: Big bucket, few changes: crawler S3 event mode (or incremental crawls of new folders), or skip crawlers with partition projection or catalog updates from the ETL job.
+s: ఒక crawler కొత్త partitions కోసం ప్రతి గంటకు millions objects ఉన్న bucket ని scan చేస్తుంది. గంటకు కొన్ని వందల కొత్త files మాత్రమే వస్తున్నా, ప్రతి run గంటకు పైగా పడుతుంది, ఖర్చు ప్రతి నెల పెరుగుతోంది.
+q: Cataloging ని వేగంగా, చవకగా ఎలా చేయాలి?
+o: Crawler ని S3 event mode కి మార్చండి; S3 event notifications SQS queue కి వెళ్తాయి, crawler మారిన folders మాత్రమే చదువుతుంది || Event mode bucket మొత్తం list చేయకుండా గత run తర్వాత మారినవి మాత్రమే crawl చేస్తుంది.
+o: Crawler ని ప్రతి 10 నిమిషాలకు నడపండి || Full scan ఎక్కువసార్లు నడిస్తే ఖర్చు ఇంకా ఎక్కువ.
+o: Crawler కి ఎక్కువ DPUs ఇవ్వండి || Crawlers కి పెంచే DPU setting ఉండదు; సమస్య అంతా scan చేయడం.
+o: Bucket ని list చేసే EMR cluster తో crawler ని మార్చండి || అదే full listing కోసం ఒక cluster.
+g: “millions objects … కొన్ని వందల కొత్త files మాత్రమే”.
+t: పెద్ద bucket, కొద్ది మార్పులు: crawler S3 event mode (లేదా కొత్త folders మాత్రమే incremental crawl), లేదా partition projection, ETL job నుంచి catalog updates తో crawlers అవసరం లేదు.
+
+@ id=d2-2b | task=2.2 | src=n | trap=moveaway | keys=EMR Hive metastore, Athena, share tables, one catalog
+S: EMR jobs use a self-managed Hive metastore on an RDS database. Analysts now want to query the same tables from Athena and Redshift Spectrum, and the team is tired of patching the metastore database.
+Q: What should the data engineer do?
++ Configure EMR to use the AWS Glue Data Catalog as its Hive metastore and migrate the table definitions into it || One managed catalog serves EMR, Athena, Redshift Spectrum and Glue, with no metastore database to run.
+- Keep the RDS metastore and recreate every table by hand in Athena || Two catalogs to keep in step.
+- Copy the data into Redshift so analysts don’t need the metastore || Moves data instead of sharing the definitions.
+- Run a crawler each night and keep the RDS metastore too || Still two catalogs, and the metastore still needs patching.
+G: “query the same tables from Athena and Redshift Spectrum … tired of patching”.
+T: Shared metadata for EMR, Athena, Spectrum and Glue: the Glue Data Catalog as the Hive-compatible metastore.
+s: EMR jobs RDS database మీద self-managed Hive metastore వాడతాయి. Analysts ఇప్పుడు అవే tables ని Athena, Redshift Spectrum నుంచి query చేయాలనుకుంటున్నారు; metastore database ని patch చేయడంతో team విసిగిపోయింది.
+q: Data engineer ఏం చేయాలి?
+o: EMR ని AWS Glue Data Catalog ని Hive metastore గా వాడేలా configure చేసి table definitions ని దానిలోకి migrate చేయండి || ఒకే managed catalog EMR, Athena, Redshift Spectrum, Glue కి పనిచేస్తుంది, నడపాల్సిన metastore database లేదు.
+o: RDS metastore ఉంచి ప్రతి table ని Athena లో చేతితో మళ్లీ create చేయండి || Sync లో ఉంచాల్సిన రెండు catalogs.
+o: Analysts కి metastore అవసరం లేకుండా data ని Redshift లోకి copy చేయండి || Definitions పంచుకోవడం బదులు data ని మారుస్తుంది.
+o: ప్రతి రాత్రి crawler నడిపి RDS metastore కూడా ఉంచండి || ఇంకా రెండు catalogs, metastore కి patching అవసరమే.
+g: “అవే tables ని Athena, Redshift Spectrum నుంచి … patching తో విసిగిపోయింది”.
+t: EMR, Athena, Spectrum, Glue కి shared metadata: Hive-compatible metastore గా Glue Data Catalog.
+
+@ id=d2-2c | task=2.2 | src=n | trap=overkill | keys=new date folder, Athena returns nothing, manual table, daily load
+S: An external process writes one new folder each day, such as s3://sales/dt=2026-12-15/, under an Athena table that was created by hand with dt as a partition column. Queries for the new date return no rows. The table already has 4,000 partitions.
+Q: What is the most efficient way to make each new day visible?
++ Run ALTER TABLE ADD PARTITION for the new date at the end of each load (or define partition projection on dt) || Registers exactly the new partition in seconds; projection removes the step entirely.
+- Run MSCK REPAIR TABLE after every load || Works, but rescans all 4,000 partition folders every day and gets slower as the table grows.
+- Recreate the table every morning || Drops and rebuilds metadata for no reason and breaks running queries.
+- Move the data to an unpartitioned table || Every query then scans everything.
+G: “one new folder each day … 4,000 partitions”.
+T: Known new partition: ALTER TABLE ADD PARTITION or partition projection. MSCK REPAIR scans everything and is a one-off fix.
+s: ఒక external process ప్రతి రోజు s3://sales/dt=2026-12-15/ లాంటి ఒక కొత్త folder ని, dt partition column తో చేతితో create చేసిన Athena table కింద రాస్తుంది. కొత్త date queries rows ఇవ్వడం లేదు. Table లో ఇప్పటికే 4,000 partitions ఉన్నాయి.
+q: ప్రతి కొత్త రోజు కనిపించేలా చేయడానికి అత్యంత efficient మార్గం ఏది?
+o: ప్రతి load చివర కొత్త date కి ALTER TABLE ADD PARTITION నడపండి (లేదా dt మీద partition projection define చేయండి) || కొత్త partition ని మాత్రమే seconds లో register చేస్తుంది; projection ఆ step నే తీసేస్తుంది.
+o: ప్రతి load తర్వాత MSCK REPAIR TABLE నడపండి || పనిచేస్తుంది, కానీ ప్రతి రోజు 4,000 partition folders మళ్లీ scan చేస్తుంది, table పెరిగేకొద్దీ నెమ్మదిస్తుంది.
+o: ప్రతి ఉదయం table ని మళ్లీ create చేయండి || కారణం లేకుండా metadata తీసేసి rebuild, నడుస్తున్న queries విరుగుతాయి.
+o: Data ని unpartitioned table కి మార్చండి || అప్పుడు ప్రతి query అంతా scan చేస్తుంది.
+g: “ప్రతి రోజు ఒక కొత్త folder … 4,000 partitions”.
+t: తెలిసిన కొత్త partition: ALTER TABLE ADD PARTITION లేదా partition projection. MSCK REPAIR అంతా scan చేస్తుంది, ఒక్కసారి fix కి మాత్రమే.
+
+@ id=d2-2d | task=2.2 | src=n | trap=moveaway | keys=another account, catalog, query without copying, central governance
+S: A producer account owns curated tables in its Glue Data Catalog, governed by Lake Formation. A consumer account’s analysts must query some of those tables in their own Athena, without copying the data.
+Q: What should the data engineers set up?
++ Grant the tables to the consumer account with Lake Formation cross-account permissions (named resources or LF-Tags), and in the consumer account create resource links to the shared tables || Consumers see the shared tables in their own catalog through resource links and query them in place, governed by the producer’s permissions.
+- Run a crawler in the consumer account over the producer’s bucket || Creates a second, ungoverned definition and needs direct bucket access.
+- Replicate the bucket to the consumer account with S3 replication || Copies the data, which they wanted to avoid.
+- Export the catalog to JSON and import it in the consumer account || A one-time copy of metadata that drifts.
+G: “query some of those tables in their own Athena, without copying the data”.
+T: Cross-account catalog sharing: Lake Formation grants plus resource links in the consumer account.
+s: ఒక producer account తన Glue Data Catalog లో Lake Formation govern చేసే curated tables కలిగి ఉంది. Consumer account analysts వాటిలో కొన్ని tables ని data copy చేయకుండా తమ Athena లో query చేయాలి.
+q: Data engineers ఏం set up చేయాలి?
+o: Lake Formation cross-account permissions తో (named resources లేదా LF-Tags) tables ని consumer account కి grant చేసి, consumer account లో shared tables కి resource links create చేయండి || Consumers తమ catalog లోనే resource links ద్వారా shared tables చూసి, producer permissions ప్రకారం అక్కడే query చేస్తారు.
+o: Consumer account లో producer bucket మీద crawler నడపండి || రెండో, govern కాని definition create అవుతుంది, direct bucket access కావాలి.
+o: S3 replication తో bucket ని consumer account కి replicate చేయండి || Data copy అవుతుంది, అదే వాళ్లు తప్పించాలనుకున్నది.
+o: Catalog ని JSON గా export చేసి consumer account లో import చేయండి || ఒక్కసారి metadata copy, తర్వాత తేడాగా మారుతుంది.
+g: “తమ Athena లో … data copy చేయకుండా query”.
+t: Cross-account catalog sharing: Lake Formation grants, consumer account లో resource links.
+
+@ id=d2-2e | task=2.2 | src=n | trap=removectl | keys=crawler reverts my changes, column types, keep manual schema
+S: A data engineer manually set several column types in a Glue table (for example amount as decimal(12,2)). The nightly crawler keeps changing them back to double and adding unwanted columns from stray files.
+Q: How can the data engineer keep the manual schema while still picking up new partitions?
++ Set the crawler’s schema change policy to ignore changes and not update the table definition, and have partitions inherit the schema from the table || The crawler keeps registering new partitions but stops rewriting the table’s columns.
+- Delete the crawler and never add partitions again || New data would stop showing up.
+- Run the crawler less often || It still overwrites the schema, just less often.
+- Store amount as a string so types never conflict || Loses the numeric type analysts need.
+G: “keeps changing them back … while still picking up new partitions”.
+T: Protect a curated schema: crawler update behaviour “ignore the change” plus partitions inheriting from the table, or stop crawling and update partitions from the ETL job.
+s: ఒక data engineer Glue table లో కొన్ని column types ని చేతితో set చేశారు (ఉదా. amount ని decimal(12,2) గా). రాత్రి crawler వాటిని మళ్లీ double గా మారుస్తోంది, stray files నుంచి అవసరం లేని columns జోడిస్తోంది.
+q: కొత్త partitions తీసుకుంటూనే manual schema ని ఎలా ఉంచాలి?
+o: Crawler schema change policy ని మార్పులు ignore చేసి table definition update చేయకుండా set చేసి, partitions table నుంచి schema inherit చేసుకునేలా చేయండి || Crawler కొత్త partitions register చేస్తూనే ఉంటుంది, కానీ table columns ని మళ్లీ రాయడం ఆపుతుంది.
+o: Crawler తీసేసి ఎప్పుడూ partitions జోడించకండి || కొత్త data కనిపించడం ఆగిపోతుంది.
+o: Crawler తక్కువసార్లు నడపండి || ఇంకా schema ని overwrite చేస్తుంది, తక్కువసార్లు అంతే.
+o: Types ఘర్షణ పడకుండా amount ని string గా ఉంచండి || Analysts కి కావాల్సిన numeric type పోతుంది.
+g: “మళ్లీ మారుస్తోంది … కొత్త partitions తీసుకుంటూనే”.
+t: Curated schema కాపాడటం: crawler update behaviour “ignore the change”, partitions table నుంచి inherit, లేదా crawling ఆపి ETL job నుంచి partitions update.
+
+@ id=d2-2f | task=2.2 | src=n | trap=custom | keys=header row appears as data, CSV, Athena
+S: A table over CSV files in S3 returns the header line (“order_id,amount,…”) as a data row in every file, which breaks counts and casts in Athena.
+Q: What is the simplest fix?
++ Set the table property skip.header.line.count to 1 || Athena then skips the first line of each file.
+- Write a Lambda function that strips headers from every file || Custom code and rewritten files for a one-line table setting.
+- Filter WHERE order_id <> 'order_id' in every query || Every analyst must remember it, and type casts still fail.
+- Convert the files to JSON || A bigger change than needed (though moving to Parquet later is a good idea for cost).
+G: “returns the header line … as a data row”.
+T: CSV headers in Athena: skip.header.line.count = 1. Longer term, convert to Parquet.
+s: S3 లోని CSV files మీద ఒక table ప్రతి file లోని header line (“order_id,amount,…”) ని data row గా ఇస్తోంది, Athena లో counts, casts విరుగుతున్నాయి.
+q: అతి సులభమైన fix ఏది?
+o: Table property skip.header.line.count ని 1 కి set చేయండి || అప్పుడు Athena ప్రతి file మొదటి line ని skip చేస్తుంది.
+o: ప్రతి file నుంచి headers తీసేసే Lambda function రాయండి || ఒక line table setting కోసం custom code, files మళ్లీ రాయడం.
+o: ప్రతి query లో WHERE order_id <> 'order_id' filter పెట్టండి || ప్రతి analyst గుర్తుంచుకోవాలి, type casts ఇంకా fail అవుతాయి.
+o: Files ని JSON కి మార్చండి || అవసరానికి మించిన మార్పు (ఖర్చు కోసం తర్వాత Parquet కి మారడం మంచిదే).
+g: “header line ని … data row గా ఇస్తోంది”.
+t: Athena లో CSV headers: skip.header.line.count = 1. దీర్ఘకాలంలో Parquet కి మార్చండి.

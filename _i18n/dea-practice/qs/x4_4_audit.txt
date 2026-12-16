@@ -1,0 +1,109 @@
+@ id=d4-4a | task=4.4 | src=n | trap=detect | keys=prove logs not tampered, auditors, integrity
+S: Auditors require proof that CloudTrail log files for the data platform have not been altered or deleted after delivery.
+Q: Which combination meets this? (Choose two.)
++ Enable CloudTrail log file integrity validation || CloudTrail writes signed digest files, so anyone can verify later that a log file is unchanged.
++ Deliver the logs to a bucket with S3 Object Lock in compliance mode (in a separate log archive account) || Nobody can delete or overwrite the log files during the retention period.
+- Enable S3 Transfer Acceleration on the log bucket || Speeds uploads; nothing to do with tampering.
+- Send the logs to CloudWatch Logs only || Searchable, but doesn’t prove files are unchanged.
+- Encrypt the logs with SSE-S3 || Protects confidentiality, not integrity against an admin deleting them.
+G: “proof … not been altered or deleted”.
+T: Tamper-evident trail: integrity validation (digest files). Tamper-proof storage: Object Lock in a separate account.
+s: Data platform CloudTrail log files deliver అయిన తర్వాత మార్చలేదని, delete చేయలేదని auditors ఆధారం అడుగుతున్నారు.
+q: దీన్ని ఏ combination తీరుస్తుంది? (రెండు ఎంచుకోండి.)
+o: CloudTrail log file integrity validation enable చేయండి || CloudTrail signed digest files రాస్తుంది, తర్వాత ఎవరైనా log file మారలేదని verify చేయవచ్చు.
+o: Compliance mode S3 Object Lock ఉన్న bucket కి (వేరే log archive account లో) logs deliver చేయండి || Retention కాలంలో ఎవరూ log files delete లేదా overwrite చేయలేరు.
+o: Log bucket మీద S3 Transfer Acceleration enable చేయండి || Uploads వేగవంతం; tampering తో సంబంధం లేదు.
+o: Logs ని CloudWatch Logs కి మాత్రమే పంపండి || Search చేయవచ్చు, కానీ files మారలేదని నిరూపించదు.
+o: SSE-S3 తో logs encrypt చేయండి || Confidentiality కాపాడుతుంది, admin delete చేయకుండా integrity కాదు.
+g: “మార్చలేదని, delete చేయలేదని ఆధారం”.
+t: Tamper-evident trail: integrity validation (digest files). Tamper-proof storage: వేరే account లో Object Lock.
+
+@ id=d4-4b | task=4.4 | src=n | trap=automate | keys=40 accounts, one place, every account logged, new accounts too
+S: A company has 40 AWS accounts in AWS Organizations and adds new ones every month. Security wants CloudTrail logs from every account, including future ones, in one central bucket that account admins can’t switch off.
+Q: What should the data engineer set up?
++ An organization trail created from the management account (or delegated admin), delivering to a bucket in a central log archive account || It applies to every current and new member account automatically, and member accounts can’t modify or delete it.
+- A trail in each account, created by a script when an account is added || Works until the script misses an account, and local admins can stop their trail.
+- CloudTrail event history in each account || Only 90 days and not central.
+- AWS Config in each account || Records configuration, not API activity.
+G: “every account, including future ones … can’t switch off”.
+T: Many accounts: organization trail to a log archive account.
+s: ఒక company కి AWS Organizations లో 40 AWS accounts ఉన్నాయి, ప్రతి నెల కొత్తవి జోడిస్తోంది. భవిష్యత్ accounts తో సహా ప్రతి account CloudTrail logs, account admins off చేయలేని ఒక central bucket లో ఉండాలని security కోరుకుంటోంది.
+q: Data engineer ఏం set up చేయాలి?
+o: Management account (లేదా delegated admin) నుంచి create చేసిన organization trail, central log archive account bucket కి deliver || ప్రస్తుత, కొత్త member accounts అన్నింటికీ automatic గా apply అవుతుంది, member accounts దాన్ని మార్చలేవు, delete చేయలేవు.
+o: Account జోడించినప్పుడు script create చేసే ప్రతి account లో ఒక trail || Script ఒక account miss అయ్యేవరకు పనిచేస్తుంది, local admins తమ trail ఆపగలరు.
+o: ప్రతి account లో CloudTrail event history || 90 రోజులు మాత్రమే, central కాదు.
+o: ప్రతి account లో AWS Config || Configuration record చేస్తుంది, API activity కాదు.
+g: “భవిష్యత్ వాటితో సహా ప్రతి account … off చేయలేని”.
+t: చాలా accounts: log archive account కి organization trail.
+
+@ id=d4-4c | task=4.4 | src=n | trap=wronglayer | keys=which user ran which SQL, Redshift, audit
+S: Compliance asks for a record of every SQL statement run against a Redshift cluster and which database user ran it, kept for one year.
+Q: What should the data engineer enable?
++ Redshift audit logging (connection, user and user activity logs, with enable_user_activity_logging turned on) to S3 or CloudWatch Logs, with retention set to a year || Audit logging records connections and each query text with the database user.
+- A CloudTrail trail for Redshift || CloudTrail records Redshift API calls such as creating clusters, not the SQL run inside the database.
+- VPC Flow Logs on the cluster’s subnets || Network flows, no SQL or users.
+- Enhanced VPC routing || Forces COPY and UNLOAD traffic through the VPC; it doesn’t log queries.
+G: “every SQL statement … which database user ran it”.
+T: Inside the database (SQL, logins): Redshift audit logging and system tables. AWS API calls: CloudTrail.
+s: Redshift cluster మీద నడిచిన ప్రతి SQL statement, ఏ database user నడిపారో record ఒక సంవత్సరం ఉంచాలని compliance అడుగుతోంది.
+q: Data engineer ఏం enable చేయాలి?
+o: S3 లేదా CloudWatch Logs కి Redshift audit logging (connection, user, user activity logs, enable_user_activity_logging on తో), retention ఒక సంవత్సరం || Audit logging connections, database user తో ప్రతి query text record చేస్తుంది.
+o: Redshift కి CloudTrail trail || CloudTrail clusters create చేయడం లాంటి Redshift API calls record చేస్తుంది, database లోపల నడిచే SQL కాదు.
+o: Cluster subnets మీద VPC Flow Logs || Network flows, SQL లేదా users లేవు.
+o: Enhanced VPC routing || COPY, UNLOAD traffic ని VPC ద్వారా పంపుతుంది; queries log చేయదు.
+g: “ప్రతి SQL statement … ఏ database user నడిపారో”.
+t: Database లోపల (SQL, logins): Redshift audit logging, system tables. AWS API calls: CloudTrail.
+
+@ id=d4-4d | task=4.4 | src=n | trap=half | keys=search 30 days, keep 7 years, cheap, CloudWatch cost
+S: Glue and Lambda logs in CloudWatch Logs are kept forever and the bill keeps growing. The team searches them only in the first 30 days, but regulations require keeping them for seven years.
+Q: What is the most cost-effective design?
++ Set CloudWatch Logs retention to 30 days and stream logs with a subscription filter to Firehose into S3, with Lifecycle rules moving older logs to Glacier Deep Archive || Recent logs stay searchable; the long-term copy sits in the cheapest storage, queryable with Athena if ever needed.
+- Keep everything in CloudWatch Logs forever || The costly setup they have now.
+- Set retention to 30 days and nothing else || Cheap, but breaks the seven-year requirement.
+- Copy logs to an RDS database for long-term storage || Far more expensive than S3 for archives.
+G: “searches them only in the first 30 days … keeping them for seven years”.
+T: Hot logs in CloudWatch with short retention; archive to S3 (Firehose subscription or export) with Lifecycle to Glacier.
+s: CloudWatch Logs లోని Glue, Lambda logs ఎప్పటికీ ఉంచుతున్నారు, bill పెరుగుతూనే ఉంది. Team మొదటి 30 రోజుల్లో మాత్రమే search చేస్తుంది, కానీ నిబంధనల ప్రకారం ఏడు సంవత్సరాలు ఉంచాలి.
+q: అత్యంత cost-effective design ఏది?
+o: CloudWatch Logs retention 30 రోజులకు set చేసి, subscription filter తో Firehose ద్వారా logs ని S3 కి stream చేయండి; Lifecycle rules పాత logs ని Glacier Deep Archive కి మారుస్తాయి || ఇటీవలి logs search చేయవచ్చు; దీర్ఘకాల copy చవకైన storage లో, అవసరమైతే Athena తో query.
+o: అన్నీ ఎప్పటికీ CloudWatch Logs లో ఉంచండి || ఇప్పుడున్న ఖరీదైన setup.
+o: Retention 30 రోజులు, ఇంకేమీ వద్దు || చవక, కానీ ఏడు సంవత్సరాల నిబంధన విరుగుతుంది.
+o: దీర్ఘకాల storage కి logs ని RDS database కి copy చేయండి || Archives కి S3 కంటే చాలా ఖరీదు.
+g: “మొదటి 30 రోజుల్లో మాత్రమే search … ఏడు సంవత్సరాలు ఉంచాలి”.
+t: Hot logs CloudWatch లో తక్కువ retention తో; S3 కి archive (Firehose subscription లేదా export), Glacier కి Lifecycle.
+
+@ id=d4-4e | task=4.4 | src=n | trap=detect | keys=alert immediately, someone stops logging, bucket policy changed
+S: Security wants to be notified within minutes if anyone stops a CloudTrail trail or changes the bucket policy of the data lake bucket.
+Q: What is the simplest way?
++ An EventBridge rule matching the CloudTrail events StopLogging and PutBucketPolicy (for that bucket), targeting an SNS topic || EventBridge receives CloudTrail management events as they happen and can notify at once.
+- A nightly Athena query over CloudTrail logs || Finds it hours later.
+- A weekly manual review of the CloudTrail console || Too slow.
+- Amazon Macie || Finds sensitive data; it isn’t a general API change alert.
+G: “notified within minutes if anyone stops … or changes”.
+T: React to an API call: EventBridge rule on the CloudTrail event → SNS, Lambda or Step Functions.
+s: ఎవరైనా CloudTrail trail ఆపినా లేదా data lake bucket policy మార్చినా నిమిషాల్లో తెలియాలని security కోరుకుంటోంది.
+q: అతి సులభమైన మార్గం ఏది?
+o: CloudTrail events StopLogging, PutBucketPolicy (ఆ bucket కి) match చేసే EventBridge rule, target SNS topic || CloudTrail management events జరిగినప్పుడే EventBridge కి వస్తాయి, వెంటనే notify చేయగలదు.
+o: CloudTrail logs మీద రాత్రి Athena query || గంటల తర్వాత కనుగొంటుంది.
+o: CloudTrail console ని వారానికి ఒకసారి manual review || చాలా నెమ్మది.
+o: Amazon Macie || Sensitive data కనుగొంటుంది; సాధారణ API change alert కాదు.
+g: “ఎవరైనా ఆపినా … మార్చినా నిమిషాల్లో తెలియాలి”.
+t: API call కి స్పందన: CloudTrail event మీద EventBridge rule → SNS, Lambda లేదా Step Functions.
+
+@ id=d4-4f | task=4.4 | src=n | trap=wronglayer | keys=who accessed governed table, Lake Formation, Athena, audit
+S: Tables are governed by Lake Formation and queried through Athena and Redshift Spectrum. An auditor asks which IAM principals were given access to the patients table last month.
+Q: Where should the data engineer look?
++ CloudTrail events for Lake Formation, such as GetDataAccess, which record the principal and the table that Lake Formation issued credentials for || Lake Formation vends temporary data access for each query, and each grant of access is logged with who and which resource.
+- S3 server access logs on the data bucket || Show the Lake Formation service role reading objects, not the end user.
+- VPC Flow Logs || No identities or table names.
+- Glue crawler logs || Crawlers write metadata logs, not who read data.
+G: “governed by Lake Formation … which IAM principals were given access”.
+T: Lake Formation access audit: CloudTrail (GetDataAccess and permission changes such as GrantPermissions).
+s: Tables Lake Formation govern చేస్తుంది, Athena, Redshift Spectrum ద్వారా query చేస్తారు. గత నెల patients table కి ఏ IAM principals కి access ఇచ్చారని auditor అడుగుతున్నారు.
+q: Data engineer ఎక్కడ చూడాలి?
+o: Lake Formation కి CloudTrail events, ఉదా. GetDataAccess; Lake Formation credentials ఇచ్చిన principal, table ని అవి record చేస్తాయి || ప్రతి query కి Lake Formation temporary data access ఇస్తుంది, ప్రతి access ఎవరికి, ఏ resource కి అని log అవుతుంది.
+o: Data bucket మీద S3 server access logs || Objects చదివేది Lake Formation service role అని చూపిస్తాయి, end user కాదు.
+o: VPC Flow Logs || Identities, table names లేవు.
+o: Glue crawler logs || Crawlers metadata logs రాస్తాయి, ఎవరు data చదివారో కాదు.
+g: “Lake Formation govern … ఏ IAM principals కి access ఇచ్చారు”.
+t: Lake Formation access audit: CloudTrail (GetDataAccess, GrantPermissions లాంటి permission మార్పులు).

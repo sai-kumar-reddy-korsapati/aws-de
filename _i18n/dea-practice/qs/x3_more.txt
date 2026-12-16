@@ -1,0 +1,197 @@
+@ id=d3-1a | task=3.1 | src=n | trap=timing | keys=start when file arrives, not on a timer, Glue
+S: Partners upload a file to S3 at unpredictable times, sometimes twice a day, sometimes not for a week. A Glue job must start as soon as each file arrives.
+Q: How should the data engineer trigger the job?
++ Turn on EventBridge notifications for the bucket and add an EventBridge rule on Object Created for that prefix that starts the job (for example through a Glue workflow trigger or Step Functions) || The job runs once per file, right when it lands.
+- A Glue scheduled trigger every 5 minutes || Runs hundreds of empty jobs and still adds up to 5 minutes of delay.
+- Ask partners to email the team when they upload || Manual and unreliable.
+- A crawler on a schedule || Updates the catalog; it doesn’t start processing.
+G: “unpredictable times … as soon as each file arrives”.
+T: Event-driven start: S3 event → EventBridge → Glue workflow, Step Functions or Lambda. Fixed times: schedules.
+s: Partners అనూహ్య సమయాల్లో S3 కి file upload చేస్తారు, కొన్నిసార్లు రోజుకు రెండుసార్లు, కొన్నిసార్లు వారం పాటు ఏమీ ఉండదు. ప్రతి file వచ్చిన వెంటనే Glue job మొదలవ్వాలి.
+q: Data engineer job ని ఎలా trigger చేయాలి?
+o: Bucket కి EventBridge notifications on చేసి, ఆ prefix మీద Object Created కి job ని మొదలుపెట్టే EventBridge rule జోడించండి (ఉదా. Glue workflow trigger లేదా Step Functions ద్వారా) || File రాగానే ఒక్కో file కి ఒకసారి job నడుస్తుంది.
+o: ప్రతి 5 నిమిషాలకు Glue scheduled trigger || వందల ఖాళీ jobs నడుస్తాయి, ఇంకా 5 నిమిషాల వరకు ఆలస్యం.
+o: Upload చేసినప్పుడు team కి email చేయమని partners ని అడగండి || Manual, నమ్మదగినది కాదు.
+o: Schedule మీద crawler || Catalog update చేస్తుంది; processing మొదలుపెట్టదు.
+g: “అనూహ్య సమయాల్లో … ప్రతి file వచ్చిన వెంటనే”.
+t: Event తో start: S3 event → EventBridge → Glue workflow, Step Functions లేదా Lambda. స్థిర సమయాలు: schedules.
+
+@ id=d3-1b | task=3.1 | src=n | trap=overkill | keys=nightly SQL in Redshift, no servers, stored procedure
+S: A Redshift stored procedure that builds summary tables must run every night at 2 AM. The team doesn’t want to run any servers for it.
+Q: What is the simplest way?
++ Create a scheduled query in Redshift query editor v2 (or an EventBridge Scheduler rule that calls the Redshift Data API) || Runs the SQL on a schedule with no servers to manage.
+- A cron job on an EC2 instance using psql || A server to patch and keep running for one SQL call.
+- An EMR cluster that runs the SQL through JDBC || A cluster for a single statement.
+- Ask an analyst to run it each morning || Manual and late.
+G: “every night at 2 AM … doesn’t want to run any servers”.
+T: Scheduled SQL in Redshift: query editor v2 schedules or EventBridge Scheduler with the Redshift Data API.
+s: Summary tables కట్టే ఒక Redshift stored procedure ప్రతి రాత్రి 2 AM కి నడవాలి. దీని కోసం ఏ servers నడపడం team కి ఇష్టం లేదు.
+q: అతి సులభమైన మార్గం ఏది?
+o: Redshift query editor v2 లో scheduled query create చేయండి (లేదా Redshift Data API ని పిలిచే EventBridge Scheduler rule) || Manage చేయాల్సిన servers లేకుండా schedule మీద SQL నడుస్తుంది.
+o: psql వాడే EC2 instance మీద cron job || ఒక SQL call కోసం patch చేసి నడపాల్సిన server.
+o: JDBC ద్వారా SQL నడిపే EMR cluster || ఒక statement కోసం ఒక cluster.
+o: ప్రతి ఉదయం ఒక analyst ని నడపమని అడగండి || Manual, ఆలస్యం.
+g: “ప్రతి రాత్రి 2 AM … ఏ servers నడపడం ఇష్టం లేదు”.
+t: Redshift లో scheduled SQL: query editor v2 schedules లేదా Redshift Data API తో EventBridge Scheduler.
+
+@ id=d3-1c | task=3.1 | src=n | trap=custom | keys=analysts clean data, no code, visual, recipes
+S: Business analysts need to clean and reshape spreadsheets in S3 (fix dates, split columns, remove duplicates) every week. They don’t write code, and the steps should be reusable.
+Q: Which service fits?
++ AWS Glue DataBrew projects and recipes, run as scheduled recipe jobs || A visual tool with ready-made transformations; the recipe is saved and reapplied each week.
+- AWS Glue Spark jobs written in PySpark || Requires code the analysts don’t write.
+- Amazon EMR notebooks || A Spark environment for coders.
+- Amazon Kinesis Data Streams || Streaming ingestion, not data preparation.
+G: “don’t write code … reusable”.
+T: No-code data preparation with saved recipes: Glue DataBrew.
+s: Business analysts ప్రతి వారం S3 లోని spreadsheets ని శుభ్రం చేసి reshape చేయాలి (dates సరిచేయడం, columns విభజించడం, duplicates తీసేయడం). వాళ్లు code రాయరు, steps మళ్లీ వాడగలిగేలా ఉండాలి.
+q: ఏ service సరిపోతుంది?
+o: AWS Glue DataBrew projects, recipes, scheduled recipe jobs గా || సిద్ధంగా ఉన్న transformations తో visual tool; recipe save అయి ప్రతి వారం మళ్లీ apply అవుతుంది.
+o: PySpark లో రాసిన AWS Glue Spark jobs || Analysts రాయని code కావాలి.
+o: Amazon EMR notebooks || Code రాసేవాళ్ల కోసం Spark environment.
+o: Amazon Kinesis Data Streams || Streaming ingestion, data preparation కాదు.
+g: “code రాయరు … మళ్లీ వాడగలిగేలా”.
+t: Saved recipes తో no-code data preparation: Glue DataBrew.
+
+@ id=d3-2a | task=3.2 | src=n | trap=detect | keys=runaway queries, cap per query, Athena, team
+S: Some analysts accidentally run Athena queries that scan tens of terabytes. Finance wants such queries stopped automatically, not just reported at month end.
+Q: What should the data engineer configure?
++ Put the team in an Athena workgroup with a per-query data usage control (bytes scanned limit), and optionally a workgroup-wide limit with an SNS alarm || Athena cancels any query that goes over the limit.
+- An AWS Budgets alert on Athena spend || Tells you after the money is spent; it stops nothing.
+- A monthly Cost Explorer report || Detects only, and late.
+- Remove Athena access from the analysts || Stops all work, not just the runaway queries.
+G: “stopped automatically, not just reported”.
+T: Athena guardrails: workgroups with per-query and per-workgroup data usage controls.
+s: కొందరు analysts పొరపాటున పదుల terabytes scan చేసే Athena queries నడుపుతారు. అలాంటి queries నెల చివర report కాకుండా automatic గా ఆగాలని finance కోరుకుంటోంది.
+q: Data engineer ఏం configure చేయాలి?
+o: Team ని per-query data usage control (bytes scanned limit) ఉన్న Athena workgroup లో పెట్టండి, కావాలంటే SNS alarm తో workgroup మొత్తానికి limit || Limit దాటిన ఏ query నైనా Athena cancel చేస్తుంది.
+o: Athena ఖర్చు మీద AWS Budgets alert || డబ్బు ఖర్చయిన తర్వాత చెబుతుంది; ఏదీ ఆపదు.
+o: నెలవారీ Cost Explorer report || కనుగొంటుంది మాత్రమే, ఆలస్యంగా.
+o: Analysts నుంచి Athena access తీసేయండి || Runaway queries మాత్రమే కాదు, అన్ని పనులూ ఆగుతాయి.
+g: “automatic గా ఆగాలి, report మాత్రమే కాదు”.
+t: Athena guardrails: per-query, per-workgroup data usage controls తో workgroups.
+
+@ id=d3-2b | task=3.2 | src=n | trap=moveaway | keys=join RDS and S3, no copy, one SQL, ad hoc
+S: An analyst wants to join live order data in an Aurora PostgreSQL database with historical data in S3, in one ad hoc SQL query, without building a pipeline to copy the orders.
+Q: What should the data engineer suggest?
++ Athena federated query with the PostgreSQL data source connector, joining it with the S3 tables || Athena reads the live database through the connector and joins it with S3 data in one query.
+- A nightly DMS task to copy orders to S3 first || Builds the pipeline they wanted to avoid, and the data is a day old.
+- Export the S3 data into Aurora || Moves terabytes into a transactional database.
+- Load both into a new Redshift cluster || Heavy setup for ad hoc joins.
+G: “one ad hoc SQL query, without building a pipeline to copy”.
+T: Query data where it lives: Athena federated query (or Redshift federated query from Redshift).
+s: ఒక analyst Aurora PostgreSQL database లోని live order data ని S3 లోని historical data తో ఒకే ad hoc SQL query లో join చేయాలనుకుంటున్నారు, orders copy చేసే pipeline కట్టకుండా.
+q: Data engineer ఏం సూచించాలి?
+o: PostgreSQL data source connector తో Athena federated query, S3 tables తో join || Athena connector ద్వారా live database చదివి ఒకే query లో S3 data తో join చేస్తుంది.
+o: ముందుగా orders ని S3 కి copy చేసే రాత్రి DMS task || తప్పించాలనుకున్న pipeline కడుతుంది, data ఒక రోజు పాతది.
+o: S3 data ని Aurora లోకి export చేయండి || Terabytes ని transactional database లోకి తరలిస్తుంది.
+o: రెండింటినీ కొత్త Redshift cluster లోకి load చేయండి || Ad hoc joins కి భారీ setup.
+g: “ఒకే ad hoc SQL query, copy చేసే pipeline కట్టకుండా”.
+t: Data ఉన్నచోటే query: Athena federated query (Redshift నుంచి అయితే Redshift federated query).
+
+@ id=d3-3a | task=3.3 | src=n | trap=custom | keys=alert when Glue job fails, notify team
+S: The team only finds out a nightly Glue job failed when dashboards look wrong the next morning. They want an email or chat alert as soon as any Glue job fails.
+Q: What is the simplest solution?
++ An EventBridge rule on the Glue “Job State Change” event with state FAILED (and TIMEOUT), targeting an SNS topic || Glue emits state change events; EventBridge routes them to SNS right away.
+- A Lambda function that polls the Glue API every minute || Custom polling for events Glue already sends.
+- Review the Glue console each morning || Manual, and still late.
+- Increase the job’s retries to 10 || Hides failures longer and still sends no alert.
+G: “as soon as any Glue job fails”.
+T: Alert on pipeline state: EventBridge rule on the service’s state change event → SNS.
+s: రాత్రి Glue job fail అయిందని మరుసటి ఉదయం dashboards తప్పుగా కనిపించినప్పుడే team కి తెలుస్తోంది. ఏ Glue job fail అయినా వెంటనే email లేదా chat alert కావాలి.
+q: అతి సులభమైన solution ఏది?
+o: State FAILED (TIMEOUT కూడా) తో Glue “Job State Change” event మీద EventBridge rule, target SNS topic || Glue state change events పంపుతుంది; EventBridge వెంటనే వాటిని SNS కి route చేస్తుంది.
+o: ప్రతి నిమిషం Glue API ని poll చేసే Lambda function || Glue ఇప్పటికే పంపే events కోసం custom polling.
+o: ప్రతి ఉదయం Glue console చూడండి || Manual, ఇంకా ఆలస్యం.
+o: Job retries ని 10 కి పెంచండి || Failures ఎక్కువసేపు దాస్తుంది, ఇంకా alert పంపదు.
+g: “ఏ Glue job fail అయినా వెంటనే”.
+t: Pipeline state మీద alert: service state change event మీద EventBridge rule → SNS.
+
+@ id=d3-3b | task=3.3 | src=n | trap=capacity | keys=one stage slow, skew, which part, Glue Spark
+S: A Glue Spark job became slow. Most tasks finish in seconds, but a few run for 40 minutes. The team’s first idea is to double the workers.
+Q: What should the data engineer do first?
++ Turn on Glue job observability metrics and inspect the job in the Spark UI to find the skewed stage and key, then fix the skew (for example salting or repartitioning) || The symptom points to data skew; more workers won’t speed up the few overloaded tasks.
+- Double the workers || The slow tasks still process the same huge partitions.
+- Switch the job to Python shell || Loses Spark parallelism entirely.
+- Increase the timeout || The job finishes no faster.
+G: “most tasks finish in seconds, but a few run for 40 minutes”.
+T: Diagnose before scaling: Glue observability metrics, Spark UI and CloudWatch to find skew, spills or small files.
+s: ఒక Glue Spark job నెమ్మదిగా మారింది. చాలా tasks seconds లో ముగుస్తాయి, కానీ కొన్ని 40 నిమిషాలు నడుస్తాయి. Workers రెట్టింపు చేయడం team మొదటి ఆలోచన.
+q: Data engineer ముందుగా ఏం చేయాలి?
+o: Glue job observability metrics on చేసి Spark UI లో job చూసి skewed stage, key కనుగొని skew సరిచేయండి (ఉదా. salting లేదా repartitioning) || లక్షణం data skew ని సూచిస్తుంది; ఎక్కువ workers భారం ఉన్న కొన్ని tasks ని వేగవంతం చేయవు.
+o: Workers రెట్టింపు చేయండి || నెమ్మది tasks ఇంకా అవే భారీ partitions process చేస్తాయి.
+o: Job ని Python shell కి మార్చండి || Spark parallelism పూర్తిగా పోతుంది.
+o: Timeout పెంచండి || Job వేగంగా ముగియదు.
+g: “చాలా tasks seconds లో, కానీ కొన్ని 40 నిమిషాలు”.
+t: Scale చేసే ముందు diagnose: skew, spills, small files కనుగొనడానికి Glue observability metrics, Spark UI, CloudWatch.
+
+@ id=d3-3c | task=3.3 | src=n | trap=capacity | keys=long queries block dashboards, Redshift, abort, find
+S: In Redshift, a few badly written ad hoc queries run for over an hour and slow down executive dashboards. The team wants to find these queries and stop them automatically in future.
+Q: What should the data engineer use?
++ Find them with SYS_QUERY_HISTORY (or STL query views), and add WLM query monitoring rules that abort or log queries over a time or scan threshold || Query monitoring rules act on runaway queries automatically; system views show who ran what.
+- Resize the cluster to twice the nodes || Bad queries still run long and still compete.
+- Turn off concurrency scaling || Makes queuing worse.
+- Ask analysts by email not to run long queries || No enforcement.
+G: “find these queries and stop them automatically”.
+T: Redshift workload control: system views to find, WLM query monitoring rules (and queues or priorities) to act.
+s: Redshift లో కొన్ని చెడుగా రాసిన ad hoc queries గంటకు పైగా నడిచి executive dashboards ని నెమ్మదిస్తున్నాయి. ఈ queries కనుగొని, భవిష్యత్తులో automatic గా ఆపాలని team కోరుకుంటోంది.
+q: Data engineer ఏం వాడాలి?
+o: SYS_QUERY_HISTORY (లేదా STL query views) తో కనుగొని, సమయం లేదా scan threshold దాటిన queries ని abort లేదా log చేసే WLM query monitoring rules జోడించండి || Query monitoring rules runaway queries మీద automatic గా పనిచేస్తాయి; system views ఎవరు ఏం నడిపారో చూపిస్తాయి.
+o: Cluster ని రెట్టింపు nodes కి resize చేయండి || చెడ్డ queries ఇంకా ఎక్కువసేపు నడిచి పోటీ పడతాయి.
+o: Concurrency scaling off చేయండి || Queuing ఇంకా పెరుగుతుంది.
+o: పొడవైన queries నడపవద్దని analysts కి email చేయండి || Enforcement లేదు.
+g: “ఈ queries కనుగొని, automatic గా ఆపాలి”.
+t: Redshift workload control: కనుగొనడానికి system views, చర్యకు WLM query monitoring rules (queues, priorities).
+
+@ id=d3-4a | task=3.4 | src=n | trap=custom | keys=stop bad data, rules in pipeline, nulls, ranges
+S: A Glue ETL job loads orders into the curated zone. Bad batches (null order_id, negative amounts, duplicates) sometimes slip through and break reports. The team wants rules checked inside the job, with failing rows kept aside.
+Q: What should the data engineer add?
++ An AWS Glue Data Quality “Evaluate Data Quality” step with DQDL rules (IsComplete, ColumnValues, IsUnique) that routes failing rows to a quarantine location and fails or flags the run || Managed rule checks inside the pipeline, with row-level results and scores.
+- A Python function that checks each rule by hand || Custom code to maintain for what DQDL already expresses.
+- A weekly manual review of the curated tables || Finds problems after reports already broke.
+- Amazon Macie on the curated bucket || Finds sensitive data, not data quality issues.
+G: “rules checked inside the job, with failing rows kept aside”.
+T: Data quality in pipelines: Glue Data Quality (DQDL rules, rule recommendations, row-level outcomes).
+s: ఒక Glue ETL job orders ని curated zone లోకి load చేస్తుంది. చెడ్డ batches (null order_id, negative amounts, duplicates) కొన్నిసార్లు దాటి వచ్చి reports విరగ్గొడతాయి. Job లోపలే rules check అయి, fail అయిన rows పక్కన ఉంచాలని team కోరుకుంటోంది.
+q: Data engineer ఏం జోడించాలి?
+o: DQDL rules (IsComplete, ColumnValues, IsUnique) తో AWS Glue Data Quality “Evaluate Data Quality” step, fail అయిన rows ని quarantine location కి పంపి run ని fail లేదా flag చేసేది || Pipeline లోపల managed rule checks, row-level results, scores తో.
+o: ప్రతి rule ని చేతితో check చేసే Python function || DQDL ఇప్పటికే చెప్పేదానికి maintain చేయాల్సిన custom code.
+o: Curated tables ని వారానికి ఒకసారి manual review || Reports విరిగిన తర్వాత సమస్యలు కనుగొంటుంది.
+o: Curated bucket మీద Amazon Macie || Sensitive data కనుగొంటుంది, data quality issues కాదు.
+g: “job లోపలే rules check, fail అయిన rows పక్కన”.
+t: Pipelines లో data quality: Glue Data Quality (DQDL rules, rule recommendations, row-level outcomes).
+
+@ id=d3-4b | task=3.4 | src=n | trap=custom | keys=sudden drop in row count, no fixed threshold, unusual
+S: A daily feed normally delivers between 1 and 3 million rows, but the normal range drifts with seasons. The team wants to be told when a day’s volume looks unusual, without hard-coding thresholds.
+Q: What should the data engineer use?
++ Glue Data Quality analyzers with anomaly detection on row count, which learn the normal pattern from past runs and flag outliers || Detects unusual values against learned history instead of fixed numbers.
+- A fixed rule RowCount between 1000000 and 3000000 || Breaks every time the seasonal range moves.
+- A Lambda function that stores counts and computes averages || Builds anomaly detection by hand.
+- Turn on S3 versioning || Keeps old objects; says nothing about volume.
+G: “when a day’s volume looks unusual, without hard-coding thresholds”.
+T: Changing baselines: Glue Data Quality anomaly detection (analyzers). Fixed limits: DQDL rules.
+s: ఒక daily feed సాధారణంగా 1 నుంచి 3 million rows ఇస్తుంది, కానీ సాధారణ పరిధి seasons తో మారుతుంది. Thresholds hard-code చేయకుండా, ఒక రోజు volume అసాధారణంగా ఉన్నప్పుడు తెలియాలని team కోరుకుంటోంది.
+q: Data engineer ఏం వాడాలి?
+o: Row count మీద anomaly detection తో Glue Data Quality analyzers; గత runs నుంచి సాధారణ pattern నేర్చుకుని outliers flag చేస్తాయి || స్థిర సంఖ్యల బదులు నేర్చుకున్న history తో అసాధారణ values కనుగొంటుంది.
+o: RowCount between 1000000 and 3000000 అనే స్థిర rule || Seasonal పరిధి మారిన ప్రతిసారీ విరుగుతుంది.
+o: Counts store చేసి averages లెక్కించే Lambda function || Anomaly detection ని చేతితో కట్టడం.
+o: S3 versioning on చేయండి || పాత objects ఉంచుతుంది; volume గురించి ఏమీ చెప్పదు.
+g: “ఒక రోజు volume అసాధారణంగా ఉన్నప్పుడు, thresholds hard-code చేయకుండా”.
+t: మారే baselines: Glue Data Quality anomaly detection (analyzers). స్థిర limits: DQDL rules.
+
+@ id=d3-4c | task=3.4 | src=n | trap=overkill | keys=profile new dataset, nulls, distributions, quick look
+S: A new 20 GB dataset arrived from a vendor. Before building the pipeline, the data engineer wants a quick profile: null percentages, distinct values, min and max, and correlations for each column.
+Q: What is the quickest way?
++ Run an AWS Glue DataBrew profile job on the dataset || Produces a column-by-column statistics report with no code.
+- Launch an EMR cluster and write Spark code to compute statistics || Works, but far more setup for a one-time profile.
+- Load the data into Redshift and write SQL for each statistic || Loading and many queries for a quick look.
+- Open each file in a spreadsheet tool || 20 GB won’t open, and it is all manual.
+G: “quick profile … for each column”.
+T: Data profiling without code: DataBrew profile jobs (Glue Data Quality rule recommendations also profile data).
+s: ఒక vendor నుంచి కొత్త 20 GB dataset వచ్చింది. Pipeline కట్టే ముందు, data engineer కి ప్రతి column కి త్వరిత profile కావాలి: null శాతాలు, distinct values, min, max, correlations.
+q: అత్యంత వేగవంతమైన మార్గం ఏది?
+o: Dataset మీద AWS Glue DataBrew profile job నడపండి || Code లేకుండా column వారీ statistics report ఇస్తుంది.
+o: EMR cluster మొదలుపెట్టి statistics లెక్కించే Spark code రాయండి || పనిచేస్తుంది, కానీ ఒక్కసారి profile కి చాలా ఎక్కువ setup.
+o: Data ని Redshift లోకి load చేసి ప్రతి statistic కి SQL రాయండి || త్వరిత చూపు కోసం loading, చాలా queries.
+o: ప్రతి file ని spreadsheet tool లో తెరవండి || 20 GB తెరుచుకోదు, అంతా manual.
+g: “ప్రతి column కి త్వరిత profile”.
+t: Code లేకుండా data profiling: DataBrew profile jobs (Glue Data Quality rule recommendations కూడా data profile చేస్తాయి).

@@ -1,0 +1,204 @@
+# 1.1
+> Ingestion is getting data from where it starts (apps, databases, devices, partners, SaaS tools) into AWS. Questions usually turn on three things: is it a stream or a batch, does anyone need to replay it, and how much code are you willing to own.
+~> Ingestion అంటే data పుట్టిన చోటు (apps, databases, devices, partners, SaaS tools) నుంచి AWS లోకి తేవడం. Questions సాధారణంగా మూడు విషయాల మీద ఆధారపడతాయి: stream ఆ batch ఆ, ఎవరికైనా replay కావాలా, ఎంత code మీరు ఉంచుకోవాలనుకుంటున్నారు.
+= Streaming services side by side || Streaming services పోలిక
+| Service | Best for | Replay | You manage || Service | దేనికి బాగుంటుంది | Replay | మీరు manage చేసేది
+| Kinesis Data Streams | Real-time, many consumers, ordered by key | Yes, up to 365 days | Shards (or on-demand) || Kinesis Data Streams | Real-time, చాలా consumers, key ప్రకారం order | ఉంది, 365 రోజుల వరకు | Shards (లేదా on-demand)
+| Amazon Data Firehose | Delivering to S3, Redshift, OpenSearch with buffering | No | Almost nothing || Amazon Data Firehose | Buffering తో S3, Redshift, OpenSearch కి deliver | లేదు | దాదాపు ఏమీ లేదు
+| Amazon MSK | Teams already on Kafka APIs | Yes, by retention | Brokers (or MSK Serverless) || Amazon MSK | ఇప్పటికే Kafka APIs వాడే teams | ఉంది, retention ప్రకారం | Brokers (లేదా MSK Serverless)
+| Amazon SQS | Decoupling, one consumer per message | No | Nothing || Amazon SQS | Decoupling, ఒక message కి ఒక consumer | లేదు | ఏమీ లేదు
+= Batch and transfer services || Batch, transfer services
+| Source | Service || Source | Service
+| Database (one-time or ongoing CDC) | AWS DMS || Database (ఒక్కసారి లేదా కొనసాగే CDC) | AWS DMS
+| File shares, NFS, SMB, HDFS | AWS DataSync || File shares, NFS, SMB, HDFS | AWS DataSync
+| Partners sending files by SFTP | AWS Transfer Family || SFTP తో files పంపే partners | AWS Transfer Family
+| SaaS apps such as Salesforce | Amazon AppFlow || Salesforce లాంటి SaaS apps | Amazon AppFlow
+| Database to Redshift, no pipeline | Zero-ETL integration || Pipeline లేకుండా database నుంచి Redshift | Zero-ETL integration
+
+# 1.2
+> Transformation turns raw data into clean, useful tables. Most answers pick the lightest compute that fits the job: Lambda for small and quick, Glue for most ETL, EMR when you need control or open-source tools, and SQL in Redshift or Athena when the data is already there.
+~> Transformation raw data ని శుభ్రమైన, ఉపయోగపడే tables గా మారుస్తుంది. చాలా answers పనికి సరిపోయే తేలికైన compute ఎంచుకుంటాయి: చిన్న, త్వరిత పనికి Lambda, చాలా ETL కి Glue, control లేదా open-source tools కావాలంటే EMR, data ఇప్పటికే అక్కడ ఉంటే Redshift లేదా Athena లో SQL.
+= Which compute for transformation || Transformation కి ఏ compute
+| Service | Pick it when | Watch out for || Service | ఎప్పుడు ఎంచుకోవాలి | జాగ్రత్త
+| AWS Lambda | Small files, quick per-event work | 15 minutes, 10 GB memory || AWS Lambda | చిన్న files, event వారీ త్వరిత పని | 15 నిమిషాలు, 10 GB memory
+| AWS Glue (Spark) | Most serverless ETL, catalog built in | Small files, skew; use Flex for cheaper non-urgent runs || AWS Glue (Spark) | చాలా serverless ETL, catalog built in | Small files, skew; అత్యవసరం కాని runs కి Flex
+| Amazon EMR | Cluster control, Spark, Hive, Presto, HBase, very large jobs | You size and manage clusters (or use EMR Serverless) || Amazon EMR | Cluster control, Spark, Hive, Presto, HBase, చాలా పెద్ద jobs | Clusters size, manage మీరే (లేదా EMR Serverless)
+| Managed Service for Apache Flink | Streaming windows, joins, state | Streaming only || Managed Service for Apache Flink | Streaming windows, joins, state | Streaming కి మాత్రమే
+| Redshift or Athena SQL (CTAS, MERGE) | Data already in the warehouse or lake | SQL only || Redshift లేదా Athena SQL (CTAS, MERGE) | Data ఇప్పటికే warehouse లేదా lake లో | SQL మాత్రమే
+
+# 1.3
+> Orchestration decides what runs, in what order, and what happens when a step fails. Pick the tool by what the steps are: only Glue jobs, many AWS services, or existing Airflow code.
+~> Orchestration ఏది, ఏ క్రమంలో నడుస్తుంది, ఒక step fail అయితే ఏమవుతుంది అని నిర్ణయిస్తుంది. Steps ఏమిటో బట్టి tool ఎంచుకోండి: Glue jobs మాత్రమే, చాలా AWS services, లేదా ఇప్పటికే ఉన్న Airflow code.
+= Orchestration tools || Orchestration tools
+| Tool | Best when | Not for || Tool | ఎప్పుడు బాగుంటుంది | దేనికి కాదు
+| Glue workflows and triggers | Only Glue jobs and crawlers | Calling many other services || Glue workflows, triggers | Glue jobs, crawlers మాత్రమే | చాలా ఇతర services పిలవడం
+| AWS Step Functions | Serverless workflows across AWS services, retries, Map fan-out | Teams wanting Python DAGs || AWS Step Functions | AWS services అంతటా serverless workflows, retries, Map fan-out | Python DAGs కావాలనుకునే teams
+| Amazon MWAA | Existing Airflow DAGs, Python-defined pipelines | Tiny event-driven tasks || Amazon MWAA | ఇప్పటికే ఉన్న Airflow DAGs, Python pipelines | చిన్న event-driven tasks
+| EventBridge (rules, Scheduler) | Start something on an event or a time | Multi-step dependencies || EventBridge (rules, Scheduler) | Event లేదా సమయానికి ఏదైనా మొదలుపెట్టడం | చాలా steps dependencies
+
+# 1.4
+> This task is about the habits of a good engineer: code in Git, infrastructure as code, CI/CD, sensible SQL, and knowing service limits. Expect questions where the wrong answer is a manual step or a hard-coded value.
+~> ఈ task మంచి engineer అలవాట్ల గురించి: Git లో code, infrastructure as code, CI/CD, సరైన SQL, service limits తెలుసుకోవడం. తప్పు answer manual step లేదా hard-coded value అయ్యే questions ఆశించండి.
+= Limits worth memorising || గుర్తుంచుకోవాల్సిన limits
+| Service | Limit || Service | Limit
+| Lambda | 15 minutes, 10 GB memory, 10 GB /tmp, 6 MB sync payload || Lambda | 15 నిమిషాలు, 10 GB memory, 10 GB /tmp, 6 MB sync payload
+| Step Functions | 256 KB state payload; Standard runs up to 1 year, Express up to 5 minutes || Step Functions | 256 KB state payload; Standard 1 సంవత్సరం వరకు, Express 5 నిమిషాల వరకు
+| Kinesis Data Streams shard | 1 MB/s or 1,000 records/s in, 2 MB/s out || Kinesis Data Streams shard | 1 MB/s లేదా 1,000 records/s in, 2 MB/s out
+| DynamoDB item | 400 KB || DynamoDB item | 400 KB
+| SQS message | 256 KB (larger through S3 pointers) || SQS message | 256 KB (పెద్దవి S3 pointers ద్వారా)
+
+# 2.1
+> Choosing a data store means matching the access pattern: key lookups, analytics over many rows, search, or cheap storage of files. Then pick the file format: columnar Parquet or ORC for analytics, row formats for writing and exchange.
+~> Data store ఎంచుకోవడం అంటే access pattern కి సరిపోల్చడం: key lookups, చాలా rows మీద analytics, search, లేదా files చవకగా ఉంచడం. తర్వాత file format: analytics కి columnar Parquet లేదా ORC, రాయడం, పంచుకోవడం కోసం row formats.
+= Which data store || ఏ data store
+| Need | Store || అవసరం | Store
+| Cheap, durable files for a data lake | Amazon S3 || Data lake కోసం చవకైన, మన్నికైన files | Amazon S3
+| Single-digit ms key lookups at any scale | Amazon DynamoDB || ఏ scale లో అయినా single-digit ms key lookups | Amazon DynamoDB
+| Relational app data with transactions | Amazon RDS or Aurora || Transactions తో relational app data | Amazon RDS లేదా Aurora
+| SQL analytics over large tables, dashboards | Amazon Redshift || పెద్ద tables మీద SQL analytics, dashboards | Amazon Redshift
+| Ad hoc SQL on files in S3 | Amazon Athena || S3 files మీద ad hoc SQL | Amazon Athena
+| Full-text search, log analytics | Amazon OpenSearch Service || Full-text search, log analytics | Amazon OpenSearch Service
+| Graph relationships | Amazon Neptune || Graph relationships | Amazon Neptune
+= File formats || File formats
+| Format | Layout | Use it for || Format | Layout | దేనికి వాడాలి
+| Parquet, ORC | Columnar, compressed | Analytics with Athena, Redshift Spectrum, Spark || Parquet, ORC | Columnar, compressed | Athena, Redshift Spectrum, Spark తో analytics
+| Avro | Row, schema included | Streaming and schema evolution || Avro | Row, schema తో | Streaming, schema evolution
+| CSV, JSON | Row, text | Exchange and raw landing only || CSV, JSON | Row, text | పంచుకోవడం, raw landing కి మాత్రమే
+| Iceberg, Hudi, Delta | Table format over Parquet | Updates, deletes, time travel on S3 || Iceberg, Hudi, Delta | Parquet మీద table format | S3 మీద updates, deletes, time travel
+
+# 2.2
+> A catalog is the list of tables: where each table’s files are, what columns it has, and how it is partitioned. Athena, Redshift Spectrum, EMR and Glue all read the Glue Data Catalog, so most questions are about keeping it accurate cheaply.
+~> Catalog అంటే tables జాబితా: ప్రతి table files ఎక్కడ ఉన్నాయి, ఏ columns ఉన్నాయి, ఎలా partition చేశారు. Athena, Redshift Spectrum, EMR, Glue అన్నీ Glue Data Catalog చదువుతాయి, కాబట్టి చాలా questions దాన్ని చవకగా సరిగ్గా ఉంచడం గురించి.
+= Ways to keep partitions up to date || Partitions తాజాగా ఉంచే మార్గాలు
+| Method | Good when | Cost of using it || పద్ధతి | ఎప్పుడు బాగుంటుంది | దాని ఖర్చు
+| Partition projection | Predictable keys such as dates | No metadata to maintain || Partition projection | Dates లాంటి ఊహించగల keys | Maintain చేయాల్సిన metadata లేదు
+| ALTER TABLE ADD PARTITION | You know the new partition | One quick call per load || ALTER TABLE ADD PARTITION | కొత్త partition తెలిస్తే | ప్రతి load కి ఒక త్వరిత call
+| Crawler (S3 event mode) | Unknown or changing schemas, large buckets | Reads only changed folders || Crawler (S3 event mode) | తెలియని లేదా మారే schemas, పెద్ద buckets | మారిన folders మాత్రమే చదువుతుంది
+| Crawler (full) | First discovery of a dataset | Scans everything each run || Crawler (full) | Dataset మొదటిసారి కనుగొనడం | ప్రతి run అంతా scan
+| MSCK REPAIR TABLE | One-off catch-up | Scans all folders; slow on big tables || MSCK REPAIR TABLE | ఒక్కసారి catch-up | అన్ని folders scan; పెద్ద tables మీద నెమ్మది
+
+# 2.3
+> Lifecycle is about keeping data only as long as it is needed, in the cheapest place that still meets the access need. Know the S3 storage classes, Lifecycle rules, Intelligent-Tiering, DynamoDB TTL, and when to move cold warehouse data to S3.
+~> Lifecycle అంటే data ని అవసరమైనంత కాలం మాత్రమే, access అవసరం తీరే చవకైన చోట ఉంచడం. S3 storage classes, Lifecycle rules, Intelligent-Tiering, DynamoDB TTL, cold warehouse data ని S3 కి ఎప్పుడు మార్చాలో తెలుసుకోండి.
+= S3 storage classes || S3 storage classes
+| Class | Access | Retrieval || Class | Access | Retrieval
+| Standard | Frequent | Instant, no fee || Standard | తరచుగా | వెంటనే, fee లేదు
+| Intelligent-Tiering | Unknown or changing | Automatic tiers, no retrieval fee || Intelligent-Tiering | తెలియని లేదా మారే | Automatic tiers, retrieval fee లేదు
+| Standard-IA, One Zone-IA | Monthly or less | Instant, per-GB fee || Standard-IA, One Zone-IA | నెలకు ఒకసారి లేదా తక్కువ | వెంటనే, GB వారీ fee
+| Glacier Instant Retrieval | Quarterly, needs ms access | Instant, higher fee || Glacier Instant Retrieval | Quarter కి ఒకసారి, ms access కావాలి | వెంటనే, ఎక్కువ fee
+| Glacier Flexible Retrieval | Rare | Minutes to hours || Glacier Flexible Retrieval | అరుదుగా | నిమిషాల నుంచి గంటలు
+| Glacier Deep Archive | Compliance archives | Up to 12 to 48 hours || Glacier Deep Archive | Compliance archives | 12 నుంచి 48 గంటల వరకు
+
+# 2.4
+> Modeling is shaping tables so common queries are fast and cheap: partitioning in the lake, distribution and sort keys in Redshift, and keys and indexes in DynamoDB. Start from how the data will be queried, then design the table.
+~> Modeling అంటే సాధారణ queries వేగంగా, చవకగా నడిచేలా tables రూపొందించడం: lake లో partitioning, Redshift లో distribution, sort keys, DynamoDB లో keys, indexes. Data ఎలా query అవుతుందో దాని నుంచి మొదలుపెట్టి table design చేయండి.
+= Redshift distribution styles || Redshift distribution styles
+| Style | Use for || Style | దేనికి
+| KEY | Large tables joined on the same column || KEY | ఒకే column మీద join అయ్యే పెద్ద tables
+| ALL | Small dimension tables joined often || ALL | తరచుగా join అయ్యే చిన్న dimension tables
+| EVEN | No clear join pattern || EVEN | స్పష్టమైన join pattern లేనప్పుడు
+| AUTO | Let Redshift choose and adjust (the default) || AUTO | Redshift ఎంచుకుని సర్దుబాటు చేస్తుంది (default)
+= DynamoDB keys and indexes || DynamoDB keys, indexes
+| Item | What it does || Item | ఏం చేస్తుంది
+| Partition key | Spreads data; must have many distinct values || Partition key | Data ని పంచుతుంది; చాలా distinct values కావాలి
+| Sort key | Orders items within a partition, allows range queries || Sort key | Partition లో items క్రమం, range queries
+| GSI | New partition and sort key, added any time || GSI | కొత్త partition, sort key, ఎప్పుడైనా జోడించవచ్చు
+| LSI | Same partition key, different sort key; only at table creation || LSI | అదే partition key, వేరే sort key; table create చేసినప్పుడే
+
+# 3.1
+> Operationalizing means making pipelines run by themselves: on a schedule or on an event, with no servers to babysit. The right answer is usually the managed scheduler or event rule, not a script on an EC2 instance.
+~> Operationalize అంటే pipelines తమంతట తాము నడిచేలా చేయడం: schedule లేదా event మీద, చూసుకోవాల్సిన servers లేకుండా. సరైన answer సాధారణంగా managed scheduler లేదా event rule, EC2 instance మీద script కాదు.
+= Starting work automatically || పనిని automatic గా మొదలుపెట్టడం
+| Trigger | Use || Trigger | వాడకం
+| EventBridge rule on S3 Object Created | Process each file as it arrives || S3 Object Created మీద EventBridge rule | ప్రతి file వచ్చిన వెంటనే process
+| EventBridge Scheduler | Fixed times, with time zones || EventBridge Scheduler | స్థిర సమయాలు, time zones తో
+| Glue triggers | Chain Glue jobs and crawlers || Glue triggers | Glue jobs, crawlers ని గొలుసుగా
+| Redshift scheduled queries | Nightly SQL in the warehouse || Redshift scheduled queries | Warehouse లో రాత్రి SQL
+| DataBrew recipe jobs | Repeatable no-code data prep || DataBrew recipe jobs | మళ్లీ వాడే no-code data prep
+
+# 3.2
+> Analysis questions ask which tool answers a business question fastest and cheapest: Athena for ad hoc SQL on S3, Redshift for heavy repeated analytics, federated queries to avoid copying, and Amazon Quick (formerly QuickSight) for dashboards.
+~> Analysis questions ఒక business question కి ఏ tool వేగంగా, చవకగా answer ఇస్తుందో అడుగుతాయి: S3 మీద ad hoc SQL కి Athena, భారీ పునరావృత analytics కి Redshift, copy తప్పించడానికి federated queries, dashboards కి Amazon Quick (ముందు QuickSight).
+= Query and analysis tools || Query, analysis tools
+| Tool | Best for || Tool | దేనికి బాగుంటుంది
+| Amazon Athena | Ad hoc SQL on S3, pay per data scanned || Amazon Athena | S3 మీద ad hoc SQL, scan చేసిన data కి చెల్లింపు
+| Amazon Redshift | Fast repeated analytics, many users, BI || Amazon Redshift | వేగవంతమైన పునరావృత analytics, చాలా users, BI
+| Redshift Spectrum | Join warehouse tables with S3 data || Redshift Spectrum | Warehouse tables ని S3 data తో join
+| Athena or Redshift federated query | Join live databases without copying || Athena లేదా Redshift federated query | Copy లేకుండా live databases join
+| Amazon Quick | Dashboards and business users || Amazon Quick | Dashboards, business users
+| Materialized views | Precomputed results for repeated queries || Materialized views | పునరావృత queries కి ముందే లెక్కించిన results
+
+# 3.3
+> Monitoring is knowing when something breaks and why. Use events for alerts (EventBridge to SNS), metrics and logs for diagnosis (CloudWatch, Spark UI, Redshift system views), and fix the cause before adding capacity.
+~> Monitoring అంటే ఏదైనా విరిగినప్పుడు, ఎందుకు విరిగిందో తెలుసుకోవడం. Alerts కి events (EventBridge నుంచి SNS), diagnosis కి metrics, logs (CloudWatch, Spark UI, Redshift system views), capacity పెంచే ముందు కారణం సరిచేయండి.
+= Where to look || ఎక్కడ చూడాలి
+| Question | Look at || ప్రశ్న | చూడాల్సింది
+| Did a job fail? Tell me now | EventBridge state change rule → SNS || Job fail అయిందా? ఇప్పుడే చెప్పు | EventBridge state change rule → SNS
+| Why is my Glue job slow? | Glue observability metrics, Spark UI || Glue job ఎందుకు నెమ్మది? | Glue observability metrics, Spark UI
+| Which Redshift queries are slow? | SYS_QUERY_HISTORY, WLM query monitoring rules || ఏ Redshift queries నెమ్మది? | SYS_QUERY_HISTORY, WLM query monitoring rules
+| Is a stream falling behind? | Kinesis IteratorAgeMilliseconds || Stream వెనుకబడుతోందా? | Kinesis IteratorAgeMilliseconds
+| Search across logs | CloudWatch Logs Insights || Logs అంతటా search | CloudWatch Logs Insights
+
+# 3.4
+> Data quality is catching bad data before people trust it: missing values, wrong ranges, duplicates, sudden volume changes. Put checks inside the pipeline, keep failing rows aside, and alert on unusual patterns.
+~> Data quality అంటే ప్రజలు నమ్మే ముందే చెడ్డ data పట్టుకోవడం: missing values, తప్పు ranges, duplicates, అకస్మాత్ volume మార్పులు. Pipeline లోపలే checks పెట్టండి, fail అయిన rows పక్కన ఉంచండి, అసాధారణ patterns మీద alert చేయండి.
+= Data quality tools || Data quality tools
+| Need | Tool || అవసరం | Tool
+| Rules inside a Glue job | Glue Data Quality (DQDL) || Glue job లోపల rules | Glue Data Quality (DQDL)
+| Rules on catalog tables at rest | Glue Data Quality on the Data Catalog || Catalog tables మీద rules | Data Catalog మీద Glue Data Quality
+| Spot unusual values without thresholds | Glue Data Quality anomaly detection || Thresholds లేకుండా అసాధారణ values | Glue Data Quality anomaly detection
+| Profile a new dataset with no code | Glue DataBrew profile job || Code లేకుండా కొత్త dataset profile | Glue DataBrew profile job
+| Duplicates in streams | Idempotent writes, dedupe keys || Streams లో duplicates | Idempotent writes, dedupe keys
+
+# 4.1
+> Authentication is proving who or what is calling: people through IAM Identity Center, services through IAM roles, databases through secrets or IAM authentication. The wrong answers usually involve long-lived keys or passwords in code.
+~> Authentication అంటే ఎవరు లేదా ఏది పిలుస్తోందో నిరూపించడం: ప్రజలు IAM Identity Center ద్వారా, services IAM roles ద్వారా, databases secrets లేదా IAM authentication ద్వారా. తప్పు answers సాధారణంగా ఎక్కువ కాలం ఉండే keys లేదా code లో passwords.
+= Credentials, best to worst || Credentials, మంచి నుంచి చెడు
+| Option | Verdict || Option | తీర్పు
+| IAM role assumed by the service | Best: temporary, rotated for you || Service assume చేసే IAM role | ఉత్తమం: temporary, మీకోసం rotate
+| Secrets Manager with rotation | Good for database passwords || Rotation తో Secrets Manager | Database passwords కి మంచిది
+| Parameter Store SecureString | Fine for config, no built-in rotation || Parameter Store SecureString | Config కి సరే, built-in rotation లేదు
+| Access keys in code or files | Avoid || Code లేదా files లో access keys | వద్దు
+
+# 4.2
+> Authorization decides what an identity may do once it is known. In the data lake that is mostly Lake Formation (tables, columns, rows, tags); in Redshift it is grants, row-level security and masking; everywhere it is least privilege.
+~> Authorization అంటే identity తెలిసిన తర్వాత అది ఏం చేయవచ్చో నిర్ణయించడం. Data lake లో అది ఎక్కువగా Lake Formation (tables, columns, rows, tags); Redshift లో grants, row-level security, masking; ప్రతిచోటా least privilege.
+= Fine-grained access options || Fine-grained access options
+| Need | Data lake | Redshift || అవసరం | Data lake | Redshift
+| Hide a column | Lake Formation column permissions | Column grants or dynamic data masking || Column దాచడం | Lake Formation column permissions | Column grants లేదా dynamic data masking
+| Show only some rows | Lake Formation data filters | Row-level security policies || కొన్ని rows మాత్రమే | Lake Formation data filters | Row-level security policies
+| Thousands of tables | LF-Tags (TBAC) | Roles and schemas || వేల tables | LF-Tags (TBAC) | Roles, schemas
+| Share with another account | Lake Formation grants + resource links | Data sharing || వేరే account తో పంచుకోవడం | Lake Formation grants + resource links | Data sharing
+
+# 4.3
+> Encryption has two halves: at rest (KMS keys, S3 and Redshift encryption) and in transit (TLS). Most questions turn on who controls the key, how to audit its use, and what extra permissions cross-account access needs.
+~> Encryption కి రెండు భాగాలు: at rest (KMS keys, S3, Redshift encryption), in transit (TLS). చాలా questions key ఎవరి నియంత్రణలో ఉంది, దాని వాడకం audit ఎలా, cross-account access కి ఏ అదనపు permissions కావాలో అనే దాని మీద ఆధారపడతాయి.
+= S3 encryption options || S3 encryption options
+| Option | Key control | Audit per use | Note || Option | Key control | వాడకం వారీ audit | గమనిక
+| SSE-S3 | AWS | No | Default, simplest || SSE-S3 | AWS | లేదు | Default, అతి సులభం
+| SSE-KMS (AWS managed key) | Limited | Yes | Can’t edit key policy || SSE-KMS (AWS managed key) | పరిమితం | ఉంది | Key policy మార్చలేరు
+| SSE-KMS (customer managed key) | Full | Yes | Use Bucket Keys at high volume || SSE-KMS (customer managed key) | పూర్తి | ఉంది | ఎక్కువ volume లో Bucket Keys
+| DSSE-KMS | Full | Yes | Two layers for strict rules || DSSE-KMS | పూర్తి | ఉంది | కఠిన నిబంధనలకు రెండు layers
+| Client-side | You | Your own | Encrypt before upload || Client-side | మీరు | మీ సొంతం | Upload కి ముందే encrypt
+
+# 4.4
+> Auditing is keeping a trustworthy record of who did what. CloudTrail records AWS API calls, Redshift audit logs record SQL and logins, CloudWatch Logs holds application logs, and S3 Object Lock plus integrity validation keeps the records safe.
+~> Auditing అంటే ఎవరు ఏం చేశారో నమ్మదగిన record ఉంచడం. CloudTrail AWS API calls record చేస్తుంది, Redshift audit logs SQL, logins record చేస్తాయి, CloudWatch Logs application logs ఉంచుతుంది, S3 Object Lock, integrity validation records ని సురక్షితంగా ఉంచుతాయి.
+= Which log answers which question || ఏ log ఏ ప్రశ్నకు answer
+| Question | Source || ప్రశ్న | Source
+| Who changed a bucket policy or deleted a table? | CloudTrail management events || Bucket policy ఎవరు మార్చారు, table ఎవరు delete చేశారు? | CloudTrail management events
+| Who read objects in a bucket? | CloudTrail data events (or S3 server access logs) || Bucket లో objects ఎవరు చదివారు? | CloudTrail data events (లేదా S3 server access logs)
+| Which SQL ran in Redshift, by whom? | Redshift audit logging, SYS views || Redshift లో ఏ SQL, ఎవరు నడిపారు? | Redshift audit logging, SYS views
+| Who got access to a governed table? | CloudTrail Lake Formation events || Governed table కి ఎవరికి access వచ్చింది? | CloudTrail Lake Formation events
+| Query a year of trails with SQL | CloudTrail Lake or Athena over the trail || ఒక సంవత్సరం trails SQL తో | CloudTrail Lake లేదా trail మీద Athena
+
+# 4.5
+> Governance and privacy cover finding sensitive data, masking it, keeping data where the law says, and proving it. Macie finds PII at rest, Glue masks it in flight, SCPs and Config enforce and check rules, and Lake Formation shares data safely.
+~> Governance, privacy అంటే sensitive data కనుగొనడం, mask చేయడం, చట్టం చెప్పిన చోట data ఉంచడం, దాన్ని నిరూపించడం. Macie at rest PII కనుగొంటుంది, Glue మధ్యలో mask చేస్తుంది, SCPs, Config rules అమలు చేసి check చేస్తాయి, Lake Formation data ని సురక్షితంగా పంచుతుంది.
+= Prevent, detect or fix || నివారణ, కనుగొనడం, సరిచేయడం
+| Goal | Service || లక్ష్యం | Service
+| Stop an action in every account | Service control policy (SCP) || ప్రతి account లో ఒక action ఆపడం | Service control policy (SCP)
+| Find non-compliant resources | AWS Config rules (with remediation) || Non-compliant resources కనుగొనడం | AWS Config rules (remediation తో)
+| Find PII in S3 | Amazon Macie || S3 లో PII కనుగొనడం | Amazon Macie
+| Mask PII during ETL | Glue sensitive data detection || ETL సమయంలో PII mask | Glue sensitive data detection
+| Share governed data | Lake Formation, Amazon DataZone or SageMaker Catalog || Governed data పంచుకోవడం | Lake Formation, Amazon DataZone లేదా SageMaker Catalog

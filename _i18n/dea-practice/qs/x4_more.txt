@@ -1,0 +1,215 @@
+@ id=d4-1a | task=4.1 | src=n | trap=removectl | keys=Glue to private RDS, connection fails, VPC
+S: A Glue job must read from an RDS for MySQL database in a private subnet. The job fails with a connection timeout. A teammate suggests making the database publicly accessible.
+Q: What should the data engineer do instead?
++ Create a Glue JDBC connection in the database’s VPC and subnet, with a security group that has a self-referencing inbound rule and access to the database port, plus an S3 gateway endpoint for the job’s S3 traffic || Glue then runs its workers inside the VPC and reaches the database privately.
+- Make the RDS instance publicly accessible and open port 3306 to 0.0.0.0/0 || Exposes the database to the internet.
+- Increase the Glue job timeout || The network path is missing; waiting longer doesn’t fix it.
+- Copy the database to S3 by hand each night || Avoids the connection by adding manual work.
+G: “private subnet … connection timeout … making the database publicly accessible”.
+T: Glue to private data stores: a Glue connection in the VPC, self-referencing security group rule, and VPC endpoints for S3 and other services.
+s: ఒక Glue job private subnet లోని RDS for MySQL database నుంచి చదవాలి. Job connection timeout తో fail అవుతోంది. Database ని publicly accessible చేయమని ఒక సహచరుడు సూచిస్తున్నారు.
+q: బదులుగా data engineer ఏం చేయాలి?
+o: Database VPC, subnet లో Glue JDBC connection create చేయండి; self-referencing inbound rule, database port access ఉన్న security group తో, job S3 traffic కి S3 gateway endpoint తో || అప్పుడు Glue workers VPC లోపల నడిచి database ని private గా చేరుకుంటాయి.
+o: RDS instance ని publicly accessible చేసి port 3306 ని 0.0.0.0/0 కి తెరవండి || Database internet కి బయటపడుతుంది.
+o: Glue job timeout పెంచండి || Network path లేదు; ఎక్కువసేపు వేచి ఉంటే సరికాదు.
+o: ప్రతి రాత్రి database ని చేతితో S3 కి copy చేయండి || Manual పని జోడించి connection ని తప్పించుకోవడం.
+g: “private subnet … connection timeout … publicly accessible చేయమని”.
+t: Private data stores కి Glue: VPC లో Glue connection, self-referencing security group rule, S3, ఇతర services కి VPC endpoints.
+
+@ id=d4-1b | task=4.1 | src=n | trap=custom | keys=rotate admin password, Redshift, no code
+S: Security requires the Redshift admin password to be rotated regularly, never stored in scripts, and readable only by approved jobs.
+Q: What is the simplest way?
++ Let Redshift manage the admin password in AWS Secrets Manager (managed admin credentials) with automatic rotation, and let jobs read the secret through IAM permissions || Rotation is built in, and jobs fetch the current password at run time.
+- Store the password in a config file in S3 and change it by hand each quarter || Manual rotation and a password sitting in a file.
+- Write a Lambda function that changes the password and emails it to the team || Custom rotation and a password sent by email.
+- Put the password in the Glue job’s script || Hard-coded secrets in code.
+G: “rotated regularly, never stored in scripts”.
+T: Database credentials: Secrets Manager with rotation (Redshift and RDS can manage the admin secret for you). Better still, use IAM authentication where supported.
+s: Redshift admin password ని తరచుగా rotate చేయాలని, scripts లో ఎప్పుడూ ఉంచకూడదని, ఆమోదించిన jobs మాత్రమే చదవగలగాలని security కోరుతోంది.
+q: అతి సులభమైన మార్గం ఏది?
+o: Admin password ని AWS Secrets Manager లో Redshift manage చేసేలా (managed admin credentials) automatic rotation తో చేసి, jobs IAM permissions ద్వారా secret చదివేలా చేయండి || Rotation built in, jobs run సమయంలో ప్రస్తుత password తీసుకుంటాయి.
+o: Password ని S3 లోని config file లో ఉంచి ప్రతి quarter చేతితో మార్చండి || Manual rotation, file లో password.
+o: Password మార్చి team కి email చేసే Lambda function రాయండి || Custom rotation, email లో password.
+o: Password ని Glue job script లో పెట్టండి || Code లో hard-coded secrets.
+g: “తరచుగా rotate, scripts లో ఎప్పుడూ ఉంచకూడదు”.
+t: Database credentials: rotation తో Secrets Manager (Redshift, RDS admin secret ని మీకోసం manage చేయగలవు). వీలైతే IAM authentication ఇంకా మంచిది.
+
+@ id=d4-2a | task=4.2 | src=n | trap=custom | keys=hide SSN column, data lake, analysts, Athena
+S: A customers table in the data lake has an ssn column. Analysts must query the table with Athena but must never see ssn. Data scientists in another group may see it.
+Q: What is the simplest way to enforce this?
++ Use Lake Formation column-level permissions (or a data filter) that grant the analysts every column except ssn || One governed table, with access decided per column for each group.
+- Create a second copy of the table without ssn for analysts || Two copies to keep in sync.
+- Ask analysts not to select ssn || No enforcement.
+- Encrypt the bucket with SSE-KMS || Encryption controls who can read the files, not which columns.
+G: “must never see ssn … another group may see it”.
+T: Column-level and row-level control on the data lake: Lake Formation permissions and data filters.
+s: Data lake లోని customers table లో ssn column ఉంది. Analysts Athena తో table query చేయాలి కానీ ssn ఎప్పుడూ చూడకూడదు. మరో group లోని data scientists చూడవచ్చు.
+q: దీన్ని అమలు చేయడానికి అతి సులభమైన మార్గం ఏది?
+o: ssn తప్ప ప్రతి column analysts కి grant చేసే Lake Formation column-level permissions (లేదా data filter) వాడండి || ఒకే governed table, ప్రతి group కి column వారీగా access.
+o: Analysts కోసం ssn లేని రెండో copy table create చేయండి || Sync లో ఉంచాల్సిన రెండు copies.
+o: ssn select చేయవద్దని analysts ని అడగండి || Enforcement లేదు.
+o: Bucket ని SSE-KMS తో encrypt చేయండి || ఎవరు files చదవగలరో encryption నియంత్రిస్తుంది, ఏ columns అని కాదు.
+g: “ssn ఎప్పుడూ చూడకూడదు … మరో group చూడవచ్చు”.
+t: Data lake మీద column-level, row-level control: Lake Formation permissions, data filters.
+
+@ id=d4-2b | task=4.2 | src=n | trap=custom | keys=each manager sees own region, Redshift, same table
+S: In Redshift, regional managers share one sales table and dashboard. Each manager must see only rows for their own region, and new regions are added often.
+Q: What should the data engineer implement?
++ Redshift row-level security policies attached to the table and granted to roles, using the user’s role or a mapping table to match region || One table and one dashboard; Redshift filters rows per user automatically.
+- One view per region and a separate dashboard for each || Many objects to maintain as regions are added.
+- Filter by region in the dashboard only || Anyone with SQL access can still read every row.
+- One table per region || Splits the data and every query has to change.
+G: “see only rows for their own region … new regions are added often”.
+T: Per-user rows in Redshift: row-level security (RLS). Hiding columns: column-level grants or dynamic data masking.
+s: Redshift లో regional managers ఒకే sales table, dashboard పంచుకుంటారు. ప్రతి manager తన region rows మాత్రమే చూడాలి, కొత్త regions తరచుగా జోడిస్తారు.
+q: Data engineer ఏం అమలు చేయాలి?
+o: Table కి attach చేసి roles కి grant చేసిన Redshift row-level security policies, region match చేయడానికి user role లేదా mapping table వాడి || ఒకే table, ఒకే dashboard; Redshift ప్రతి user కి rows automatic గా filter చేస్తుంది.
+o: ప్రతి region కి ఒక view, ప్రతి దానికి వేరే dashboard || Regions పెరిగేకొద్దీ maintain చేయాల్సినవి చాలా.
+o: Dashboard లో మాత్రమే region తో filter చేయండి || SQL access ఉన్న ఎవరైనా ఇంకా ప్రతి row చదవగలరు.
+o: ప్రతి region కి ఒక table || Data విడిపోతుంది, ప్రతి query మారాలి.
+g: “తన region rows మాత్రమే … కొత్త regions తరచుగా”.
+t: Redshift లో user వారీ rows: row-level security (RLS). Columns దాచడం: column-level grants లేదా dynamic data masking.
+
+@ id=d4-2c | task=4.2 | src=n | trap=automate | keys=thousands of tables, grant by classification, scale permissions
+S: A data lake has 2,000 tables, and new ones appear weekly. Access depends on data sensitivity (public, internal, confidential) and business domain. Granting table by table can’t keep up.
+Q: What should the data engineer use?
++ Lake Formation tag-based access control: assign LF-Tags such as sensitivity and domain to databases, tables and columns, and grant permissions on tag expressions || New tables tagged correctly are covered by existing grants automatically.
+- Named-resource grants on each new table, done by hand each week || Doesn’t scale and is easy to miss.
+- One IAM policy per table || Thousands of policies, and IAM alone doesn’t give column control.
+- Put all tables in one database and grant the whole database || Ignores sensitivity levels.
+G: “2,000 tables … access depends on sensitivity and domain … can’t keep up”.
+T: Permissions at scale in Lake Formation: LF-Tags (TBAC) instead of named-resource grants.
+s: ఒక data lake లో 2,000 tables ఉన్నాయి, ప్రతి వారం కొత్తవి వస్తాయి. Access data sensitivity (public, internal, confidential), business domain మీద ఆధారపడుతుంది. Table వారీగా grant చేయడం సరిపోవడం లేదు.
+q: Data engineer ఏం వాడాలి?
+o: Lake Formation tag-based access control: databases, tables, columns కి sensitivity, domain లాంటి LF-Tags assign చేసి tag expressions మీద permissions grant చేయండి || సరిగ్గా tag చేసిన కొత్త tables కి ఉన్న grants automatic గా వర్తిస్తాయి.
+o: ప్రతి వారం ప్రతి కొత్త table మీద చేతితో named-resource grants || Scale కాదు, miss అవ్వడం సులభం.
+o: ప్రతి table కి ఒక IAM policy || వేల policies, IAM మాత్రమే column control ఇవ్వదు.
+o: అన్ని tables ఒకే database లో పెట్టి database మొత్తం grant చేయండి || Sensitivity levels పట్టించుకోదు.
+g: “2,000 tables … sensitivity, domain మీద … సరిపోవడం లేదు”.
+t: Lake Formation లో scale లో permissions: named-resource grants బదులు LF-Tags (TBAC).
+
+@ id=d4-3a | task=4.3 | src=n | trap=half | keys=control keys, audit key use, revoke, S3
+S: Compliance requires that the company controls the encryption keys for a data lake bucket, can see in logs every time a key is used, and can cut off access by disabling the key.
+Q: Which encryption should the data engineer choose?
++ SSE-KMS with a customer managed KMS key || You control the key policy, can disable or rotate it, and every use appears in CloudTrail.
+- SSE-S3 || Encrypts at rest, but AWS manages the keys; no key policy and no per-use audit trail.
+- SSE-KMS with the AWS managed key (aws/s3) || Logged in CloudTrail, but you can’t edit its policy or disable it.
+- Client-side encryption with a key kept on a laptop || Hard to manage and audit, and easy to lose.
+G: “controls the keys … every time a key is used … disabling the key”.
+T: Key control and audit: SSE-KMS with a customer managed key. SSE-S3 is simplest but gives no key control.
+s: Data lake bucket encryption keys ని company నియంత్రించాలని, key వాడిన ప్రతిసారీ logs లో చూడగలగాలని, key disable చేసి access ఆపగలగాలని compliance కోరుతోంది.
+q: Data engineer ఏ encryption ఎంచుకోవాలి?
+o: Customer managed KMS key తో SSE-KMS || Key policy మీ నియంత్రణలో, disable లేదా rotate చేయవచ్చు, ప్రతి వాడకం CloudTrail లో కనిపిస్తుంది.
+o: SSE-S3 || At rest encrypt చేస్తుంది, కానీ keys AWS manage చేస్తుంది; key policy, వాడకం వారీ audit trail లేవు.
+o: AWS managed key (aws/s3) తో SSE-KMS || CloudTrail లో log అవుతుంది, కానీ policy మార్చలేరు, disable చేయలేరు.
+o: Laptop లో ఉంచిన key తో client-side encryption || Manage, audit చేయడం కష్టం, పోగొట్టుకోవడం సులభం.
+g: “keys నియంత్రించాలి … key వాడిన ప్రతిసారీ … key disable”.
+t: Key control, audit: customer managed key తో SSE-KMS. SSE-S3 అతి సులభం కానీ key control ఇవ్వదు.
+
+@ id=d4-3b | task=4.3 | src=n | trap=limit | keys=KMS cost high, throttling, many objects, SSE-KMS
+S: A bucket encrypted with SSE-KMS receives millions of small objects per day. KMS request costs have grown sharply and some writes see KMS throttling.
+Q: What should the data engineer change?
++ Enable S3 Bucket Keys for SSE-KMS on the bucket || S3 uses a short-lived bucket-level key, cutting KMS requests (and their cost) by a large factor while keeping SSE-KMS.
+- Switch to SSE-S3 and drop the KMS requirement || Loses the key control the team chose KMS for.
+- Create a new KMS key for every object || Even more KMS calls.
+- Request a KMS quota increase only || Treats throttling but keeps the cost.
+G: “millions of small objects … KMS request costs … throttling”.
+T: SSE-KMS at high request rates: S3 Bucket Keys.
+s: SSE-KMS తో encrypt చేసిన ఒక bucket కి రోజుకు millions చిన్న objects వస్తాయి. KMS request ఖర్చు బాగా పెరిగింది, కొన్ని writes KMS throttling చూస్తున్నాయి.
+q: Data engineer ఏం మార్చాలి?
+o: Bucket మీద SSE-KMS కోసం S3 Bucket Keys enable చేయండి || S3 కొద్దిసేపు ఉండే bucket-level key వాడుతుంది, SSE-KMS ఉంచుతూనే KMS requests (ఖర్చు) బాగా తగ్గుతాయి.
+o: SSE-S3 కి మారి KMS requirement వదిలేయండి || Team KMS ఎంచుకున్న key control పోతుంది.
+o: ప్రతి object కి కొత్త KMS key create చేయండి || ఇంకా ఎక్కువ KMS calls.
+o: KMS quota increase మాత్రమే అడగండి || Throttling కి చికిత్స, ఖర్చు అలాగే.
+g: “millions చిన్న objects … KMS request ఖర్చు … throttling”.
+t: ఎక్కువ request rates లో SSE-KMS: S3 Bucket Keys.
+
+@ id=d4-3c | task=4.3 | src=n | trap=wronglayer | keys=encrypt connections, in transit, Redshift clients
+S: An audit found that some BI tools connect to Redshift without TLS. Data must be encrypted in transit for every client connection.
+Q: What should the data engineer do?
++ Set require_ssl to true in the cluster’s parameter group (or the workgroup’s settings for Serverless) and have clients use SSL connections || Redshift then refuses connections that don’t use TLS.
+- Enable KMS encryption on the cluster || Encrypts data at rest, not connections.
+- Turn on enhanced VPC routing || Controls the route for COPY and UNLOAD, not client TLS.
+- Rotate the admin password || Doesn’t encrypt anything.
+G: “connect … without TLS … in transit”.
+T: At rest (KMS, SSE) and in transit (TLS, require_ssl, aws:SecureTransport for S3) are separate controls.
+s: కొన్ని BI tools TLS లేకుండా Redshift కి connect అవుతున్నాయని audit కనుగొంది. ప్రతి client connection కి data in transit లో encrypt కావాలి.
+q: Data engineer ఏం చేయాలి?
+o: Cluster parameter group లో require_ssl ని true కి set చేయండి (Serverless కి workgroup settings), clients SSL connections వాడేలా చేయండి || అప్పుడు TLS వాడని connections ని Redshift తిరస్కరిస్తుంది.
+o: Cluster మీద KMS encryption enable చేయండి || At rest data encrypt చేస్తుంది, connections కాదు.
+o: Enhanced VPC routing on చేయండి || COPY, UNLOAD route నియంత్రిస్తుంది, client TLS కాదు.
+o: Admin password rotate చేయండి || ఏదీ encrypt చేయదు.
+g: “TLS లేకుండా connect … in transit”.
+t: At rest (KMS, SSE), in transit (TLS, require_ssl, S3 కి aws:SecureTransport) వేర్వేరు controls.
+
+@ id=d4-3d | task=4.3 | src=n | trap=half | keys=other account, AccessDenied, KMS-encrypted objects, bucket policy
+S: Account B’s Glue job reads objects from Account A’s bucket. The bucket policy already grants Account B s3:GetObject, but reads still fail with AccessDenied. The objects use SSE-KMS with a customer managed key in Account A.
+Q: What is missing?
++ The KMS key policy in Account A must allow Account B (kms:Decrypt), and the Glue job role in Account B needs an IAM policy allowing kms:Decrypt on that key || Reading an SSE-KMS object needs permission on both the object and the key, in both accounts.
+- Account B needs s3:ListBucket only || Listing doesn’t decrypt objects.
+- The objects must be re-encrypted with SSE-S3 || Possible, but it drops the key control instead of granting access properly.
+- Enable S3 Transfer Acceleration || Unrelated to permissions.
+G: “bucket policy already grants … still AccessDenied … SSE-KMS”.
+T: Cross-account SSE-KMS: bucket policy plus key policy plus IAM policy in the caller’s account.
+s: Account B Glue job Account A bucket నుంచి objects చదువుతుంది. Bucket policy ఇప్పటికే Account B కి s3:GetObject ఇస్తోంది, అయినా reads AccessDenied తో fail అవుతున్నాయి. Objects Account A లోని customer managed key తో SSE-KMS వాడతాయి.
+q: ఏం తప్పిపోయింది?
+o: Account A లోని KMS key policy Account B ని (kms:Decrypt) అనుమతించాలి, Account B లోని Glue job role కి ఆ key మీద kms:Decrypt అనుమతించే IAM policy కావాలి || SSE-KMS object చదవడానికి object, key రెండింటి మీద, రెండు accounts లో permission కావాలి.
+o: Account B కి s3:ListBucket మాత్రమే కావాలి || Listing objects ని decrypt చేయదు.
+o: Objects ని SSE-S3 తో మళ్లీ encrypt చేయాలి || సాధ్యమే, కానీ సరిగ్గా access ఇవ్వడం బదులు key control వదిలేస్తుంది.
+o: S3 Transfer Acceleration enable చేయండి || Permissions తో సంబంధం లేదు.
+g: “bucket policy ఇప్పటికే ఇస్తోంది … అయినా AccessDenied … SSE-KMS”.
+t: Cross-account SSE-KMS: bucket policy, key policy, caller account లో IAM policy మూడూ.
+
+@ id=d4-5a | task=4.5 | src=n | trap=custom | keys=find PII in S3, which buckets, unknown
+S: After a merger, the company has 400 S3 buckets and doesn’t know which ones hold personal data such as names, card numbers or passport numbers.
+Q: What should the data engineer use to find out?
++ Amazon Macie automated sensitive data discovery (and targeted discovery jobs) across the buckets || Macie samples and classifies S3 objects and reports where sensitive data lives.
+- Write regex scripts that download and scan every object || Slow, costly and custom.
+- AWS Config rules || Check resource settings, not file contents.
+- Amazon GuardDuty || Detects threats and suspicious activity, not PII in files.
+G: “doesn’t know which ones hold personal data”.
+T: Discover sensitive data in S3: Macie. Detect and mask PII inside pipelines: Glue sensitive data detection.
+s: ఒక merger తర్వాత company కి 400 S3 buckets ఉన్నాయి, వాటిలో ఏవి names, card numbers, passport numbers లాంటి personal data కలిగి ఉన్నాయో తెలియదు.
+q: తెలుసుకోవడానికి data engineer ఏం వాడాలి?
+o: Buckets అంతటా Amazon Macie automated sensitive data discovery (targeted discovery jobs కూడా) || Macie S3 objects ని sample చేసి classify చేసి sensitive data ఎక్కడ ఉందో report చేస్తుంది.
+o: ప్రతి object download చేసి scan చేసే regex scripts రాయండి || నెమ్మది, ఖరీదు, custom.
+o: AWS Config rules || Resource settings check చేస్తాయి, file contents కాదు.
+o: Amazon GuardDuty || Threats, అనుమానాస్పద activity కనుగొంటుంది, files లో PII కాదు.
+g: “ఏవి personal data కలిగి ఉన్నాయో తెలియదు”.
+t: S3 లో sensitive data కనుగొనడం: Macie. Pipelines లోపల PII detect, mask చేయడం: Glue sensitive data detection.
+
+@ id=d4-5b | task=4.5 | src=n | trap=custom | keys=mask emails and phones before landing, ETL
+S: A Glue job loads support tickets into an analytics zone. Free-text fields sometimes contain email addresses and phone numbers, which must be masked before the data lands.
+Q: What should the data engineer add to the job?
++ The Glue Detect Sensitive Data transform configured to find email and phone entities and redact or hash them || A managed transform that detects PII in columns and masks it inside the ETL job.
+- Amazon Macie on the analytics bucket after loading || Finds PII after it has already landed.
+- A hand-written regex for every PII type || Custom code that misses formats over time.
+- Delete the free-text fields entirely || Loses the ticket content analysts need.
+G: “must be masked before the data lands”.
+T: Mask PII in flight: Glue sensitive data detection (redact, hash or partial mask). Find PII at rest: Macie.
+s: ఒక Glue job support tickets ని analytics zone లోకి load చేస్తుంది. Free-text fields లో కొన్నిసార్లు email addresses, phone numbers ఉంటాయి; data land అవ్వడానికి ముందే వాటిని mask చేయాలి.
+q: Data engineer job కి ఏం జోడించాలి?
+o: Email, phone entities కనుగొని redact లేదా hash చేసేలా configure చేసిన Glue Detect Sensitive Data transform || Columns లో PII కనుగొని ETL job లోనే mask చేసే managed transform.
+o: Loading తర్వాత analytics bucket మీద Amazon Macie || Land అయిన తర్వాతే PII కనుగొంటుంది.
+o: ప్రతి PII type కి చేతితో రాసిన regex || కాలక్రమంలో formats miss చేసే custom code.
+o: Free-text fields పూర్తిగా తీసేయండి || Analysts కి కావాల్సిన ticket content పోతుంది.
+g: “land అవ్వడానికి ముందే mask”.
+t: మధ్యలో PII mask: Glue sensitive data detection (redact, hash, partial mask). At rest PII కనుగొనడం: Macie.
+
+@ id=d4-5c | task=4.5 | src=n | trap=detect | keys=data must stay in EU, prevent other regions, all accounts
+S: Regulations require that customer data stays in EU Regions. The company wants to stop anyone in any of its accounts from creating data resources in other Regions, not just find them later.
+Q: What should be used?
++ A service control policy in AWS Organizations that denies actions when aws:RequestedRegion is outside the approved EU Regions (with exceptions for global services) || SCPs set a hard limit that even account admins can’t bypass.
+- An AWS Config rule that reports resources outside the EU || Detects after the fact; it doesn’t prevent creation.
+- A monthly review of the billing report by Region || Late and manual.
+- Tag every resource with its Region || Labels don’t stop anything.
+G: “stop anyone … not just find them later”.
+T: Prevent across accounts: SCPs. Detect and report: AWS Config rules (with remediation).
+s: Customer data EU Regions లోనే ఉండాలని నిబంధనలు కోరుతున్నాయి. తన ఏ account లోనైనా ఎవరూ ఇతర Regions లో data resources create చేయకుండా ఆపాలని, తర్వాత కనుగొనడం మాత్రమే కాకూడదని company కోరుకుంటోంది.
+q: ఏం వాడాలి?
+o: aws:RequestedRegion ఆమోదించిన EU Regions బయట ఉన్నప్పుడు actions deny చేసే AWS Organizations service control policy (global services కి exceptions తో) || Account admins కూడా దాటలేని గట్టి పరిమితిని SCPs పెడతాయి.
+o: EU బయట resources ని report చేసే AWS Config rule || జరిగిన తర్వాత కనుగొంటుంది; create చేయడం ఆపదు.
+o: Region వారీ billing report ని నెలకు ఒకసారి review || ఆలస్యం, manual.
+o: ప్రతి resource కి దాని Region తో tag || Labels ఏదీ ఆపవు.
+g: “ఎవరినైనా ఆపాలి … తర్వాత కనుగొనడం మాత్రమే కాదు”.
+t: Accounts అంతటా నివారణ: SCPs. కనుగొని report చేయడం: AWS Config rules (remediation తో).

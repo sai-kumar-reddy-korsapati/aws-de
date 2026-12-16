@@ -14,7 +14,7 @@ Question block:
   o: Telugu option || Telugu why   (same order and count as the +/- lines)
   G: deciding sentence   g: Telugu
   T: takeaway            t: Telugu
-Notes: "# <task>" then "- English bullet" and "~ Telugu bullet" pairs.
+Notes and cheats: see parse_notes and parse_cheats.
 """
 import glob, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -75,20 +75,62 @@ def parse_qs():
         if ids.count(i) > 1: errs.append(f'duplicate id {i}')
     return out, errs
 
-def parse_notes():
+def row(ln, errs, where):
+    body = ln[1:].strip()
+    en, te = (body.split('||', 1) + [None])[:2]
+    ce = [md(c.strip()) for c in en.strip().strip('|').split('|')]
+    ct = [md(c.strip()) for c in te.strip().strip('|').split('|')] if te else ce
+    if len(ct) != len(ce): errs.append(f'{where}: TE row has {len(ct)} cells, EN {len(ce)}: {ln[:60]}')
+    return ce, ct
+
+def parse_notes(errs):
+    """notes.txt + notes_more.txt. Lines: '# 1.1' topic, '- '/'~ ' bullet EN/TE, '> '/'~> ' intro EN/TE,
+    '= EN title || TE title' starts a table, '| c | c || tc | tc' table row (first row = header)."""
     notes, cur = {}, None
-    p = os.path.join(HERE, 'notes.txt')
-    if not os.path.exists(p): return notes
+    for fn in ('notes.txt', 'notes_more.txt'):
+        p = os.path.join(HERE, fn)
+        if not os.path.exists(p): continue
+        for ln in open(p, encoding='utf-8'):
+            ln = ln.rstrip('\n')
+            if ln.startswith('# '):
+                cur = 't' + ln[2:].strip().replace('.', '')
+                notes.setdefault(cur, {'en': [], 'te': [], 'intro': None, 'tables': []})
+            elif ln.startswith('- '): notes[cur]['en'].append(md(ln[2:]))
+            elif ln.startswith('~> '): notes[cur]['intro']['te'] = md(ln[3:])
+            elif ln.startswith('~ '): notes[cur]['te'].append(md(ln[2:]))
+            elif ln.startswith('> '): notes[cur]['intro'] = {'en': md(ln[2:]), 'te': None}
+            elif ln.startswith('= '):
+                en, te = (ln[2:].split('||', 1) + [None])[:2]
+                notes[cur]['tables'].append({'title': {'en': md(en.strip()), 'te': md((te or en).strip())}, 'en': [], 'te': []})
+            elif ln.startswith('|'):
+                ce, ct = row(ln, errs, f'notes {cur}')
+                t = notes[cur]['tables'][-1]; t['en'].append(ce); t['te'].append(ct)
+    for tid, n in notes.items():
+        if n['intro'] and not n['intro']['te']: errs.append(f'notes {tid}: intro has no Telugu')
+        for t in n['tables']:
+            if len({len(r) for r in t['en']}) > 1: errs.append(f'notes {tid}: table "{t["title"]["en"]}" has rows of different widths')
+    return notes
+
+def parse_cheats(errs):
+    """cheats.txt: '## id | EN title || TE title' then table rows like notes (first row = header)."""
+    out, cur = [], None
+    p = os.path.join(HERE, 'cheats.txt')
+    if not os.path.exists(p): return out
     for ln in open(p, encoding='utf-8'):
         ln = ln.rstrip('\n')
-        if ln.startswith('# '): cur = 't' + ln[2:].strip().replace('.', ''); notes[cur] = {'en': [], 'te': []}
-        elif ln.startswith('- '): notes[cur]['en'].append(md(ln[2:]))
-        elif ln.startswith('~ '): notes[cur]['te'].append(md(ln[2:]))
-    return notes
+        if ln.startswith('## '):
+            cid, titles = ln[3:].split('|', 1)
+            en, te = (titles.split('||', 1) + [None])[:2]
+            cur = {'id': cid.strip(), 'title': {'en': md(en.strip()), 'te': md((te or en).strip())}, 'en': [], 'te': []}
+            out.append(cur)
+        elif ln.startswith('|'):
+            ce, ct = row(ln, errs, f'cheats {cur["id"]}'); cur['en'].append(ce); cur['te'].append(ct)
+    return out
 
 def main():
     qs, errs = parse_qs()
-    notes = parse_notes()
+    notes = parse_notes(errs)
+    cheats = parse_cheats(errs)
     for tid, n in notes.items():
         if n['te'] and len(n['te']) != len(n['en']): errs.append(f'notes {tid}: {len(n["te"])} TE vs {len(n["en"])} EN')
     if errs:
@@ -98,7 +140,7 @@ def main():
         tid = 't' + task.replace('.', '')
         topics.append({'id': tid, 'task': task, 'd': int(task[0]), 'name': {'en': task + ' ' + en, 'te': task + ' ' + te},
                        'desc': {'en': den, 'te': dte}, 'notes': notes.get(tid)})
-    data = {'domains': meta.DOMAINS, 'topics': topics, 'traps': meta.TRAPS, 'method': meta.METHOD, 'qs': qs}
+    data = {'domains': meta.DOMAINS, 'topics': topics, 'traps': meta.TRAPS, 'method': meta.METHOD, 'cheats': cheats, 'qs': qs}
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     page = open(os.path.join(HERE, 'shell.html'), encoding='utf-8').read()
     page = page.replace('/*QDATA*/', js).replace('/*APPJS*/', open(os.path.join(HERE, 'app.js'), encoding='utf-8').read())

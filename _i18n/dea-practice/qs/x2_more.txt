@@ -1,0 +1,143 @@
+@ id=d2-1a | task=2.1 | src=n | trap=wronglayer | keys=single-digit ms, key lookup, millions of users, profile
+S: A mobile app looks up a user’s profile and settings by user_id on every screen, for millions of users, and needs single-digit millisecond reads at any scale.
+Q: Which data store fits?
++ Amazon DynamoDB with user_id as the partition key || Key-value lookups in single-digit milliseconds that scale without managing servers.
+- Amazon Redshift || Built for large analytical scans, not millions of tiny lookups per second.
+- Amazon Athena over S3 || Each query takes seconds and scans files.
+- Amazon S3 with one object per user || Possible, but latency and request patterns don’t suit per-screen reads.
+G: “by user_id on every screen … single-digit millisecond”.
+T: Point lookups by key at scale: DynamoDB. Analytics over many rows: Redshift or Athena.
+s: ఒక mobile app ప్రతి screen లో user_id తో user profile, settings చూస్తుంది, millions users కి, ఏ scale లో అయినా single-digit millisecond reads కావాలి.
+q: ఏ data store సరిపోతుంది?
+o: user_id ని partition key గా Amazon DynamoDB || Servers manage చేయకుండా scale అయ్యే single-digit millisecond key-value lookups.
+o: Amazon Redshift || పెద్ద analytical scans కోసం, సెకనుకు millions చిన్న lookups కోసం కాదు.
+o: S3 మీద Amazon Athena || ప్రతి query seconds పడుతుంది, files scan చేస్తుంది.
+o: ప్రతి user కి ఒక object తో Amazon S3 || సాధ్యమే, కానీ latency, request patterns ప్రతి screen reads కి సరిపోవు.
+g: “ప్రతి screen లో user_id తో … single-digit millisecond”.
+t: Scale లో key తో point lookups: DynamoDB. చాలా rows మీద analytics: Redshift లేదా Athena.
+
+@ id=d2-1b | task=2.1 | src=n | trap=capacity | keys=Athena slow, CSV, scans whole file, cost
+S: Analysts query 5 TB of gzip CSV logs in S3 with Athena. Most queries read 4 of 60 columns and filter by date, yet every query scans almost everything and costs too much.
+Q: Which change reduces cost and time the most?
++ Convert the data to Parquet (columnar, compressed) partitioned by date, for example with a Glue job or Athena CTAS || Athena then reads only the needed columns and only the matching dates.
+- Increase the Athena workgroup’s capacity reservation || Faster queue time, but the same bytes are scanned and billed.
+- Split the CSV files into smaller files || Still row-based, so every column is read.
+- Move the logs to an RDS database || A transactional database is the wrong tool for 5 TB of logs.
+G: “read 4 of 60 columns and filter by date … scans almost everything”.
+T: Athena cost is bytes scanned: columnar format, compression, partitions (and partition projection).
+s: Analysts Athena తో S3 లోని 5 TB gzip CSV logs query చేస్తారు. చాలా queries 60 లో 4 columns చదివి date తో filter చేస్తాయి, అయినా ప్రతి query దాదాపు అంతా scan చేసి ఎక్కువ ఖర్చు అవుతోంది.
+q: ఏ మార్పు ఖర్చు, సమయం ఎక్కువగా తగ్గిస్తుంది?
+o: Data ని date తో partition చేసిన Parquet (columnar, compressed) కి మార్చండి, ఉదా. Glue job లేదా Athena CTAS తో || అప్పుడు Athena అవసరమైన columns, సరిపోయే dates మాత్రమే చదువుతుంది.
+o: Athena workgroup capacity reservation పెంచండి || Queue సమయం తగ్గుతుంది, కానీ అవే bytes scan, bill అవుతాయి.
+o: CSV files ని చిన్న files గా విభజించండి || ఇంకా row-based, ప్రతి column చదువుతుంది.
+o: Logs ని RDS database కి మార్చండి || 5 TB logs కి transactional database సరైన tool కాదు.
+g: “60 లో 4 columns చదివి date తో filter … దాదాపు అంతా scan”.
+t: Athena ఖర్చు = scan చేసిన bytes: columnar format, compression, partitions (partition projection).
+
+@ id=d2-3a | task=2.3 | src=n | trap=custom | keys=unknown access pattern, some files hot some cold, automatic
+S: A data lake holds 300 TB. Some datasets are read daily, others are untouched for months, and the pattern changes unpredictably. The team wants storage costs to drop without writing rules or code.
+Q: Which storage class should they use?
++ S3 Intelligent-Tiering (optionally with the archive access tiers turned on) || It moves each object between access tiers automatically based on its own access, with no retrieval fees for the automatic tiers.
+- S3 Standard-IA for everything || Charges retrieval fees on the hot datasets read daily.
+- A Lambda function that tracks reads and moves objects between classes || Custom code for what Intelligent-Tiering does.
+- S3 Glacier Flexible Retrieval for everything || Daily reads would need restores first.
+G: “pattern changes unpredictably … without writing rules or code”.
+T: Unknown or changing access: S3 Intelligent-Tiering. Known age-based pattern: Lifecycle rules.
+s: ఒక data lake లో 300 TB ఉంది. కొన్ని datasets ప్రతి రోజు చదువుతారు, మరికొన్ని నెలల తరబడి ఎవరూ ముట్టరు, pattern ఊహించలేని విధంగా మారుతుంది. Rules లేదా code రాయకుండా storage ఖర్చు తగ్గాలని team కోరుకుంటోంది.
+q: వాళ్లు ఏ storage class వాడాలి?
+o: S3 Intelligent-Tiering (కావాలంటే archive access tiers on చేసి) || ప్రతి object ని దాని access ఆధారంగా automatic గా tiers మధ్య మారుస్తుంది, automatic tiers కి retrieval fees లేవు.
+o: అన్నింటికీ S3 Standard-IA || రోజూ చదివే hot datasets మీద retrieval fees.
+o: Reads track చేసి objects ని classes మధ్య మార్చే Lambda function || Intelligent-Tiering చేసే పనికి custom code.
+o: అన్నింటికీ S3 Glacier Flexible Retrieval || రోజూ reads కి ముందు restore కావాలి.
+g: “Pattern ఊహించలేని విధంగా మారుతుంది … rules లేదా code లేకుండా”.
+t: తెలియని లేదా మారే access: S3 Intelligent-Tiering. వయసు ఆధారిత pattern తెలిస్తే: Lifecycle rules.
+
+@ id=d2-3b | task=2.3 | src=n | trap=custom | keys=expire items after 90 days, DynamoDB, no cost
+S: A DynamoDB table stores session events that are useless after 90 days. The table keeps growing, and deletes must not consume the table’s write capacity.
+Q: What should the data engineer do?
++ Add an expiry timestamp attribute and enable DynamoDB Time to Live (TTL) on it || DynamoDB deletes expired items in the background at no extra cost and without using write capacity.
+- A nightly Lambda function that scans and deletes old items || Scans and deletes consume capacity and cost money.
+- Create a new table every 90 days and drop the old one || Works only with application changes to switch tables.
+- Move the table to S3 Glacier || DynamoDB tables don’t move to Glacier.
+G: “useless after 90 days … must not consume write capacity”.
+T: Automatic item expiry in DynamoDB: TTL (expired items can also flow to S3 through Streams if needed).
+s: ఒక DynamoDB table 90 రోజుల తర్వాత పనికిరాని session events ఉంచుతుంది. Table పెరుగుతూ ఉంది, deletes table write capacity ని వాడకూడదు.
+q: Data engineer ఏం చేయాలి?
+o: Expiry timestamp attribute జోడించి దాని మీద DynamoDB Time to Live (TTL) enable చేయండి || DynamoDB expire అయిన items ని background లో అదనపు ఖర్చు లేకుండా, write capacity వాడకుండా delete చేస్తుంది.
+o: పాత items scan చేసి delete చేసే రాత్రి Lambda function || Scans, deletes capacity వాడతాయి, ఖర్చు అవుతాయి.
+o: ప్రతి 90 రోజులకు కొత్త table create చేసి పాతది drop చేయండి || Tables మార్చడానికి application మార్పులతోనే పనిచేస్తుంది.
+o: Table ని S3 Glacier కి మార్చండి || DynamoDB tables Glacier కి వెళ్లవు.
+g: “90 రోజుల తర్వాత పనికిరాని … write capacity వాడకూడదు”.
+t: DynamoDB లో items automatic expiry: TTL (అవసరమైతే expire అయిన items Streams ద్వారా S3 కి కూడా వెళ్లవచ్చు).
+
+@ id=d2-3c | task=2.3 | src=n | trap=overkill | keys=Redshift full, old years rarely queried, still queryable
+S: A provisioned Redshift cluster is almost full. Data older than two years is queried a few times a quarter but must stay queryable with SQL alongside recent data.
+Q: What is the most cost-effective approach?
++ UNLOAD the older data to S3 as partitioned Parquet, delete it from the cluster, and query it through Redshift Spectrum external tables || Cold data sits in cheap S3 storage and is still joined with recent data in one SQL query.
+- Add nodes to the cluster || Pays for compute to store rarely used data.
+- Delete the older data || Breaks the requirement to keep it queryable.
+- Copy the older data to a second Redshift cluster || Two clusters to pay for and manage.
+G: “queried a few times a quarter but must stay queryable”.
+T: Hot in Redshift managed storage, cold in S3 via Spectrum (or RA3 nodes, which scale storage separately).
+s: ఒక provisioned Redshift cluster దాదాపు నిండిపోయింది. రెండు సంవత్సరాల కంటే పాత data ని quarter కి కొన్నిసార్లు query చేస్తారు, కానీ ఇటీవలి data తో పాటు SQL తో query చేయగలగాలి.
+q: అత్యంత cost-effective విధానం ఏది?
+o: పాత data ని partitioned Parquet గా S3 కి UNLOAD చేసి, cluster నుంచి delete చేసి, Redshift Spectrum external tables ద్వారా query చేయండి || Cold data చవకైన S3 లో ఉంటుంది, ఒకే SQL query లో ఇటీవలి data తో join చేయవచ్చు.
+o: Cluster కి nodes జోడించండి || అరుదుగా వాడే data ఉంచడానికి compute కి డబ్బు.
+o: పాత data delete చేయండి || Query చేయగలగాలన్న requirement విరుగుతుంది.
+o: పాత data ని రెండో Redshift cluster కి copy చేయండి || డబ్బు, నిర్వహణ రెండు clusters కి.
+g: “quarter కి కొన్నిసార్లు … query చేయగలగాలి”.
+t: Hot data Redshift managed storage లో, cold data Spectrum ద్వారా S3 లో (లేదా storage వేరుగా scale అయ్యే RA3 nodes).
+
+@ id=d2-4a | task=2.4 | src=n | trap=capacity | keys=join two large tables, data movement, Redshift, distribution
+S: In Redshift, a 4-billion-row sales table is often joined to a 300-million-row customers table on customer_id. Query plans show large broadcast and redistribution steps.
+Q: Which table design change helps most?
++ Use KEY distribution on customer_id for both tables || Matching rows land on the same slices, so the join runs locally without moving data.
+- Use ALL distribution for the customers table || Copying 300 million rows to every node wastes storage and slows loads; ALL suits small dimensions.
+- Use EVEN distribution for both tables || Spreads rows but guarantees redistribution for every join.
+- Add more nodes || More hardware, same data movement.
+G: “joined … on customer_id … broadcast and redistribution steps”.
+T: Two large tables joined on one column: DISTKEY on that column. Small dimensions: ALL. No clear join: AUTO or EVEN.
+s: Redshift లో 4 billion rows sales table తరచుగా customer_id మీద 300 million rows customers table తో join అవుతుంది. Query plans పెద్ద broadcast, redistribution steps చూపిస్తున్నాయి.
+q: ఏ table design మార్పు ఎక్కువ సహాయం చేస్తుంది?
+o: రెండు tables కి customer_id మీద KEY distribution వాడండి || సరిపోయే rows ఒకే slices మీద ఉంటాయి, data కదలకుండా join local గా నడుస్తుంది.
+o: Customers table కి ALL distribution వాడండి || 300 million rows ని ప్రతి node కి copy చేయడం storage వృథా, loads నెమ్మది; ALL చిన్న dimensions కి.
+o: రెండు tables కి EVEN distribution వాడండి || Rows పంచుతుంది కానీ ప్రతి join కి redistribution తప్పదు.
+o: ఎక్కువ nodes జోడించండి || ఎక్కువ hardware, అదే data movement.
+g: “customer_id మీద join … broadcast, redistribution steps”.
+t: ఒక column మీద join అయ్యే రెండు పెద్ద tables: ఆ column మీద DISTKEY. చిన్న dimensions: ALL. స్పష్టమైన join లేకపోతే: AUTO లేదా EVEN.
+
+@ id=d2-4b | task=2.4 | src=n | trap=custom | keys=updates and deletes in data lake, time travel, schema change
+S: A data lake on S3 receives CDC updates and deletes every hour. Analysts need SQL tables that always show the latest version of each row, the ability to query yesterday’s state, and safe column additions.
+Q: Which table format should the data engineer use?
++ Apache Iceberg tables (in the Glue Data Catalog, written by Glue or Athena with MERGE INTO) || Iceberg supports row-level updates and deletes, time travel and schema evolution on S3.
+- Plain Parquet files, rewriting the full dataset every hour || Slow and costly, with no history.
+- CSV files with a deleted flag column || Every query must filter and dedupe, and no time travel.
+- One S3 folder per hour with full copies || Storage grows fast and analysts must pick the latest copy.
+G: “updates and deletes … query yesterday’s state … safe column additions”.
+T: Upserts, deletes, time travel and schema evolution on S3: an open table format such as Apache Iceberg (Hudi and Delta Lake are alternatives).
+s: S3 మీద ఒక data lake కి ప్రతి గంట CDC updates, deletes వస్తాయి. Analysts కి ప్రతి row తాజా version ఎప్పుడూ చూపే SQL tables, నిన్నటి స్థితి query చేసే సౌకర్యం, సురక్షితంగా columns జోడించడం కావాలి.
+q: Data engineer ఏ table format వాడాలి?
+o: Apache Iceberg tables (Glue Data Catalog లో, MERGE INTO తో Glue లేదా Athena రాసేవి) || Iceberg S3 మీద row-level updates, deletes, time travel, schema evolution ఇస్తుంది.
+o: సాధారణ Parquet files, ప్రతి గంట dataset మొత్తం మళ్లీ రాయడం || నెమ్మది, ఖరీదు, history లేదు.
+o: Deleted flag column ఉన్న CSV files || ప్రతి query filter, dedupe చేయాలి, time travel లేదు.
+o: ప్రతి గంటకు full copies తో ఒక S3 folder || Storage వేగంగా పెరుగుతుంది, analysts తాజా copy ఎంచుకోవాలి.
+g: “updates, deletes … నిన్నటి స్థితి query … సురక్షితంగా columns జోడించడం”.
+t: S3 మీద upserts, deletes, time travel, schema evolution: Apache Iceberg లాంటి open table format (Hudi, Delta Lake ప్రత్యామ్నాయాలు).
+
+@ id=d2-4c | task=2.4 | src=n | trap=overkill | keys=query by another attribute, DynamoDB, scan slow
+S: A DynamoDB orders table has order_id as its partition key. A new screen must list a customer’s orders by date, and the current Scan with a filter is slow and expensive.
+Q: What should the data engineer add?
++ A global secondary index with customer_id as partition key and order_date as sort key || Queries then read only that customer’s items, already sorted by date.
+- Keep the Scan and add more read capacity || Still reads the whole table on every request.
+- A local secondary index on customer_id || An LSI keeps the table’s partition key (order_id) and must be created with the table.
+- Export the table to Redshift for this screen || Too slow and heavy for an app screen.
+G: “list a customer’s orders by date … Scan … slow”.
+T: New access pattern in DynamoDB: a GSI with the needed partition and sort keys. Avoid Scan for app queries.
+s: ఒక DynamoDB orders table కి partition key order_id. ఒక కొత్త screen ఒక customer orders ని date ప్రకారం చూపాలి; ఇప్పుడున్న filter తో Scan నెమ్మదిగా, ఖరీదుగా ఉంది.
+q: Data engineer ఏం జోడించాలి?
+o: customer_id partition key, order_date sort key తో global secondary index || అప్పుడు queries ఆ customer items మాత్రమే, date ప్రకారం sort అయినవి చదువుతాయి.
+o: Scan ఉంచి read capacity పెంచండి || ప్రతి request కి ఇంకా table మొత్తం చదువుతుంది.
+o: customer_id మీద local secondary index || LSI table partition key (order_id) నే ఉంచుతుంది, table తో పాటు create చేయాలి.
+o: ఈ screen కోసం table ని Redshift కి export చేయండి || App screen కి చాలా నెమ్మది, భారీ.
+g: “ఒక customer orders ని date ప్రకారం … Scan … నెమ్మది”.
+t: DynamoDB లో కొత్త access pattern: అవసరమైన partition, sort keys తో GSI. App queries కి Scan వద్దు.

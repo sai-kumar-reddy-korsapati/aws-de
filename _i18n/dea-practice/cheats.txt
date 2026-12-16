@@ -1,0 +1,66 @@
+## ingest | Ingesting data || Data ingestion
+| If the question says | Pick | Not || Question లో ఇది ఉంటే | ఎంచుకోండి | కాదు
+| Real time, several consumers, replay | Kinesis Data Streams | Firehose (no replay) || Real time, చాలా consumers, replay | Kinesis Data Streams | Firehose (replay లేదు)
+| Land a stream in S3 or Redshift, least effort | Amazon Data Firehose | Kinesis Data Streams plus a custom consumer || Stream ని S3 లేదా Redshift లో, తక్కువ శ్రమ | Amazon Data Firehose | Kinesis Data Streams తో custom consumer
+| Already on Kafka | Amazon MSK | Rewriting producers for Kinesis || ఇప్పటికే Kafka | Amazon MSK | Kinesis కోసం producers మళ్లీ రాయడం
+| Database migration with ongoing changes | AWS DMS full load + CDC | Nightly dumps || కొనసాగే మార్పులతో database migration | AWS DMS full load + CDC | రాత్రి dumps
+| Aurora or RDS to Redshift with no pipeline | Zero-ETL integration | Glue job copying tables || Pipeline లేకుండా Aurora లేదా RDS నుంచి Redshift | Zero-ETL integration | Tables copy చేసే Glue job
+| On-premises file shares to S3 | AWS DataSync | Scripts with the CLI || On-premises file shares నుంచి S3 | AWS DataSync | CLI scripts
+| Partners send files by SFTP | AWS Transfer Family | An SFTP server on EC2 || Partners SFTP తో files పంపుతారు | AWS Transfer Family | EC2 మీద SFTP server
+| Salesforce or other SaaS, no code | Amazon AppFlow | Lambda calling the API || Salesforce లేదా ఇతర SaaS, code లేకుండా | Amazon AppFlow | API పిలిచే Lambda
+| Downstream API allows only N calls at once | SQS + Lambda maximum concurrency | Reserved concurrency alone || Downstream API ఒకేసారి N calls మాత్రమే | SQS + Lambda maximum concurrency | Reserved concurrency మాత్రమే
+
+## transform | Transforming data || Data transformation
+| If the question says | Pick | Not || Question లో ఇది ఉంటే | ఎంచుకోండి | కాదు
+| Serverless ETL, least operations | AWS Glue | EMR cluster || Serverless ETL, తక్కువ operations | AWS Glue | EMR cluster
+| Non-urgent Glue job, lower cost | Glue Flex execution | Fewer workers and hope || అత్యవసరం కాని Glue job, తక్కువ ఖర్చు | Glue Flex execution | తక్కువ workers
+| Process only new files | Glue job bookmarks | Custom tracking table || కొత్త files మాత్రమే process | Glue job bookmarks | Custom tracking table
+| Millions of tiny files | groupFiles, compaction | More workers || Millions చిన్న files | groupFiles, compaction | ఎక్కువ workers
+| Need Hive, Presto, HBase or full cluster control | Amazon EMR | Glue || Hive, Presto, HBase లేదా పూర్తి cluster control | Amazon EMR | Glue
+| Spark without managing clusters, not Glue | EMR Serverless | Long-running EMR cluster || Clusters manage చేయకుండా Spark, Glue కాదు | EMR Serverless | ఎప్పుడూ నడిచే EMR cluster
+| Windows, joins and state on a stream | Managed Service for Apache Flink | Kinesis Data Analytics for SQL (retired) || Stream మీద windows, joins, state | Managed Service for Apache Flink | Kinesis Data Analytics for SQL (retire)
+| Analysts clean data with no code | Glue DataBrew | PySpark jobs || Code లేకుండా analysts data శుభ్రం | Glue DataBrew | PySpark jobs
+
+## orchestrate | Orchestrating pipelines || Pipelines orchestration
+| If the question says | Pick | Not || Question లో ఇది ఉంటే | ఎంచుకోండి | కాదు
+| Only Glue jobs and crawlers in order | Glue workflows | MWAA || Glue jobs, crawlers మాత్రమే క్రమంలో | Glue workflows | MWAA
+| Many AWS services, retries, serverless | AWS Step Functions | Lambda calling Lambda || చాలా AWS services, retries, serverless | AWS Step Functions | Lambda నుంచి Lambda
+| Existing Airflow DAGs | Amazon MWAA | Rewriting in Step Functions || ఇప్పటికే Airflow DAGs | Amazon MWAA | Step Functions లో మళ్లీ రాయడం
+| Thousands of files in parallel | Step Functions Distributed Map | One big Lambda loop || వేల files parallel గా | Step Functions Distributed Map | ఒక పెద్ద Lambda loop
+| Start when a file lands | S3 → EventBridge rule | Polling every few minutes || File రాగానే మొదలు | S3 → EventBridge rule | కొన్ని నిమిషాలకు polling
+| Fixed time with a time zone | EventBridge Scheduler | Cron on EC2 || Time zone తో స్థిర సమయం | EventBridge Scheduler | EC2 మీద cron
+
+## store | Storing and modeling data || Data storage, modeling
+| If the question says | Pick | Not || Question లో ఇది ఉంటే | ఎంచుకోండి | కాదు
+| Key lookups in milliseconds at scale | DynamoDB | Redshift || Scale లో milliseconds key lookups | DynamoDB | Redshift
+| Heavy repeated SQL analytics | Redshift | Athena for every dashboard refresh || భారీ పునరావృత SQL analytics | Redshift | ప్రతి dashboard refresh కి Athena
+| Ad hoc SQL on files in S3 | Athena | Loading everything into Redshift || S3 files మీద ad hoc SQL | Athena | అంతా Redshift లోకి load
+| Athena scans too much | Parquet + partitions + compression | Bigger capacity || Athena ఎక్కువ scan చేస్తుంది | Parquet + partitions + compression | ఎక్కువ capacity
+| Updates, deletes, time travel on S3 | Apache Iceberg tables | Rewriting files || S3 మీద updates, deletes, time travel | Apache Iceberg tables | Files మళ్లీ రాయడం
+| Two big Redshift tables joined on one column | DISTKEY on that column | More nodes || ఒక column మీద join అయ్యే రెండు పెద్ద Redshift tables | ఆ column మీద DISTKEY | ఎక్కువ nodes
+| Unknown access pattern on S3 | S3 Intelligent-Tiering | Standard-IA for all || S3 మీద తెలియని access pattern | S3 Intelligent-Tiering | అన్నింటికీ Standard-IA
+| Expire DynamoDB items | TTL | Scheduled scan and delete || DynamoDB items expire | TTL | Scheduled scan, delete
+| Partitions with predictable dates | Partition projection | Crawler every hour || ఊహించగల dates తో partitions | Partition projection | ప్రతి గంట crawler
+
+## analyze | Analyzing and monitoring || Analysis, monitoring
+| If the question says | Pick | Not || Question లో ఇది ఉంటే | ఎంచుకోండి | కాదు
+| Join a live database with S3 data, no copy | Athena or Redshift federated query | A nightly copy job || Copy లేకుండా live database ని S3 data తో join | Athena లేదా Redshift federated query | రాత్రి copy job
+| Stop huge Athena queries | Workgroup data usage controls | Budget alerts only || భారీ Athena queries ఆపడం | Workgroup data usage controls | Budget alerts మాత్రమే
+| Dashboards for business users | Amazon Quick (formerly QuickSight) | Custom web app || Business users కి dashboards | Amazon Quick (ముందు QuickSight) | Custom web app
+| Alert when a Glue job fails | EventBridge state change → SNS | Polling Lambda || Glue job fail అయితే alert | EventBridge state change → SNS | Polling Lambda
+| Glue job slow, few tasks run long | Spark UI, observability metrics, fix skew | More workers || Glue job నెమ్మది, కొన్ని tasks ఎక్కువసేపు | Spark UI, observability metrics, skew fix | ఎక్కువ workers
+| Abort runaway Redshift queries | WLM query monitoring rules | Resize the cluster || Runaway Redshift queries abort | WLM query monitoring rules | Cluster resize
+| Data quality rules inside ETL | Glue Data Quality (DQDL) | Hand-written checks || ETL లోపల data quality rules | Glue Data Quality (DQDL) | చేతితో రాసిన checks
+
+## secure | Security and governance || Security, governance
+| If the question says | Pick | Not || Question లో ఇది ఉంటే | ఎంచుకోండి | కాదు
+| Database password, rotated | Secrets Manager | Password in the script || Database password, rotate | Secrets Manager | Script లో password
+| Hide a column or rows in the lake | Lake Formation permissions, data filters | Copies of tables || Lake లో column లేదా rows దాచడం | Lake Formation permissions, data filters | Tables copies
+| Thousands of tables, grant by tag | LF-Tags | Per-table grants || వేల tables, tag తో grant | LF-Tags | Table వారీ grants
+| Rows per user in Redshift | Row-level security | A view per user || Redshift లో user వారీ rows | Row-level security | User కి ఒక view
+| Control and audit keys | SSE-KMS customer managed key | SSE-S3 || Keys నియంత్రణ, audit | SSE-KMS customer managed key | SSE-S3
+| KMS cost or throttling on S3 | S3 Bucket Keys | Dropping KMS || S3 మీద KMS ఖర్చు లేదా throttling | S3 Bucket Keys | KMS వదిలేయడం
+| Who called which AWS API | CloudTrail | VPC Flow Logs || ఎవరు ఏ AWS API పిలిచారు | CloudTrail | VPC Flow Logs
+| Logs nobody can alter | Integrity validation + Object Lock | Encryption alone || ఎవరూ మార్చలేని logs | Integrity validation + Object Lock | Encryption మాత్రమే
+| Find PII in S3 | Amazon Macie | Custom regex scans || S3 లో PII కనుగొనడం | Amazon Macie | Custom regex scans
+| Prevent actions in all accounts | SCP | Config rule (detects only) || అన్ని accounts లో actions నివారణ | SCP | Config rule (కనుగొంటుంది మాత్రమే)
