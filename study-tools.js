@@ -127,10 +127,11 @@
   }
   function jump(q,ws,id){ // scroll to the first place the word is on the lesson
     var m=mainEl(),e=document.getElementById(id);if(e&&m.contains(e)&&e.textContent.length>300)m=e;
-    var ns=texts(m),find=function(w){for(var i=0;i<ns.length;i++){var k=ns[i].data.toLowerCase().indexOf(w);if(k<0)continue;
-      var d=ns[i].parentElement;while(d&&d!==m){if(d.nodeName==='DETAILS'&&!d.open)d.open=true;d=d.parentElement;}
+    var ns=texts(m),find=function(w,tabs){for(var i=0;i<ns.length;i++){var k=ns[i].data.toLowerCase().indexOf(w);if(k<0)continue;
+      var d=ns[i].parentElement;while(d&&d!==m){if(d.nodeName==='DETAILS'&&!d.open)d.open=true;
+        if(tabs&&d.hidden&&d.classList.contains('lpane')){var tb=document.querySelector('[aria-controls="'+d.id+'"]');if(tb)tb.click();}d=d.parentElement;}
       if(!visible(ns[i].parentElement))continue;var r=document.createRange();r.setStart(ns[i],k);r.setEnd(ns[i],k+w.length);return r;}return null;};
-    var r=find(q)||find(ws[0]);if(!r)return;
+    var r=find(q)||find(q,1)||find(ws[0])||find(ws[0],1);if(!r)return;
     r.startContainer.parentElement.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
     if(window.Highlight&&CSS.highlights){CSS.highlights.set('study-hit',new Highlight(r));setTimeout(function(){CSS.highlights.delete('study-hit');},6000);}
   }

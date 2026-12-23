@@ -1,0 +1,73 @@
+/* language */
+body:not(.telugu) .te,.telugu .en{display:none!important}
+.te{line-height:1.85}
+#langBtn{width:auto;padding:0 10px;font:600 .85rem var(--body);white-space:nowrap}
+/* lesson tabs */
+.ltabs{display:flex;gap:4px;margin:1.2em 0 1.1em;border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.ltabs::-webkit-scrollbar{display:none}
+.ltabs button{flex:none;min-height:44px;padding:8px 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--muted);font:600 .95rem var(--body);cursor:pointer}
+.ltabs button:hover{color:var(--ink)}
+.ltabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.lpane[hidden]{display:none}
+.lpane>:first-child,.easy>:first-child{margin-top:0}
+.nxt{margin:1.2em 0 .4em;min-height:44px;border-color:var(--accent)!important;color:var(--accent)}
+/* already-know box */
+.know{border:1.5px dashed var(--accent);background:var(--surface);border-radius:10px;padding:12px 16px;margin:1.2em 0}
+.know>b.lbl{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}
+.know p{margin:0}
+/* phone-width animations */
+figure.anim.ph svg{min-width:0;max-width:540px;margin:0 auto}
+figure.anim.ph .xbad{stroke:var(--bad);stroke-width:4;fill:none;stroke-linecap:round}
+svg .wall{fill:none;stroke:var(--spark);stroke-width:2;stroke-dasharray:8 5}
+svg .zone{fill:var(--code-bg);stroke:var(--line);stroke-width:1.2}
+svg .meter{fill:var(--line)} svg .m-ok{fill:var(--teal)} svg .m-warn{fill:var(--warn)} svg .m-bad{fill:var(--bad)}
+figure.anim.ph .off{opacity:0}
+/* quick checks */
+.mq{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;background:var(--surface);padding:12px 16px;margin:1.6em 0}
+.mq>h4{margin:0 0 8px;font-family:var(--display);font-size:1rem;color:var(--teal)}
+.mqq{margin:0 0 16px}.mqq:last-child{margin-bottom:0}
+.mqq>p{margin:0 0 6px;font-weight:600;max-width:none}
+.mqq pre{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mqq pre code{white-space:inherit}
+.mqq,.lpane,.easy{min-width:0}
+dl.terms dd,dl.terms dt{overflow-wrap:anywhere}
+.mqq>button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;cursor:pointer;min-height:44px;overflow-wrap:anywhere}
+.mqq>button:hover:not(:disabled){border-color:var(--accent)}
+.mqq>button.good{background:var(--teal-soft);border-color:var(--teal);font-weight:600}
+.mqq>button.bad{background:var(--bad-soft);border-color:var(--bad)}
+.mqq>button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.mqq>.why{font-size:.93rem;margin-top:6px;padding:8px 12px;background:var(--code-bg);border-radius:6px}
+/* coding tasks */
+section.lesson{counter-reset:cq}
+.cq{counter-increment:cq;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:1.5em 0;overflow:hidden}
+.cqh{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--code-bg);border-bottom:1px solid var(--line);font-family:var(--display);font-weight:600}
+.cqn::before{content:"Q" counter(cq);display:inline-block;background:var(--iq-soft);color:var(--iq);border-radius:6px;padding:1px 8px;font:700 .8rem/1.6 var(--mono)}
+.cqt{flex:1;min-width:0}
+.lvl{font:600 .78rem var(--body);border-radius:99px;padding:2px 10px;border:1px solid var(--line);white-space:nowrap}
+.lvl.l-easy{color:var(--teal);border-color:var(--teal)} .lvl.l-medium{color:var(--warn);border-color:var(--warn)} .lvl.l-hard{color:var(--bad);border-color:var(--bad)}
+.cqb{padding:12px 16px}.cqb>:first-child{margin-top:0}.cqb>:last-child{margin-bottom:0}
+details.sol{border-top:1px solid var(--line)}
+details.sol>summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--iq)}
+details.sol[open]>summary{background:var(--iq-soft)}
+.solb{padding:8px 16px 14px}
+/* typing drills */
+.drill{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:1.2em 0;overflow:hidden}
+.drill .dtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--code-bg);border-bottom:1px solid var(--line)}
+.drill select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+.drill .dcount{margin-left:auto;font:600 .8rem var(--mono);color:var(--muted)}
+.drill .dq{padding:14px 16px 6px;font-weight:600;font-size:1.05rem}
+.drill .dline{display:flex;align-items:center;gap:8px;margin:6px 16px;padding:0 10px;background:var(--code-bg);border:1.5px solid var(--line);border-radius:8px}
+.drill .dline:focus-within{border-color:var(--accent)}
+.drill .dline span{font-family:var(--mono);color:var(--teal);font-weight:700}
+.drill input.din{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--code-ink);font:500 16px var(--mono);padding:12px 0}
+.drill .dbtn{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 12px}
+.drill .dbtn .ab{min-height:44px}
+.drill .dres{margin:0 16px 14px;padding:10px 12px;border-radius:8px;font-size:.95rem;overflow-wrap:anywhere}
+.drill .dres.ok{background:var(--teal-soft)}.drill .dres.no{background:var(--bad-soft)}.drill .dres.hint{background:var(--warn-soft)}
+.drill .dres pre{margin:8px 0 0;background:var(--code-bg);color:var(--code-ink);padding:8px 10px;border-radius:6px;white-space:pre-wrap;font:.85rem/1.5 var(--mono)}
+@media (max-width:600px){.top .prog{display:none}}
+.easy .plain p,.lesson>.plain p{margin:0}
+.telugu .plain::before{content:"సులభంగా"!important}
+#langBtn{min-height:34px;height:auto;line-height:1.6}
+.remember code,.remember li{overflow-wrap:anywhere}
+@media (max-width:600px){.ltabs button{flex:1;padding:8px 4px;font-size:.92rem;white-space:nowrap}}
