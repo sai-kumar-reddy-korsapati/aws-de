@@ -32,4 +32,6 @@ Open the live site, then **Add to Home Screen** (Safari share menu, or Chrome's 
 ## How it's hosted
 Plain static HTML on GitHub Pages, served from the `main` branch root. No build step. Quiz progress is stored in each browser's local storage.
 
+Every guide except `glue-forecasting` (which has its own version) loads `study-tools.js` (Home, search inside lessons, text size, continue where you left off). To add it to a new guide, put `<script defer src="../study-tools.js"></script>` before `</body>`. Six guides draw their lessons with JavaScript (`data-index` on that tag), so their search reads `search-index.json`; after editing one, run `python tools/build_search_index.py <folder>`.
+
 AWS account IDs in code samples are placeholders (`123456789012`).
