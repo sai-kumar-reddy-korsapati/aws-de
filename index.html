@@ -72,6 +72,18 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,54px);l
 .card mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
 @media (max-width:600px){.search .kbd{display:none}}
 [hidden]{display:none!important}
+.card p.short{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.card .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .row .go{margin:0;padding:0}
+.card .more{font:600 13px var(--f-mono);background:none;border:0;color:var(--muted);min-height:44px;padding:0 4px;cursor:pointer}
+.card .more:hover{color:var(--ink);text-decoration:underline}
+.filters button{min-height:44px}
+.recent{margin:0 0 24px}
+.recent h2{font:700 17px var(--f-body);margin:0 0 8px}
+.recent div{display:flex;flex-wrap:wrap;gap:8px}
+.recent a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none}
+.recent a:first-child{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:600px){.wrap{padding-top:calc(22px + env(safe-area-inset-top,0px))}.lede{font-size:16px;margin-bottom:18px}.card{padding:16px;gap:8px}.card p.short{-webkit-line-clamp:2}.grid{gap:12px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filters button{flex:none}}
 .card .tag{cursor:pointer}
 .card .tag:hover{outline:1.5px solid currentColor}
 </style>
@@ -80,7 +92,9 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,54px);l
 <div class="wrap">
   <div class="mark"><b>AWS DE</b> Study library</div>
   <h1>Learn AWS data engineering, APIs and agentic AI</h1>
-  <p class="lede">Nineteen self-study guides with lessons, worked code and quizzes. Open any of them in your browser or on your phone. Your progress is saved on the device you study on.</p>
+  <p class="lede">Nineteen self-study guides with lessons, worked code and quizzes. Your progress is saved on the device you study on.</p>
+
+  <div class="recent" id="recent" hidden><h2>Continue where you left off</h2><div></div></div>
 
   <div class="search" role="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -227,6 +241,28 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,54px);l
     var h=c.querySelector('h2'),p=c.querySelector('p');
     c._h=h.textContent;c._p=p.textContent;c._t=(c._h+' '+c._p+' '+c.querySelector('.tag').textContent+' '+c.getAttribute('href')).toLowerCase();
   });
+  // short descriptions, with a button to read the rest
+  cards.forEach(function(c){
+    var p=c.querySelector('p'),go=c.querySelector('.go'),row=document.createElement('span'),b=document.createElement('button');
+    p.classList.add('short');row.className='row';c.insertBefore(row,go);row.appendChild(go);
+    b.type='button';b.className='more';b.textContent='More';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','More about '+c._h);row.appendChild(b);c._b=b;
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+      var s=p.classList.toggle('short');c._open=!s;b.textContent=s?'More':'Less';b.setAttribute('aria-expanded',String(!s));});
+  });
+  function fit(){cards.forEach(function(c){var p=c.querySelector('p');if(!c.hidden&&p.classList.contains('short'))c._b.hidden=p.scrollHeight<=p.clientHeight+2;});}
+  // the last three guides opened on this device
+  function seen(){try{var a=JSON.parse(localStorage.getItem('awsde-recent'));return Array.isArray(a)?a:[];}catch(e){return [];}}
+  function showRecent(){
+    var box=document.getElementById('recent'),d=box.querySelector('div');d.textContent='';
+    seen().forEach(function(h){var c=cards.filter(function(x){return x.getAttribute('href')===h;})[0];if(!c)return;
+      var a=document.createElement('a');a.href=h;a.textContent=c._h;d.appendChild(a);});
+    box.hidden=!d.children.length;
+  }
+  function remember(h){try{localStorage.setItem('awsde-recent',JSON.stringify([h].concat(seen().filter(function(x){return x!==h;})).slice(0,3)));}catch(e){}}
+  cards.forEach(function(c){c.addEventListener('click',function(){remember(c.getAttribute('href'));});});
+  showRecent();fit();
+  window.addEventListener('pageshow',function(){showRecent();fit();});window.addEventListener('resize',fit);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   function esc(t){return t.replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
   function hl(text,words){
     var out=esc(text);
@@ -244,10 +280,12 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,54px);l
       c.hidden=!ok;c.classList.remove('first');
       c.querySelector('h2').innerHTML=words.length?hl(c._h,words):esc(c._h);
       c.querySelector('p').innerHTML=words.length?hl(c._p,words):esc(c._p);
+      if(!c._open)c.querySelector('p').classList.toggle('short',!words.length);c._b.hidden=!!words.length;
       var inTitle=ok&&words.length&&words.every(function(w){return c._h.toLowerCase().indexOf(w)>-1;});
       c.style.order=inTitle?-1:'';
       if(ok)shown++;
     });
+    if(!words.length)cards.forEach(function(c){c._b.hidden=false;});fit();
     first=cards.filter(function(c){return !c.hidden&&c.style.order==='-1';})[0]||cards.filter(function(c){return !c.hidden;})[0]||null;
     if(words.length&&first)first.classList.add('first');
     clr.hidden=!raw;kbd.hidden=!!raw;
@@ -271,7 +309,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,54px);l
   });
   q.addEventListener('input',apply);
   q.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){var f=apply();if(f&&q.value.trim()){location.href=f.getAttribute('href');}}
+    if(e.key==='Enter'){var f=apply();if(f&&q.value.trim()){remember(f.getAttribute('href'));location.href=f.getAttribute('href');}}
     if(e.key==='Escape'){q.value='';apply();}
   });
   clr.addEventListener('click',function(){q.value='';apply();q.focus();});
