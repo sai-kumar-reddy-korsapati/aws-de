@@ -1,0 +1,42 @@
+1|LangChain 1.7, LangGraph 1.3: ఏం మారింది
+2|December 2026 లో మూడు minor releases వచ్చాయి. ముందు మంచి వార్త: ఈ guide లోని offline samples ని కొత్త versions మీద మళ్ళీ run చేశాం, ఒక్కటి కూడా break అవ్వలేదు. కొత్తగా ఏం వచ్చింది, ఏం పోతోంది, safe గా ఎలా upgrade చేయాలి — ఈ lesson లో చూద్దాం.
+3|కొత్తగా ఏం వచ్చింది
+5|మార్పు
+6|మీకు దాని అర్థం
+8|Python 3.11+ కావాలి; streaming వేగం పెరిగింది; కొత్త <code>"tools"</code> stream mode
+9|Tool progress ని మీ UI లో live గా చూపించొచ్చు
+11|<code>ToolSearchMiddleware</code>; <code>ModelFallbackMiddleware</code> కి <code>fallback_on</code>
+12|చాలా tools ఉన్న agents కి; సరైన errors కి మాత్రమే fallback
+14|<code>PIIMiddleware</code> answer ని stream లేదా save <i>అవ్వకముందే</i> clean చేస్తుంది
+15|Tokens stream అవుతున్నప్పుడు కొద్దిసేపు కూడా data leak అవ్వదు
+17|<code>PIIMiddleware</code> edit చేసిన user messages ని కూడా check చేస్తుంది, IPv6 addresses ని గుర్తిస్తుంది
+18|PII masking వాడుతుంటే ఈ patch తీసుకోండి
+19|upgrade.py: December లో వచ్చిన మూడు features ఒకే script లో (offline లో run అవుతుంది)
+21|Output ని ఎలా చదవాలి
+22|<b>Fallback</b>: throttling వచ్చినప్పుడు backup model కి మారింది. Bad request కి మారలేదు, ఎందుకంటే రెండో model కూడా అలాగే fail అయి మీ bug ని దాచేస్తుంది.
+23|<b>PII</b>: email agent బయటకి వెళ్ళలేదు. దానికి బదులు reply అంతా ఒకేసారి వస్తుంది, ఎందుకంటే check చేయాలంటే మొత్తం text కావాలి. ఈ విషయం UI team కి చెప్పండి.
+24|<b>Tool events</b>: started, progress, progress, finished. Progress bar కి ఇవి చాలు.
+25|ఏం పోతోంది
+26|Deprecated అయినవి
+27|బదులుగా వాడాల్సినవి
+28|LangGraph లో v3 event streaming, <code>create_agent</code> లో <code>transformers</code> hooks
+29|<code>stream()</code> తో <code>stream_mode</code> values: <code>"messages"</code>, <code>"updates"</code>, <code>"tools"</code> లాంటివి
+30|Synchronous <code>invoke()</code> / <code>stream()</code> తో <code>step_timeout</code>
+31|Async calls, లేదా slow tool లేదా HTTP client లోపలే timeout
+33|Python 3.11 లేదా కొత్తది
+34|ఐదు steps లో upgrade
+35|Python check చేయండి: <code>python --version</code> 3.11 లేదా ఎక్కువ చూపించాలి. 3.10 లో pip ఏమీ చెప్పకుండా పాత version నే ఉంచేయొచ్చు.
+36|ఒక branch మీద పని చేయండి, ఇప్పటి lock file ని save చేసుకోండి.
+37|కింద చూపినట్టు packages అన్నిటినీ కలిపి upgrade చేయండి.
+38|<code>python -W default</code> తో tests run చేయండి, అప్పుడు deprecation warnings కనిపిస్తాయి.
+39|Evals run చేయండి. Tests code ని check చేస్తాయి; evals behaviour ని check చేస్తాయి.
+40|కలిపి upgrade చేసి, check చేయండి
+41|24 December న మాకు నిజంగా వచ్చిన conflict
+42|<code>strands-agents 1.70.0</code> కి <code>mcp</code> 2.4 కంటే తక్కువ version కావాలి, కానీ కొత్త <code>mcp</code> 2.4.1. రెండూ కావాలంటే pip fail అవుతుంది. Version ని Strands నే ఎంచుకోనివ్వండి (అది 2.3.0 install చేస్తుంది), లేదా MCP server ని విడిగా దాని సొంత environment లో ఉంచండి. Agent, దాని MCP servers ఒకే environment లో ఉండాల్సిన అవసరం లేదు.
+43|Interview: ప్రతి వారం release అయ్యే frameworks తో ఎలా up to date గా ఉంటారు?
+44|"చదవడం, upgrade చేయడం రెండింటినీ వేరుగా చూస్తాను. Release notes ని తరచుగా చూస్తాను, కానీ upgrade ని schedule ప్రకారం, branch మీద, pinned versions, lock file తో చేస్తాను. Deprecation warnings on చేసి tests run చేస్తాను, తర్వాత eval suite, ఎందుకంటే middleware మార్పు ఒక్క test కూడా fail అవ్వకుండా behaviour ని మార్చగలదు. ఉదాహరణకి LangChain 1.7 PII ని streaming కి ముందే redact చేస్తుంది. ఇది safe, కానీ ఆ replies ఇక token by token stream అవ్వవు. Unit test pass అవుతుంది, UI మాత్రం వేరుగా అనిపిస్తుంది. నా tools, prompts ని framework మీద ఆధారపడకుండా ఉంచుతాను, అప్పుడు breaking change ఒక చిన్న layer కే పరిమితం అవుతుంది."
+45|Interview: ఏ errors వచ్చినప్పుడు model fallback జరగాలి?
+46|"వేరే model తప్పించగల errors కి మాత్రమే: throttling, timeouts, service unavailable. Validation error లేదా access-denied error అంటే అది నా bug లేదా నా configuration. అక్కడ fallback చేస్తే డబ్బు వృథా, అసలు కారణం దాగిపోతుంది. LangChain లో దీనికి fallback_on argument ఉంది, exception types లేదా function తీసుకుంటుంది. Fallback model మీద కూడా evals run చేస్తాను, ఎందుకంటే పరిస్థితి అత్యంత చెడ్డగా ఉన్న రోజున users కి వచ్చేది ఆ model answers నే."
+Q|ModelFallbackMiddleware లో fallback_on=(Throttled,) ఉంది, BadRequest error వచ్చింది. ఏమవుతుంది?|Backup model వాడుతుంది|BadRequest ని raise చేస్తుంది|ఎప్పటికీ retry చేస్తూనే ఉంటుంది|ఖాళీ answer ఇస్తుంది|Match అవ్వని errors ఉన్నవి ఉన్నట్టుగా raise అవుతాయి.
+Q|LangChain 1.7 లో PIIMiddleware(apply_to_output=True) వల్ల వచ్చే side effect:|Search నెమ్మదిస్తుంది|Reply token by token కాకుండా ఒకే message గా వస్తుంది|Tools పనిచేయవు|GPU కావాలి|Clean చేయాలంటే ముందు పూర్తి text కావాలి.
+Q|LangGraph 1.3 లో tool progress ని చూపించే stream mode ఏది?|values|debug|tools|checkpoints|ఇది started, output-delta, finished, error events పంపుతుంది.

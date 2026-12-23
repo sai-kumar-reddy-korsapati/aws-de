@@ -1,0 +1,42 @@
+1|AWS Context, context graphs
+2|Agent మీ table names చదవగలదు, అయినా తప్పు number ఇవ్వగలదు. ఎందుకంటే మీ company లో "revenue" అంటే <i>అసలు అర్థం</i> ఏమిటో దానికి తెలియదు. ఆ అర్థాన్ని context graph ఇస్తుంది. 1 December 2026 నుంచి generally available అయిన AWS Context దాని managed version. Agents వైపు వెళ్తున్న data engineer కి ఈ season లో అత్యంత ఉపయోగపడే topics లో ఇది ఒకటి.
+3|సరిగ్గా కనిపించే తప్పు answer
+4|మీరు అడుగుతారు: "October లో net revenue ఎంత?" Agent <code>orders</code>, <code>returns</code> tables కనుక్కుని, join చేసి, తీసివేస్తుంది. SQL run అవుతుంది, number బాగానే కనిపిస్తుంది. కానీ మీ finance team ఒక return ని return వచ్చిన నెలలో కాదు, <b>order</b> పెట్టిన నెలలో లెక్కిస్తుంది. ఆ rule ఒక PDF లో ఉంది, catalogue లో లేదు. కాబట్టి answer తప్పు, కానీ ఎవరూ గమనించరు.
+5|జ్ఞానానికి మూడు layers
+7|ఇచ్చే answer
+8|ఉదాహరణ
+10|ఏ data ఉంది?
+11|<code>orders</code> లో <code>amount</code> column ఉంది
+13|ఈ number ని ఎలా calculate చేస్తారు?
+16|దీన్ని సరిగ్గా వాడాలంటే ఇంకా ఏం తెలియాలి?
+17|Returns rule, owner, policy document, దాన్ని load చేసే job
+18|ఇవి ఒకదాని మీద ఒకటి ఉంటాయి, కాబట్టి ఒక్కదాన్నే ఎంచుకోరు. Formulas ని semantic layer లో, rules, కారణాలు, owners ని graph లో ఉంచండి.
+19|అర్థం చేసుకోవడానికి ఒక చిన్నది build చేద్దాం
+20|context_graph.py: ముందు search, తర్వాత పక్కన ఉన్నవాటికి నడవడం (offline లో run అవుతుంది)
+22|ప్రశ్నలో returns అనే మాటే లేదు. "net revenue" నుంచి దానికి link అయినవాటికి <b>నడుస్తూ</b> agent ఆ rule ని కనుక్కుంది. తప్పు answer ని సరిచేసేది ఆ చివరి line నే.
+23|AWS Context దీన్ని ఎలా చేస్తుంది
+24|<b>Connect</b>: sources ని కలుపుతారు: Glue Data Catalog (దాని ద్వారా Redshift, Aurora, RDS, DynamoDB), S3, SharePoint, Confluence, ఇంకా ఇతరాలు. Data ఉన్నచోటే ఉంటుంది.
+25|<b>Build</b>: schemas, documents చదివి graph తయారు చేస్తుంది.
+26|<b>Review</b>: ఏ మార్పులు తమంతట తాము apply అవ్వాలి, ఏవి మనిషి కోసం ఆగాలి అనేది ఒక policy నిర్ణయిస్తుంది.
+27|<b>Test</b>: ప్రశ్నలు, రావలసిన answers రాస్తారు, మీకు తెలిసిన evals లాగే.
+28|<b>Use</b>: agents MCP ద్వారా connect అవుతాయి, తమ user చూడగలిగినవి మాత్రమే చూస్తాయి.
+30|మన చిన్న version లో అదే step
+36|ఒకే call లో search, నడక రెండూ
+38|Glue Data Catalog tables మీద read-only SQL
+39|మాట ఇచ్చే ముందు check చేయండి
+40|Launch అప్పుడు ఇది మూడు Regions లో ఉంది (US లో రెండు, Europe లో ఒకటి), sources కూడా అదే Region లో ఉండాలి. Custom ontologies, agent feedback నుంచి నేర్చుకోవడం, Snowflake, Databricks connections ఇంకా preview లో ఉన్నాయి.
+41|ఇది GraphRAG లాంటిదేనా?
+42|ఇవి దగ్గరి బంధువులు. <a href="#graphrag">GraphRAG</a> <i>documents</i> నుంచి graph తయారు చేసి, వాటిలోని విషయాల మీద ప్రశ్నలకి answer ఇస్తుంది. Context graph <i>business terms, tables, rules, owners</i> ని link చేస్తుంది, agent మీ data ని సరిగ్గా వాడటానికి. రెండింటిలో కిటుకు ఒకటే: మొదలయ్యే node కనుక్కుని, దాని links ని follow అవ్వడం.
+43|Interview లో ఒక్క line లో చెప్పదగిన data launches
+45|Agent build చేసేవాళ్ళకి ఎందుకు ముఖ్యం
+48|Built-in lineage, graph కి మంచి ముడిసరుకు; తక్కువ ఖర్చుకి Graviton workers
+51|పెద్ద data మీద వేగంగా, చవకగా ఉంటుందని AWS చెప్తోంది; agents చాలా queries పంపుతాయి
+54|Rows ని నేరుగా Iceberg లోకి రాయొచ్చు, agent traces, audit logs కి ఉపయోగం
+57|Passwords store చేయకుండా Snowflake, Databricks లేదా Salesforce ని చేరొచ్చు
+59|Interview: మీ text-to-SQL agent SQL సరిగ్గా రాస్తుంది, కానీ answers తప్పు. ఎలా fix చేస్తారు?
+60|"SQL valid గా ఉండి answer తప్పు అంటే, సాధారణంగా model బలహీనం కాదు, అర్థం లేకపోవడం. తప్పు cases ని collect చేసి మూడు రకాలుగా విడదీస్తాను: తప్పు table, తప్పు join, తప్పు business rule. Tables, joins ని catalogue descriptions, join keys తో fix చేస్తాను. Metrics ని semantic layer లో పెడతాను, అప్పుడు ఒకే certified formula ఉంటుంది. Documents లో ఉండే rules, ఉదాహరణకి return ఏ నెలకి చెందుతుంది అనేది, context graph లో ఆ metric కి link చేస్తాను. అప్పుడు agent 'net revenue' వెతికినప్పుడు ఆ rule కూడా వస్తుంది. Glue catalogue మీద దీన్ని managed గా చేసేది AWS Context. ప్రశ్నల golden set ని results మీద score చేసి, ముందు, తర్వాత తేడా నిరూపిస్తాను."
+61|Interview: Graph తనంతట తానే తయారైతే, data engineer గా మీ పాత్ర ఏమిటి?
+62|"మొదటి draft తనంతట తానే తయారవుతుంది; నమ్మకం కాదు. Sources, వాటి quality నా బాధ్యత. ఏ మార్పులకి మనిషి కావాలో చెప్పే review policy, తప్పు అర్థాలను పట్టుకునే test questions, access control కూడా నావే, agent తన user చూడగలిగినదానికంటే ఎక్కువ చూపకుండా. Freshness కూడా గమనిస్తాను, ఎందుకంటే rule లేకపోవడం కంటే పాతబడిన rule ప్రమాదం: agent దాన్ని confidence తో apply చేస్తుంది. Curated data layer పని లాంటిదే ఇది, కానీ ఇక్కడ product అర్థం."
+Q|'Returns ని order పెట్టిన నెలలో లెక్కించాలి' అనేది ఎక్కడ ఉండాలి?|Spark config లో|Context graph లో|IAM policy లో|Embedding model లో|Data ని సరిగ్గా వాడటానికి agent కి కావలసిన business rule ఇది.
+Q|Agents AWS Context ని ఎలా చేరతాయి?|MCP tools, APIs ద్వారా|Data ని copy చేసి|Console నుంచి మాత్రమే|JDBC ద్వారా మాత్రమే|MCP-compatible agent ఏదైనా connect అవ్వగలదు.
+Q|orders − returns − tax లాంటి formula ఎక్కడ బాగా సరిపోతుంది?|Semantic layer|CloudTrail|ప్రతి agent prompt లో|Dashboard title|ఒకే certified definition, అన్నిచోట్లా వాడొచ్చు.

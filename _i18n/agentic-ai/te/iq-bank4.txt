@@ -1,0 +1,35 @@
+0|Interview prep · 14 ప్రశ్నలు <span class="pill new">Dec 2026</span>
+1|Question bank 4: కొత్త విషయాలు, December 2026
+2|కొత్త topics మీద ప్రశ్నలకి చిన్న answers. Answer ని మూసి, మీది బయటకి చెప్పి, తర్వాత compare చేయండి. ఏదైనా preview లో ఉంటే ఆ మాట చెప్పండి. Feature పేరు చెప్పడం కంటే, దాని status తెలియడం ఎక్కువ senior గా అనిపిస్తుంది.
+3|re:Invent 2026 తర్వాత AWS
+4|Interview: re:Invent 2026 లో మీకు ప్రత్యేకంగా అనిపించింది ఏమిటి?
+5|"Theme తెలివైన models కాదు, control. Agent ఎవరు (IAM for agents), ఏం చేయొచ్చు (Greenlight, gateway policies), ఎంత ఖర్చు అవుతుంది (budgets, per-session cost), ఏం తెలుసు (AWS Context) — వీటి మీద AWS పని చేసింది. Data engineer కి AWS Context అన్నిటికంటే ముఖ్యం, ఎందుకంటే catalogue, documents ని agent వాడగల అర్థంగా మారుస్తుంది. వీటిలో చాలా ఇంకా preview లో ఉన్నాయి, కాబట్టి వాటిని దృష్టిలో పెట్టుకుని design చేస్తాను, కానీ ఇప్పుడే వాటి మీద ఆధారపడను."
+6|Interview: AgentCore Gateway, Amazon Bedrock Gateway మధ్య తేడా ఏమిటి?
+7|"Traffic వేరు. AgentCore Gateway agent కి, దాని tools కి మధ్య ఉంటుంది: Lambdas, APIs, MCP servers ని MCP tools గా ఇస్తుంది, authentication, policy తో. Amazon Bedrock Gateway callers కి, models కి మధ్య ఉంటుంది: ఏ user లేదా team ఏ model వాడొచ్చు, dollar budgets ఎంత. మొదటిది అందరికీ available, రెండోది December 2026 లో gated preview లో ఉంది. పెద్ద company రెండూ వాడుతుంది."
+8|Interview: AgentCore Runtime లో ఈమధ్య ఏం మారింది?
+9|"కొత్త runtimes ఇప్పుడు default గా platform version V2 వాడతాయి. V2 sessions ని snapshot నుంచి start చేస్తుంది, కాబట్టి cold starts దాదాపు ఒకేలా ఉంటాయి, 10 GB వరకు images support చేస్తుంది. Create చేసేటప్పుడు x86 లేదా ARM ఎంచుకోవచ్చు. ఒక library కి ARM build లేకపోతే ఇది ఉపయోగం, కానీ తర్వాత మార్చలేరు. పాత runtimes తమ version లోనే ఉంటాయి, కాబట్టి మారడం test తో plan చేసి చేయాల్సిన step."
+10|Interview: Preview feature ని production లో వాడతారా?
+11|"Critical path లో వాడను. Previews మారొచ్చు, support హామీలు ఉండకపోవచ్చు. Sandbox లో try చేసి, మాకు వచ్చే లాభం రాసుకుని, ఈరోజు version ని ఒక చిన్న interface వెనక build చేస్తాను, తర్వాత మార్చగలిగేలా. ఉదాహరణకి ఇప్పుడు ఒక్కో agent కి ఒక్కో IAM role వాడి, per-agent identities generally available అయ్యాక వాటికి మారతాను."
+12|MCP, tools
+13|Interview: MCP ఎటు వెళ్తోంది?
+14|"ఇప్పటి specification 28 July 2026 ది, అది protocol ని stateless చేసింది. తర్వాతి release December 2026 కి plan చేశారు, కానీ 30 March 2027 కి మారింది, ఆ తర్వాత ప్రతి ఆరు నెలలకి ఒకటి. Roadmap లో agents, servers మధ్య messaging, ఒకే HTTP transport, agent identity, enterprise security, మెరుగైన primitives, మెరుగైన SDKs ఉన్నాయి. నా పనికి పాఠం: ఇప్పుడే stateless servers build చేయడం, authentication ని standard గా ఉంచడం."
+15|Interview: చాలా tools ఉన్నప్పుడు tool search, subagents, code execution లో ఏది?
+16|"ఒక్కోటి ఒక్కో problem పరిష్కరిస్తుంది. చాలా tools ఉండి, ప్రతి task కి కొన్నే కావాలంటే tool search. పని స్పష్టమైన areas గా విడిపోతే subagents, ఎందుకంటే ప్రతిదానికీ సొంత context ఉంటుంది. చాలా calls ని కలిపే లేదా చాలా data కదిపే tasks కి code execution, ఎందుకంటే data sandbox లోనే ఉంటుంది. ముందు tools సంఖ్య తగ్గిస్తాను, తర్వాత tool search add చేస్తాను, ఎందుకంటే అది అతి చిన్న మార్పు."
+17|Interview: Tool search prompt caching ని ఎందుకు దెబ్బతీయొచ్చు, మీరేం చేస్తారు?
+18|"Caching మారని prefix మీద పనిచేస్తుంది, tool definitions మొదట్లోనే ఉంటాయి. కొత్త tool load అయితే ఆ prefix మారుతుంది, cache miss అవుతుంది. Dispatch mode tool list ని మార్చదు: search result లోనే schema ఒక message గా వస్తుంది, model ఒక generic call ద్వారా ఆ tool ని run చేస్తుంది. అప్పుడు prefix అలాగే ఉంటుంది."
+19|Safety, identity
+20|Interview: Guardrails, policy, sandbox: ఏది కావాలి?
+21|"మూడూ, ఎందుకంటే ఒక్కోటి ఒక్కో విషయాన్ని check చేస్తుంది. Guardrails content ని check చేస్తాయి: హానికరమైన text, personal data, prompt attacks. Policy actions ని check చేస్తుంది: ఈ values తో ఈ tool call allowed నా? ఆ రెండూ fail అయితే sandbox నష్టాన్ని పరిమితం చేస్తుంది: ఏ files, network, credentials ని చేరగలదు. పనులు చేసే agent కి ఒకదానితోనే మొదలుపెట్టాలంటే least-privilege access, policy తో మొదలుపెడతాను, ఎందుకంటే ఆ limits model నిర్ణయం మీద ఆధారపడవు."
+22|Interview: మామూలు guardrail వదిలేసేది stateful guardrail ఏం పట్టుకుంటుంది?
+23|"చాలా messages లో విడదీసి చేసే attacks. ఒక్కో message విడిగా హాని లేనట్టు కనిపిస్తుంది, కానీ అన్నీ కలిసి చెడు వైపు తీసుకెళ్తాయి. Stateful check session history ని, system prompt ని కూడా చూస్తుంది. తప్పుడు alarms కూడా తగ్గొచ్చు, ఎందుకంటే ఒక పదం ఈ app లో మామూలే అని context చూపిస్తుంది. బదులుగా ప్రతి check కి ఎక్కువ data process చేయాలి, ఆ history ని ఎంతకాలం ఉంచాలో మీరు నిర్ణయించాలి."
+24|Interview: ఇప్పుడే production లో ఒక agent తప్పుగా ప్రవర్తిస్తోంది. మొదటి ఐదు నిమిషాల్లో ఏం చేస్తారు?
+25|"ముందు ఆపాలి, తర్వాత పరిశీలించాలి. Agent ని quarantine చేస్తాను లేదా దాని access తీసేస్తాను, దానితో live sessions, కొత్త calls ఆగిపోతాయి. CloudTrail, traces వాడి అది ఏం మార్చిందో చూస్తాను. ప్రభావం పడిన systems owners కి చెప్తాను. ఏదైనా expire అయ్యేలోపు traces, memory ని save చేస్తాను. ఆ తర్వాతే కారణం వెతుకుతాను. దీన్ని ముందే practice చేసి ఉంచుతాను, ఎందుకంటే ఎవరూ test చేయని stop button control కాదు."
+26|Cost, design
+27|Interview: Agent కి budget ఎలా set చేస్తారు?
+28|"Success అయిన runs నుంచి. పరిష్కరించిన sessions ఖర్చు తీసుకుని, 95th percentile చూసి, session limit ని దానికి కొంచెం పైన పెడతాను. తర్వాత team కి ఒక limit, cost per solved task మీద ఒక alarm. Session ఆ limit ని చేరినప్పుడు శుభ్రంగా ఆగాలి: ఏం కనుక్కుంది, ఏం మిగిలింది చెప్పి, ఒక మనిషికి అప్పగించాలి. Summary లేకుండా ఒక్కసారిగా ఆపితే అప్పటివరకు పెట్టిన ఖర్చంతా వృథా."
+29|Interview: Agent కి open-weight model ఎప్పుడు మంచి ఎంపిక?
+30|"అత్యున్నత quality కంటే ఎక్కువ volume లో ఖర్చు, data ఎక్కడ ఉండాలి, లేదా fine-tuning ముఖ్యమైనప్పుడు, అది సరిపోతుందని నా evals చూపించినప్పుడు. Bedrock మీద GPUs run చేయకుండానే ఒకటి వాడొచ్చు. ముఖ్యంగా tool-calling accuracy ని test చేస్తాను, ఎందుకంటే model బాగా రాసినా tool arguments తప్పుగా ఇవ్వొచ్చు. తరచుగా సులువైన steps కి దీన్ని వాడి, planning కి బలమైన model ఉంచుతాను."
+31|Interview: Context graph, GraphRAG, plain RAG: ఏది ఎప్పుడు?
+32|"Answer ఒకే passage లో ఉంటే plain RAG. చాలా documents లోని facts మధ్య links కావాలంటే GraphRAG. Agent business data మీద పని చేస్తూ, SQL రాసే ముందు definitions, rules, owners తెలుసుకోవాలంటే context graph. Plain RAG, మంచి metadata తో మొదలుపెడతాను. నా తప్పు answers లో links లేకపోవడమే కారణమని తెలిసినప్పుడే graph add చేస్తాను."
+33|Interview: ఈ ideas ని మీ Glue reliability agent కి ఎలా add చేస్తారు?
+34|"ఎక్కువ value ఇచ్చే order లో. మొదటిది, gateway policy తో structured tools: impact check తర్వాతే rerun, workers కి limit. రెండోది offloading, ఎందుకంటే Spark logs చాలా పెద్దవి: log ని save చేసి, error lines, path మాత్రమే పంపడం. మూడోది, session కి cost limit, ఒక alarm. నాలుగోది, job, table, owner, SLA తో ఒక చిన్న context graph, ఎవరి మీద ప్రభావం పడిందో agent కి తెలిసేలా. ప్రతి step చిన్నది, measure చేయగలిగేది, కాబట్టి ఒక్కొక్కటిగా ship చేస్తాను."

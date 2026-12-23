@@ -1,0 +1,43 @@
+1|Agent identity, rules, sandboxes
+2|re:Invent 2026 (30 November నుంచి 4 December) లో, ప్రతి security team agents గురించి అడిగే మూడు ప్రశ్నలకి AWS answers ఇచ్చింది: <b>అది ఎవరు? ఏం చేయొచ్చు? వేటిని తాకగలదు?</b> ఈ మూడు answers నేర్చుకుంటే ఏ interview లోనైనా ఈ topic మీద మాట్లాడగలరు.
+3|ముందు ఒక office building ని ఊహించుకోండి
+4|ప్రశ్న
+5|Building లో
+6|AWS లో
+8|అది ఎవరు?
+9|మీ పేరు ఉన్న ID badge
+12|ఏం చేయొచ్చు?
+13|రాసి ఉంచిన rules, door దగ్గర check చేస్తారు
+14|<b>AgentCore Policy</b>. దాని rules ని <b>AWS Greenlight</b> draft చేసి check చేస్తుంది
+16|వేటిని తాకగలదు?
+17|తాళం వేసిన గది
+18|AgentCore Runtime మీద <b>Strands Box</b>
+20|1. అది ఎవరు? IAM for agents
+21|<b>ముందు:</b> ఐదు agents ఒకే IAM role ని share చేసుకుంటాయి. CloudTrail లో role మాత్రమే కనిపిస్తుంది, కాబట్టి file ని ఏ agent delete చేసిందో తెలియదు.
+22|<b>ఇప్పుడు:</b> role తో పాటు ప్రతి agent కి సొంత identity కూడా ఉంటుంది. ఏం allowed అనేది role చెప్తుంది. <i>ఏ</i> agent అడిగింది అనేది identity చెప్తుంది. దీన్ని IAM conditions లో వాడొచ్చు, CloudTrail లో చూడొచ్చు. AgentCore Runtime, AgentCore Gateway, EKS తో పనిచేస్తుంది.
+23|S3 bucket policy: ఈ ఒక్క agent మాత్రమే write చేయగలదు (preview condition keys)
+24|సులువుగా జరిగే రెండు తప్పులు
+25|ఇలాంటి Allow వేరే Allow ని cancel చేయదు. Role కి దాని సొంత policy లో ఇప్పటికే <code>s3:PutObject</code> ఉంటే, ఆ role వాడే ప్రతి agent ఇంకా write చేయగలదు. కాబట్టి ఆ broad permission ని తీసేయండి లేదా ఒక Deny add చేయండి. అలాగే Python లో boto3 clients create చేయడానికి <b>ముందే</b> <code>bedrock_agentcore</code> ని import చేయండి. అంతకు ముందు create చేసిన clients మామూలు role నే వాడతాయి.
+26|2. ఏం చేయొచ్చు? Rules agent బయట ఉండాలి
+27|Prompt లో rule అంటే ఒక విన్నపం. Gateway లో rule అంటే ఒక గోడ. ప్రతి tool call ని check చేసే AgentCore Policy మీకు ఇప్పటికే తెలుసు. ఆ rules <i>రాయడానికి</i> <b>Greenlight</b> సహాయం చేస్తుంది:
+28|మీ procedures, standards, పాత tool calls ని దానికి ఇస్తారు.
+29|అది rules ని draft చేస్తుంది. Automated reasoning (model అభిప్రాయం కాదు, గణితం) వాటిలో conflicts, gaps కోసం వెతుకుతుంది.
+30|మీరు report చదివి approve చేస్తారు. Approve చేసినంత మాత్రాన ఏదీ on అవ్వదు.
+31|AgentCore Gateway లేదా Strands Box ఆ rules ని enforce చేస్తుంది. Gateway లో ముందు log-only mode తో మొదలుపెట్టొచ్చు.
+32|Rules <b>ఆ session లో ముందు ఏం జరిగింది</b> అనేదాని మీద కూడా ఆధారపడొచ్చు. ఉదాహరణకి "job ని rerun చేసే ముందు impact check చేయాలి". ఈ చిన్న version ఆ idea ని చూపిస్తుంది:
+33|session_rules.py: ఒక చిన్న policy gateway (offline లో run అవుతుంది)
+35|Rules ఏం చేయలేవు
+36|Structured fields ని బాగా check చేస్తాయి: amount, table name, worker count లాంటివి. Raw SQL లేదా shell command లాంటి free text ని నమ్మకంగా judge చేయలేవు. కాబట్టి agent కి <code>run_shell(command)</code> కాదు, <code>rerun_job(job)</code> ఇవ్వండి. Tool design బాగుంటేనే policy బాగా పనిచేస్తుంది.
+37|3. వేటిని తాకగలదు? Strands Box
+38|Strands Box agent ని దాని Runtime session లోపల ఒక sandbox లో run చేస్తుంది. File paths, commands, web requests, MCP calls ని ఒక profile తో పోల్చి check చేస్తుంది, మీరు list చేయని network addresses ని block చేస్తుంది. Tool credentials ని gateway add చేస్తుంది, కాబట్టి అవి agent దగ్గర ఎప్పుడూ ఉండవు. Production లో వాడే profile తోనే మీ laptop మీద test చేయొచ్చు.
+39|ఈ area లో వచ్చిన ఇతర launches
+40|<b>Stateful guardrails</b> (gated preview): conversation మొత్తాన్ని చూసే Bedrock Guardrails. చాలా messages లో విడదీసి చేసే attacks ని పట్టుకోవడానికి.
+41|<b>AgentCore Policy లో third-party guardrails</b>: మీ company ఇప్పటికే వాడే security vendor ని వాడొచ్చు. దాని check నుంచి result రాకపోతే call deny అవుతుంది.
+42|<b>Agent Registry</b>: మీ agents అన్నిటి list. ఇందులోని <b>quarantine</b> action కొత్త calls ని block చేసి, live sessions ని ఆపేస్తుంది.
+43|Interview: Agent ని ఎవరైనా మోసం చేసినా, అది చేయకూడని పని చేయకుండా ఎలా ఆపుతారు?
+44|"Model ని మోసం చేయొచ్చు అని ముందే అనుకుంటాను, అందుకే controls ని దాని బయట మూడు layers లో పెడతాను. Identity: agent కి సొంత identity, తక్కువ access ఉన్న role ఉంటాయి, కాబట్టి ఇవ్వని హక్కులు వాడలేదు, ఏ agent చేసిందో CloudTrail లో కనిపిస్తుంది. Rules: ప్రతి tool call ఒక gateway policy గుండా వెళ్తుంది. అది default గా deny చేస్తుంది, session history ని కూడా వాడగలదు, rerun కి ముందు impact check కావాలి అన్నట్టుగా. Sandbox: code, files వేరుగా ఉంటాయి, network access allow-list ప్రకారమే, tool credentials agent కి కనిపించవు. తర్వాత detection, stop button కావాలి: traces, alarms, live session ని quarantine చేసే మార్గం. Prompt లో కూడా rules చెప్తాను, కానీ అది agent సరిగ్గా ప్రవర్తించడానికి మాత్రమే, security కోసం కాదు."
+45|Interview: Agent కి ఇప్పటికే IAM role ఉంటే, సొంత identity ఎందుకు?
+46|"ఏం allowed అనేదానికి role answer ఇస్తుంది. చాలా agents ఒకే role వాడితే, ఎవరు చేశారు అనేది అది చెప్పలేదు, వాటిలో ఒకదానికి మాత్రం access తగ్గించలేను. Role మీద ప్రతి agent కి identity ఉంటే, ఒక agent కి మాత్రమే condition రాయగలను, agent వారీగా audit చేయగలను, మిగతావి ఆగకుండా ఒకదాన్ని ఆపగలను. AWS దీన్ని December 2026 లో IAM for agents గా announce చేసింది. ఇంకా preview లో ఉంది, కాబట్టి ఈరోజు ఒక్కో agent కి ఒక్కో role తో design చేసి, తర్వాత మారడానికి plan చేస్తాను."
+Q|IAM for agents ఏం add చేస్తుంది?|కొత్త database|ప్రతి agent కి దాని role మీద విడిగా, verify చేయగల identity|కొత్త model|పొడవైన passwords|ఏం allowed అనేది role చెప్తుంది; ఎవరు అడిగారు అనేది identity చెప్తుంది.
+Q|'గరిష్టంగా 20 workers' లాంటి కచ్చితమైన rule ని ఎక్కడ enforce చేయాలి?|System prompt లో|Agent బయట, tool call మీద|User message లో|README లో|మోసపోయిన model prompt ని పట్టించుకోకపోవచ్చు, కానీ gateway ని దాటలేదు.
+Q|Policy తో సులువుగా protect చేయగల tool ఏది?|run_shell(command)|execute_sql(text)|rerun_job(job_name)|do_anything(prompt)|Structured fields ని check చేయొచ్చు; free text ని చేయలేం.

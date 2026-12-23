@@ -1,0 +1,41 @@
+1|Loop ని ఎవరు run చేస్తారు? Claude Managed Agents, harness, Runtime
+2|ప్రతి agent అంటే ఒక loop లో tools ని call చేసే model. 2026 చివర్లో అసలు ఎంపిక ఆ loop ని ఎవరు run చేస్తారు అనేది: మీరా, AWS నా. Managed ఎక్కువైతే code తగ్గుతుంది, control కూడా తగ్గుతుంది.
+3|నాలుగు options: ఎక్కువ control నుంచి తక్కువ పని వరకు
+5|Loop ని run చేసేది
+7|ఎప్పుడు ఎంచుకోవాలి
+8|<b>AgentCore Runtime మీద మీ code</b>
+9|మీరు (LangGraph, Strands, plain boto3)
+10|ఏదైనా
+11|Custom steps, branches లేదా approvals కావాలంటే
+13|AWS, Strands loop తో
+14|చాలా models, మార్చుకోవచ్చు
+15|Configuration తోనే ఒక standard agent కావాలంటే
+17|AWS, Anthropic loop తో
+18|Claude మాత్రమే
+19|Files, shell తో చేసే పెద్ద tasks; Claude కోసం tune చేసినది
+21|AWS, OpenAI harness తో
+22|OpenAI మాత్రమే
+23|ఇప్పటికే OpenAI models మీద build చేస్తున్న teams
+24|Claude Managed Agents ఎలా పనిచేస్తుంది
+25|ఇందులో నాలుగు భాగాలు ఉన్నాయి. ఒకరిని ఉద్యోగంలో పెట్టుకోవడం లాగా ఊహించండి:
+27|Model, instructions, tools, IAM role. ప్రతి edit కి కొత్త version వస్తుంది.
+29|Tools ఎక్కడ run అవుతాయి: మీ AgentCore Runtime మీద ప్రతి session కి కొత్త container, లేదా మీరు manage చేసే machine.
+31|మీరు delete చేసేవరకు history ని ఉంచుకునే conversation.
+33|మీరు message పంపుతారు, progress stream అవుతూ వస్తుంది. మధ్యలో ఇంకో message పంపొచ్చు, లేదా ఆపొచ్చు.
+34|Agent create చేసి, session start చేసి, task పంపడం (AWS access కావాలి; beta API)
+35|Shell tool వాడే ముందు ఇది చదవండి
+36|Tool runner ప్రతి shell command ని నేరుగా run చేస్తుంది, దానికి సొంతంగా extra sandbox లేదు. ఒక command ఆ runner files ని చదవగలదు, దాని AWS credentials ని వాడగలదు, దాని network ని చేరగలదు. కాబట్టి ఆ role కి చాలా తక్కువ access ఇవ్వండి, network ని పరిమితం చేయండి.
+37|Preview limits (Dec 2026 లో check చేశాం)
+38|API ఇంకా మారొచ్చు. Environments API లేదు: Runtime ARN పంపాలి. Anthropic సొంత web tools ఈ preview లో లేవు, కాబట్టి AgentCore Gateway ద్వారా web search వాడండి. విడిగా fee లేదు, కానీ model, Runtime, storage కి డబ్బు కడతారు.
+39|ఎలా నిర్ణయించాలి
+40|మధ్యలో fixed steps లేదా approvals కావాలా? Runtime మీద <b>మీ code</b> (LangGraph).
+41|వేర్వేరు model families మధ్య మారాలనుకుంటున్నారా? <b>మీ code</b> లేదా <b>harness</b>.
+42|Files మీద చేసే పెద్ద, open-ended task, మీ model Claude అయితే? <b>Claude Managed Agents</b> ని try చేయొచ్చు.
+43|ఏది ఎంచుకున్నా, tools ని <b>MCP, Gateway</b> వెనక ఉంచండి. అప్పుడు తర్వాత loop మార్చడం సులువు.
+44|Interview: Managed agent service వాడతారా, మీ సొంత loop రాస్తారా?
+45|"అసలు value ఎక్కడ ఉందో దాని మీద ఆధారపడి ఉంటుంది. Task open-ended అయితే, ఉదాహరణకి logs, files లో failure కారణం వెతకడం, managed loop వల్ల context handling, session state, recovery నేను build చేయాల్సిన పని ఉండదు. Process లో fixed steps, audit లేదా approvals ఉంటే LangGraph లో రాస్తాను లేదా Step Functions లో పెడతాను, ఎందుకంటే path స్పష్టంగా ఉండాలి. Managed వల్ల నష్టాలు: control తక్కువ, ఒకే vendor మీద ఎక్కువ ఆధారపడటం, defaults మారిపోవచ్చు. ఆ risk తగ్గించడానికి tools ని MCP వెనక, prompts ని Git లో, నా సొంత eval set ని ఉంచుతాను. అప్పుడు అన్నీ మళ్ళీ build చేయకుండా loop ని మార్చగలను."
+46|Interview: Bedrock మీద Claude Managed Agents లో, నా account లో ఏం run అవుతుంది?
+47|"Loop, session history Bedrock లో run అవుతాయి, వాటిని AWS operate చేస్తుంది. Shell, file tools నా account లో run అవుతాయి: నా AgentCore Runtime మీద container లో, లేదా నేను manage చేసే machine లో. MCP tools నా AgentCore Gateway గుండా వెళ్తాయి, model calls నా account లోని IAM role ని వాడతాయి. కాబట్టి conversation, tool return చేసిన file content తో సహా, నేను session ని delete చేసేవరకు ఆ service లో store అయి ఉంటుంది. Compliance team తో ముందుగా మాట్లాడే విషయం అదే."
+Q|Claude Managed Agents for Amazon Bedrock లో shell, file tools ఎక్కడ run అవుతాయి?|Anthropic servers మీద|మీ account లోని environment లో లేదా మీరు manage చేసే machine మీద|Browser లో|Model లోపల|Loop managed; tools మీ వైపు run అవుతాయి.
+Q|రెండు fixed steps మధ్య human approval కావాలి. మొదటి ఎంపిక ఏది?|పెద్ద model|మీ సొంత LangGraph లేదా Step Functions flow|ఏదైనా managed loop|ఏ agent కీ ఇది సాధ్యం కాదు|స్పష్టమైన control flow కోసమే ఆ tools ఉన్నాయి.
+Q|తర్వాత loop ని మార్చడం సులువుగా ఉండాలంటే ఏం చేయాలి?|పొడవైన prompts|Tools MCP వెనక, prompts Git లో, మీ సొంత evals|ఒక పెద్ద container|ఒకే tool వాడటం|అప్పుడు loop మార్చగలిగే భాగం అవుతుంది.

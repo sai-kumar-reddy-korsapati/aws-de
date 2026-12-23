@@ -1,0 +1,46 @@
+1|Tool search, offloading: context ని చిన్నగా ఉంచడం
+2|ముందు lesson లో problem చూశాం: tool definitions చాలా ఎక్కువ, tool results చాలా పెద్దవి. December 2026 లో ఈ రెండింటికీ ready-made పరిష్కారాలు వచ్చాయి. ఈ lesson లో రెండింటినీ మీరు run చేయగల code తో చూద్దాం.
+3|సింపుల్ గా idea ఏమిటి
+4|ఒక library ని ఊహించుకోండి. అన్ని పుస్తకాలనూ మీ table మీదకి తెచ్చుకోరు. Catalogue లో వెతికి, ఒక పుస్తకం తీసుకుని, కావలసిన page తెరుస్తారు. Agent కూడా అలాగే చేయాలి:
+5|Problem
+6|పరిష్కారం
+7|Library లో అయితే
+8|ప్రతి call లో 200 tool definitions పంపడం
+9|<b>Tool search</b>: ఒక search tool మాత్రమే పంపండి, మిగతావి అవసరమైనప్పుడు load చేయండి
+10|అన్ని పుస్తకాలు కాదు, catalogue మాత్రమే
+11|ఒక tool 40,000 tokens return చేస్తుంది
+12|<b>Offloading</b>: result ని file లో save చేసి, చిన్న preview, path మాత్రమే పంపండి
+13|పుస్తకం మొత్తం కాదు, ఒక page మాత్రమే
+14|1. LangChain 1.6+ లో tool search
+15|<code>ToolSearchMiddleware</code> మీ tools ని దాచి, <code>tool_search</code> అనే ఒక tool ని add చేస్తుంది. Model తనకి ఏం కావాలో చెప్తుంది, match అయిన tools తర్వాతి turn లో అందుబాటులోకి వస్తాయి. Default గా search BM25 తో జరుగుతుంది. RAG chapter లో చూసిన keyword ranking అదే, కాబట్టి embedding model అవసరం లేదు.
+16|tool_search.py: 55 tools ఉన్నా model కి ముందు 1, తర్వాత 2 మాత్రమే కనిపిస్తాయి (offline లో run అవుతుంది)
+18|రెండు విషయాలు గుర్తుంచుకోండి
+19|మొదటిది, ఈ middleware ఇంకా <b>beta</b> లో ఉంది, కాబట్టి version ని pin చేయండి. రెండోది, <b>tool ని దాచడం security కాదు</b>. Model కి ఆ tool పేరు ముందే తెలిసి ఉండొచ్చు. Permissions ని <code>wrap_tool_call</code> లో లేదా gateway policy లో check చేయండి.
+20|ఏ loading mode వాడాలి?
+22|ఏం జరుగుతుంది
+23|ఎప్పుడు వాడాలి
+25|దొరికిన tools మామూలు tool list లో చేరతాయి
+26|సులువైన మొదలు, ఏ model తో అయినా
+28|Tool list ఎప్పుడూ మారదు; model <code>call_tool(name, arguments)</code> ద్వారా tools ని run చేస్తుంది
+29|మీరు prompt caching మీద ఆధారపడితే. Tool list మారితే cache పనిచేయదు
+31|Anthropic లేదా OpenAI తమ server లోనే search చేస్తాయి
+32|మీరు ఆ providers ని మాత్రమే వాడితే
+33|Users వాడే పదాలు, tools లో ఉన్న పదాలు వేరుగా ఉండి keyword search miss అయితే, <code>EmbeddingToolRetriever</code> వాడండి. AWS లో AgentCore Gateway semantic tool search ఇదే పనిని మీ code బయట చేస్తుంది.
+34|2. పెద్ద results ని files కి offload చేయడం
+35|Data engineer గా మీరు ఇది ఇప్పటికే చేస్తున్నారు: steps మధ్య data కాదు, S3 path పంపుతారు. అదే pattern plain Python లో ఇక్కడ ఉంది.
+36|offload.py: 3,000 job runs ఒక చిన్న preview అవుతాయి (offline లో run అవుతుంది)
+38|ఈ saving ప్రతిసారీ వస్తుంది, ఎందుకంటే లేకపోతే తర్వాతి ప్రతి model call ఆ పెద్ద result ని మళ్ళీ పంపేది.
+39|3. Ready-made versions
+41|SDK లోనే ఉంది. Preset పేర్లు ఇస్తే చాలు, పెద్ద results ని తగ్గిస్తుంది, పాతవాటిని తీసేస్తుంది.
+43|విడిగా వచ్చే open-source tool (version 0.1.0, 1 Dec 2026). AgentCore Memory, knowledge bases, MCP servers అన్నిటినీ ఒకే folder లో files గా చూపిస్తుంది. Agent వాటిని <code>ls</code>, <code>cat</code>, <code>grep</code>, <code>jq</code> తో చదువుతుంది. Linux, macOS మీద Claude Code, Codex, Kiro, Strands తో పనిచేస్తుంది.
+45|ఇదే పని కోసం ఇందులో virtual filesystem ఉంది.
+46|Strands 1.70: ఒకే line లో రెండు presets
+47|ఎప్పుడు అవసరం లేదు
+48|8 tools, చిన్న results ఉంటే ఈ రెండు patterns వల్ల ఒక extra model turn తప్ప లాభం ఉండదు. ముందు measure చేయండి. మీ definitions కి ఎన్ని tokens అవుతున్నాయో ముందు lesson లోని <code>tool_budget.py</code> చెప్తుంది.
+49|Interview: మీ agent కి 150 tools ఉన్నాయి, సరైన tool ని ఎంచుకోవడం తగ్గిపోతోంది. ఏం చేస్తారు?
+50|"150 definitions ని ప్రతిసారీ పంపడం ఆపేస్తాను. ముందుగా చిన్న API wrappers ని కలిపి task-level tools చేస్తాను, ఎందుకంటే తక్కువ tools ఉండటమే best fix. మిగతావాటిని tool search వెనక పెడతాను: model కి ఒక search tool మాత్రమే కనిపిస్తుంది, తనకి ఏం కావాలో చెప్తుంది, top matches మాత్రమే load అవుతాయి. LangChain లో అది ToolSearchMiddleware, AWS లో AgentCore Gateway semantic search. Prompt caching మీద ఆధారపడితే dispatch mode వాడతాను, tool list మారకుండా ఉంటుంది. Tool ని దాచడం access control కాదు కాబట్టి ప్రతి call కి permissions check చేస్తాను. చివరగా tool-choice accuracy, tokens per task ని ముందు, తర్వాత measure చేస్తాను."
+51|Interview: ఒక tool 40,000 tokens return చేస్తోంది. ఎలా handle చేస్తారు?
+52|"దాన్ని context లో పెట్టను. Full result ని workspace లేదా S3 లో save చేసి, row count, columns, కొన్ని sample rows, path మాత్రమే return చేస్తాను. ఆ file లో వెతకడానికి ఒక tool కూడా ఇస్తాను. Pipeline steps మధ్య S3 paths పంపడం లాంటిదే ఇది. Path ని model ఎంచుకుంటుంది కాబట్టి దాన్ని validate చేస్తాను. History లో ఉన్న result కి తర్వాతి ప్రతి call లో మళ్ళీ డబ్బు కడతాం, కాబట్టి saving పెరుగుతూ పోతుంది."
+Q|ToolSearchMiddleware ఉంటే మొదటి call లో model కి ఏం కనిపిస్తుంది?|అన్ని tool definitions|Search tool, మీరు దాచని tools మాత్రమే|ఏ tools కనిపించవు|Description లేకుండా tool పేర్లు|దాచిన tools search లో దొరికిన తర్వాతే load అవుతాయి.
+Q|loading='dispatch' ఎందుకు వాడతాం?|అది ఎక్కువ secure|Tool list మారదు, కాబట్టి prompt caching పనిచేస్తూనే ఉంటుంది|దానికి search అవసరం లేదు|అది offline లో మాత్రమే పనిచేస్తుంది|Tool list మారితే cache అయిన prefix కూడా మారుతుంది.
+Q|Model నుంచి ఒక tool ని దాచడం అంటే:|Access control కి సరిపోతుంది|Access control కాదు: ప్రతి call కి permissions check చేయాలి|IAM deny తో సమానం|MCP కి తప్పనిసరి|Model కి ఆ tool పేరు ముందే తెలిసి ఉండొచ్చు.

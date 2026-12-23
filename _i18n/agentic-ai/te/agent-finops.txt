@@ -1,0 +1,32 @@
+1|Agent FinOps: cost per task, smart routing, budgets
+2|ముందు lesson ఒక call ఖర్చు తగ్గించింది. ఈ lesson చాలా agents, teams bill ని control చేస్తుంది. re:Invent 2026 లో cost control ముఖ్యమైన theme. ఇది మీకు బలమైన topic, ఎందుకంటే Glue DPU bills ని మీరు ఇప్పటికే explain చేస్తారు.
+3|Agent bills ఎందుకు ఆశ్చర్యపరుస్తాయి
+4|Glue job కి ప్రతి రాత్రి దాదాపు ఒకే ఖర్చు. కానీ ఎన్ని steps వేయాలో agent నే నిర్ణయిస్తుంది, ప్రతి step ముందున్నవన్నీ మళ్ళీ పంపుతుంది. ఇరుక్కుపోయిన ఒక్క session, వంద మంచి sessions కంటే ఎక్కువ ఖర్చు పెట్టగలదు.
+5|Step 1. ఒక్కో session కి, పరిష్కరించిన ఒక్కో task కి ఖర్చు చూడండి
+6|finops.py: మీ traces లో అదుపు తప్పిన session ని కనిపెట్టండి (offline లో run అవుతుంది)
+7|Output (ధరలు ఈ ఉదాహరణ కోసం ఊహించినవి)
+8|<code>oncall</code> చూడండి. Average అసలు విషయాన్ని దాచేస్తుంది: ఒక session 12 సార్లు loop అయి, $5 ఖర్చు పెట్టి, ఏమీ పరిష్కరించలేదు. <b>Cost per solved task</b> నిజమైన లెక్క, ఎందుకంటే fail అయిన runs కి కూడా డబ్బు అవుతుంది.
+9|AWS లో
+10|AgentCore observability ఇప్పుడు ఒక్కో session కి, ఒక్కో agent కి అంచనా dollars చూపిస్తుంది, వాటి మీద CloudWatch alarms పెట్టొచ్చు (preview). Agent Registry అదే వివరాన్ని అన్ని accounts కి చూపిస్తుంది (preview).
+11|Step 2. సులువైన పనిని చిన్న model కి పంపండి
+12|<b>Shadow mode</b> అంటే router ఎంపికలు చేస్తుంది, కానీ వాటిని ఇంకా ఎవరూ వాడరు. ముందు real traffic మీద compare చేసి, తర్వాతే మారతారు.
+13|router.py: ముందు shadow mode, తర్వాత కచ్చితమైన budget (offline లో run అవుతుంది)
+15|10% మాత్రమే ఆదా అయింది, ఎందుకంటే కొన్ని కష్టమైన ప్రశ్నలే ఎక్కువ tokens వాడతాయి. ఇది మంచి పాఠం: <b>requests సంఖ్య చూసి కాదు, tokens చూసి route చేయండి</b>. తర్వాతి saving ఎక్కడ ఉందో రెండో line చూపిస్తుంది.
+16|Step 3. Limit దాటాక కాదు, దాటకముందే ఆపండి
+17|నెలవారీ bill alert చాలా ఆలస్యంగా వస్తుంది. పైన ఉన్న <code>Budget</code> class ప్రతి call కి <i>ముందే</i> check చేస్తుంది. మూడు limits వాడండి: session కి (loops ఆపుతుంది), user లేదా team కి (అధిక వాడకం ఆపుతుంది), నెలకి (company ని కాపాడుతుంది).
+18|AWS ఏం launch చేసింది
+20|ఏం చేస్తుంది
+23|Model calls అన్నిటికీ ఒకే control point: ఎవరు ఏ model వాడొచ్చు, user లేదా group కి dollar budget ఎంత. Budget అయిపోతే requests block అవుతాయి
+26|Task కష్టాన్ని బట్టి model ఎంచుకుంటుంది, shadow mode కూడా ఉంది. దాదాపు అదే quality తో 40–50% తక్కువ ఖర్చు అని AWS చెప్తోంది; మీ సొంత data మీద test చేయండి
+28|AgentCore Evaluations ధర తగ్గింపు
+29|Built-in evaluators ధర పాత ధరలో పదో వంతు
+32|Coding, agent పనుల కోసం AWS open-weight model
+34|రెండు gateways, రెండు పనులు
+35|<b>AgentCore Gateway</b> agent call చేసే <i>tools</i> ని control చేస్తుంది. <b>Amazon Bedrock Gateway</b> మనుషులు, agents call చేసే <i>models</i> ని control చేస్తుంది. Interviewers ఈ రెండింటినీ కలిపేయొచ్చు; మీరు మాత్రం కలపకండి.
+36|Interview: ఈ నెల మీ agent bill మూడు రెట్లు అయింది. ఎలా పరిశీలిస్తారు?
+37|"ఏదైనా తగ్గించే ముందు ఖర్చుని విడదీసి చూస్తాను. ముందు traffic: sessions పెరిగాయా, లేక ఒక్కో session ఖర్చు పెరిగిందా? Session ఖర్చు పెరిగితే average కాదు, distribution చూస్తాను, ఎందుకంటే తరచుగా loop అయ్యే కొన్ని sessions కారణం. తర్వాత అత్యంత ఖరీదైన traces తెరిచి, steps సంఖ్య, ప్రతి step లో context size, ఏ model run అయిందో check చేస్తాను. మామూలుగా fixes: session కి steps, dollars limit, పెద్ద tool results ని offload చేయడం, prompt caching, సులువైన steps కి చిన్న model. Cost per solved task ని track చేస్తాను, లేకపోతే తక్కువ పరిష్కరించే చవక agent ని చూసి సంతోషపడతాను. Session కి ఒక alarm కూడా పెడతాను, తర్వాతి సారి అదే రోజు తెలిసేలా."
+38|Interview: Quality తగ్గకుండా model routing ని ఎలా తెస్తారు?
+39|"Shadow mode లో. Router ఏం ఎంచుకుంటుందో log చేస్తుంది, users కి మాత్రం ఇప్పటి model నే. చిన్న model కి పంపే cases ని నా eval set మీద check చేసి, తప్పుగా చిన్న model కి పంపినవి ఎన్నో లెక్కిస్తాను. Average కంటే అవే ముఖ్యం. తర్వాత కొద్ది traffic కి, task type వారీగా on చేస్తాను, త్వరగా వెనక్కి వెళ్ళే మార్గం ఉంచుకుంటాను. Requests ఆదా అయితే tokens కూడా ఆదా అయ్యాయా అని చూస్తాను, ఎందుకంటే కష్టమైన ప్రశ్నలే ఎక్కువ tokens వాడితే, సులువైనవాటిని route చేయడం వల్ల పెద్దగా మిగలదు."
+Q|Agent కి అత్యంత నిజాయితీ అయిన cost metric ఏది?|Cost per token|Cost per solved task|Cost per tool|నెల మొత్తం|Fail అయిన runs కి డబ్బు అవుతుంది, కానీ ఫలితం ఉండదు.
+Q|Shadow mode లో routing అంటే:|రాత్రి run చేయడం|Router ఎంపికను వాడకుండా log చేయడం|చిన్న models మాత్రమే వాడటం|ఖర్చులు దాచడం|మారే ముందు compare చేస్తారు.
+Q|Amazon Bedrock Gateway ముఖ్యంగా దేన్ని control చేస్తుంది?|Tools, MCP servers access|Models access, ఖర్చు|VPC traffic|S3 uploads|Tools కోసం ఉన్నది AgentCore Gateway.
