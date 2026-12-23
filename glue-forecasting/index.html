@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glue forecasting guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A W3Schools-style course on time series forecasting for AWS Glue job failures. Readers move through sidebar lessons with tabs, code, quizzes, a live 30, 60 and 90 day risk simulator, an implementation checklist and a final test. White page with green accents and an English and Telugu switch. Also called a tutorial, study guide or learning site.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<meta name="description" content="W3Schools-style course on forecasting when AWS Glue jobs will fail: time series basics, 2026 forecasting models, a tested risk engine, backtesting, AWS architecture and a Strands agent, with a live simulator, quizzes and an English / Telugu switch.">
+<meta name="theme-color" content="#0a7560">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f3ed);--mut:light-dark(#55605a,#9db3a6);--g:light-dark(#007a49,#2fd08a);--gb:light-dark(#00854f,#0b6b43);--mist:light-dark(#eafaf2,#0e2419);--line:light-dark(#cfe3d8,#214233);--red:light-dark(#b3261e,#ff8a80);--redb:light-dark(#fdecea,#3a1613);--amb:light-dark(#7a4b00,#ffc766);--ambb:light-dark(#fff3dc,#33260a);--code:light-dark(#10201a,#030a07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--gb);z-index:9}
+h1,h2,h3,h4,.num{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 14px;outline:0}h2{font-size:24px;margin:38px 0 12px}h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 14px;max-width:72ch}li{margin-bottom:7px;max-width:70ch}a{color:var(--g)}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--g);outline-offset:2px}h1:focus,h1:focus-visible{outline:0}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--gb);color:#fff;display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+header strong{font:700 18px "Space Grotesk",sans-serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:#ffffff22;border:0;border-radius:8px;min-height:44px;padding:0 14px;color:#fff;font-weight:600;white-space:nowrap}
+#bar{height:4px;background:var(--line)}#bar i{display:block;height:100%;background:var(--g);width:0}
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1320px;margin:auto}
+#nav{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow-y:auto;padding:14px 8px 40px max(12px,env(safe-area-inset-left,0px));border-right:1px solid var(--line)}
+#nav h4{margin:18px 10px 4px;font-size:14px;color:var(--mut);font-weight:500}
+#nav a{display:block;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+#nav a:hover{background:var(--mist)}#nav a.on{background:var(--gb);color:#fff;font-weight:600}#nav a.done::after{content:" ✓";color:var(--g);font-weight:600}#nav a.on.done::after{color:#fff}
+main{padding-block:28px 60px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.lead{font-size:18px;background:var(--mist);padding:18px 20px;border-radius:12px;max-width:none}.te{line-height:1.8}body:not(.telugu) .te,.telugu .en{display:none}
+.mut{color:var(--mut);font-size:15px}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px}th{text-align:left;background:var(--mist);font-weight:600}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+code{background:var(--mist);padding:1px 5px;border-radius:4px;font:.9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.ok,.mid,.bad{font-weight:600;padding:1px 7px;border-radius:5px;background:var(--mist);color:var(--g)}.mid{background:var(--ambb);color:var(--amb)}.bad{background:var(--redb);color:var(--red)}
+.note{background:var(--ambb);padding:14px 18px;border-radius:10px;margin:0 0 18px;max-width:80ch}
+.say{border:2px solid var(--g);border-radius:4px 16px 16px 16px;padding:16px 18px 4px;margin-bottom:16px;max-width:76ch}
+.code{margin:0 0 18px;border-radius:10px;overflow:hidden;background:var(--code);color:#dff3e8}.code figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 16px;background:#ffffff14;font-size:14px;gap:10px}
+.copy{background:none;border:0;min-height:44px;padding:0 12px;color:#7ff0bb;font-weight:600}pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:4}pre b{color:#7ff0bb;font-weight:400}pre i{color:#94ab9f;font-style:normal}pre s{color:#ffd58a;text-decoration:none}
+.out{background:var(--mist);border-radius:10px;margin-bottom:16px}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;max-width:84ch}summary{padding:12px 16px;font-weight:600;cursor:pointer;min-height:44px}details p{padding:0 16px}
+.tabs{margin-bottom:18px}.tl{display:flex;overflow-x:auto;gap:4px;border-bottom:2px solid var(--g);margin-bottom:16px}.tl button{flex:none;border:0;background:var(--mist);padding:0 16px;min-height:44px;border-radius:8px 8px 0 0;font-size:15px}.tl button[aria-selected=true]{background:var(--gb);color:#fff;font-weight:600}
+.sim{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px}.sim svg{width:100%;height:270px;display:block}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.kp div{padding:12px;border-radius:10px;font-size:14px}.kp .num{display:block;font-size:clamp(26px,6vw,42px);font-weight:700}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 22px;margin:12px 0}.ctl label{font-size:15px;display:block}.ctl output{float:right;font-weight:600}input[type=range]{width:100%;height:36px;accent-color:var(--g)}
+.steps{padding-left:22px}.steps li::marker{color:var(--g);font-weight:700}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.tog button,.opt{border:1.5px solid var(--line);background:none;border-radius:9px;min-height:44px;padding:8px 14px}.tog button[aria-pressed=true]{background:var(--gb);color:#fff;border-color:var(--gb)}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}.fam div{border-top:4px solid var(--g);padding-top:12px}.fam p{margin-bottom:8px}
+.bars div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px;font-size:15px}.bars i{display:block;background:var(--gb);color:#fff;font-style:normal;font-weight:600;padding:5px 10px;border-radius:0 6px 6px 0}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}.chain span{background:var(--gb);color:#fff;padding:10px 14px;border-radius:8px;font-weight:600}.chain i{font-style:normal;color:var(--mut);font-size:14px}.chain i::after{content:" →"}
+.roll{margin-bottom:14px}.roll div{display:flex;margin-bottom:5px;font-size:14px}.roll b{background:var(--mist);padding:5px 10px;border-radius:6px 0 0 6px;font-weight:400}.roll i{background:var(--gb);color:#fff;font-style:normal;padding:5px 8px;border-radius:0 6px 6px 0}
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-bottom:20px}.arch>div{background:var(--mist);border-radius:10px;padding:12px;position:relative;font-size:14px}.arch h3{font-size:16px}.arch small{color:var(--mut);font-weight:400}.arch p{background:var(--bg);padding:7px 9px;border-radius:6px;margin-bottom:7px;overflow-wrap:anywhere}.arch>div+div::before{content:"→";position:absolute;left:-20px;top:42%;color:var(--g);font-size:18px;font-weight:700}
+.q{margin-bottom:22px}.q p{font-weight:600;margin-bottom:8px}.opt{display:block;width:100%;max-width:660px;text-align:left;margin-bottom:7px}.opt:hover:not(:disabled){background:var(--mist)}.opt:disabled{cursor:default}.opt.r{border-color:var(--g);background:var(--mist);font-weight:600}.opt.w{border-color:var(--red);background:var(--redb)}.fb{font-size:15px;margin-top:6px}.q .fb{font-weight:400}
+.score{font-weight:600;font-size:18px}.btn{background:var(--gb);color:#fff;border:0;border-radius:9px;min-height:44px;padding:0 18px;font-weight:600}
+#todo h3{margin-top:20px}#todo label{display:flex;gap:12px;padding:9px 0;align-items:flex-start;max-width:76ch}#todo input{width:22px;height:22px;flex:none;accent-color:var(--g);margin-top:2px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:44px;padding-top:18px;border-top:1px solid var(--line)}.pn a{padding:11px 16px;border-radius:9px;border:1.5px solid var(--g);text-decoration:none;font-weight:600;font-size:15px}.pn .go{background:var(--gb);color:#fff;border-color:var(--gb)}.src li{overflow-wrap:anywhere}
+#menu{display:none}
+@media(max-width:860px){#menu{display:block}.wrap{display:block}#nav{display:none;position:fixed;inset:calc(60px + env(safe-area-inset-top,0px)) 0 0;height:auto;background:var(--bg);z-index:7;padding-bottom:80px}#nav.open{display:block}.arch{grid-template-columns:minmax(0,1fr);gap:26px}.arch>div+div::before{content:"↓";left:48%;top:-25px}}
+@media(max-width:600px){header strong{font-size:16px}header button{padding:0 10px}.lead{font-size:17px;padding:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:14px}.sim{padding:14px 12px}.kp div{padding:9px}.pn{flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){#bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><button id="menu" type="button" aria-expanded="false" aria-controls="nav">Lessons</button><strong>Glue forecasting guide</strong><button id="lang" type="button">తెలుగు</button></header>
+<div id="bar"><i></i></div>
+<div class="wrap"><nav id="nav" aria-label="Lessons"><h4>Start</h4><a href="#home">Can we predict a Glue job failure?</a><h4>Learn forecasting</h4><a href="#basics">What is forecasting?</a><a href="#limits">What you can and cannot predict</a><h4>Prepare the data</h4><a href="#data">The data you need</a><a href="#clean">Clean and shape the data</a><h4>Choose a model</h4><a href="#models">All the model families</a><a href="#classic">Statistical models in practice</a><a href="#drivers">Linking runtime to data size</a><a href="#fm">Foundation models in December 2026</a><h4>Predict failure</h4><a href="#risk">From forecast to failure probability</a><a href="#signals">Timeout, memory, disk and cost</a><a href="#test">Backtesting: can we trust it?</a><h4>Build it on AWS</h4><a href="#aws">AWS options for forecasting</a><a href="#arch">Architecture and integration</a><a href="#agent">Build the agent</a><h4>Run it well</h4><a href="#alerts">Alerts and recommendations</a><a href="#ops">Keep it healthy in production</a><a href="#plan">Your implementation plan</a><h4>Explain it</h4><a href="#explain">Explain it to other people</a><a href="#cheat">Cheat sheet and final test</a><a href="#sources">Sources and what was checked</a></nav><main><section id="s-home"><h1 tabindex="-1">Can we predict a Glue job failure?</h1><p class="lead en">Yes, for one kind of failure. If a job fails because it <b>runs out of something</b> (time, memory, disk), that usually builds up slowly as data grows, so we can forecast it. If it fails because of a code bug or a missing permission, there is no slow build-up, so no forecast can see it coming.</p><p class="lead te" lang="te">అవును, కానీ ఒక రకమైన failure కి మాత్రమే. Time, memory లేదా disk <b>అయిపోవడం వల్ల</b> job fail అయితే, అది data పెరిగే కొద్దీ నెమ్మదిగా వస్తుంది, కాబట్టి ముందే forecast చేయవచ్చు. Code bug లేదా permission లేకపోవడం వల్ల fail అయితే ముందస్తు సంకేతం ఉండదు, దాన్ని ఏ forecast కూడా చెప్పలేదు.</p><div class="sim" id="sim"><h3>Try it: will this job hit its timeout?</h3>
+<p class="mut">Sample job. Move the sliders and watch the 30, 60 and 90 day risk change. Each update simulates 2,000 possible futures.</p>
+<div class="kp" id="kp"></div><svg id="fan" role="img" aria-label="Forecast of runtime for the next 90 days with the timeout line"></svg><div class="ctl" id="ctl"></div>
+<p id="simtxt" aria-live="polite"></p></div>
+<h2>What your agent will answer</h2>
+<div class="say"><p><b>You ask:</b> Will clicks_enriched fail in the next 90 days?</p><p><b>Agent:</b> There is a 13% chance it hits its 60 minute timeout within 30 days, 92% within 60 days and almost certainly within 90. Input data is growing about 14.5% a month. Raising the timeout to 90 minutes removes the risk for this window, but the job will still get slower.</p></div>
+<p>Those are real numbers from the code in this guide, run on a sample dataset. You will build each piece in the lessons.</p>
+<h2>The whole idea in five steps</h2>
+<ol class="steps"><li><b>Collect</b> one row per job run: input size, runtime, workers, limits, result.</li><li><b>Forecast the input size</b> for the next 90 days.</li><li><b>Learn how runtime depends on size</b> for the current worker setup.</li><li><b>Simulate many futures</b> and count how many cross a limit. That share is the probability of failure.</li><li><b>Let the agent explain it</b> and suggest a fix. The agent never does the maths itself.</li></ol><h2>Quick quiz</h2><div class="quiz" data-q="home"></div><nav class="pn"><span></span><a class="go" href="#basics">Next: What is forecasting?</a></nav></section><section id="s-basics" hidden><h1 tabindex="-1">What is forecasting?</h1><p class="lead en">Forecasting means using past values, in time order, to estimate future values <b>and how unsure we are</b>. A forecast is never a single number. “45 minutes” is a guess. “Between 41 and 52 minutes, 80% of the time” is a forecast.</p><p class="lead te" lang="te">Forecasting అంటే గతంలోని values ని time order లో చూసి, భవిష్యత్తు values ని <b>మరియు మనకు ఎంత నమ్మకం ఉందో</b> అంచనా వేయడం. “45 minutes” అనేది ఒక guess. “80% సార్లు 41 నుంచి 52 minutes మధ్య ఉంటుంది” అనేది forecast.</p><h2>What a time series is made of</h2><p>Turn each part on and off to see how a normal-looking runtime chart is built.</p>
+<div class="sim"><div class="tog" id="parts"></div><svg id="dec" role="img" aria-label="Time series built from trend, weekly pattern, noise and a level shift"></svg></div>
+<table class="stack"><thead><tr><th>Part</th><th>Meaning</th><th>In Glue data</th></tr></thead><tbody>
+<tr><td><b>Trend</b></td><td>Long-term rise or fall</td><td>Input grows 10% a month</td></tr>
+<tr><td><b>Seasonality</b></td><td>A pattern that repeats on a fixed cycle</td><td>Small files on weekends, big ones at month end</td></tr>
+<tr><td><b>Noise</b></td><td>Random movement</td><td>Same input, 5% different runtime</td></tr>
+<tr><td><b>Level shift</b></td><td>A sudden, lasting jump</td><td>Workers doubled, or a new region was added</td></tr></tbody></table>
+<h2>Words you must know</h2>
+<table class="stack"><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><b>Horizon</b></td><td>How far ahead you predict: 30, 60 or 90 days</td></tr>
+<tr><td><b>Target</b></td><td>The value you predict, such as runtime</td></tr>
+<tr><td><b>Covariate</b></td><td>Another column that helps predict the target, such as input size</td></tr>
+<tr><td><b>Quantile (P90)</b></td><td>The value that 90% of outcomes should fall below</td></tr>
+<tr><td><b>Prediction interval</b></td><td>A range, for example P10 to P90, which covers 80% of outcomes</td></tr>
+<tr><td><b>Zero-shot</b></td><td>A pre-trained model forecasts your data without training on it</td></tr>
+<tr><td><b>Backtest</b></td><td>Pretend it is an earlier date, forecast, then compare with what happened</td></tr></tbody></table>
+<h2>Forecasting, anomaly detection and classification</h2>
+<table class="stack"><thead><tr><th>Method</th><th>Question</th><th>Use in this project</th></tr></thead><tbody>
+<tr><td><b>Forecasting</b></td><td>What will the value be later?</td><td>Runtime in 60 days</td></tr>
+<tr><td><b>Anomaly detection</b></td><td>Is today unusual?</td><td>Today’s run took twice as long as normal</td></tr>
+<tr><td><b>Classification</b></td><td>Which group does it belong to?</td><td>Fails in the next 30 days: yes or no</td></tr></tbody></table>
+<div class="note"><b>How far can one year of data take you?</b> A 90 day forecast from 365 days is reasonable. But one year holds only one Christmas and one financial year end, so yearly patterns can’t be learned from it. Tell your users that.</div><h2>Quick quiz</h2><div class="quiz" data-q="basics"></div><nav class="pn"><a href="#home">Previous: Can we predict a Glue job failure?</a><a class="go" href="#limits">Next: What you can and cannot predict</a></nav></section><section id="s-limits" hidden><h1 tabindex="-1">What you can and cannot predict</h1><p class="lead en">Before choosing a model, sort failures into two groups: <b>capacity failures</b>, which build up, and <b>event failures</b>, which just happen. Your agent should forecast the first group and openly say that it doesn’t cover the second.</p><p class="lead te" lang="te">Model ఎంచుకునే ముందు failures ని రెండు గ్రూపులుగా విడదీయండి. <b>Capacity failures</b> నెమ్మదిగా పెరుగుతూ వస్తాయి. <b>Event failures</b> ఒక్కసారిగా జరుగుతాయి. మీ agent మొదటి గ్రూపుని forecast చేయాలి, రెండోది cover చేయదని స్పష్టంగా చెప్పాలి.</p><table class="stack"><thead><tr><th>Glue error</th><th>Forecast?</th><th>What to watch</th></tr></thead><tbody>
+<tr><td><code>TIMEOUT_ERROR</code></td><td><span class="ok">Good</span></td><td>Runtime against the timeout setting</td></tr>
+<tr><td><code>DISK_NO_SPACE_ERROR</code></td><td><span class="ok">Good</span></td><td>Disk used %, shuffle and spill size</td></tr>
+<tr><td>SLA miss, cost overrun</td><td><span class="ok">Good</span></td><td>End time, DPU-seconds</td></tr>
+<tr><td><code>OUT_OF_MEMORY_ERROR</code></td><td><span class="mid">Partly</span></td><td>Largest partition, spill, garbage collection time, skew</td></tr>
+<tr><td><code>THROTTLING_ERROR</code></td><td><span class="mid">Partly</span></td><td>File count, parallel jobs, request rates</td></tr>
+<tr><td><code>PERMISSION_ERROR</code></td><td><span class="bad">No</span></td><td>IAM and Lake Formation change events</td></tr>
+<tr><td><code>SYNTAX_ERROR</code>, <code>IMPORT_ERROR</code></td><td><span class="bad">No</span></td><td>Tests and code review before release</td></tr>
+<tr><td>Schema change, <code>QUERY_ERROR</code></td><td><span class="bad">No</span></td><td>Schema checks at the landing layer</td></tr>
+<tr><td><code>CONNECTION_ERROR</code></td><td><span class="bad">No</span></td><td>Retries, source health checks</td></tr></tbody></table>
+<p>These names come from the 28 error categories that Glue observability metrics report. The forecast ratings are engineering judgement, not an AWS statement.</p>
+<h2>Four traps</h2>
+<details open><summary>1. A timed-out run hides its real runtime</summary><p>A run stopped at 60 minutes is recorded as 60, but it might have needed 80. This is called <b>censored</b> data. If you train on it as 60, the model thinks growth has stopped. Leave those rows out of the runtime model, but still count them as failures.</p></details>
+<details><summary>2. Very few failures to learn from</summary><p>A healthy job may have 365 runs and 2 failures. A yes/no classifier can’t learn from 2 examples. That is why we forecast the <b>runtime</b>, which has 365 examples, and compare it with the limit.</p></details>
+<details><summary>3. The setup changed in the middle</summary><p>Runtime on 5 workers says little about runtime on 20. Each worker type, worker count, Glue version or major code release starts a new <b>regime</b>. Fit runtime only on the current one.</p></details>
+<details><summary>4. “Will it fail?” needs a time window</summary><p>Any growing job fails eventually. The useful question is “what is the chance that at least one run crosses the limit in the next 30 days?”</p></details>
+<div class="note"><b>Say this to stakeholders:</b> “We predict capacity failures under the current configuration, assuming recent growth continues.” That one sentence prevents most misunderstandings.</div><h2>Quick quiz</h2><div class="quiz" data-q="limits"></div><nav class="pn"><a href="#basics">Previous: What is forecasting?</a><a class="go" href="#data">Next: The data you need</a></nav></section><section id="s-data" hidden><h1 tabindex="-1">The data you need</h1><p class="lead en">The forecast is only as good as the audit table. You need one row per job run, with three things side by side: <b>how much came in, how long it took, and which limits applied that day</b>.</p><p class="lead te" lang="te">Audit table ఎంత బాగుంటే forecast అంత బాగుంటుంది. ప్రతి job run కి ఒక row కావాలి. అందులో <b>ఎంత data వచ్చింది, ఎంత time పట్టింది, ఆ రోజు ఏ limits ఉన్నాయి</b> అనేవి పక్కపక్కనే ఉండాలి.</p><div class="tabs"><div data-tab="Must have"><ul><li><code>job_name</code>, <code>run_date</code>, <code>state</code></li><li><code>input_gb</code>: the driver of nearly everything</li><li><code>execution_time_s</code></li><li><code>timeout_min</code>: stored <b>per run</b>, because someone will change it</li><li><code>worker_type</code>, <code>number_of_workers</code>, <code>glue_version</code></li></ul></div>
+<div data-tab="For memory and disk"><ul><li><code>max_partition_gb</code>: the biggest single task input, which shows skew</li><li><code>spill_disk_gb</code>: rises well before an out-of-memory error</li><li><code>gc_time_pct</code>: time lost to memory clean-up</li><li><code>disk_used_max_pct</code>, <code>shuffle_gb</code></li><li><code>input_files</code>: many small files put pressure on the driver</li></ul></div>
+<div data-tab="For trust"><ul><li><code>config_hash</code>: detects a new regime automatically</li><li><code>code_version</code>: a release can change runtime overnight</li><li><code>error_category</code>: separates capacity from event failures</li><li><code>attempt</code>: stops retries counting twice</li></ul></div></div>
+<h2>Create the audit table</h2><figure class="code"><figcaption>Athena, Iceberg table<button type="button" class="copy">Copy</button></figcaption><pre><i>-- One row per job run. This is the table the forecast reads.</i>
+<b>CREATE</b> <b>TABLE</b> ops.glue_job_runs (
+  job_name           string,
+  job_run_id         string,
+  run_date           date,
+  state              string,     <i>-- SUCCEEDED / FAILED / TIMEOUT / ERROR ...</i>
+  error_category     string,     <i>-- OUT_OF_MEMORY_ERROR, PERMISSION_ERROR ...</i>
+  attempt            int,
+  execution_time_s   int,
+  timeout_min        int,        <i>-- the limit that applied to THIS run</i>
+  glue_version       string,
+  worker_type        string,
+  number_of_workers  int,
+  config_hash        string,     <i>-- changes when any setting changes</i>
+  code_version       string,     <i>-- git commit or script version</i>
+  input_gb           double,
+  input_files        bigint,
+  input_rows         bigint,
+  max_partition_gb   double,     <i>-- largest single task input (skew)</i>
+  shuffle_gb         double,
+  spill_disk_gb      double,
+  gc_time_pct        double,
+  heap_used_max_pct  double,
+  disk_used_max_pct  double,
+  dpu_seconds        double
+)
+<b>PARTITIONED</b> <b>BY</b> (month(run_date))
+<b>LOCATION</b> 's3://my-bucket/ops/glue_job_runs/'
+<b>TBLPROPERTIES</b> ('table_type' = 'ICEBERG', 'format' = 'parquet');</pre></figure>
+<h2>Where each field comes from</h2>
+<table class="stack"><thead><tr><th>Source</th><th>Gives you</th></tr></thead><tbody>
+<tr><td><b>Glue <code>GetJobRuns</code> API</b></td><td>State, runtime, timeout, workers, version, DPU-seconds, error message</td></tr>
+<tr><td><b>Spark event logs</b></td><td>Task-level input, shuffle, spill, garbage collection. This is your daily log-parsing job.</td></tr>
+<tr><td><b>Glue observability metrics</b></td><td><code>glue.driver.skewness.job</code>, <code>glue.driver.workerUtilization</code>, <code>glue.ALL.disk.used.percentage</code>, <code>glue.driver.bytesRead</code></td></tr>
+<tr><td><b>Your ingestion audit table</b></td><td>Files and bytes that arrived per day</td></tr></tbody></table>
+<figure class="code"><figcaption>Collect run history with boto3<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> hashlib, json, boto3
+
+glue = boto3.client("glue")
+
+<b>def</b> config_hash(r):
+<s>    """Same hash = same settings. A new hash = a new regime for the forecast."""</s>
+    keys = ("GlueVersion", "WorkerType", "NumberOfWorkers", "ExecutionClass")
+    <b>return</b> hashlib.md5(json.dumps([r.get(k) <b>for</b> k <b>in</b> keys]).encode()).hexdigest()[:8]
+
+<b>def</b> collect(job_name):
+    pages = glue.get_paginator("get_job_runs").paginate(JobName=job_name)
+    <b>for</b> page <b>in</b> pages:
+        <b>for</b> r <b>in</b> page["JobRuns"]:
+            <b>if</b> r["JobRunState"] <b>in</b> ("STARTING", "RUNNING", "STOPPING", "WAITING"):
+                <b>continue</b>                       <i># not finished yet</i>
+            <b>yield</b> {
+                "job_name": r["JobName"], "job_run_id": r["Id"],
+                "run_date": r["StartedOn"].date(), "state": r["JobRunState"],
+                "attempt": r.get("Attempt", 0),
+                "execution_time_s": r.get("ExecutionTime"),
+                "timeout_min": r.get("Timeout"),
+                "glue_version": r.get("GlueVersion"),
+                "worker_type": r.get("WorkerType"),
+                "number_of_workers": r.get("NumberOfWorkers"),
+                "dpu_seconds": r.get("DPUSeconds"),
+                "config_hash": config_hash(r),
+                "error_message": r.get("ErrorMessage"),
+            }</pre></figure>
+<div class="note"><b>Save it daily.</b> CloudWatch keeps 1-minute data points for 15 days, 5-minute points for 63 days and 1-hour points for 455 days. Glue’s own run history is limited too. If you don’t copy the detail into your own table, one year of history will not exist when you need it.</div>
+<div class="note"><b>Observability metrics</b> need Glue 4.0 or later and the job argument <code>--enable-observability-metrics true</code>. If a job was created by API or Terraform, check that this is set.</div>
+<div class="note"><b><code>DPUSeconds</code> can be empty.</b> Glue fills it only for Flex runs and jobs with Auto Scaling. For the others, calculate runtime × workers × DPU per worker.</div><h2>Quick quiz</h2><div class="quiz" data-q="data"></div><nav class="pn"><a href="#limits">Previous: What you can and cannot predict</a><a class="go" href="#clean">Next: Clean and shape the data</a></nav></section><section id="s-clean" hidden><h1 tabindex="-1">Clean and shape the data</h1><p class="lead en">Two rules do most of the work. Use <b>all history</b> to learn how input data grows, because data growth doesn’t care about workers. Use <b>only runs on the current configuration</b> to learn runtime.</p><p class="lead te" lang="te">రెండు rules చాలా ముఖ్యం. Data ఎలా పెరుగుతుందో తెలుసుకోవడానికి <b>మొత్తం history</b> వాడండి, ఎందుకంటే data growth కి workers తో సంబంధం లేదు. Runtime నేర్చుకోవడానికి <b>ప్రస్తుత configuration లోని runs మాత్రమే</b> వాడండి.</p><figure class="code"><figcaption>clean.py<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> pandas as pd
+
+<b>def</b> clean(df):
+<s>    """Input: raw rows for one job. Output: one clean row per day, current regime."""</s>
+    df = df.sort_values(["run_date", "attempt"])
+    df = df.drop_duplicates("run_date", keep="last")      <i># keep the final attempt</i>
+    df = df[(df.input_gb &gt; 0) &amp; (df.execution_time_s &gt; 0)]
+    same = df.config_hash.eq(df.config_hash.iloc[-1])     <i># rows with today's config</i>
+    regime = (~same)[::-1].cumsum()[::-1].eq(0)           <i># only the latest streak</i>
+    size_history = df                                     <i># data growth: use ALL rows</i>
+    runtime_history = df[regime]                          <i># runtime: current config only</i>
+    <b>return</b> size_history, runtime_history</pre></figure>
+<h2>Clean-up checklist</h2>
+<table class="stack"><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Retries on the same day</td><td>Keep the final attempt, and record the retry count separately</td></tr>
+<tr><td>Several runs a day</td><td>For timeout risk keep the slowest run. For data growth add up the GB.</td></tr>
+<tr><td>Days with no run</td><td>Leave a gap. Do not fill with zero, or the model learns that data vanished.</td></tr>
+<tr><td>Backfill or full load</td><td>Tag it and exclude it. One 100 GB reload will bend the trend.</td></tr>
+<tr><td>Timed-out runs</td><td>Keep for input size. Exclude from the runtime model.</td></tr>
+<tr><td>Failed after 2 minutes</td><td>Exclude from runtime. A crash is not a fast run.</td></tr></tbody></table>
+<h2>Why we take the logarithm</h2><p>Data usually grows by a <b>percentage</b>, not by a fixed number of GB. On a log scale, steady percentage growth becomes a straight line, which simple models handle well. It also stops the model from ever predicting a negative size.</p>
+<h2>How much history is enough?</h2>
+<table class="stack"><thead><tr><th>Runs on current setup</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Under 30</td><td>No probability. Report “not enough history” and show a simple trend.</td></tr>
+<tr><td>30 to 90</td><td>30 day risk only, marked low confidence</td></tr>
+<tr><td>90 to 180</td><td>30 and 60 day risk</td></tr>
+<tr><td>Over 180</td><td>Full 30, 60 and 90 day risk</td></tr></tbody></table>
+<p>These cut-offs are sensible starting points. Adjust them with your own backtest results.</p><h2>Quick quiz</h2><div class="quiz" data-q="clean"></div><nav class="pn"><a href="#data">Previous: The data you need</a><a class="go" href="#models">Next: All the model families</a></nav></section><section id="s-models" hidden><h1 tabindex="-1">All the model families</h1><p class="lead en">There are four families. Start with the simplest one and move up only if a backtest proves the next one is better. For daily Glue data, <b>a simple model plus simulation often matches the big ones</b>.</p><p class="lead te" lang="te">Models నాలుగు families గా ఉంటాయి. సులభమైన దానితో మొదలుపెట్టండి. Backtest లో మెరుగైన ఫలితం వస్తేనే తర్వాతి దానికి వెళ్ళండి. Daily Glue data కి <b>simple model + simulation చాలాసార్లు పెద్ద models తో సమానంగా పనిచేస్తుంది</b>.</p><div class="fam"><div><h3>Baselines</h3><p>Repeat last week. Draw a straight line.</p><p class="mut">Seasonal naive, linear trend</p><p>Always include one. If you can’t beat it, stop.</p></div><div><h3>Statistical</h3><p>Fit trend and season for each job.</p><p class="mut">ETS, ARIMA, Theta, Prophet</p><p>Fast, runs on CPU, easy to explain.</p></div><div><h3>Machine learning</h3><p>Learn from many columns and many jobs.</p><p class="mut">Regression, LightGBM, DeepAR, TFT</p><p>Best when drivers matter.</p></div><div><h3>Foundation models</h3><p>Pre-trained on huge collections of series.</p><p class="mut">Chronos, TimesFM, Toto, TiRex</p><p>No training. Good with short history.</p></div></div>
+<h2>Which one should I use?</h2><div class="sim"><div id="pick"></div></div>
+<h2>Our own comparison</h2><p>Four models on the three sample jobs, four backtest windows of 30 days each. WAPE is the total error as a share of the total volume, so lower is better.</p>
+<div class="bars" id="wape"></div><p class="mut">Measured on this guide’s sample data. Your data will give a different order, so run the same test on it.</p>
+<h2>Full list</h2>
+<table class="stack"><thead><tr><th>Model</th><th>Good for</th><th>Watch out for</th></tr></thead><tbody>
+<tr><td>Seasonal naive</td><td>A floor to beat</td><td>Ignores growth</td></tr>
+<tr><td>Linear or log-linear trend</td><td>Steady growth, clear explanation</td><td>Bends badly after a level shift</td></tr>
+<tr><td>ETS (Holt-Winters)</td><td>Trend plus weekly pattern</td><td>No extra columns</td></tr>
+<tr><td>ARIMA / SARIMAX</td><td>Autocorrelated data, can take covariates</td><td>Slower, harder to explain</td></tr>
+<tr><td>Theta</td><td>Strong simple default</td><td>No covariates</td></tr>
+<tr><td>Prophet</td><td>Holidays, several seasons</td><td>Can be overconfident, so backtest it</td></tr>
+<tr><td>LightGBM / XGBoost</td><td>Many jobs and many features</td><td>Trees can’t extend a trend beyond what they saw. Predict the growth or use log differences.</td></tr>
+<tr><td>DeepAR, TFT, N-HiTS</td><td>Thousands of related series</td><td>Training effort, needs a lot of data</td></tr>
+<tr><td>Foundation models</td><td>Fast start, short history, many jobs</td><td>Harder to explain, check the licence</td></tr></tbody></table><h2>Quick quiz</h2><div class="quiz" data-q="models"></div><nav class="pn"><a href="#clean">Previous: Clean and shape the data</a><a class="go" href="#classic">Next: Statistical models in practice</a></nav></section><section id="s-classic" hidden><h1 tabindex="-1">Statistical models in practice</h1><p class="lead en">These models look at one job’s own history. They run in seconds on a CPU, so you can forecast every Glue job every night. Begin with plain SQL, then use <code>statsforecast</code>.</p><p class="lead te" lang="te">ఈ models ఒక్కో job యొక్క సొంత history ని చూస్తాయి. CPU మీద seconds లో run అవుతాయి, కాబట్టి ప్రతి రాత్రి అన్ని Glue jobs కి forecast చేయవచ్చు. ముందు plain SQL తో మొదలుపెట్టి, తర్వాత <code>statsforecast</code> వాడండి.</p><div class="tabs"><div data-tab="Level 1: SQL"><figure class="code"><figcaption>Runs in Athena, no ML<button type="button" class="copy">Copy</button></figcaption><pre><i>-- A straight-line forecast in plain Athena SQL. No ML needed.</i>
+<b>WITH</b> r <b>AS</b> (
+  <b>SELECT</b> job_name, run_date, timeout_min,
+         date_diff('day', <b>DATE</b> '2025-12-23', run_date) <b>AS</b> t,
+         ln(execution_time_s) <b>AS</b> y
+  <b>FROM</b>   glue_job_runs
+  <b>WHERE</b>  state = 'SUCCEEDED' <b>AND</b> run_date &gt;= <b>DATE</b> '2026-06-23'
+), f <b>AS</b> (
+  <b>SELECT</b> job_name, max(t) <b>AS</b> t_now, max(timeout_min) <b>AS</b> limit_min,
+         regr_slope(y, t) <b>AS</b> b, regr_intercept(y, t) <b>AS</b> a, regr_r2(y, t) <b>AS</b> r2
+  <b>FROM</b>   r <b>GROUP</b> <b>BY</b> job_name
+)
+<b>SELECT</b> job_name, round(exp(a + b * t_now) / 60, 1) <b>AS</b> runtime_now_min,
+       round((exp(b * 30) - 1) * 100, 1)           <b>AS</b> growth_pct_per_month,
+       round(r2, 2) <b>AS</b> r2,
+       <b>CASE</b> <b>WHEN</b> b &gt; 0 <b>THEN</b> round((ln(limit_min * 60) - a) / b - t_now) <b>END</b>
+                                                   <b>AS</b> days_to_limit
+<b>FROM</b> f <b>ORDER</b> <b>BY</b> days_to_limit;</pre></figure>
+<table class="stack"><thead><tr><th>Job</th><th>Now</th><th>Growth a month</th><th>Days to limit</th></tr></thead><tbody><tr><td>clicks_enriched</td><td>44.1 min</td><td>11.8%</td><td><b>83</b></td></tr><tr><td>orders_trusted</td><td>35.6 min</td><td>7.9%</td><td>206</td></tr><tr><td>customers_raw</td><td>8.3 min</td><td>0.8%</td><td>7,077</td></tr></tbody></table>
+<div class="note"><b>Look closely.</b> SQL says 83 days for clicks_enriched, but the simulation in a later lesson says a typical first failure comes at 45 days. Both are right about different things. The line tells you when the <b>average</b> run crosses the limit. The first failure comes earlier, on a busy day. An average-only forecast warns you too late.</div></div>
+<div data-tab="Level 2: Python"><figure class="code"><figcaption>Compare four models, then forecast 90 days<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> pandas as pd
+<b>from</b> statsforecast <b>import</b> StatsForecast
+<b>from</b> statsforecast.models <b>import</b> SeasonalNaive, AutoETS, AutoARIMA, AutoTheta
+
+runs = pd.read_csv("glue_job_runs.csv", parse_dates=["run_date"])
+df = runs.rename(columns={"job_name": "unique_id", "run_date": "ds",
+                          "input_gb": "y"})[["unique_id", "ds", "y"]]
+
+sf = StatsForecast(models=[SeasonalNaive(7), AutoETS(season_length=7),
+                           AutoARIMA(season_length=7), AutoTheta(season_length=7)],
+                   freq="D", n_jobs=-1)
+
+<i># rolling-origin backtest: 4 cut-offs, each predicts the next 30 days</i>
+cv = sf.cross_validation(df=df, h=30, step_size=30, n_windows=4)
+names = ["SeasonalNaive", "AutoETS", "AutoARIMA", "AutoTheta"]
+wape = {n: (cv.y - cv[n]).abs().sum() / cv.y.abs().sum() <b>for</b> n <b>in</b> names}
+<b>print</b>(pd.Series(wape).mul(100).round(1).to_string())
+
+fc = sf.forecast(df=df, h=90, level=[80])          <i># 90 days + 80% interval</i>
+<b>print</b>(fc.groupby("unique_id").tail(1)[["unique_id", "ds", "AutoETS",
+      "AutoETS-lo-80", "AutoETS-hi-80"]].round(1).to_string(index=<b>False</b>))</pre></figure>
+<p>Output for the 90th day, input size in GB:</p><pre class="out">      unique_id         ds  AutoETS  AutoETS-lo-80  AutoETS-hi-80
+clicks_enriched 2027-03-22    418.3          357.0          479.6
+  customers_raw 2027-03-22     29.9           27.7           32.2
+ orders_trusted 2027-03-22    150.2          137.7          162.7</pre></div></div>
+<h2>How each one thinks</h2>
+<details><summary>ETS: error, trend, season</summary><p>Keeps a running level, a running trend and a set of weekday effects. Each new day nudges them, and recent days count more. Good first choice for daily job data.</p></details>
+<details><summary>ARIMA: autoregressive integrated moving average</summary><p>Predicts from recent values and recent errors, after differencing the data to remove the trend. The seasonal version, SARIMA, adds the weekly cycle. SARIMAX also accepts covariates such as input size.</p></details>
+<details><summary>Theta</summary><p>Splits the series into a long-term line and a short-term curve, forecasts both and averages them. Very simple and hard to beat.</p></details>
+<details><summary>Prophet</summary><p>Adds together a trend with bends, seasons and holidays. Easy to read, and useful when month end or holidays drive volume.</p></details><h2>Quick quiz</h2><div class="quiz" data-q="classic"></div><nav class="pn"><a href="#models">Previous: All the model families</a><a class="go" href="#drivers">Next: Linking runtime to data size</a></nav></section><section id="s-drivers" hidden><h1 tabindex="-1">Linking runtime to data size</h1><p class="lead en">Don’t only forecast runtime from past runtime. Split it into two questions: <b>how big will the data be?</b> and <b>how long does that much data take?</b> This gives you a reason for the risk, and lets you answer “what if?” questions.</p><p class="lead te" lang="te">Runtime ని గత runtime తో మాత్రమే forecast చేయకండి. రెండు ప్రశ్నలుగా విడదీయండి: <b>data ఎంత పెద్దదవుతుంది?</b> మరియు <b>అంత data కి ఎంత time పడుతుంది?</b> ఇలా చేస్తే risk కి కారణం తెలుస్తుంది, “what if” ప్రశ్నలకు కూడా జవాబు చెప్పవచ్చు.</p><div class="chain"><span>Past input GB</span><i>forecast</i><span>Future input GB</span><i>runtime curve</i><span>Future runtime</span><i>compare</i><span>Timeout</span></div>
+<h2>The runtime curve</h2><p>We fit <code>log(seconds) = a + b × log(GB)</code>. The value <b>b</b> tells you how the job scales:</p>
+<table class="stack"><thead><tr><th>b</th><th>Meaning</th><th>Likely cause</th></tr></thead><tbody>
+<tr><td>Under 1</td><td>Doubling data less than doubles runtime</td><td>Fixed start-up time, spare workers</td></tr>
+<tr><td>About 1</td><td>Runtime grows in step with data</td><td>Healthy scan and write job</td></tr>
+<tr><td><b>Over 1</b></td><td>Runtime grows faster than data</td><td>Skew, spill to disk, exploding joins</td></tr></tbody></table>
+<div class="note"><b>A rising b is an early warning.</b> Compare b for the last 60 days with the 60 days before. If it climbs, the job is becoming inefficient, and more workers may not fix it.</div>
+<h2>Two ways to use covariates</h2>
+<div class="tabs"><div data-tab="Two-step (used here)"><p>Forecast GB, then turn GB into runtime. Easy to explain and supports “what if we change the timeout or the volume?”. Remember to carry the uncertainty of <b>both</b> steps, which our simulation does.</p></div>
+<div data-tab="One model with covariates"><p>Give runtime as the target and GB as a covariate to SARIMAX or Chronos. The catch is that <b>you don’t know future GB</b>. It is a past-only covariate. Known future covariates are things like weekday, month end or a planned region launch.</p></div></div>
+<h2>Learning across many jobs</h2><p>One job has too few failures for a yes/no model, but 150 jobs together have enough. This model takes a snapshot of every job every 14 days and learns which ones failed in the next 30.</p>
+<figure class="code"><figcaption>A failure model for the whole fleet<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> numpy as np, pandas as pd
+<b>from</b> sklearn.linear_model <b>import</b> LogisticRegression
+<b>from</b> sklearn.pipeline <b>import</b> make_pipeline
+<b>from</b> sklearn.preprocessing <b>import</b> StandardScaler
+<b>from</b> sklearn.metrics <b>import</b> average_precision_score
+<b>from</b> make_data <b>import</b> make_job
+
+rng = np.random.default_rng(4)
+fleet = pd.concat([make_job(f"job{i}", rng.uniform(20, 60), rng.uniform(-.0005, .005),
+                            240, rng.uniform(8, 20), 60, seed=i) <b>for</b> i <b>in</b> range(150)])
+
+<b>def</b> snapshots(df):
+<s>    """One training row every 14 days: what we knew then, what happened next."""</s>
+    df = df.reset_index(drop=<b>True</b>); limit = df.timeout_min.iloc[0] * 60
+    <b>for</b> c <b>in</b> range(90, len(df) - 30, 14):
+        past, nxt = df.iloc[c-60:c], df.iloc[c:c+30]
+        <b>if</b> (past.state != "SUCCEEDED").any(): <b>break</b>        <i># already failing</i>
+        y = np.log(past.execution_time_s)
+        <b>yield</b> dict(cut=c, headroom=past.execution_time_s.tail(14).quantile(.95) / limit,
+                   growth=np.polyfit(range(60), y, 1)[0] * 30, noise=y.diff().std(),
+                   fails_30d=int((nxt.state != "SUCCEEDED").any()))
+
+X = pd.DataFrame([s <b>for</b> _, d <b>in</b> fleet.groupby("job_name") <b>for</b> s <b>in</b> snapshots(d)])
+f = ["headroom", "growth", "noise"]
+train, test = X[X.cut &lt; 230], X[X.cut &gt;= 260]              <i># split by TIME, with a gap</i>
+clf = make_pipeline(StandardScaler(), LogisticRegression()).fit(train[f], train.fails_30d)
+p = clf.predict_proba(test[f])[:, 1]
+<b>print</b>("rows", len(test), "failure rate", round(test.fails_30d.mean(), 3))
+<b>print</b>("average precision", round(average_precision_score(test.fails_30d, p), 3))</pre></figure>
+<pre class="out">rows 711 failure rate 0.032
+average precision 0.836</pre>
+<p>Only 3.2% of rows are failures, so a random ranking would score about 0.03. The model scored 0.84 on sample data. Real fleets are messier, so expect less. Use it as a second opinion beside the simulation.</p><h2>Quick quiz</h2><div class="quiz" data-q="drivers"></div><nav class="pn"><a href="#classic">Previous: Statistical models in practice</a><a class="go" href="#fm">Next: Foundation models in December 2026</a></nav></section><section id="s-fm" hidden><h1 tabindex="-1">Foundation models in December 2026</h1><p class="lead en">A foundation model has already learned from a huge number of time series, so it can forecast your job <b>without any training</b>. The newest is Amazon’s Chronos-3, released in December 2026. Its best feature for us is that it can directly predict the <b>maximum</b> over a window.</p><p class="lead te" lang="te">Foundation model ఇప్పటికే చాలా time series చూసి నేర్చుకుంది, కాబట్టి <b>training లేకుండానే</b> మీ job ని forecast చేయగలదు. కొత్తది Amazon Chronos-3, December 2026 లో వచ్చింది. మనకు ఉపయోగపడే ముఖ్యమైన feature: ఒక window లోని <b>maximum</b> value ని నేరుగా predict చేయగలదు.</p><table class="stack"><thead><tr><th>Model</th><th>Size</th><th>Extra columns</th><th>Licence</th><th>Fit for this project</th></tr></thead><tbody>
+<tr><td><b>Chronos-3</b> (Amazon, Dec 2026)</td><td>25M to 1.5B</td><td>Yes, plus text notes</td><td>Apache 2.0</td><td><span class="ok">Test first.</span> Predicts window max. 32K context. No fine-tuning yet.</td></tr>
+<tr><td><b>Chronos-2</b> (Amazon, Oct 2025)</td><td>28M, 120M</td><td>Yes</td><td>Apache 2.0</td><td><span class="ok">Safest today.</span> Mature SageMaker deployment options.</td></tr>
+<tr><td><b>Toto 2.0</b> (Datadog, May 2026)</td><td>4M to 2.5B</td><td>No</td><td>Apache 2.0</td><td><span class="ok">Strong option.</span> Trained on observability metrics, which are close to our data.</td></tr>
+<tr><td><b>TiRex-2</b> (NX-AI, 2026)</td><td>Compact</td><td>Yes</td><td>Apache 2.0</td><td><span class="mid">Worth a test.</span></td></tr>
+<tr><td><b>TimesFM-3</b> (Google, Aug 2026)</td><td>330M</td><td>Yes</td><td>Non-commercial weights</td><td><span class="bad">Not for client work.</span></td></tr>
+<tr><td><b>TimesFM 2.5</b> (Google)</td><td>200M</td><td>Limited</td><td>Apache 2.0</td><td><span class="mid">Usable alternative.</span></td></tr>
+<tr><td><b>Moirai 2.0</b> (Salesforce)</td><td>Small</td><td>No</td><td>CC BY-NC 4.0</td><td><span class="bad">Not for client work.</span></td></tr>
+<tr><td><b>TimeGPT</b> (Nixtla)</td><td>Hosted API</td><td>Yes</td><td>Paid API terms</td><td><span class="mid">Data leaves your account,</span> so it needs approval.</td></tr></tbody></table>
+<div class="note"><b>Check the licence first.</b> Two well-known models here can’t be used commercially. Vendor benchmark scores are also self-reported, so your own backtest decides.</div>
+<h2>Use them</h2>
+<div class="tabs"><div data-tab="Chronos-3"><figure class="code"><figcaption>Probability that the worst run crosses the limit<button type="button" class="copy">Copy</button></figcaption><pre><i># pip install "chronos-forecasting&gt;=3.0"</i>
+<b>import</b> numpy as np, pandas as pd
+<b>from</b> chronos <b>import</b> Chronos3Pipeline
+
+pipe = Chronos3Pipeline.from_pretrained("amazon/chronos-3-small", device_map="cpu")
+
+runs = pd.read_csv("glue_job_runs.csv", parse_dates=["run_date"])
+ctx = runs[["job_name", "run_date", "execution_time_s"]]
+q = [0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99]
+
+<b>def</b> p_breach(job, limit_s, days):
+<s>    """P(the slowest run in the next `days` days is over the limit)."""</s>
+    worst = pipe.predict_df(
+        ctx[ctx.job_name == job], prediction_length=days, quantile_levels=q,
+        id_column="job_name", timestamp_column="run_date",
+        target="execution_time_s", aggregation="max")     <i># new in Chronos-3</i>
+    values = worst[[str(x) <b>for</b> x <b>in</b> q]].iloc[0].astype(float).values
+    <b>return</b> 1 - np.interp(limit_s, values, q, left=0.0, right=1.0)
+
+<b>for</b> d <b>in</b> (30, 60, 90):
+    <b>print</b>(d, round(p_breach("clicks_enriched", 3600, d), 2))</pre></figure>
+<p><b>Why “max” matters.</b> A normal forecast gives P90 for each day separately. You can’t combine 30 daily P90 values into “the chance that any day fails”. Asking for the maximum over the window answers that directly.</p></div>
+<div data-tab="Chronos-2 on SageMaker"><figure class="code"><figcaption>AutoGluon-Cloud, batch or serverless<button type="button" class="copy">Copy</button></figcaption><pre><i># pip install "autogluon.cloud&gt;=0.7"</i>
+<b>from</b> autogluon.cloud <b>import</b> TimeSeriesFoundationModel
+
+model = TimeSeriesFoundationModel(model_name="chronos-2")
+
+<i># Nightly batch: nothing stays running, you pay only for the job</i>
+forecast = model.predict(
+    data=ctx, target="execution_time_s", id_column="job_name",
+    timestamp_column="run_date", prediction_length=90)
+
+<i># Or serverless, for on-demand questions from the agent</i>
+model.cache_model_artifact("s3://my-bucket/fm-cache")
+endpoint = model.deploy(inference_mode="serverless")</pre></figure><p>Run the AutoGluon-Cloud setup once first, to register the IAM role and S3 bucket. A real-time endpoint is billed until you delete it, so nightly batch suits this project. The deployment guide I checked lists Chronos-2, Chronos-Bolt and Toto 2.0, but not Chronos-3 yet.</p></div>
+<div data-tab="Text notes"><p>Chronos-3 can also read an event in plain English, such as “The new region goes live on 15 January, expect 40% more orders”. A language model on Amazon Bedrock turns the sentence into statements the forecaster understands. This fits an agent well, because users know about planned changes that history doesn’t show.</p><p>Log every note that was used. A forecast changed by text must be traceable.</p></div></div>
+<p class="mut">The Chronos samples follow the published APIs of chronos-forecasting 3.0.0 and AutoGluon-Cloud 0.7. They were not run while making this guide, because they need model downloads and an AWS account.</p>
+<h2>How do they work, in short?</h2>
+<details><summary>Explain it like I’m new</summary><p>A language model reads words and predicts the next word. A time series model reads chunks of numbers, called patches, and predicts the next chunk as a range of quantiles. Because it has seen many kinds of trend, season and spike, it recognises the shape of yours.</p></details>
+<details><summary>When will a foundation model not help?</summary><p>When the change isn’t in the history: a new region next month, a code release, a planned backfill. Also when you must explain every number to an auditor. The two-step model is easier to defend.</p></details><h2>Quick quiz</h2><div class="quiz" data-q="fm"></div><nav class="pn"><a href="#drivers">Previous: Linking runtime to data size</a><a class="go" href="#risk">Next: From forecast to failure probability</a></nav></section><section id="s-risk" hidden><h1 tabindex="-1">From forecast to failure probability</h1><p class="lead en">This is the heart of the project. We create <b>5,000 possible futures</b> for a job. In each one we check whether any run crosses the limit. If 640 of 5,000 futures cross it within 30 days, the risk is 12.8%.</p><p class="lead te" lang="te">ఇదే project కి గుండెకాయ. ఒక job కి <b>5,000 సాధ్యమైన భవిష్యత్తులు</b> తయారు చేస్తాం. ప్రతి దానిలో ఏదైనా run limit దాటిందా అని చూస్తాం. 5,000 లో 640 భవిష్యత్తులు 30 రోజుల్లో limit దాటితే, risk 12.8%.</p><h2>Why not just compare the forecast with the limit?</h2><p>Because we are unsure about three things, and each one adds risk:</p>
+<ol class="steps"><li><b>The growth rate.</b> Is it 12% a month or 16%? Over 90 days that matters a lot.</li><li><b>Daily noise.</b> Some days are simply bigger.</li><li><b>Runtime for the same size.</b> 100 GB doesn’t take the same time every day.</li></ol>
+<p>The simulation picks a random but realistic value for all three, thousands of times. This is called a <b>Monte Carlo simulation</b>.</p>
+<figure class="code"><figcaption>risk.py: the complete risk engine<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> numpy as np, pandas as pd
+<b>import</b> statsmodels.api as sm
+
+<b>def</b> design(dates, origin):
+<s>    """Trend + day-of-week columns for a log-linear model."""</s>
+    dates = pd.DatetimeIndex(dates)
+    X = pd.DataFrame({"const": 1.0, "t": (dates - origin).days}, index=dates)
+    <b>for</b> k <b>in</b> range(1, 7):
+        X[f"dow{k}"] = (dates.dayofweek == k).astype(float)
+    <b>return</b> X
+
+<b>def</b> fit(df):
+<s>    """df = ONE job, ONE config regime, sorted by run_date."""</s>
+    ok = df[df.state == "SUCCEEDED"]            <i># a TIMEOUT row hides the true runtime</i>
+    origin = df.run_date.min()
+    <i># Model 1: how big will the input be?   log(GB) ~ trend + weekday</i>
+    size = sm.OLS(np.log(df.input_gb.values), design(df.run_date, origin).values
+                  ).fit(cov_type="HAC", cov_kwds={"maxlags": 7})
+    <i># Model 2: how long does a run take for that input?   log(sec) ~ log(GB)</i>
+    rt = sm.OLS(np.log(ok.execution_time_s.values),
+                sm.add_constant(np.log(ok.input_gb.values))).fit()
+    <b>return</b> dict(size=size, rt=rt, origin=origin, last=df.run_date.max())
+
+<b>def</b> simulate(m, horizon=90, n=5000, seed=0):
+<s>    """n possible futures: array (n, horizon) of runtime in seconds."""</s>
+    rng = np.random.default_rng(seed)
+    days = pd.date_range(m["last"] + pd.Timedelta(days=1), periods=horizon)
+    X = design(days, m["origin"]).values
+    <i># uncertainty 1: we do not know the exact growth rate</i>
+    beta = rng.multivariate_normal(m["size"].params, m["size"].cov_params(), n)
+    <i># uncertainty 2: days are noisy; resample whole weeks of past errors</i>
+    r, blocks = m["size"].resid, int(np.ceil(horizon / 7))
+    start = rng.integers(0, len(r) - 7, (n, blocks))
+    noise = r[(start[..., <b>None</b>] + np.arange(7)).reshape(n, -1)[:, :horizon]]
+    log_gb = beta @ X.T + noise
+    <i># uncertainty 3: same GB does not always take the same time</i>
+    g = rng.multivariate_normal(m["rt"].params, m["rt"].cov_params(), n)
+    e = rng.choice(m["rt"].resid, (n, horizon))
+    <b>return</b> np.exp(g[:, [0]] + g[:, [1]] * log_gb + e)
+
+<b>def</b> risk(sec, limit_s, horizons=(30, 60, 90)):
+<s>    """P(at least one run crosses the limit within H days)."""</s>
+    hit = sec &gt;= limit_s
+    ever = hit.any(axis=1)
+    first = np.where(ever, hit.argmax(axis=1) + 1, np.inf)
+    out = {f"p_{h}d": round(float((first &lt;= h).mean()), 3) <b>for</b> h <b>in</b> horizons}
+    med = np.median(first)
+    out["median_days_to_breach"] = <b>None</b> <b>if</b> np.isinf(med) <b>else</b> int(med)
+    out["p90_runtime_min_day90"] = round(float(np.quantile(sec[:, -1], .9)) / 60, 1)
+    <b>return</b> out</pre></figure>
+<figure class="code"><figcaption>Run it for every job<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> pandas as pd
+<b>from</b> risk <b>import</b> fit, simulate, risk
+
+runs = pd.read_csv("glue_job_runs.csv", parse_dates=["run_date"])
+rows = []
+<b>for</b> job, df <b>in</b> runs.groupby("job_name"):
+    m = fit(df.sort_values("run_date"))
+    sec = simulate(m, horizon=90)
+    rows.append({"job": job,
+                 "last_min": round(df.execution_time_s.iloc[-1] / 60, 1),
+                 "growth_%/mo": round((2.71828 ** (m["size"].params[1] * 30) - 1) * 100, 1),
+                 **risk(sec, df.timeout_min.iloc[-1] * 60)})
+<b>print</b>(pd.DataFrame(rows).to_string(index=<b>False</b>))</pre></figure>
+<h2>Result</h2>
+<table class="stack"><thead><tr><th>Job</th><th>Growth a month</th><th>30 days</th><th>60 days</th><th>90 days</th></tr></thead><tbody>
+<tr><td><b>clicks_enriched</b></td><td>14.5%</td><td><span class="mid">12.7%</span></td><td><span class="bad">92.3%</span></td><td><span class="bad">100%</span></td></tr>
+<tr><td><b>orders_trusted</b></td><td>9.4%</td><td><span class="ok">0%</span></td><td><span class="ok">0%</span></td><td><span class="ok">0.1%</span></td></tr>
+<tr><td><b>customers_raw</b></td><td>1.2%</td><td><span class="ok">0%</span></td><td><span class="ok">0%</span></td><td><span class="ok">0%</span></td></tr></tbody></table>
+<p>Compare the first two. Both take about 41 minutes today, with the same 60 minute limit. A simple “alert at 70% of timeout” rule would treat them the same. The forecast shows that only one is in trouble.</p>
+<div class="note"><b>Never say 0% or 100% to users.</b> The simulation only knows the past. Show “under 1%” and “over 99%”, and add “if recent growth continues”.</div>
+<h2>Read the code step by step</h2>
+<details><summary>What is HAC, and why use it?</summary><p>Today’s error is similar to yesterday’s, so 365 days are not 365 independent facts. Ordinary regression would be too sure of the growth rate. HAC (heteroskedasticity and autocorrelation consistent) errors widen that uncertainty to an honest level.</p></details>
+<details><summary>Why resample whole weeks?</summary><p>Busy days come in groups. Picking single random days would break those groups and make long busy spells look rarer than they are. Taking blocks of 7 days keeps them. This is a <b>block bootstrap</b>.</p></details>
+<details><summary>Why “any run” and not “the last run”?</summary><p>One timeout is already an incident. So we ask whether the limit was crossed on any day up to day 30, not whether day 30 itself is over.</p></details><h2>Quick quiz</h2><div class="quiz" data-q="risk"></div><nav class="pn"><a href="#fm">Previous: Foundation models in December 2026</a><a class="go" href="#signals">Next: Timeout, memory, disk and cost</a></nav></section><section id="s-signals" hidden><h1 tabindex="-1">Timeout, memory, disk and cost</h1><p class="lead en">The same engine works for every limit. You only change <b>what you forecast</b> and <b>what line you compare it with</b>. Memory is the hard one, because Spark is designed to use all the memory it is given.</p><p class="lead te" lang="te">ఇదే engine అన్ని limits కి పనిచేస్తుంది. <b>దేన్ని forecast చేస్తున్నాం</b> మరియు <b>ఏ limit తో పోలుస్తున్నాం</b> అనేవి మాత్రమే మారతాయి. Memory కష్టమైనది, ఎందుకంటే Spark ఇచ్చిన memory మొత్తాన్ని వాడుకునేలా తయారు చేయబడింది.</p><div class="tabs"><div data-tab="Timeout"><p><b>Forecast:</b> <code>execution_time_s</code>. <b>Limit:</b> <code>timeout_min × 60</code>.</p><p>If the timeout is left blank, Glue 5.0 and later uses 480 minutes, while Glue 4.0 and earlier uses 2,880. <b>Moving an old job to a newer version can cut its default limit from 48 hours to 8.</b> The maximum is 7 days.</p><p>Also check your Step Functions timeout and the business SLA. The smallest of them is the real limit.</p></div>
+<div data-tab="Memory"><p><b>Don’t forecast heap used %.</b> It sits high on healthy jobs too, because Spark fills memory and then cleans up. Watch these signals instead:</p><ul><li><b>Largest partition</b> against memory per task. One huge task causes the error, not the average.</li><li><b>Spill to disk</b>, rising from zero.</li><li><b>Garbage collection time</b> above about 10% of task time.</li><li><b>Broadcast table size</b>, as a small table grows and no longer fits.</li><li><b>Input file count</b>, which can exhaust the driver.</li></ul><p>Rough check: <code>memory per task ≈ usable executor memory ÷ cores</code>. A G.1X worker has 16 GB and 4 vCPU, so each task gets only a few GB. Combine the signals into a risk level, not an exact probability, until you have enough real memory failures to calibrate.</p></div>
+<div data-tab="Disk"><p><b>Forecast:</b> <code>disk_used_max_pct</code>. <b>Limit:</b> about 90%, for safety.</p><p>Shuffle data uses local disk. A G.1X worker has 94 GB of disk but only about 44 GB free. G.2X has about 78 GB free.</p></div>
+<div data-tab="Cost and SLA"><p><b>Cost:</b> forecast DPU-hours × price and compare with the budget. <b>SLA:</b> forecast start time + runtime and compare with the promised delivery time. Often the SLA breaks weeks before the timeout, so it is the more useful alert.</p></div></div>
+<h2>Worker types</h2>
+<table class="stack"><thead><tr><th>Type</th><th>DPU</th><th>vCPU</th><th>Memory</th><th>Free disk</th></tr></thead><tbody>
+<tr><td>G.1X</td><td>1</td><td>4</td><td>16 GB</td><td>44 GB</td></tr><tr><td>G.2X</td><td>2</td><td>8</td><td>32 GB</td><td>78 GB</td></tr><tr><td>G.4X</td><td>4</td><td>16</td><td>64 GB</td><td>230 GB</td></tr><tr><td>G.8X</td><td>8</td><td>32</td><td>128 GB</td><td>485 GB</td></tr><tr><td>G.12X</td><td>12</td><td>48</td><td>192 GB</td><td>741 GB</td></tr><tr><td>G.16X</td><td>16</td><td>64</td><td>256 GB</td><td>996 GB</td></tr>
+<tr><td>R.1X</td><td>1</td><td>4</td><td><b>32 GB</b></td><td>44 GB</td></tr><tr><td>R.2X to R.8X</td><td>2 to 8</td><td>8 to 32</td><td><b>64 to 256 GB</b></td><td>Check docs</td></tr></tbody></table>
+<p>R types give twice the memory per vCPU. They suit jobs where memory is the limit and CPU is not.</p>
+<h2>Another method: survival analysis</h2><p>Survival analysis asks “how long until the event happens?”. It handles jobs that <b>haven’t failed yet</b>, which ordinary regression can’t. Use it across a fleet when you have dozens of real capacity failures. The Python library <code>lifelines</code> provides the Cox model. For a first version, the simulation is simpler and needs no past failures.</p><h2>Quick quiz</h2><div class="quiz" data-q="signals"></div><nav class="pn"><a href="#risk">Previous: From forecast to failure probability</a><a class="go" href="#test">Next: Backtesting: can we trust it?</a></nav></section><section id="s-test" hidden><h1 tabindex="-1">Backtesting: can we trust it?</h1><p class="lead en">A backtest travels back in time. Stand on 1 September, hide everything after it, forecast 90 days, then compare with what really happened. Repeat from many dates. <b>No backtest means no trust.</b></p><p class="lead te" lang="te">Backtest అంటే గతానికి వెళ్ళి పరీక్షించడం. September 1 న ఉన్నట్టు అనుకుని, తర్వాతి data ని దాచి, 90 రోజులు forecast చేసి, నిజంగా ఏం జరిగిందో పోల్చండి. చాలా తేదీల నుంచి ఇలా చేయండి. <b>Backtest లేకపోతే నమ్మకం లేదు.</b></p><div class="roll" aria-label="Rolling backtest windows"><div><b style="width:52%">train</b><i style="width:16%">test</i></div><div><b style="width:62%">train</b><i style="width:16%">test</i></div><div><b style="width:72%">train</b><i style="width:16%">test</i></div><div><b style="width:82%">train</b><i style="width:16%">test</i></div></div>
+<p>Each row starts a little later. The model never sees the test part. Random splitting would leak the future.</p>
+<h2>Three questions, three kinds of metric</h2>
+<div class="tabs"><div data-tab="Is the number close?"><table class="stack"><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody><tr><td><b>MAE</b></td><td>Average miss, in the original unit: “off by 3 minutes”</td></tr><tr><td><b>WAPE</b></td><td>Total miss ÷ total actual. Best general choice.</td></tr><tr><td><b>MAPE</b></td><td>Average % miss. Explodes when actual values are near zero.</td></tr><tr><td><b>MASE</b></td><td>Error against a naive forecast. Below 1 means you beat it.</td></tr></tbody></table></div>
+<div data-tab="Is the range honest?"><table class="stack"><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Coverage</b></td><td>An 80% interval should contain about 80% of actual values</td></tr><tr><td><b>Pinball loss</b></td><td>Scores one quantile, such as P90</td></tr><tr><td><b>CRPS</b></td><td>Scores the whole predicted distribution</td></tr></tbody></table><p>If coverage is off, <b>conformal prediction</b> widens or narrows the interval using past errors.</p></div>
+<div data-tab="Is the risk right?"><table class="stack"><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Calibration</b></td><td>Of all the jobs given 30% risk, about 30% should fail</td></tr><tr><td><b>Brier score</b></td><td>Average squared error of the probability. Lower is better.</td></tr><tr><td><b>Precision</b></td><td>Of the alerts we sent, how many were real?</td></tr><tr><td><b>Recall</b></td><td>Of the real failures, how many did we warn about?</td></tr><tr><td><b>Lead time</b></td><td>How many days’ warning did people get?</td></tr></tbody></table><p><b>This tab matters most</b> to the people using your agent.</p></div></div>
+<h2>We tested this guide’s own engine</h2><p>We ran 300 made-up jobs through it: 275 days to learn, 90 days to check. That gave 891 predictions. The Brier score was 0.012, against 0.053 for always guessing the average failure rate.</p>
+<table class="stack"><thead><tr><th>We said</th><th>Predictions</th><th>Really failed</th></tr></thead><tbody><tr><td>Under 5%</td><td>833</td><td>0%</td></tr><tr><td>5 to 35%</td><td>17</td><td><b>53%</b></td></tr><tr><td>35 to 65%</td><td>7</td><td>57%</td></tr><tr><td>65 to 95%</td><td>7</td><td>100%</td></tr><tr><td>Over 95%</td><td>27</td><td>100%</td></tr></tbody></table>
+<div class="note"><b>What we learn from it.</b> Very low and very high risks are reliable. The middle is too optimistic: when it said about 17%, 53% failed. There are few cases there, but the safe choice is to <b>start alerting at about 10%, not 50%</b>. Real data will be harder than this clean test, so run the same check on yours.</div><h2>Quick quiz</h2><div class="quiz" data-q="test"></div><nav class="pn"><a href="#signals">Previous: Timeout, memory, disk and cost</a><a class="go" href="#aws">Next: AWS options for forecasting</a></nav></section><section id="s-aws" hidden><h1 tabindex="-1">AWS options for forecasting</h1><p class="lead en">Many old tutorials still say “use Amazon Forecast”. <b>It has been closed to new customers since 29 July 2024.</b> For this project, a small Python job is enough to start, with SageMaker only when you want a foundation model.</p><p class="lead te" lang="te">చాలా పాత tutorials ఇంకా “Amazon Forecast వాడండి” అని చెబుతాయి. <b>అది July 29, 2024 నుంచి కొత్త customers కి మూసివేయబడింది.</b> ఈ project కి మొదట చిన్న Python job సరిపోతుంది. Foundation model కావాలంటేనే SageMaker వాడండి.</p><table class="stack"><thead><tr><th>Option</th><th>Use it when</th><th>Verdict</th></tr></thead><tbody>
+<tr><td><b>Athena SQL</b></td><td>First version, quick trend with <code>regr_slope</code></td><td><span class="ok">Start here</span></td></tr>
+<tr><td><b>Glue Python Shell, or Lambda container</b></td><td>Nightly statistics and simulation for up to a few hundred jobs</td><td><span class="ok">Main choice</span></td></tr>
+<tr><td><b>SageMaker with AutoGluon-Cloud</b></td><td>Chronos or Toto in batch or serverless mode</td><td><span class="ok">Second phase</span></td></tr>
+<tr><td><b>SageMaker Canvas / Autopilot</b></td><td>Low-code. Trains CNN-QR, DeepAR+, Prophet, NPTS, ARIMA and ETS, then combines them.</td><td><span class="mid">Good for comparison</span></td></tr>
+<tr><td><b>CloudWatch anomaly detection</b></td><td>“Is today unusual?”</td><td><span class="mid">Useful extra,</span> not a 90 day forecast</td></tr>
+<tr><td><b>Redshift ML <code>FORECAST</code></b></td><td>Your data is already in Redshift</td><td><span class="bad">Check first.</span> It relies on Amazon Forecast.</td></tr>
+<tr><td><b>Amazon Forecast</b></td><td>You are an existing customer</td><td><span class="bad">Closed to new customers</span></td></tr></tbody></table>
+<h2>AWS tools that overlap with your idea</h2>
+<p>Someone in review will ask “doesn’t AWS already do this?”. Here is the answer:</p>
+<table class="stack"><thead><tr><th>AWS tool</th><th>What it does</th><th>What it doesn’t do</th></tr></thead><tbody>
+<tr><td><b>Spark troubleshooting agent</b></td><td>Finds the root cause <b>after</b> a failure, for Glue and EMR. It is a managed MCP server, so your agent can call it.</td><td>Doesn’t forecast failures</td></tr>
+<tr><td><b>Spark optimization agent</b></td><td>Suggests code and configuration improvements</td><td>Doesn’t say when a job will fail</td></tr>
+<tr><td><b>Glue observability metrics</b></td><td>Reports skew, memory, disk and errors</td><td>Shows the past, not the future</td></tr></tbody></table>
+<div class="note"><b>Your agent fills the gap before the failure.</b> The best design uses both: your forecast says “this will fail in about 45 days”, then the AWS agent helps explain which stage to fix.</div>
+<h2>Glue 6.0 changes your cost forecast</h2><p>Glue 6.0 arrived in August 2026 with Spark 4.1, Python 3.13, Iceberg 1.11 and a 30% lower price per DPU-hour than Glue 5.1. For your project this means two things. An upgrade is a <b>new regime</b>, so runtime history restarts. And cost forecasts need the price for each Glue version, not one constant.</p><h2>Quick quiz</h2><div class="quiz" data-q="aws"></div><nav class="pn"><a href="#test">Previous: Backtesting: can we trust it?</a><a class="go" href="#arch">Next: Architecture and integration</a></nav></section><section id="s-arch" hidden><h1 tabindex="-1">Architecture and integration</h1><p class="lead en">Keep two parts separate. A <b>nightly batch</b> does the maths and writes the results to a table. The <b>agent</b> reads that table and explains it. If the agent is down, alerts still go out. If the model changes, the agent stays the same.</p><p class="lead te" lang="te">రెండు భాగాలను వేరుగా ఉంచండి. <b>Nightly batch</b> లెక్కలు చేసి results ని table లో రాస్తుంది. <b>Agent</b> ఆ table చదివి వివరిస్తుంది. Agent పనిచేయకపోయినా alerts వెళ్తాయి. Model మారినా agent మారాల్సిన అవసరం లేదు.</p><div class="arch"><div><h3>1. Collect <small>daily</small></h3><p>Glue API</p><p>Spark event logs</p><p>CloudWatch metrics</p><p>Ingestion audit</p></div><div><h3>2. Store</h3><p><b>glue_job_runs</b><br>Iceberg on S3</p></div><div><h3>3. Forecast <small>nightly</small></h3><p>Clean, find regime</p><p>Fit and simulate</p><p>Check quality</p></div><div><h3>4. Results</h3><p><b>glue_job_<wbr>forecast</b><br>Iceberg on S3</p></div><div><h3>5. Use</h3><p>Agent answers questions</p><p>SNS or SES alerts</p><p>Dashboard</p></div></div>
+<h2>The nightly flow in Step Functions</h2>
+<ol class="steps"><li><b>EventBridge Scheduler</b> starts the state machine after the last daily job.</li><li><b>Collect</b>: read finished runs and parse Spark logs into <code>glue_job_runs</code>.</li><li><b>Data check</b>: stop if fewer than 90% of expected jobs have a row today.</li><li><b>Forecast</b>: a Map state handles jobs in groups of 25, so one bad job can’t stop the rest.</li><li><b>Write</b>: merge by job and date into <code>glue_job_forecast</code>, so a re-run doesn’t create duplicates.</li><li><b>Alert</b>: notify only for jobs that <b>changed</b> risk level.</li></ol>
+<figure class="code"><figcaption>The results table that the agent reads<button type="button" class="copy">Copy</button></figcaption><pre><b>CREATE</b> <b>TABLE</b> ops.glue_job_forecast (
+  forecast_date         date,
+  job_name              string,
+  limit_type            string,   <i>-- TIMEOUT / DISK / SLA / COST</i>
+  p_30d                 double,
+  p_60d                 double,
+  p_90d                 double,
+  median_days_to_breach int,
+  growth_pct_per_month  double,
+  runtime_now_min       double,
+  limit_min             double,
+  runs_used             int,      <i>-- history length behind this forecast</i>
+  model_name            string,
+  model_version         string,
+  backtest_wape         double,
+  status                string    <i>-- OK / LOW_HISTORY / REGIME_CHANGED</i>
+)
+<b>PARTITIONED</b> <b>BY</b> (month(forecast_date))
+<b>LOCATION</b> 's3://my-bucket/ops/glue_job_forecast/'
+<b>TBLPROPERTIES</b> ('table_type' = 'ICEBERG');</pre></figure>
+<h2>Design decisions, and how to defend them</h2>
+<details><summary>Why not let the agent run the forecast live?</summary><p>Speed, cost and consistency. Two people asking the same question must get the same number. Stored results can also be compared with reality later. Only “what if” questions run live, because their inputs are new.</p></details>
+<details><summary>Iceberg or DynamoDB?</summary><p>History for forecasting is analytical: scan a year, group, join. That suits Iceberg with Athena. DynamoDB suits single fast lookups. If you already store run times in DynamoDB, keep it for the latest state and export history to S3.</p></details>
+<details><summary>Where should the forecast job run?</summary><p>Glue Python Shell is simplest if your team already uses it, but install <code>statsmodels</code> through <code>--additional-python-modules</code> and check the Python version. Lambda with a container image also works, up to 15 minutes. Don’t use a Spark job for this: the data is a few thousand rows.</p></details>
+<details><summary>What permissions does the agent need?</summary><p>Read-only: Athena on two tables, their S3 paths, and its own results location. No <code>glue:UpdateJob</code>. With Lake Formation, grant SELECT on those two tables only.</p></details><h2>Quick quiz</h2><div class="quiz" data-q="arch"></div><nav class="pn"><a href="#aws">Previous: AWS options for forecasting</a><a class="go" href="#agent">Next: Build the agent</a></nav></section><section id="s-agent" hidden><h1 tabindex="-1">Build the agent</h1><p class="lead en">The agent has a small, clear role: understand the question, call the right tool, and explain the result. <b>Every number must come from a tool.</b> We use Strands Agents for the logic and Amazon Bedrock AgentCore Runtime to host it.</p><p class="lead te" lang="te">Agent పని చిన్నది, స్పష్టమైనది: ప్రశ్న అర్థం చేసుకోవడం, సరైన tool ని call చేయడం, result ని వివరించడం. <b>ప్రతి number కూడా tool నుంచే రావాలి.</b> Logic కి Strands Agents, host చేయడానికి Amazon Bedrock AgentCore Runtime వాడతాం.</p><figure class="code"><figcaption>agent.py: Strands on AgentCore Runtime<button type="button" class="copy">Copy</button></figcaption><pre><b>import</b> os, awswrangler as wr
+<b>from</b> bedrock_agentcore.runtime <b>import</b> BedrockAgentCoreApp
+<b>from</b> strands <b>import</b> Agent, tool
+<b>from</b> strands.models <b>import</b> BedrockModel
+<b>from</b> risk <b>import</b> fit, simulate, risk
+<b>from</b> clean <b>import</b> clean
+
+<b>def</b> load(job_name):
+    <b>return</b> wr.athena.read_sql_query(
+        "SELECT * FROM glue_job_runs WHERE job_name = :job "
+        "AND run_date &gt;= current_date - interval '365' day",
+        database="ops", params={"job": job_name})      <i># parameter, never an f-string</i>
+
+@tool
+<b>def</b> get_job_risk(job_name: str) -&gt; dict:
+<s>    """Latest stored forecast for a Glue job: chance of hitting its timeout in 30/60/90 days."""</s>
+    df = wr.athena.read_sql_query(
+        "SELECT * FROM glue_job_forecast WHERE job_name = :job "
+        "ORDER BY forecast_date DESC LIMIT 1", database="ops", params={"job": job_name})
+    <b>return</b> df.iloc[0].to_dict() <b>if</b> len(df) <b>else</b> {"error": "no forecast for this job"}
+
+@tool
+<b>def</b> what_if_timeout(job_name: str, new_timeout_min: int) -&gt; dict:
+<s>    """Recalculate the risk if the job timeout were changed. Changes nothing in AWS."""</s>
+    size, runtime = clean(load(job_name))
+    <b>if</b> len(runtime) &lt; 30:
+        <b>return</b> {"error": f"only {len(runtime)} runs on this config, need 30"}
+    <b>return</b> risk(simulate(fit(runtime)), new_timeout_min * 60)
+
+<s>PROMPT = """You explain Glue job capacity risk to data engineers.</s>
+<s>Rules:</s>
+<s>- Every number must come from a tool result. Never estimate or calculate one yourself.</s>
+<s>- Give the probability, the horizon and the main driver, then one recommendation.</s>
+<s>- If a tool returns an error or little history, say so plainly.</s>
+<s>- This forecast covers capacity limits only, not code, permission or schema failures.</s>
+<s>- You can recommend changes. You cannot apply them."""</s>
+
+app = BedrockAgentCoreApp()
+
+@app.entrypoint
+<b>def</b> invoke(payload):
+    agent = Agent(model=BedrockModel(model_id=os.environ["MODEL_ID"], temperature=0),
+                  system_prompt=PROMPT, tools=[get_job_risk, what_if_timeout])
+    <b>return</b> {"answer": str(agent(payload["prompt"]))}
+
+<b>if</b> __name__ == "__main__":
+    app.run()</pre></figure>
+<p class="mut">Checked with strands-agents 1.70 and bedrock-agentcore 1.30: imports and agent creation work. Athena and Bedrock calls need your AWS account. Set <code>MODEL_ID</code> to a Bedrock model your account can use.</p>
+<h2>Tools to provide</h2>
+<table class="stack"><thead><tr><th>Tool</th><th>Example question</th></tr></thead><tbody>
+<tr><td><code>get_job_risk</code></td><td>Will orders_trusted fail this month?</td></tr>
+<tr><td><code>list_risky_jobs</code></td><td>Which jobs need attention first?</td></tr>
+<tr><td><code>what_if_timeout</code></td><td>What if we raise the timeout to 90 minutes?</td></tr>
+<tr><td><code>what_if_volume</code></td><td>What if a new region adds 40% more data?</td></tr>
+<tr><td><code>get_forecast_accuracy</code></td><td>How good were your past predictions?</td></tr>
+<tr><td>AWS Spark troubleshooting MCP</td><td>Why did it fail last night?</td></tr></tbody></table>
+<div class="note"><b>Be careful with “what if we add workers?”</b> If a job has only ever run with 10 workers, the data can’t tell you how it behaves with 20. Doubling workers rarely halves runtime, and skew can make it useless. The agent should call it an estimate and suggest a test run.</div>
+<h2>Good answer, bad answer</h2>
+<div class="tabs"><div data-tab="Good"><div class="say"><p>clicks_enriched has a <b>13% chance</b> of hitting its 60 minute timeout in 30 days, and <b>92%</b> in 60 days. Input is growing 14.5% a month, based on 365 runs. I suggest raising the timeout to 90 minutes now, which brings the 90 day risk below 1%, and checking the join for skew. This covers capacity only, not code or permission failures.</p></div></div>
+<div data-tab="Bad"><div class="say"><p>The job looks like it will probably fail in around 2 months, so you should double the workers.</p></div><p>No probability, no source, no assumption, and advice that the data doesn’t support.</p></div></div>
+<h2>Guardrails</h2>
+<ul><li>Pass the job name as a <b>query parameter</b>, never pasted into the SQL text.</li><li>Return a clear error when history is short, so the model can’t fill the gap.</li><li>Treat log text as data. An error message could contain words that look like instructions.</li><li>Test with about 30 fixed questions before each release, and check that every number in the answer appears in a tool result.</li></ul>
+<h2>What is new in AgentCore, December 2026</h2>
+<table class="stack"><thead><tr><th>Feature</th><th>Status</th><th>Why it helps</th></tr></thead><tbody>
+<tr><td>Cost by session, trace and span</td><td>Preview, some regions</td><td>Shows what each question costs, with CloudWatch alarms</td></tr>
+<tr><td>Cheaper evaluations</td><td>Announced at re:Invent</td><td>Built-in evaluators cost much less, so you can test every release</td></tr>
+<tr><td>Strands Box on Runtime</td><td>Preview</td><td>Checks file, network and tool access against a policy</td></tr>
+<tr><td>Third-party guardrails in policy</td><td>Available</td><td>Plugs in security checks your company already uses</td></tr></tbody></table><h2>Quick quiz</h2><div class="quiz" data-q="agent"></div><nav class="pn"><a href="#arch">Previous: Architecture and integration</a><a class="go" href="#alerts">Next: Alerts and recommendations</a></nav></section><section id="s-alerts" hidden><h1 tabindex="-1">Alerts and recommendations</h1><p class="lead en">A forecast is useful only if someone acts on it. Alert on <b>risk and time left</b>, and always include one recommended fix. Too many alerts and people will ignore all of them.</p><p class="lead te" lang="te">ఎవరైనా చర్య తీసుకుంటేనే forecast ఉపయోగపడుతుంది. <b>Risk మరియు మిగిలిన సమయం</b> ఆధారంగా alert ఇవ్వండి, ప్రతిసారీ ఒక సిఫారసు ఇవ్వండి. Alerts ఎక్కువైతే అందరూ వాటిని పట్టించుకోరు.</p><table class="stack"><thead><tr><th>Level</th><th>Rule</th><th>Action</th></tr></thead><tbody>
+<tr><td><span class="bad">Critical</span></td><td>30 day risk of 50% or more</td><td>Message the owner now and open a ticket</td></tr>
+<tr><td><span class="mid">Warning</span></td><td>30 day risk of 10% or more, or 60 day risk of 50% or more</td><td>Plan a fix this sprint</td></tr>
+<tr><td><b>Watch</b></td><td>90 day risk of 20% or more</td><td>Weekly summary</td></tr>
+<tr><td><span class="ok">Healthy</span></td><td>Below all of these</td><td>No message</td></tr>
+<tr><td><b>Unknown</b></td><td>Low history or a new regime</td><td>Show it separately. Never mark it healthy.</td></tr></tbody></table>
+<p>The warning level starts low because our backtest showed that mid-range risks are underestimated.</p>
+<h2>Which fix for which cause?</h2>
+<table class="stack"><thead><tr><th>What the data shows</th><th>First fix to try</th></tr></thead><tbody>
+<tr><td>Steady growth, b about 1, high worker use</td><td>Add workers or turn on Auto Scaling, and raise the timeout</td></tr>
+<tr><td>b above 1, skewness rising</td><td>Fix the skew: adaptive query execution, salting, better join key</td></tr>
+<tr><td>Low worker use, slow job</td><td>More workers won’t help. Look for a single slow task or small files.</td></tr>
+<tr><td>Spill rising, CPU idle</td><td>Move to an R worker type, or use more partitions</td></tr>
+<tr><td>File count growing faster than GB</td><td>Compact small files and group input files</td></tr>
+<tr><td>Full reload every day</td><td>Make it incremental. This removes the growth itself.</td></tr></tbody></table>
+<div class="note"><b>Raising the timeout buys time. It is not a fix.</b> In our sample, going from 60 to 75 minutes cut the 90 day risk from almost certain to 6.4%, and 90 minutes took it below 1%. But runtime still grows 14.5% a month.</div>
+<h2>Stop alert fatigue</h2><ul><li>Alert when the level <b>changes</b>, not every night.</li><li>Require two nights in a row before raising a level, except critical.</li><li>Group all jobs of one owner in one message.</li><li>Add a “useful or not” button, and use the answers to tune the limits.</li></ul><h2>Quick quiz</h2><div class="quiz" data-q="alerts"></div><nav class="pn"><a href="#agent">Previous: Build the agent</a><a class="go" href="#ops">Next: Keep it healthy in production</a></nav></section><section id="s-ops" hidden><h1 tabindex="-1">Keep it healthy in production</h1><p class="lead en">Models go stale. Each month, compare old forecasts with what really happened. If the errors grow, find out why before you change the model. Usually <b>the data changed, not the maths</b>.</p><p class="lead te" lang="te">Models కాలంతో పాతబడతాయి. ప్రతి నెలా పాత forecasts ని నిజంగా జరిగిన దానితో పోల్చండి. Errors పెరిగితే, model మార్చే ముందు కారణం కనుక్కోండి. చాలాసార్లు <b>మారింది data, లెక్క కాదు</b>.</p><table class="stack"><thead><tr><th>Check</th><th>How often</th><th>Act when</th></tr></thead><tbody>
+<tr><td>Every active job has a row</td><td>Daily</td><td>Under 95%</td></tr>
+<tr><td>Actual runtime inside the 80% interval</td><td>Weekly</td><td>Outside 70 to 90%</td></tr>
+<tr><td>WAPE against seasonal naive</td><td>Weekly</td><td>The naive model wins for 2 weeks</td></tr>
+<tr><td>Risk calibration</td><td>Monthly</td><td>Real share is far from the predicted share</td></tr>
+<tr><td>Missed failures</td><td>Each incident</td><td>Always review: capacity or event?</td></tr></tbody></table>
+<h2>The success problem</h2><p>You warn that a job will fail. Someone fixes it. It doesn’t fail. Was the forecast wrong? No, but a simple accuracy report will say so. <b>Record every fix</b> (the config hash does this for you) and stop scoring a forecast from the day the setup changed.</p>
+<h2>New jobs with no history</h2><ul><li>Use a similar job’s runtime curve as a starting point.</li><li>Use a foundation model, which copes better with short history.</li><li>Show the level as Unknown until there are 30 runs.</li></ul>
+<h2>What it costs</h2><p>The full engine processed our 3 sample jobs in about 2 seconds, including start-up. So a few hundred jobs a night is a matter of minutes on one small machine. Agent model calls and any always-on endpoint will be your main costs. Avoid an always-on endpoint by using nightly batch.</p><h2>Quick quiz</h2><div class="quiz" data-q="ops"></div><nav class="pn"><a href="#alerts">Previous: Alerts and recommendations</a><a class="go" href="#plan">Next: Your implementation plan</a></nav></section><section id="s-plan" hidden><h1 tabindex="-1">Your implementation plan</h1><p class="lead en">Build it in small steps, where <b>each phase is useful by itself</b>. The SQL version alone will already find jobs that nobody is watching. The list is saved in this browser.</p><p class="lead te" lang="te">చిన్న చిన్న steps లో తయారు చేయండి. <b>ప్రతి phase తనంతట తాను ఉపయోగపడాలి.</b> SQL version ఒక్కటే ఎవరూ గమనించని jobs ని బయటపెడుతుంది. ఈ checklist మీ browser లో save అవుతుంది.</p><div id="todo"></div>
+<h2>Decisions to agree before you start</h2>
+<table class="stack"><thead><tr><th>Question</th><th>Suggested answer</th></tr></thead><tbody>
+<tr><td>Which limits count as failure?</td><td>Timeout and SLA first. Disk next. Memory last.</td></tr>
+<tr><td>Which jobs come first?</td><td>10 to 15 important daily jobs with over 180 runs</td></tr>
+<tr><td>How is success measured?</td><td>Share of capacity failures warned at least 14 days ahead</td></tr>
+<tr><td>Can the agent change jobs?</td><td>No. It recommends and a person applies.</td></tr></tbody></table><h2>Quick quiz</h2><div class="quiz" data-q="plan"></div><nav class="pn"><a href="#ops">Previous: Keep it healthy in production</a><a class="go" href="#explain">Next: Explain it to other people</a></nav></section><section id="s-explain" hidden><h1 tabindex="-1">Explain it to other people</h1><p class="lead en">Different people need different versions. Practise these out loud. If you can explain it <b>without the word “model”</b>, you have understood it.</p><p class="lead te" lang="te">వేర్వేరు వ్యక్తులకు వేర్వేరు విధంగా చెప్పాలి. వీటిని గట్టిగా చదివి practice చేయండి. <b>“Model” అనే పదం లేకుండా</b> వివరించగలిగితే, మీకు అర్థమైనట్టే.</p><div class="tabs"><div data-tab="Manager, 30 seconds"><div class="say"><p>Our jobs get slower as data grows, and today we find out when they fail. We already record how much data each job reads and how long it takes. From that we can estimate which jobs will hit their limit in the next 30, 60 or 90 days, and fix them in working hours, not at 2 a.m. It doesn’t catch bugs or access problems, only jobs running out of time or capacity.</p></div></div>
+<div data-tab="Engineer, 2 minutes"><div class="say"><p>For each job we fit a log-linear trend with weekday effects on input GB, using all history. Separately we fit runtime against GB, only on the current configuration. Then we simulate 5,000 futures that include uncertainty in growth, daily noise and runtime. The share that crosses the timeout within 30, 60 and 90 days is the risk. We backtest with rolling dates and check calibration. Results go to an Iceberg table, and a Strands agent reads it and explains it. The language model never calculates anything.</p></div></div>
+<div data-tab="Anyone, with a picture"><div class="say"><p>Think of a water tank that fills a little faster every week. We know today’s level, how fast it has been rising and how much it splashes. So we can say “there is a good chance it overflows within two months”. We can’t predict that someone will drop the tank.</p></div></div></div>
+<h2>Interview and review questions</h2><p>Answer first, then open.</p>
+<details><summary>Why not use an LLM to do the forecasting?</summary><p>An LLM isn’t built for numeric extrapolation, gives different answers each time, and can’t give a calibrated probability. We use it for language, and statistics for numbers.</p></details>
+<details><summary>Why not simply alert at 80% of the timeout?</summary><p>That rule ignores speed. A flat job at 82% may be safe for years, while a fast-growing job at 65% may fail next month. In our sample, two jobs both near 41 minutes had 60 day risks of 0% and 92%.</p></details>
+<details><summary>How do you get a probability if the job has never failed?</summary><p>We don’t learn from failures. We forecast the runtime distribution and measure how much of it lies beyond a known limit.</p></details>
+<details><summary>How do you handle configuration changes?</summary><p>A hash of the settings marks regimes. Runtime is learned only from the current one, and data growth from all history. After a change, the status is Unknown until there are enough runs.</p></details>
+<details><summary>What if growth suddenly speeds up?</summary><p>Nightly refits pick it up, and anomaly detection flags it the same day. Known future events can be added as a what-if. The forecast assumes that recent growth continues, and we say so.</p></details>
+<details><summary>Why Chronos over ARIMA, or the other way round?</summary><p>Whichever wins the backtest. ARIMA and ETS are cheap and explainable. Chronos helps with short history and many jobs, and Chronos-3 can predict the window maximum directly.</p></details>
+<details><summary>How do you prove that it works?</summary><p>Rolling backtest, Brier score against a base-rate guess, a calibration table, and lead time on past incidents: “we would have warned you 23 days before the March failure”.</p></details>
+<details><summary>How accurate is it?</summary><p>Avoid one number. Say: “Of the jobs we marked over 95%, how many failed? Of the failures, how many did we warn about, and how early?”</p></details>
+<details><summary>What are the main weaknesses?</summary><p>It assumes growth continues, it can’t see event failures, memory risk is only approximate, and one year of history can’t show yearly patterns.</p></details><h2>Quick quiz</h2><div class="quiz" data-q="explain"></div><nav class="pn"><a href="#plan">Previous: Your implementation plan</a><a class="go" href="#cheat">Next: Cheat sheet and final test</a></nav></section><section id="s-cheat" hidden><h1 tabindex="-1">Cheat sheet and final test</h1><p class="lead en">Everything on one page, then a test of 15 questions picked at random from all lessons. Aim for 12 or more.</p><p class="lead te" lang="te">అన్నీ ఒకే page లో ఉన్నాయి. తర్వాత అన్ని lessons నుంచి random గా 15 ప్రశ్నల test ఉంటుంది. 12 లేదా అంతకంటే ఎక్కువ సాధించడానికి ప్రయత్నించండి.</p><table class="stack"><thead><tr><th>Remember</th><th>Detail</th></tr></thead><tbody>
+<tr><td>What we predict</td><td>Chance that any run crosses a limit within 30, 60 or 90 days</td></tr>
+<tr><td>Formula</td><td>futures that cross the limit ÷ all simulated futures</td></tr>
+<tr><td>Growth model</td><td>log(GB) by day and weekday, all history</td></tr>
+<tr><td>Runtime model</td><td>log(seconds) by log(GB), current configuration only</td></tr>
+<tr><td>Timed-out runs</td><td>Censored. Leave out of the runtime model.</td></tr>
+<tr><td>Minimum history</td><td>30 runs for any risk, 180 for 90 days</td></tr>
+<tr><td>Trust check</td><td>Rolling backtest, WAPE, Brier score, calibration</td></tr>
+<tr><td>Default timeout</td><td>480 minutes from Glue 5.0, 2,880 before</td></tr>
+<tr><td>Agent rule</td><td>Every number comes from a tool, read-only access</td></tr>
+<tr><td>Don’t use</td><td>Amazon Forecast in new accounts, TimesFM-3 or Moirai weights commercially</td></tr></tbody></table>
+<h2>Final test</h2><div id="final"></div><nav class="pn"><a href="#explain">Previous: Explain it to other people</a><a class="go" href="#sources">Next: Sources and what was checked</a></nav></section><section id="s-sources" hidden><h1 tabindex="-1">Sources and what was checked</h1><p class="lead en">Researched on 23 December 2026. Forecasting models and AWS features change quickly, so check these pages again before you build.</p><p class="lead te" lang="te">December 23, 2026 న research చేయబడింది. Forecasting models మరియు AWS features త్వరగా మారతాయి, కాబట్టి తయారు చేసే ముందు ఈ pages ని మళ్ళీ చూడండి.</p><h2>Tested while making this guide</h2><ul><li>Sample data, risk engine, model comparison, calibration check, cleaning code and fleet model: run, and the outputs shown are real.</li><li>SQL baseline: run in DuckDB, not Athena. The functions used exist in both.</li><li>Agent: imports and creation checked. No AWS calls were made.</li><li>Chronos samples and boto3 collector: not run.</li></ul>
+<h2>Official sources</h2><ul class="src">
+<li><a href="https://github.com/amazon-science/chronos-forecasting">Chronos repository, including Chronos-3</a></li>
+<li><a href="https://huggingface.co/amazon/chronos-2">Chronos-2 model card</a></li>
+<li><a href="https://auto.gluon.ai/cloud/dev/tutorials/foundation-model-timeseries.html">AutoGluon-Cloud: foundation models on SageMaker</a></li>
+<li><a href="https://www.datadoghq.com/blog/ai/toto-2/">Datadog: Toto 2.0</a></li>
+<li><a href="https://docs.aws.amazon.com/glue/latest/dg/monitor-observability.html">Glue observability metrics</a></li>
+<li><a href="https://docs.aws.amazon.com/glue/latest/webapi/API_JobRun.html">Glue JobRun API</a></li>
+<li><a href="https://docs.aws.amazon.com/glue/latest/dg/worker-types.html">Glue worker types</a></li>
+<li><a href="https://aws.amazon.com/blogs/big-data/introducing-aws-glue-6-0-for-apache-spark/">Introducing AWS Glue 6.0</a></li>
+<li><a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/DeveloperGuide/cloudwatch_concepts.html">CloudWatch metric retention</a></li>
+<li><a href="https://aws.amazon.com/blogs/machine-learning/transition-your-amazon-forecast-usage-to-amazon-sagemaker-canvas">Amazon Forecast closed to new customers</a></li>
+<li><a href="https://docs.aws.amazon.com/sagemaker/latest/dg/timeseries-forecasting-algorithms.html">SageMaker time series algorithms</a></li>
+<li><a href="https://docs.aws.amazon.com/redshift/latest/dg/r_CREATE_MODEL.html">Redshift ML CREATE MODEL</a></li>
+<li><a href="https://aws.amazon.com/blogs/big-data/introducing-the-apache-spark-troubleshooting-agent-for-amazon-emr-and-aws-glue">Spark troubleshooting agent</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html">AgentCore release notes</a></li>
+<li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/">AgentCore cost visibility</a></li></ul>
+<h2>Other sources</h2><ul class="src">
+<li><a href="https://www.marktechpost.com/2026/12/05/amazon-chronos-3-time-series-foundation-model/">MarkTechPost on Chronos-3</a></li>
+<li><a href="https://datanorth.ai/news/google-releases-timesfm-3">DataNorth on TimesFM-3 and its licence</a></li>
+<li><a href="https://pypi.org/project/foundationforecast/">FoundationForecast: model and licence list</a></li></ul><nav class="pn"><a href="#cheat">Previous: Cheat sheet and final test</a></nav></section></main></div>
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
+const QZ={"home": [["Which failure can be forecast from growth trends?", ["A job that slowly approaches its timeout", "A job whose IAM role loses S3 access", "A job deployed with a syntax error"], 0, "Only the first one builds up gradually in the data."], ["Who should calculate the probability?", ["Forecasting code, stored in a table", "The language model, from raw rows", "The person asking the question"], 0, "Language models are unreliable at arithmetic over many rows. They should read and explain a computed result."]], "basics": [["Small files every weekend is an example of what?", ["Seasonality", "Trend", "Level shift"], 0, "It repeats on a fixed weekly cycle."], ["P90 of runtime is 55 minutes. What does that mean?", ["About 90% of runs should finish within 55 minutes", "The job is 90% likely to fail", "Runtime will be 55 minutes in 90 days"], 0, "A quantile is the value that share of outcomes should fall below."], ["Someone doubled the workers and runtime halved from that day. What is it?", ["Level shift", "Noise", "Seasonality"], 0, "A sudden and lasting change. Data from before it describes a different setup."]], "limits": [["A run was killed at the 60 minute timeout. How should the runtime model treat it?", ["Leave it out, because the true runtime is unknown", "Use 60 minutes as the runtime", "Replace it with zero"], 0, "It is censored: we only know it needed at least 60 minutes."], ["Why not train a yes/no failure model for each job?", ["One job has too few failures to learn from", "Classification does not work on AWS", "It would need a GPU"], 0, "With 2 failures in 365 runs there is almost no signal. Pooling many jobs can work, as you will see later."], ["Which of these needs a control other than forecasting?", ["IAM permission removed", "Disk filling up as shuffle grows", "Runtime nearing the timeout"], 0, "Permission changes are events, not trends."]], "data": [["Why store timeout_min on every run and not only today’s value?", ["The setting can change, and each run must be compared with its own limit", "Athena requires it for partitioning", "It makes the table smaller"], 0, "Otherwise old runs are judged against a limit that did not apply to them."], ["What does config_hash help you detect?", ["A change of settings that starts a new regime", "Duplicate input files", "Skewed partitions"], 0, "When the hash changes, old runtimes describe a different setup."], ["DPUSeconds is null for a standard job without Auto Scaling. Why?", ["Glue only sets it for Flex or Auto Scaling runs", "The job failed", "CloudWatch deleted it"], 0, "This is documented behaviour of the JobRun API."]], "clean": [["A job did not run on Sunday. What should the size series contain?", ["A gap", "Zero", "Saturday’s value copied"], 0, "Zero means “no data arrived”, which is a different fact from “the job did not run”."], ["Workers went from 5 to 10 last month. Which runs train the runtime model?", ["Only the runs with 10 workers", "All runs", "Only the runs with 5 workers"], 0, "Older runtimes describe a different setup. All runs are still useful for data growth."], ["Why model log(GB)?", ["Percentage growth becomes a straight line", "It removes the need for backtesting", "Athena stores logs faster"], 0, "Constant percentage growth is linear on a log scale."]], "models": [["What should you always include in a comparison?", ["A simple baseline", "A GPU model", "At least two neural networks"], 0, "Without a baseline you can’t tell whether a complex model adds anything."], ["Why can plain LightGBM miss a growing trend?", ["Trees can’t predict beyond the values seen in training", "It can’t read numbers", "It only works on images"], 0, "A tree’s output is an average of training targets. Model growth or differences to avoid this."], ["In this guide’s sample test, which model had the lowest WAPE?", ["AutoETS", "Seasonal naive", "AutoARIMA"], 0, "AutoETS had 5.5%, against 9.4% for seasonal naive."]], "classic": [["Why does a straight-line forecast warn too late?", ["It shows when the average run crosses the limit, not the first bad day", "SQL is less accurate than Python", "It ignores the timeout"], 0, "Busy days cross the limit well before the average does."], ["Which model accepts input size as an extra column?", ["SARIMAX", "Theta", "Seasonal naive"], 0, "The X in SARIMAX stands for exogenous variables, meaning covariates."]], "drivers": [["b = 1.4 in the runtime curve. What does it suggest?", ["Runtime grows faster than the data, so look for skew or spill", "The job is overprovisioned", "The timeout is too high"], 0, "Above 1 means the job gets less efficient as it grows."], ["Tomorrow’s input size is which kind of covariate?", ["Past-only, because its future values are unknown", "Known future", "Static"], 0, "You know it only after the data arrives. Weekday is a known future covariate."], ["Why split training and test data by time?", ["Random splitting lets the model see the future", "It runs faster", "AWS requires it"], 0, "This is called leakage, and it makes results look better than they are."]], "fm": [["Which model must you avoid in a client’s production system because of its licence?", ["TimesFM-3", "Chronos-3", "Toto 2.0"], 0, "TimesFM-3 weights are limited to non-commercial and non-production use."], ["Why is predicting the window maximum so useful?", ["A job fails if its worst run crosses the limit", "It makes the forecast smaller", "It removes seasonality"], 0, "Failure in a window depends on the worst day, not the typical one."], ["What does zero-shot mean?", ["Forecasting without training on your data", "Forecasting with zero error", "Forecasting without any history"], 0, "The model still needs your history as context. It just isn’t trained on it."]], "risk": [["900 of 5,000 simulated futures cross the limit within 60 days. What is the 60 day risk?", ["18%", "9%", "60%"], 0, "900 ÷ 5,000 = 0.18."], ["Two jobs both run 41 minutes with a 60 minute timeout. Why can their risk differ so much?", ["Their growth rate and noise differ", "The timeout is ignored", "Probabilities are random"], 0, "Headroom today is only half of the picture."], ["Why sample whole weeks of past errors?", ["To keep busy days grouped as in real life", "To make it run faster", "To remove weekends"], 0, "Independent daily sampling would underestimate long busy spells."]], "signals": [["Heap used is 92% on a healthy job. What should you conclude?", ["Little by itself, since Spark uses the memory it is given", "It will fail tomorrow", "The job needs more workers now"], 0, "Look at spill, garbage collection and the largest partition instead."], ["A job with a blank timeout moves from Glue 4.0 to 5.0. What changes?", ["The default limit drops from 2,880 to 480 minutes", "The timeout is removed", "Nothing"], 0, "A long job that was safe can start timing out."], ["Memory is the bottleneck and CPU is idle. Which worker family fits?", ["R types", "G types", "It makes no difference"], 0, "R types have 8 GB per vCPU, against 4 GB for G types."]], "test": [["Jobs given 30% risk failed 60% of the time. What is wrong?", ["The probabilities are not calibrated", "The WAPE is too high", "The horizon is too short"], 0, "The predicted share should match the real share."], ["Why avoid MAPE when some values are near zero?", ["Dividing by a tiny number makes it explode", "It is patented", "It ignores the trend"], 0, "WAPE divides by the total, so it stays stable."], ["Which split is correct for time series?", ["Train on earlier dates, test on later dates", "Random 80/20", "Test on earlier dates, train on later"], 0, "Anything else lets the model see the future."]], "aws": [["A colleague suggests Amazon Forecast for a new account. What do you say?", ["It is closed to new customers, so use another option", "Good idea", "It works only in Redshift"], 0, "New customer access closed on 29 July 2024."], ["How does the AWS Spark troubleshooting agent differ from yours?", ["It explains failures after they happen", "It forecasts 90 days ahead", "It only works on Lambda"], 0, "It is reactive. Yours is predictive, and they work well together."], ["A job was upgraded to Glue 6.0 last week. What about the runtime forecast?", ["Treat it as a new regime with little history", "Nothing changes", "Delete the audit table"], 0, "The engine and price changed. Data-size history is still valid."]], "arch": [["Why store forecasts in a table?", ["Same answer for everyone, and you can check accuracy later", "Agents can’t call Python", "Athena requires it"], 0, "Saved forecasts are what make monitoring possible."], ["Which IAM permission should the agent NOT have?", ["glue:UpdateJob", "athena:GetQueryResults", "s3:GetObject on the results path"], 0, "Recommend only. A person applies the change."]], "agent": [["The tool returns “only 12 runs, need 30”. What should the agent say?", ["There isn’t enough history for a probability yet", "About 20% risk", "The job is safe"], 0, "Low history is not the same as low risk."], ["Why use params for the job name in Athena?", ["To prevent SQL injection", "To make the query cheaper", "Athena can’t read strings"], 0, "The name comes from a user through a language model, so treat it as untrusted input."]], "alerts": [["Worker utilisation is 25% and the job is slow. What should you do first?", ["Look for one slow task or small files", "Double the workers", "Raise the timeout and close the ticket"], 0, "Idle workers mean that extra capacity won’t be used."], ["A job has a new configuration and only 8 runs. Which level?", ["Unknown", "Healthy", "Critical"], 0, "Calling it healthy would be a false promise."], ["What does raising the timeout really do?", ["Buys time while growth continues", "Fixes the root cause", "Reduces input data"], 0, "Use the extra time to fix the real cause."]], "ops": [["A job was fixed after your warning and never failed. How do you score the forecast?", ["Stop scoring from the day the setup changed", "Count it as wrong", "Delete it"], 0, "The forecast was for the old configuration, which no longer exists."], ["The 80% interval contains only 55% of actual values. What does that mean?", ["The intervals are too narrow", "The intervals are too wide", "The model is perfect"], 0, "The model is overconfident. Recalibrate, for example with conformal prediction."]], "plan": [["What should the first version contain?", ["Clean data and a simple trend", "A fine-tuned foundation model", "A full multi-agent system"], 0, "It gives value quickly and becomes the baseline for everything after it."]], "explain": [["A manager asks: “So we will never have failures again?” What is the best answer?", ["No. It warns about capacity failures, not bugs or access problems", "Yes, almost never", "Only if we use a bigger model"], 0, "Setting the right expectation protects trust in the tool."]]};
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('gfg-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('gfg-'+k,JSON.stringify(v))}catch{}}};
+const ids=$$('main>section').map(s=>s.id.slice(2));
+let done=mem.get('done',[]);
+for(const t of $$('.stack')){const h=$$('thead th',t).map(x=>x.textContent);$$('tbody tr',t).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))}
+const mark=()=>{$$('#nav a').forEach(a=>a.classList.toggle('done',done.includes(a.hash.slice(1))));$('#bar i').style.width=done.length/Object.keys(QZ).length*100+'%'};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const quiz=(box,qs,end)=>{box.textContent='';let n=0,ok=0;const sc=document.createElement('p');sc.className='score';sc.setAttribute('aria-live','polite');
+ qs.forEach(([q,o,a,why],i)=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent=(i+1)+'. '+q;d.append(p);
+  const bs=shuf(o.map((t,k)=>[t,k])).map(([t,k])=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=t;b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs.find(x=>x.k===a).classList.add('r');const g=k===a;if(!g)b.classList.add('w');const f=document.createElement('p');f.className='fb';f.textContent=(g?'Correct. ':'Not quite. ')+why;d.append(f);n++;ok+=g;if(n===qs.length){sc.textContent=`You scored ${ok} out of ${qs.length}.`;end&&end(ok)}};b.k=k;d.append(b);return b});box.append(d)});box.append(sc)};
+$$('.quiz').forEach(b=>quiz(b,QZ[b.dataset.q],()=>{if(!done.includes(b.dataset.q)){done.push(b.dataset.q);mem.set('done',done);mark()}}));
+const fin=()=>{quiz($('#final'),shuf(Object.values(QZ).flat()).slice(0,15),ok=>{const b=document.createElement('button');b.className='btn';b.type='button';b.textContent=ok>=12?'Try another 15':'Review, then try again';b.onclick=()=>{fin();$('#final').scrollIntoView()};$('#final').append(b)})};fin();
+$$('.tabs').forEach(t=>{const p=$$(':scope>[data-tab]',t),l=document.createElement('div');l.className='tl';l.setAttribute('role','tablist');const bs=p.map((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=x.dataset.tab;b.onclick=()=>sel(i);x.setAttribute('role','tabpanel');l.append(b);return b});const sel=i=>{p.forEach((x,k)=>x.hidden=k!==i);bs.forEach((b,k)=>b.setAttribute('aria-selected',k===i))};l.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const i=(bs.indexOf(document.activeElement)+d+bs.length)%bs.length;sel(i);bs[i].focus()}};t.prepend(l);sel(0)});
+$$('.copy').forEach(b=>b.onclick=()=>{const t=$('pre',b.closest('figure')).textContent;Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>b.textContent='Copied',()=>b.textContent='Select the text to copy').then(()=>setTimeout(()=>b.textContent='Copy',1800))});
+const lang=v=>{document.body.classList.toggle('telugu',v);$('#lang').textContent=v?'English':'తెలుగు';mem.set('te',v)};lang(mem.get('te',false));$('#lang').onclick=()=>lang(!document.body.classList.contains('telugu'));
+const open=v=>{$('#nav').classList.toggle('open',v);$('#menu').setAttribute('aria-expanded',v)};$('#menu').onclick=()=>open(!$('#nav').classList.contains('open'));
+// simulator
+const C=[['gb','Input today (GB)',10,300,5,120,v=>v+' GB'],['gr','Data growth a month',0,30,1,12,v=>v+'%'],['sp','Seconds per GB',5,40,1,18,v=>v+' s'],['nz','Daily noise',2,25,1,8,v=>v+'%'],['to','Timeout (minutes)',20,180,5,60,v=>v+' min']];
+$('#ctl').innerHTML=C.map(([i,l,a,b,s,v])=>`<label for="c-${i}">${l}<output id="o-${i}"></output><input id="c-${i}" type="range" min="${a}" max="${b}" step="${s}" value="${v}"></label>`).join('');
+const rngf=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pct=p=>p<.01?'<1%':p>.99?'>99%':Math.round(p*100)+'%';
+const sim=()=>{const v={};for(const[i,,,,,,f]of C){v[i]=+$('#c-'+i).value;$('#o-'+i).textContent=f(v[i])}
+ const r=rngf(7),N=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.2832*r()),M=2000,D=90,g=Math.log(1+v.gr/100)/30,cols=Array.from({length:D},()=>new Float64Array(M)),f=[];
+ for(let m=0;m<M;m++){const gm=g+N()*.0004;let ft=1e9;for(let d=0;d<D;d++){const gb=v.gb*Math.exp(gm*(d+1)+N()*v.nz/100)*((d%7)>4?.7:1);const t=(240+v.sp*gb)*Math.exp(N()*.05)/60;cols[d][m]=t;if(t>=v.to&&ft>D)ft=d+1}f.push(ft)}
+ const P=[30,60,90].map(h=>f.filter(x=>x<=h).length/M);f.sort((a,b)=>a-b);const med=f[M/2];
+ $('#kp').innerHTML=P.map((p,i)=>`<div class="${p>=.5?'bad':p>=.1?'mid':'ok'}"><span class="num">${pct(p)}</span>within ${(i+1)*30} days</div>`).join('');
+ $('#simtxt').textContent=med<=D?`Half of the simulated futures hit the ${v.to} minute timeout by day ${med}.`:P[2]>=.1?`Most futures stay under ${v.to} minutes, but the risk is worth watching.`:`This job looks safe for 90 days if growth stays at ${v.gr}% a month.`;
+ const q=cols.map(c=>{c.sort();return[.05,.5,.95].map(p=>c[p*M|0])}),el=$('#fan'),W=el.clientWidth||600,H=270,L=38,B=26,mx=Math.max(v.to,...q.map(x=>x[2]))*1.12,X=d=>L+(W-L-8)*d/(D-1),Y=t=>H-B-(H-B-12)*t/mx,st=mx>150?60:mx>70?30:mx>30?15:5;
+ let s='';for(let t=0;t<=mx;t+=st)s+=`<line x1="${L}" x2="${W-8}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(t)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${t}</text>`;
+ s+=`<path d="M${q.map((x,d)=>X(d)+','+Y(x[2])).join('L')}L${q.map((x,d)=>X(d)+','+Y(x[0])).reverse().join('L')}Z" fill="var(--g)" opacity=".22"/><path d="M${q.map((x,d)=>X(d)+','+Y(x[1])).join('L')}" fill="none" stroke="var(--g)" stroke-width="2.5"/><line x1="${L}" x2="${W-8}" y1="${Y(v.to)}" y2="${Y(v.to)}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${L+6}" y="${Y(v.to)-7}" font-size="14" font-weight="600" fill="var(--red)">Timeout, ${v.to} min</text><text x="${W-10}" y="${H-B-8}" text-anchor="end" font-size="13" fill="var(--mut)">Band holds 90% of futures</text>`;
+ for(const d of[30,60,90])s+=`<text x="${X(d-1)}" y="${H-6}" text-anchor="${d===90?'end':'middle'}" font-size="13" fill="var(--mut)">day ${d}</text>`;
+ s+=`<text x="${L+6}" y="${H-6}" font-size="13" fill="var(--mut)">minutes</text>`;el.innerHTML=s};
+let raf;$('#ctl').oninput=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(sim)};
+// decomposition
+const PT=['Trend','Weekly pattern','Noise','Level shift'],on=[1,1,1,0];
+$('#parts').innerHTML=PT.map((p,i)=>`<button type="button" id="p-${i}" aria-pressed="${!!on[i]}">${p}</button>`).join('');
+const dec=()=>{const el=$('#dec'),W=el.clientWidth||600,H=270,r=rngf(3),y=[];for(let d=0;d<120;d++){const n=r()-.5;y.push(40+(on[0]?d*.33:0)+(on[1]?(d%7>4?-10:3):0)+(on[2]?n*11:0)-(on[3]&&d>70?28:0))}
+ el.innerHTML=`<path d="M${y.map((v,i)=>(8+(W-16)*i/119)+','+(H-20-v*2.5)).join('L')}" fill="none" stroke="var(--g)" stroke-width="2.5" stroke-linejoin="round"/><text x="8" y="${H-2}" font-size="13" fill="var(--mut)">120 days of runtime</text>`+(on[3]?`<text x="${8+(W-16)*.6}" y="18" font-size="14" fill="var(--red)">Workers doubled</text>`:'')};
+$('#parts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.id.slice(2);on[i]^=1;b.setAttribute('aria-pressed',!!on[i]);dec()};
+$('#wape').innerHTML=[['AutoETS',5.5],['AutoTheta',6],['AutoARIMA',6.3],['Seasonal naive',9.4]].map(([n,v])=>`<div><span>${n}</span><i style="width:${v/9.4*100}%">${v}%</i></div>`).join('');
+// picker
+const pk=[['This is my first version',['Log-linear trend plus simulation','Easy to explain, runs anywhere, and gives probabilities. This is the engine in this guide.']],['The job has under 60 runs',['Chronos-2 or Chronos-3, zero-shot','They bring patterns learned elsewhere. Mark the result as low confidence.']],['I have hundreds of jobs',['AutoETS nightly for all, plus the fleet model','Cheap per job, and the fleet model learns from failures across all of them.']],['Several columns drive runtime',['SARIMAX, LightGBM or Chronos with covariates','Give LightGBM growth rates, not raw sizes, because trees can’t extend a trend.']],['A big change is planned',['What-if simulation, or a Chronos-3 text note','History can’t show it, so a person must provide it.']]];
+$('#pick').innerHTML='<p><b>Pick the line that sounds like you.</b></p><div class="tog">'+pk.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="${!i}">${p[0]}</button>`).join('')+'</div><p id="ans" aria-live="polite"></p>';
+const pic=i=>{$('#ans').innerHTML=`<b>${pk[i][1][0]}.</b> ${pk[i][1][1]}`;$$('#pick button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};pic(0);$('#pick').onclick=e=>{const b=e.target.closest('button');b&&pic(+b.dataset.i)};
+// plan
+const TD=[['Phase 1: data you can trust',['List 10 to 15 jobs and their owners','Create glue_job_runs with timeout and config hash on every row','Load existing history, and find the gaps','Turn on observability metrics for these jobs']],['Phase 2: first useful answer',['Run the SQL baseline and share the top 5 risky jobs','Tag backfills and full loads','Check the results with the job owners']],['Phase 3: real probabilities',['Add the simulation engine','Backtest from at least 4 dates','Build the calibration table and choose alert levels','Write results to glue_job_forecast every night']],['Phase 4: the agent',['Build get_job_risk, list_risky_jobs and what_if_timeout','Test with 30 fixed questions','Give read-only permissions and deploy to AgentCore Runtime','Send alerts when a risk level changes']],['Phase 5: improve',['Compare Chronos-2, Chronos-3 and Toto 2.0 with your engine','Add disk, then memory signals','Report accuracy and lead time every month']]];
+const td=mem.get('todo',{});$('#todo').innerHTML=TD.map(([h,l],i)=>`<h3>${h}</h3>`+l.map((t,j)=>`<label for="t-${i}-${j}"><input type="checkbox" id="t-${i}-${j}"${td[i+'-'+j]?' checked':''}>${t}</label>`).join('')).join('');
+$('#todo').onchange=e=>{td[e.target.id.slice(2)]=e.target.checked;mem.set('todo',td)};
+const show=f=>{let h=location.hash.slice(1);if(!ids.includes(h))h=ids[0];$$('main>section').forEach(s=>s.hidden=s.id!=='s-'+h);$$('#nav a').forEach(a=>{const o=a.hash==='#'+h;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});open(false);if(h==='home')sim();if(h==='basics')dec();if(f){scrollTo(0,0);$('#s-'+h+' h1').focus({preventScroll:true})}};
+addEventListener('hashchange',()=>show(true));mark();show(false);
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;show(false)}});
+}
+</script>
+
+</body>
+</html>
