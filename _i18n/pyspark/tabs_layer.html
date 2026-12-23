@@ -1,0 +1,159 @@
+<!--tabs:start-->
+<style>
+.ltabs{position:sticky;top:var(--topH,57px);z-index:30;display:flex;gap:4px;margin:18px 0 4px;padding-top:6px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.ltabs::-webkit-scrollbar{display:none}
+.ltabs button{all:unset;cursor:pointer;padding:9px 14px 10px;font:600 .95rem var(--body);color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.ltabs button:hover{color:var(--ink)}
+.ltabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.ltabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px}
+.ltabs .n{font:600 .72rem var(--mono);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 7px}
+.lpanel[hidden]{display:none}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:16px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.toc b{font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.toc button{all:unset;cursor:pointer;font-size:.88rem;line-height:1.35;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--bg)}
+.toc button:hover{border-color:var(--accent);color:var(--accent)}
+.toc button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.qbar p{flex:1 1 260px;margin:0;color:var(--muted);font-size:.92rem}
+.qbar button,.tnext{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;padding:6px 12px;font:600 .88rem var(--body);cursor:pointer}
+.qbar button:hover,.tnext:hover{border-color:var(--accent);color:var(--accent)}
+.tnext{display:block;margin:28px 0 0 auto;background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.lpanel h2{scroll-margin-top:calc(var(--topH,57px) + 64px)}
+section.lesson{scroll-margin-top:calc(var(--topH,57px) + 24px)}
+.empty-note{color:var(--muted);font-style:italic}
+html[lang="te"] .say::before{content:"Interview లో ఇలా చెప్పండి"}
+html[lang="te"] .remember::before{content:"గుర్తుంచుకోండి"}
+@media print{.ltabs,.toc,.qbar,.tnext{display:none}.lpanel[hidden]{display:block}}
+</style>
+<script>
+(function(){
+  var T={
+    en:{lesson:"Lesson",iq:"Interview Qs",recap:"Recap",toc:"On this page",
+        hint:"Answer it yourself first (out loud or in code), then open the dropdown to check.",
+        open:"Open all",close:"Close all",toIq:"Next: Interview Qs →",toRecap:"Next: Recap →",
+        recapHint:"The lines to say and the points to remember from this lesson."},
+    te:{lesson:"పాఠం",iq:"Interview ప్రశ్నలు",recap:"Recap",toc:"ఈ page లో",
+        hint:"ముందు మీరే answer చేయండి (గట్టిగా చెప్పి లేదా code రాసి), తర్వాత dropdown open చేసి check చేయండి.",
+        open:"అన్నీ open",close:"అన్నీ close",toIq:"తర్వాత: Interview ప్రశ్నలు →",toRecap:"తర్వాత: Recap →",
+        recapHint:"ఈ పాఠం నుండి interview లో చెప్పాల్సిన lines మరియు గుర్తుంచుకోవాల్సిన points."}
+  };
+  function lang(){ return document.documentElement.lang==="te"?"te":"en"; }
+  function t(k){ return T[lang()][k]; }
+  var top=document.querySelector(".top");
+  function setTop(){ if(top) document.documentElement.style.setProperty("--topH", top.offsetHeight+"px"); }
+  setTop(); window.addEventListener("resize", setTop);
+
+  var all=[].slice.call(document.querySelectorAll("section.lesson"));
+  var tabbed=[];
+  all.forEach(function(sec){
+    if(sec.id==="home") return;
+    var kids=[].slice.call(sec.children);
+    var head=kids.filter(function(el){ return el.matches("p.eyebrow,h1"); });
+    var nav=sec.querySelector(":scope > .navbtns");
+    var iqs=[].slice.call(sec.querySelectorAll("details.iq")).filter(function(d){
+      var s=d.querySelector("summary"); return s && !/^\s*Show solution/i.test(s.textContent);
+    });
+    var allDetails=sec.querySelectorAll("details").length;
+    var remember=[].slice.call(sec.querySelectorAll(".remember"));
+    var says=[].slice.call(sec.querySelectorAll(".say"));
+    var bank = remember.length===0 && allDetails>=5;
+    if(bank){
+      var qb=document.createElement("div"); qb.className="qbar";
+      qb.innerHTML='<p data-k="hint"></p><button type="button" data-act="open" data-k="open"></button><button type="button" data-act="close" data-k="close"></button>';
+      var anchor=head.length?head[head.length-1]:null;
+      var plain=sec.querySelector(":scope > .plain");
+      (plain||anchor) ? (plain||anchor).after(qb) : sec.prepend(qb);
+      qb.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return;
+        sec.querySelectorAll("details").forEach(function(d){ d.open=b.dataset.act==="open"; }); });
+      return;
+    }
+    if(iqs.length===0 && remember.length===0 && says.length===0) return;
+    var body=kids.filter(function(el){ return head.indexOf(el)<0 && el!==nav && !el.classList.contains("te-banner"); });
+    var bar=document.createElement("div"); bar.className="ltabs"; bar.setAttribute("role","tablist");
+    var panels={}, order=["lesson"];
+    function mk(key){
+      var p=document.createElement("div"); p.className="lpanel"; p.dataset.tab=key; p.setAttribute("role","tabpanel");
+      panels[key]=p; return p;
+    }
+    var pL=mk("lesson");
+    body.forEach(function(el){ pL.appendChild(el); });
+    var pI=null, pR=null;
+    if(iqs.length){
+      order.push("iq"); pI=mk("iq");
+      var qb2=document.createElement("div"); qb2.className="qbar";
+      qb2.innerHTML='<p data-k="hint"></p>'+(iqs.length>1?'<button type="button" data-act="open" data-k="open"></button><button type="button" data-act="close" data-k="close"></button>':"");
+      qb2.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return;
+        iqs.forEach(function(d){ d.open=b.dataset.act==="open"; }); });
+      pI.appendChild(qb2);
+      iqs.forEach(function(d){ pI.appendChild(d); });
+    }
+    if(remember.length||says.length){
+      order.push("recap"); pR=mk("recap");
+      var rh=document.createElement("p"); rh.className="empty-note"; rh.dataset.k="recapHint"; pR.appendChild(rh);
+      says.forEach(function(s){ pR.appendChild(s); });
+      remember.forEach(function(r){ pR.appendChild(r); });
+    }
+    order.forEach(function(k){
+      var b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.dataset.tab=k;
+      var n = k==="iq" ? iqs.length : 0;
+      b.innerHTML='<span data-k="'+k+'"></span>'+(n?'<span class="n">'+n+'</span>':"");
+      bar.appendChild(b);
+    });
+    // "next tab" buttons at the end of each panel except the last
+    order.forEach(function(k,i){
+      var nk=order[i+1]; if(!nk) return;
+      var nb=document.createElement("button"); nb.type="button"; nb.className="tnext"; nb.dataset.go=nk;
+      nb.dataset.k = nk==="iq" ? "toIq" : "toRecap";
+      panels[k].appendChild(nb);
+    });
+    // table of contents for long lessons
+    var h2s=[].slice.call(pL.querySelectorAll(":scope > h2"));
+    var toc=null;
+    if(h2s.length>=3){ toc=document.createElement("nav"); toc.className="toc"; toc.setAttribute("aria-label","On this page"); pL.prepend(toc); }
+    var last=head[head.length-1];
+    if(last) last.after(bar); else sec.prepend(bar);
+    var ref=bar; order.forEach(function(k){ ref.after(panels[k]); ref=panels[k]; });
+    var rec={sec:sec,bar:bar,panels:panels,order:order,toc:toc,h2s:h2s};
+    tabbed.push(rec);
+    function select(k,focus){
+      order.forEach(function(x){ panels[x].hidden = x!==k; });
+      [].forEach.call(bar.children,function(b){ var on=b.dataset.tab===k; b.setAttribute("aria-selected",on); b.tabIndex=on?0:-1; if(on&&focus) b.focus(); });
+      rec.cur=k;
+    }
+    rec.select=select;
+    bar.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; select(b.dataset.tab);
+      if(window.scrollY>bar.offsetTop) window.scrollTo(0, Math.max(0,bar.offsetTop-((top&&top.offsetHeight)||57)-8)); });
+    bar.addEventListener("keydown",function(e){
+      if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return; e.preventDefault(); e.stopPropagation();
+      var i=order.indexOf(rec.cur)+(e.key==="ArrowRight"?1:-1); if(i<0||i>=order.length) return; select(order[i],true);
+    });
+    sec.addEventListener("click",function(e){ var nb=e.target.closest(".tnext"); if(!nb) return; select(nb.dataset.go);
+      window.scrollTo(0, Math.max(0,bar.offsetTop-((top&&top.offsetHeight)||57)-8)); });
+    if(toc) toc.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; h2s[+b.dataset.i].scrollIntoView({behavior:"smooth",block:"start"}); });
+    select("lesson");
+  });
+
+  function paint(){
+    document.querySelectorAll("[data-k]").forEach(function(el){ var v=t(el.dataset.k); if(v!=null) el.textContent=v; });
+    tabbed.forEach(function(r){
+      if(!r.toc) return;
+      r.toc.innerHTML='<b>'+t("toc")+'</b>'+r.h2s.map(function(h,i){ return '<button type="button" data-i="'+i+'">'+h.textContent.replace(/[<&]/g,function(c){return c==="<"?"&lt;":"&amp;";})+'</button>'; }).join("");
+    });
+  }
+  // a hash that points inside a hidden panel opens that panel
+  function follow(fromHashChange){
+    var id=(location.hash||"").slice(1); if(!id) return;
+    var el=document.getElementById(id);
+    tabbed.forEach(function(r){
+      if(!r.sec.classList.contains("show")) return;
+      if(el && el!==r.sec && r.sec.contains(el)){
+        var p=el.closest(".lpanel"); if(p){ r.select(p.dataset.tab); el.scrollIntoView(); }
+      } else if(fromHashChange && el===r.sec){ r.select("lesson"); }
+    });
+  }
+  window.addEventListener("hashchange",function(){ follow(true); });
+  new MutationObserver(function(){ setTimeout(paint,0); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  paint(); follow(false);
+})();
+</script>
+<!--tabs:end-->
